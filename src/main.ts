@@ -1,4 +1,4 @@
-import { LAST, advance, prologue, startRun, type RoomType, type RunState } from './core/run';
+import { danger, raise, LAST, advance, prologue, startRun, type RoomType, type RunState } from './core/run';
 import { LOST, NAMES, baseOf, type Tx } from './core/data';
 import { CLASSES, type Hero } from './core/hero';
 import { BUILD, construct, gainXp, makeItem, maxPotions, setHero, stats, store, type Building } from './core/profile';
@@ -11,7 +11,7 @@ import { hush, play, setMood, unlock } from './ui/audio';
 import { frameTime, note, saveFlow, summary, wipeDiary } from './ui/diary';
 import { bindInput, readInput } from './ui/input';
 import { applyControls, loadProfile, lost, saveProfile, settings, tx, voice, wipe } from './ui/store';
-import { $, Hud, L, banner, choose, converse, createPanel, diary, faces, gearPanel, heroPanel, itemIcon, number, paused, pickBoon, questPanel, report, setFaces, setPortrait, settingsPanel, survey, title, toast, type Press } from './ui/ui';
+import { $, Hud, L, banner, choose, converse, createPanel, diary, faces, gearPanel, heroPanel, itemIcon, number, paused, pickBoon, questPanel, report, setFaces, setIcons, setPortrait, settingsPanel, survey, title, toast, type Press } from './ui/ui';
 import { need } from './view/assets';
 import { villageRules } from './view/places';
 import { Stage } from './view/stage';
@@ -30,7 +30,7 @@ class Game {
     const fresh = !this.p.flags.intro && !this.p.run, bar = (a: number, b: number) => (k: number) => { $('#boot i').style.transform = `scaleX(${a + (b - a) * k})`; };
     voice.f = this.p.hero?.sex === 'f'; await need('core', bar(0, fresh ? 1 : 0.5)); if (!fresh) await need('village', bar(0.5, 1));
     void need('heroes').then(() => need('village')).then(() => need('foes')).catch(() => {});
-    this.stage = new Stage($<HTMLCanvasElement>('#c')); applyControls(); this.stage.shaking = settings.shake; this.stage.start(this.p.hero); setPortrait(p => this.stage.shot(p).body); this.draw();
+    this.stage = new Stage($<HTMLCanvasElement>('#c')); applyControls(); this.stage.shaking = settings.shake; this.stage.start(this.p.hero); setPortrait(p => this.stage.shot(p).body); setIcons((b, p) => this.stage.icon(b, p)); this.draw();
     bindInput($('#c'), unlock); addEventListener('pointerdown', unlock); addEventListener('keydown', e => this.key(e));
     document.addEventListener('visibilitychange', () => { hush(document.hidden); if (document.hidden && !this.busy && !paused() && this.room.type !== 'village') void this.press('pause'); });
     if (fresh) this.showPrologue(); else this.showVillage(); note('inicio', { s: +(performance.now() / 1000).toFixed(1) }); requestAnimationFrame(t => { this.last = t; this.frame(t); }); $('#boot').style.opacity = '0'; setTimeout(() => $('#boot').remove(), 450);
@@ -83,14 +83,14 @@ class Game {
     if (run.depth === 0 && this.p.runs <= 1) toast(L('Acércate: atacas solo. Esquiva cuando veas un círculo rojo.', 'Get close: you attack on your own. Dodge when you see a red circle.'));
   }
   private async descend() {
-    const p = this.p; if (await choose(L('Cripta del Borde', 'Border Crypt'), L('Seis salas. Lo que lleves encima se pierde si caes; lo que traigas a casa es tuyo.', 'Six rooms. What you carry is lost if you fall; what you bring home is yours.'), [{ icon: '⚔️', title: L('Bajar', 'Descend'), text: L(`Nivel ${p.level} · ${maxPotions(p)} pociones`, `Level ${p.level} · ${maxPotions(p)} potions`), color: '#ffc94d' }], L('Todavía no', 'Not yet')) !== 0) return;
-    p.potions = Math.max(p.potions, maxPotions(p)); p.meal = p.build.tavern > 0; p.runs++; note('bajar', { clase: p.hero?.cls ?? '-', nivel: p.level, arma: p.gear.weapon.base }); await this.go(startRun(p, (Date.now() ^ p.runs * 7919) >>> 0, stats(p).maxHp));
+    const p = this.p, top = danger(p), levels = [...new Set([top, top - 1, top - 2, 0])].filter(d => d >= 0), pick = await choose(L('Cripta del Borde', 'Border Crypt'), L('Seis salas. Lo que lleves encima se pierde si caes; lo que traigas a casa es tuyo.', 'Six rooms. What you carry is lost if you fall; what you bring home is yours.'), levels.map((d, k) => ({ icon: d ? '💀' : '⚔️', title: top ? `${L('Bajar', 'Descend')} · ${L('Peligro', 'Danger')} ${d}` : L('Bajar', 'Descend'), text: (d ? L(`Enemigos más duros, mejor botín. `, `Tougher enemies, better loot. `) : '') + (k ? '' : L(`Nivel ${p.level} · ${maxPotions(p)} pociones`, `Level ${p.level} · ${maxPotions(p)} potions`)), color: k ? '#8fd8ff' : '#ffc94d' })), L('Todavía no', 'Not yet')); if (pick < 0) return; p.flags.danger = top;
+    p.potions = Math.max(p.potions, maxPotions(p)); p.meal = p.build.tavern > 0; p.runs++; note('bajar', { clase: p.hero?.cls ?? '-', nivel: p.level, arma: p.gear.weapon.base }); await this.go(startRun(p, (Date.now() ^ p.runs * 7919) >>> 0, stats(p).maxHp, levels[pick]));
   }
   /** Volver a casa: aquí se decide qué queda guardado para siempre. */
   private async bringHome(won: boolean) {
     const p = this.p, r = this.room.run!; this.busy = true; play('win'); note('casa', { sala: r.depth, monedas: r.coins }); p.bank += r.coins; p.iron += r.iron; p.flags.iron = (p.flags.iron ?? 0) + r.iron; p.names.push(...r.names); store(p, r.items); p.best = Math.max(p.best, r.depth + 1);
     const back = NAMES.slice(0, Math.min(3, r.coins)).map((_, k) => NAMES[(p.runs * 5 + k * 3) % NAMES.length]).join(', ');
-    await report(won ? L('El Tesorero ha caído', 'The Treasurer has fallen') : L('Vuelves a casa', 'You make it home'), r.coins ? L(`Al fundir las monedas se oyen nombres: ${back}…`, `As the coins melt you hear names: ${back}…`) : L('Vuelves con las manos vacías, pero vuelves.', 'You return empty-handed, but you return.'), [`🪙 <b>${r.coins}</b> ${L('monedas para la aldea', 'coins for the village')}`, `⛏ <b>${r.iron}</b> ${L('de hierro', 'iron')}`, ...r.names.map(n => { const l = LOST.find(l => l.id === n)!; return `✨ <b>${l.name}</b> ${L('vuelve a la aldea', 'returns to the village')}`; }), ...r.items.map(itemIcon)], L('A la aldea', 'To the village')); await this.home(); await this.askTester();
+    await report(won ? L('El Tesorero ha caído', 'The Treasurer has fallen') : L('Vuelves a casa', 'You make it home'), r.coins ? L(`Al fundir las monedas se oyen nombres: ${back}…`, `As the coins melt you hear names: ${back}…`) : L('Vuelves con las manos vacías, pero vuelves.', 'You return empty-handed, but you return.'), [`🪙 <b>${r.coins}</b> ${L('monedas para la aldea', 'coins for the village')}`, `⛏ <b>${r.iron}</b> ${L('de hierro', 'iron')}`, ...r.names.map(n => { const l = LOST.find(l => l.id === n)!; return `✨ <b>${l.name}</b> ${L('vuelve a la aldea', 'returns to the village')}`; }), ...(won && danger(p) > (r.danger ?? 0) ? [`💀 ${L('Se abre el', 'You unlock')} <b>${L('peligro', 'danger')} ${danger(p)}</b>`] : []), ...r.items.map(itemIcon)], L('A la aldea', 'To the village')); await this.home(); await this.askTester();
   }
   private async fall() {
     const p = this.p, r = this.room.run!; this.busy = true; setMood('none'); play('dead'); note('muerte', { por: this.room.lastHit, sala: `${r.depth + 1}-${r.type}`, arma: p.gear.weapon.base, nivel: p.level }); if (r.home) p.gear = r.home; p.deaths++; p.best = Math.max(p.best, r.depth + 1); if (this.room.burden === 2) p.flags.diedHeavy = 1; await wait(1300);
@@ -200,7 +200,7 @@ class Game {
     }
   }
   private async cleared() { play('clear'); setMood('calm'); const r = this.room; if (r.run!.prologue) { toast(L('Abre el cofre. Luego, la luz azul te lleva afuera.', 'Open the chest. Then the blue light leads outside.')); return; } await wait(900); while (paused()) await wait(100); if (this.room !== r || r.hero.state === 'dead') return; await this.boon(); if (r.uses.some(u => u.kind === 'crack' && !u.used)) toast(L('Se oye viento detrás de un muro agrietado…', 'You hear wind behind a cracked wall…')); }
-  private async bossDown() { const p = this.p; note('jefe', { nivel: p.level }); setMood('none'); play('win'); p.flags.bossKills = (p.flags.bossKills ?? 0) + 1; await wait(1900); if (p.flags.bossKills === 1) await converse(BOSS_OUT, () => {}); setMood('calm'); toast(L('Recoge el botín y entra en la luz azul.', 'Gather the loot and step into the blue light.')); }
+  private async bossDown() { const p = this.p; note('jefe', { nivel: p.level }); setMood('none'); play('win'); raise(p, this.room.run!); p.flags.bossKills = (p.flags.bossKills ?? 0) + 1; await wait(1900); if (p.flags.bossKills === 1) await converse(BOSS_OUT, () => {}); setMood('calm'); toast(L('Recoge el botín y entra en la luz azul.', 'Gather the loot and step into the blue light.')); }
 }
 const game = new Game(); (window as unknown as { __vh: Game }).__vh = game;
 game.boot().catch(e => { console.error(e); $('#boot').innerHTML = `<h1>Valdehondo</h1><p>${L('No se pudo cargar. Revisa la conexión y recarga la página.', 'Could not load. Check your connection and reload.')}</p>`; });

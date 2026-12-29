@@ -1,8 +1,9 @@
 import type { Tx } from '../core/data';
 import { canRead, newProfile, readProfile, type Profile } from '../core/profile';
 /** La versión de prueba se juega en su propia carpeta con una copia: la partida de siempre no se toca. */
-export const TRIAL = location.pathname.includes('/rpg1/');
-const MAIN = 'valdehondo.partida', KEY = TRIAL ? 'valdehondo.rpg1.partida' : MAIN, COPY = KEY + '.copia', SET = 'valdehondo.ajustes';
+const trial = /\/(rpg\d)\//.exec(location.pathname)?.[1];
+export const TRIAL = !!trial;
+const MAIN = 'valdehondo.partida', KEY = trial ? `valdehondo.${trial}.partida` : MAIN, COPY = KEY + '.copia', SET = 'valdehondo.ajustes';
 const read = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
 const write = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* navegación privada: se juega sin guardar */ } };
 export const settings: { lang: 0 | 1; sound: boolean; music: boolean; shake: boolean; lefty: boolean; big: boolean; test: boolean } = { lang: navigator.language.startsWith('es') ? 0 : 1, sound: true, music: true, shake: true, lefty: false, big: false, test: false, ...(() => { try { return JSON.parse(read(SET) ?? '{}'); } catch { return {}; } })() };
