@@ -49,7 +49,7 @@ export const STATS: Record<StatId, { name: Tx; unit: string; roll: [number, numb
   hp: { name: ['Vida', 'Health'], unit: '', roll: [8, 22] }, speed: { name: ['Velocidad', 'Speed'], unit: '%', roll: [3, 7] },
   coins: { name: ['Monedas extra', 'Extra coins'], unit: '%', roll: [10, 25] }, leech: { name: ['Vida al rematar', 'Health on kill'], unit: '', roll: [1, 3] },
   dodge: { name: ['Esquiva más rápida', 'Faster dodge'], unit: '%', roll: [6, 14] }, skill: { name: ['Habilidad más rápida', 'Faster skill'], unit: '%', roll: [6, 14] },
-  armor: { name: ['Armadura', 'Armour'], unit: '', roll: [2, 7] }, carry: { name: ['Carga', 'Carry'], unit: '', roll: [4, 9] },
+  armor: { name: ['Defensa', 'Defence'], unit: '', roll: [2, 7] }, carry: { name: ['Carga', 'Carry'], unit: '', roll: [4, 9] },
 };
 
 export type AttrId = 'str' | 'end' | 'agi' | 'cun';

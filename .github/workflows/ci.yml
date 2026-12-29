@@ -1,9 +1,9 @@
-# Compila y prueba las reglas en cada subida a muestra-v1. Solo acciones oficiales de GitHub,
+# Compila y prueba las reglas en cada subida a estas ramas. Solo acciones oficiales de GitHub,
 # fijadas por su código exacto. No usa claves y solo puede leer el repositorio.
 name: CI
 on:
   push:
-    branches: [muestra-v1]
+    branches: [muestra-v1, fase-rpg-1]
 permissions:
   contents: read
 jobs:
