@@ -2,7 +2,7 @@
 
 | Rama | Commit de partida | Fecha |
 |---|---|---|
-| `fase-rpg-2` | `05195ec` | 2026-12-29 |
+| `fase-rpg-3` | `5b998be` | 2026-12-29 |
 
 Un archivo no puede contener el código de su propio commit: se anota el inmediatamente anterior.
 
@@ -55,7 +55,7 @@ Un archivo no puede contener el código de su propio commit: se anota el inmedia
 | `e2e/` | Pruebas en navegador |
 | `tools/` | Utilidades de desarrollo |
 
-## Árbol completo (162 archivos)
+## Árbol completo (169 archivos)
 ```text
 cauce/
 ├── .github/
@@ -63,8 +63,8 @@ cauce/
 │       └── ci.yml                           Build y tests en cada subida
 ├── docs/
 │   ├── assets/
-│   │   ├── index-BuQa6Vim.js
-│   │   └── index-CKLZ_N3Y.css
+│   │   ├── index-C5bljdG_.js
+│   │   └── index-meRauvYS.css
 │   ├── capturas/
 │   │   ├── 01-creacion-personaje.png
 │   │   ├── 02-guerrero-masculino.png
@@ -96,7 +96,12 @@ cauce/
 │   │   ├── 26-peligro-movil.png
 │   │   ├── 27-cripta-apaisado.png
 │   │   ├── 27-cripta-movil.png
-│   │   └── 28-armaduras.png
+│   │   ├── 28-armaduras.png
+│   │   ├── 29-enemigos-nuevos.png
+│   │   ├── 30-campanera-movil.png
+│   │   ├── 31-jefe-apaisado.png
+│   │   ├── 32-bestiario-movil.png
+│   │   └── 33-peligro-reglas-movil.png
 │   ├── docs/modelos/
 │   │   ├── aldea.glb
 │   │   ├── animaciones.glb
@@ -198,6 +203,7 @@ cauce/
 │   │   └── ui.ts                            Menús y marcador
 │   ├── view/
 │   │   ├── assets.ts                        Carga de figuras
+│   │   ├── foes.ts                          Figuras de enemigos y jefes
 │   │   ├── fx.ts                            Partículas, brillos, avisos
 │   │   ├── places.ts                        Aldea y salas
 │   │   ├── relics.ts                        Iconos de objetos, amuletos y mochilas
@@ -206,6 +212,7 @@ cauce/
 ├── tests/
 │   ├── armas.ts                             Compara armas y favores
 │   ├── bot.ts                               Jugador artificial
+│   ├── enemigos.test.ts                     Reglas de enemigos, jefes y peligro
 │   ├── equilibrio.ts                        Mide la dificultad
 │   ├── equipo.test.ts                       Reglas de equipo, mochila y peligro
 │   └── reglas.test.ts                       45 pruebas de reglas
