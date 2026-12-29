@@ -1,7 +1,7 @@
 {
   "nombre": "Valdehondo",
   "rama": "fase-rpg-3",
-  "commit": "5b998be",
+  "commit": "220395a",
   "notaCommit": "Commit de partida: un archivo no puede contener el suyo propio",
   "version": "0.5.0",
   "fecha": "2026-12-29",
@@ -29,7 +29,7 @@
     "typecheck": "pasó",
     "tests": "pasó (82/82)",
     "e2e": "pasó (30/30)",
-    "ci": "pendiente"
+    "ci": "pasó (GitHub Actions)"
   },
   "consola": {
     "estado": "limpia",
