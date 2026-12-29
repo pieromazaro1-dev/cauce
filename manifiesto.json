@@ -1,7 +1,7 @@
 {
   "nombre": "Valdehondo",
   "rama": "muestra-v1",
-  "commit": "e4a9995",
+  "commit": "19c1a70",
   "notaCommit": "Commit de partida: un archivo no puede contener el suyo propio",
   "version": "0.1.0",
   "fecha": "2026-12-29",
@@ -28,7 +28,7 @@
     "typecheck": "pasó",
     "tests": "pasó (16/16)",
     "e2e": "pasó (5/5)",
-    "ci": "pendiente"
+    "ci": "pasó"
   },
   "consola": {
     "estado": "limpia",

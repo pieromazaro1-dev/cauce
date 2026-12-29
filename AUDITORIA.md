@@ -110,7 +110,7 @@ Extra: [15 jefe](docs/capturas/15-jefe-atajo-de-prueba.png), [16 regreso](docs/c
 | `npm test` | Pasó | 16 de 16 |
 | `npm run e2e` | Pasó | 5 de 5: 4 recorridos y 1 de rendimiento |
 | `npm run equilibrio` | Terminó | Tabla en [docs/DATOS.md](docs/DATOS.md) |
-| CI de GitHub (`.github/workflows/ci.yml`) | Pendiente de la primera ejecución | Build y tests en cada subida; las e2e no corren ahí |
+| CI de GitHub (`.github/workflows/ci.yml`) | Pasó: primera ejecución, 28 s | Build y tests en cada subida; las e2e no corren ahí |
 
 **Consola limpia**, comprobado en: una expedición corta completa en Chrome (aldea, combate, tesoro, regreso, equipar y recargar), la sala del jefe, los ajustes, y el arranque del link público en Chrome y en WebKit (el motor de Safari). No se comprobó cada rincón del juego.
 

@@ -2,7 +2,7 @@
 
 | Rama | Commit de partida | Fecha |
 |---|---|---|
-| `muestra-v1` | `e4a9995` | 2026-12-29 |
+| `muestra-v1` | `19c1a70` | 2026-12-29 |
 
 Un archivo no puede contener el código de su propio commit: se anota el inmediatamente anterior.
 
@@ -79,7 +79,7 @@ cauce/
 │   │   ├── 19-ingles.png
 │   │   ├── 20-rio-y-montanas.png
 │   │   └── 21-rio-y-playa.png
-│   ├── modelos/
+│   ├── docs/modelos/
 │   │   ├── aldea.glb
 │   │   ├── animaciones.glb
 │   │   ├── armas.glb
@@ -111,7 +111,7 @@ cauce/
 │   ├── 7-favores.png
 │   └── gameplay.mp4                         Vídeo de 44 s
 ├── public/
-│   └── modelos/
+│   └── public/modelos/
 │       ├── aldea.glb                        Piezas de la aldea
 │       ├── animaciones.glb                  Animaciones
 │       ├── armas.glb                        Armas

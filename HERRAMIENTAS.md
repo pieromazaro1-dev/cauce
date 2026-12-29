@@ -11,6 +11,7 @@ Todo vive dentro del proyecto (`node_modules`), con versión exacta. Nada es glo
 | vite | 8.4.6 | MIT | Servidor y empaquetado | 2026-12-29 |
 | vitest | 5.1.2 | MIT | Pruebas de reglas | 2026-12-29 |
 | @playwright/test | 1.66.1 | Apache-2.0 | Pruebas en el Chrome ya instalado, sin sonido | 2026-12-29 |
+| actions/checkout, actions/setup-node | v7 (fijadas por código exacto) | MIT | Oficiales de GitHub: build y tests en cada subida; no se instalan en el PC | 2026-12-29 |
 
 Phaser se quitó de esta rama; sigue en `fase-1-prototipo`. `@types/three` no estaba en la tabla aprobada: se instaló por la regla de librerías muy conocidas del gestor oficial.
 
