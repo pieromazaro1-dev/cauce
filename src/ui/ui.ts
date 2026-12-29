@@ -4,8 +4,8 @@ import { TALENTS, TIERS, ULTS, talentsOf, type TalentId, type UltId } from '../c
 import { CLASSES, CLOTHS, HAIRS, SKILLS, SKINS, STYLES, THIRD_SKILL, cleanName, defaultHero, type ClassId, type Hero, type Sex, type SkillId } from '../core/hero';
 import { BAG, canWear, equip, itemName, itemStat, learn, maxPlus, respec, classOf, MAX_LEVEL, scrap, scrapValue, setSkill, skillOpen, sortBag, spare, talentOpen, upgrade, upgradeCost, weaponDamage, xpNeed, type Item, type Profile } from '../core/profile';
 import { SHEET, better, confirm, drafted, sheet, withItem, withPoints, type Draft, type Sheet, type SheetId } from '../core/sheet';
-import { DEEP, NEWS } from '../core/run';
-import { QUESTS, questDone } from '../core/quests';
+import { COURT, DEEP, NEWS } from '../core/run';
+import { QUESTS, bounty, questDone } from '../core/quests';
 import type { Room } from '../core/room';
 import { WHO, type Line } from '../core/story';
 import { play } from './audio';
@@ -126,12 +126,12 @@ export function createPanel(start: Hero | null, show: (h: Hero) => void, turn: (
     }; show(h); draw(); return box;
   });
 }
-const BEASTS: EnemyKind[] = ['minion', 'guard', 'stalker', 'mage', ...NEWS, 'mimic', 'boss', 'bell', ...DEEP, 'foreman'];
+const BEASTS: EnemyKind[] = ['minion', 'guard', 'stalker', 'mage', ...NEWS, 'mimic', 'boss', 'bell', ...DEEP, 'foreman', ...COURT, 'king'];
 const seenFoe = (p: Profile, k: EnemyKind) => !!p.slain[k] || !!p.flags['met-' + k];
 /** Encargos y bestiario comparten ventana: los dos cuentan lo que falta por ver. */
 export const questPanel = (p: Profile, mug: (k: EnemyKind) => string, tab: 'q' | 'b' = 'q') => dialog<void>('', done => {
   const b = el('<div class="card"></div>'), draw = () => {
-    const quests = () => QUESTS.map(q => { const ok = questDone(p, q); return `<div class="det" style="min-height:0"><div class="st"><b>${ok ? '✔ ' : ''}${tx(q.text)}</b><b class="leg">${Math.min(q.need, q.have(p))}/${q.need}</b></div><p>${tx(q.from)} · ${tx(q.reward)}</p></div>`; }).join('') + `<p>${L('Expediciones', 'Runs')}: ${p.runs} · ${L('Nombres devueltos', 'Names returned')}: ${p.names.length}/5</p>`;
+    const quests = () => { const b = bounty(p); return (b ? `<div class="det" style="min-height:0"><div class="st"><b>↻ ${tx(b.text)}</b><b class="leg">${b.have}/${b.need}</b></div><p>${L('Tablón de Tomo', 'Tomo\'s board')} · ${tx(b.reward)}</p></div>` : '') + QUESTS.filter(q => !q.when || q.when(p)).map(q => { const ok = questDone(p, q); return `<div class="det" style="min-height:0"><div class="st"><b>${ok ? '✔ ' : ''}${tx(q.text)}</b><b class="leg">${Math.min(q.need, q.have(p))}/${q.need}</b></div><p>${tx(q.from)} · ${tx(q.reward)}</p></div>`; }).join('') + `<p>${L('Expediciones', 'Runs')}: ${p.runs} · ${L('Nombres devueltos', 'Names returned')}: ${p.names.length}/5</p>`; };
     const beasts = () => `<p>${L('Descubiertos', 'Discovered')}: ${BEASTS.filter(k => seenFoe(p, k)).length}/${BEASTS.length}</p>` + BEASTS.map(k => seenFoe(p, k) ? `<div class="det beast"><img alt="" src="${mug(k)}"><div><div class="st"><b>${tx(ENEMIES[k].name)}</b><b class="leg">${p.slain[k] ? `× ${p.slain[k]}` : L('visto', 'seen')}</b></div><p>${tx(TIPS[k]!)}</p></div></div>` : `<div class="det beast off"><i>?</i><div><b>${L('Sin descubrir', 'Undiscovered')}</b></div></div>`).join('');
     b.innerHTML = `<div class="row"><h2>${tab === 'q' ? L('Encargos', 'Quests') : L('Bestiario', 'Bestiary')}</h2><button class="x" data-x aria-label="${L('Cerrar', 'Close')}">✕</button></div><div class="row tabs"><button class="tab ${tab === 'q' ? 'on' : ''}" data-t="q">${L('Encargos', 'Quests')}</button><button class="tab ${tab === 'b' ? 'on' : ''}" data-t="b">${L('Bestiario', 'Bestiary')}</button></div>${tab === 'q' ? quests() : beasts()}`;
     on(b, '[data-x]', () => done()); on(b, '[data-t]', x => { tab = x.dataset.t as 'q' | 'b'; draw(); });
@@ -187,7 +187,7 @@ export class Hud {
   update(p: Profile, r: Room, use: string) {
     const free = p.points > 0 || talentsOf(classOf(p)).some(t => talentOpen(p, t));
     this.text('lvl', String(p.level)); this.set('pts', String(free), e => { e.hidden = !free; }); this.fill('xp', p.xp / xpNeed(p.level)); this.show('use', !!use); if (use) this.text('use', use);
-    if (this.village) { this.text('bank', String(p.bank)); this.text('iron', String(p.iron)); this.text('silver', p.silver ? `💠 <b>${p.silver}</b>` : ''); this.text('dot', free ? '●' : ''); const q = QUESTS.find(q => !questDone(p, q)); this.text('goal', q ? `<b>${tx(q.from)}</b><br>${tx(q.text)} ${Math.min(q.need, q.have(p))}/${q.need}` : L('Todo al día. El Palacio espera.', 'All caught up. The Palace awaits.')); return; }
+    if (this.village) { this.text('bank', String(p.bank)); this.text('iron', String(p.iron)); this.text('silver', p.silver ? `💠 <b>${p.silver}</b>` : ''); this.text('dot', free ? '●' : ''); const q = QUESTS.find(q => !questDone(p, q) && (!q.when || q.when(p))), b = q ? null : bounty(p); this.text('goal', q ? `<b>${tx(q.from)}</b><br>${tx(q.text)} ${Math.min(q.need, q.have(p))}/${q.need}` : b ? `<b>${L('Tablón de Tomo', 'Tomo\'s board')}</b><br>${tx(b.text)} ${b.have}/${b.need}` : L('Todo al día. El Palacio espera.', 'All caught up. The Palace awaits.')); return; }
     const h = r.hero, run = r.run!; this.fill('hp', h.hp / r.st.maxHp); this.text('hp', `${Math.ceil(h.hp)} / ${r.st.maxHp}`); this.fill('load', r.load); this.text('load', `🪙 ${run.coins} / ${r.st.carry}${r.burden ? ' · ' + (r.burden === 2 ? L('PESADA', 'HEAVY') : L('media', 'medium')) : ''}`); this.set('load', `t${r.burden}`, (e, v) => { e.className = 'meter load ' + v; }, 'c');
     this.text('bits', `⛏ ${run.iron}  ${run.silver ? `💠 ${run.silver}  ` : ''}🗝 ${run.keys}${run.names.length ? `  ✨ ${run.names.length}` : ''}`); this.text('pot', String(p.potions)); this.fill('dodge', h.dodgeCd / 0.95, 'Y'); for (const k of [0, 1]) this.fill(`skill${k}`, h.skillCd[k] / SKILLS[p.skills[k]].cd, 'Y');
     this.fill('ult', 1 - h.ult / 100, 'Y'); this.set('ult', h.ulting > 0 ? 'run' : h.ult >= 100 ? 'full' : '', (e, v) => { e.className = 'b-ult ' + v; }, 'c'); this.show('bag', run.items.length > 0); this.text('bag', String(run.items.length)); this.show('low', h.hp > 0 && h.hp < r.st.maxHp * 0.3);

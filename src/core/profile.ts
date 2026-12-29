@@ -2,7 +2,7 @@ import { ATTRS, BASES, LEGENDS, LOST, STATS, baseOf, type AttrId, type BoonId, t
 import { TALENTS, type TalentId } from './talents';
 import { CLASSES, THIRD_SKILL, readHero, type Hero, type SkillId } from './hero';
 import { Rng } from './rng';
-import type { RunState } from './run';
+import type { RunState, ZoneId } from './run';
 
 export interface Item { uid: number; base: string; rarity: number; plus: number; affixes: [StatId, number][];
   /** Bloqueado: nunca se funde, ni a mano ni por falta de sitio. */
@@ -104,7 +104,7 @@ export function stats(p: Profile, boons: readonly BoonId[] = []): Stats {
 export const taken = (armor: number) => 100 / (100 + armor * 2.2);
 export const has = (p: Profile, legend: string) => Object.values(p.gear).some(i => i.base === legend);
 
-export function makeItem(p: Profile, rng: Rng, luck: number, minRarity = 0, zone?: 'crypt' | 'mines'): Item {
+export function makeItem(p: Profile, rng: Rng, luck: number, minRarity = 0, zone?: ZoneId): Item {
   const r = rng.next() - luck, rarity = Math.max(minRarity, r < 0.03 ? 3 : r < 0.16 ? 2 : r < 0.48 ? 1 : 0);
   const all = (rarity === 3 ? LEGENDS : BASES).filter(b => (!b.zone || b.zone === zone) && (!b.cls || b.cls === classOf(p))), own = all.filter(b => b.zone), pool = own.length && rng.next() < 0.3 ? own : all, base = pool[rng.int(pool.length)], ids = (Object.keys(STATS) as StatId[]).filter(s => base.slot === 'weapon' || s !== 'dmg');
   const affixes: [StatId, number][] = [];

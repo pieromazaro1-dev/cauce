@@ -10,7 +10,7 @@ const cls = (process.argv[2] ?? 'warrior') as 'warrior' | 'mage' | 'hunter';
 // Segundo argumento: atributos en orden, por ejemplo `str,end,agi`.
 // Tercero: partidas por perfil; con 40, una casilla baila unos 7 puntos.
 const games = +(process.argv[4] ?? 40);
-// Cuarto: `mines` juega primero la Cripta hasta vencer a un jefe, al menos cuatro expediciones, y luego mide las Minas.
+// Cuarto: `mines` juega primero la Cripta hasta vencer a un jefe, al menos cuatro expediciones, y luego mide las Minas. `palace` juega además las Minas hasta vencer al Capataz.
 const zone = (process.argv[5] ?? 'crypt') as ZoneId;
 if (process.argv[3]) plan.attrs = process.argv[3].split(',') as AttrId[];
 for (const [name, skill] of [['novato', 0.45], ['normal', 0.7], ['experto', 0.92]] as const) {
@@ -20,11 +20,12 @@ for (const [name, skill] of [['novato', 0.45], ['normal', 0.7], ['experto', 0.92
     const go = (z: ZoneId) => {
       p.potions = 2; p.runs++; const o = playRun(p, g * 1000 + k++ * 17 + 3, skill, undefined, z), level = p.level;
       // En el juego cada victoria endurece las siguientes expediciones: aquí también.
-      if (o.won) { raise(p, o.run); const f = z === 'mines' ? 'mineKills' : 'bossKills'; p.flags[f] = (p.flags[f] ?? 0) + 1; } else { p.deaths++; p.bank += 15; p.iron += 3; }
-      for (const t of talentsOf(cls)) learn(p, t); construct(p, 'tavern'); if (p.build.tavern) p.meal = true; if (zone === 'mines') construct(p, 'forge'); upgrade(p, p.gear.weapon); upgrade(p, p.gear.armor); for (const i of [...p.bag]) { if (better(p, i)) equip(p, i.uid); }
+      if (o.won) { raise(p, o.run); const f = z === 'palace' ? 'kingKills' : z === 'mines' ? 'mineKills' : 'bossKills'; p.flags[f] = (p.flags[f] ?? 0) + 1; } else { p.deaths++; p.bank += 15; p.iron += 3; }
+      for (const t of talentsOf(cls)) learn(p, t); construct(p, 'tavern'); if (p.build.tavern) p.meal = true; if (zone !== 'crypt') construct(p, 'forge'); upgrade(p, p.gear.weapon); upgrade(p, p.gear.armor); for (const i of [...p.bag]) { if (better(p, i)) equip(p, i.uid); }
       return { won: o.won, depth: o.run.depth, time: o.time, coins: o.run.coins, level };
     };
-    if (zone === 'mines') while (k < 4 || !p.flags.bossKills && k < 14) go('crypt');
+    if (zone !== 'crypt') while (k < 4 || !p.flags.bossKills && k < 14) go('crypt');
+    if (zone === 'palace') { p.flags.bossKills ??= 1; for (let m = 0; m < 2 || !p.flags.mineKills && m < 10; m++) go('mines'); p.flags.mineKills ??= 1; }
     for (let n = 0; n < 6; n++) by[n].push(go(zone));
   }
   console.log(cls, name.padEnd(8), by.map((r, n) => `#${n + 1} gana ${Math.round(r.filter(x => x.won).length / r.length * 100)}% sala ${med(r.map(x => x.depth))} ${Math.round(med(r.map(x => x.time)))}s niv ${med(r.map(x => x.level))} mon ${med(r.map(x => x.coins))}`).join(' | '));

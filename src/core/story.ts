@@ -1,11 +1,11 @@
 import type { Tx } from './data';
 import type { Profile } from './profile';
 
-export type Who = 'hero' | 'brasa' | 'tomo' | 'agata' | 'debt' | 'ferran' | 'boss' | 'bell' | 'foreman' | 'lope' | 'voice';
+export type Who = 'hero' | 'brasa' | 'tomo' | 'agata' | 'debt' | 'ferran' | 'boss' | 'bell' | 'foreman' | 'king' | 'brother' | 'lope' | 'voice';
 export const WHO: Record<Who, { name: Tx; color: string }> = {
   hero: { name: ['Tú', 'You'], color: '#9fd0ff' }, brasa: { name: ['Brasa, herrera', 'Brasa, smith'], color: '#ff9d5c' }, tomo: { name: ['Tomo, tabernero', 'Tomo, innkeeper'], color: '#ffd166' },
   agata: { name: ['Ágata, boticaria', 'Agata, apothecary'], color: '#9be88f' }, debt: { name: ['El Cobrador', 'The Debt Collector'], color: '#c9a0ff' }, ferran: { name: ['Peón que recuerda', 'Thrall who remembers'], color: '#e8e2cf' },
-  boss: { name: ['El Tesorero', 'The Treasurer'], color: '#ffb52e' }, bell: { name: ['La Campanera', 'The Bell Warden'], color: '#7fd8d0' }, foreman: { name: ['El Capataz', 'The Foreman'], color: '#ffa860' }, lope: { name: ['Lope, minero', 'Lope, miner'], color: '#e8c48a' }, voice: { name: ['', ''], color: '#e8e2cf' },
+  boss: { name: ['El Tesorero', 'The Treasurer'], color: '#ffb52e' }, bell: { name: ['La Campanera', 'The Bell Warden'], color: '#7fd8d0' }, foreman: { name: ['El Capataz', 'The Foreman'], color: '#ffa860' }, king: { name: ['El Rey sin Nombre', 'The Nameless King'], color: '#e0c8ff' }, brother: { name: ['Ferrán, hermano de Tomo', 'Ferrán, Tomo\'s brother'], color: '#ffe0a0' }, lope: { name: ['Lope, minero', 'Lope, miner'], color: '#e8c48a' }, voice: { name: ['', ''], color: '#e8e2cf' },
 };
 export interface Line { who: Who; t: Tx; opts?: { t: Tx; fx?: string; then?: Line[] }[]; fx?: string }
 interface Talk { id: string; who: Who; when: (p: Profile) => boolean; lines: Line[] }
@@ -77,7 +77,42 @@ const TALKS: Talk[] = [
     L('agata', 'Me iban a cobrar a mí. Tú ofreciste tu nombre en mi lugar, y el rey descubrió que un nombre se podía pagar con otro. Así empezó todo.', 'They were going to collect me. You offered your name in my place, and the king learned that one name could pay for another. That is how it all began.', { opts: [
       { t: ['¿Por qué no me lo dijiste?', 'Why didn\'t you tell me?'], then: [L('agata', 'Porque cada mañana que no te acordabas, podía seguir fingiendo que no te debía nada.', 'Because every morning you didn\'t remember, I could go on pretending I owed you nothing.')] },
       { t: ['Lo volvería a firmar.', 'I would sign it again.'], then: [L('agata', 'Eso es lo que me da miedo. Queda una hoja. Está en el Palacio, y la guarda él.', 'That is what frightens me. One page is left. It is in the Palace, and he keeps it himself.')] } ] }) ] },
+  { id: 'agataBreak', who: 'agata', when: p => p.flags.ending === 1, lines: [
+    L('hero', 'Me llamo {yo}.', 'My name is {yo}.'),
+    L('agata', 'Dilo otra vez.', 'Say it again.', { opts: [
+      { t: ['{yo}.', '{yo}.'], then: [L('agata', 'Ahí estás. Nueve años curando a todo el pueblo, y lo que me faltaba era oír eso.', 'There you are. Nine years healing a whole village, and what I needed was to hear that.')] },
+      { t: ['¿Y el tuyo?', 'And yours?'], then: [L('agata', 'Ágata. Lo he llevado encima todo este tiempo gracias a ti. Hoy, por fin, no me pesa.', 'Ágata. I\'ve carried it all this time because of you. Today, at last, it weighs nothing.')] } ] }) ] },
+  { id: 'agataCrown', who: 'agata', when: p => p.flags.ending === 2, lines: [
+    L('agata', 'Te queda bien. Eso es lo peor de todo.', 'It suits you. That is the worst part.'),
+    L('hero', 'Nadie volverá a pagar con su nombre.', 'No one will ever pay with their name again.'),
+    L('agata', 'Él también empezó con una promesa. Yo te lo recordaré cada mañana. Con jarabe, si hace falta.', 'He started with a promise too. I will remind you every morning. With syrup, if need be.') ] },
+  // ----- Después del Rey -----
+  { id: 'ferranHome', who: 'brother', when: () => true, lines: [
+    L('brother', 'Tomo dice que desafino en la misma nota de siempre.', 'Tomo says I still miss the same old note.'),
+    L('brother', 'La recordé entera, ¿sabes? La canción. Pero si la canto bien, él se pone a llorar. Así que la canto mal.', 'I remembered it all, you know? The song. But if I sing it right, he starts to cry. So I sing it wrong.', { opts: [
+      { t: ['Cántala mal, entonces.', 'Sing it wrong, then.'], then: [L('brother', 'Con gusto.', 'Gladly.')] },
+      { t: ['Bienvenido a casa.', 'Welcome home.'], then: [L('brother', 'Casa. Sabe a pan. Ya te lo dije: a domingo.', 'Home. It tastes like bread. I told you: like Sunday.')] } ] }) ] },
+  { id: 'tomoEnd', who: 'tomo', when: p => !!p.flags.ending, lines: [
+    L('tomo', 'Ha vuelto. Mi hermano ha vuelto y lo primero que ha hecho es decir que la sopa está sosa.', 'He is back. My brother is back, and the first thing he did was call my soup bland.'),
+    L('tomo', 'No tengo palabras. Yo. Sin palabras. Apúntalo, que no se repite.', 'I have no words. Me. No words. Write it down, it won\'t happen twice.') ] },
+  { id: 'brasaPalace', who: 'brasa', when: p => !!p.flags.gate2, lines: [
+    L('brasa', 'Vas a subir al Palacio. Entonces te toca saberlo.', 'You are going up to the Palace. Then you should know.'),
+    L('brasa', 'La corona no era para una boda. Me pidió un molde. Uno que pudiera guardar un pueblo entero. Y yo, orgullosa, lo hice bien.', 'The crown was not for a wedding. He asked me for a mould. One that could hold a whole village. And I, proud as I was, made it well.', { opts: [
+      { t: ['No lo sabías.', 'You didn\'t know.'], then: [L('brasa', 'No pregunté. Es peor. Dale fuerte en la corona: la soldadura izquierda siempre fue mala.', 'I didn\'t ask. That is worse. Hit the crown hard: the left weld was always poor.')] },
+      { t: ['¿Se puede romper?', 'Can it be broken?'], then: [L('brasa', 'Todo lo que hago se puede romper. Es lo único honrado que tiene este oficio.', 'Everything I make can be broken. It is the one honest thing about this trade.')] } ] }) ] },
+  { id: 'brasaBreak', who: 'brasa', when: p => p.flags.ending === 1, lines: [L('brasa', 'Me trajiste los pedazos. Los fundí esta mañana.', 'You brought me the pieces. I melted them this morning.'), L('brasa', 'He hecho cucharas. Una para cada casa. Es la mejor corona que he forjado.', 'I made spoons. One for every house. It is the best crown I ever forged.')] },
+  { id: 'brasaCrown2', who: 'brasa', when: p => p.flags.ending === 2, lines: [L('brasa', 'La llevas torcida. Ven.', 'You are wearing it crooked. Come here.'), L('brasa', 'Le he limado el cierre. Ahora se quita sola cuando quieras. La de él no se quitaba.', 'I filed down the clasp. Now it comes off whenever you like. His never did.')] },
+  { id: 'lopeEnd', who: 'lope', when: p => !!p.flags.ending, lines: [L('lope', 'El río baja limpio. He metido los pies y no me ha llamado nadie.', 'The river runs clean. I put my feet in and nobody called me.'), L('lope', 'Voy a pescar. Sin horario. Ya veremos quién se cansa antes, si el pez o yo.', 'I am going fishing. No shift. We\'ll see who tires first, the fish or me.')] },
   // ----- El Cobrador: te devuelve al morir -----
+  { id: 'debtBreak', who: 'debt', when: p => p.flags.ending === 1, lines: [
+    L('debt', 'He cerrado el libro. Es raro. No sé qué hacer con las manos.', 'I closed the ledger. It is strange. I do not know what to do with my hands.'),
+    L('hero', '¿Y tu nombre?', 'And your name?'),
+    L('debt', 'Estaba en la última moneda. «Martín». Suena a alguien que llega tarde. Me gusta.', 'It was on the last coin. "Martín". It sounds like someone who arrives late. I like it.'),
+    L('debt', 'Si vuelves a caer ahí abajo, te subiré igual. Esta vez, porque quiero.', 'If you fall down there again, I will still carry you up. This time, because I want to.') ] },
+  { id: 'debtCrown', who: 'debt', when: p => p.flags.ending === 2, lines: [
+    L('debt', 'Majestad. Las cuentas del día: cero deudas. Es el libro más aburrido que he llevado.', 'Majesty. The day\'s accounts: zero debts. It is the dullest ledger I have ever kept.'),
+    L('hero', 'Que siga así.', 'Keep it that way.'),
+    L('debt', 'Eso mismo dijo él, la primera noche. Te vigilaré, por si acaso. Con cariño.', 'He said just that, on his first night. I will watch you, just in case. Fondly.') ] },
   { id: 'debt1', who: 'debt', when: p => p.deaths >= 1, lines: [
     L('debt', 'Arriba. Aún debes demasiado para morirte.', 'Up you get. You still owe too much to die.'),
     L('hero', '¿Quién eres?', 'Who are you?'),
@@ -90,6 +125,7 @@ const TALKS: Talk[] = [
   { id: 'debtBoss', who: 'debt', when: p => !!p.flags.bossKills, lines: [L('debt', 'Has vaciado su tesoro. Mi señor ha preguntado por ti. Por tu nombre.', 'You emptied his treasury. My lord asked about you. By name.'), L('debt', 'Le dije que lo había olvidado. No me hagas mentir dos veces.', 'I told him I had forgotten it. Do not make me lie twice.')] },
 ];
 const BARKS: Partial<Record<Who, Tx[]>> = {
+  brother: [['Laralá, lará… ¡no, así no era!', 'Lara-la, lara… no, that wasn\'t it!'], ['Barro la taberna. Esta vez con polvo de verdad.', 'I sweep the tavern. With real dust, this time.'], ['Tomo me ha contado tres veces. Sigo siendo uno.', 'Tomo has counted me three times. I am still one.']],
   tomo: [['Baja ligero, sube {vivo|viva}.', 'Go down light, come up alive.'], ['Si oyes tararear, no pegues primero.', 'If you hear humming, don\'t swing first.'], ['Hoy hay sopa. Ayer también. Mañana, sopa.', 'Soup today. Soup yesterday. Tomorrow, soup.']],
   brasa: [['El hierro no miente. La gente sí.', 'Iron doesn\'t lie. People do.'], ['Pega cuando descansen, no cuando griten.', 'Strike when they rest, not when they roar.'], ['No toques eso. Ni eso.', 'Don\'t touch that. Or that.']],
   agata: [['El círculo rojo avisa. Hazle caso.', 'The red circle is a warning. Heed it.'], ['Bebe antes de necesitarlo.', 'Drink before you need to.'], ['Hoy tienes mejor cara. Peor pelo.', 'You look better today. Your hair, less so.']],
@@ -163,4 +199,49 @@ export const BOSS_OUT: Line[] = [
   L('boss', 'Cuatrocientas... doce mil... ¿por dónde iba?', 'Four hundred... and twelve thousand... where was I?'),
   L('voice', 'Entre el oro hay un libro de cuentas. Cada deuda, cada nombre, cada firma del rey. Y debajo, una letra de contable.', 'Among the gold lies a ledger. Every debt, every name, every royal signature. And beneath, a bookkeeper\'s hand.'),
   L('voice', 'La reconoces. Es la tuya.', 'You recognise it. It is your own.'),
+];
+/** La sala tranquila del Palacio: el despacho del Cobrador. */
+export const CLERK: Line[] = [
+  L('voice', 'Un despacho pequeño entre tanto mármol. Un farol, una silla coja y un libro abierto. Alguien te esperaba.', 'A small office amid all the marble. A lantern, a lame chair and an open ledger. Someone was waiting for you.'),
+  L('debt', 'Aquí no cobro. Es mi descanso. Dura lo que tarda la vela.', 'I do not collect here. This is my break. It lasts as long as the candle.'),
+  L('debt', 'Yo fui el primero, ¿sabes? Antes que tú, antes que el pueblo. Vendí mi nombre por un trabajo fijo.', 'I was the first, you know. Before you, before the village. I sold my name for steady work.', { opts: [
+    { t: ['¿Y mereció la pena?', 'Was it worth it?'], fx: 'clerk', then: [L('debt', 'Nadie me lo había preguntado. No.', 'No one had ever asked me. No.'), L('debt', 'Llévate esto. Y escucha: tras cada muro agrietado hay una página que arranqué del libro. Una por zona. Con las tres, el Rey tendría que negociar.', 'Take this. And listen: behind each cracked wall is a page I tore from the ledger. One per zone. With all three, the King would have to bargain.')] },
+    { t: ['Ven conmigo.', 'Come with me.'], fx: 'clerk', then: [L('debt', 'Si me voy, ¿quién te sube cuando caes?', 'If I leave, who carries you up when you fall?'), L('debt', 'Toma. Y busca tras los muros agrietados: escondí tres páginas del libro, una por zona. Con las tres, el Rey tendría que negociar.', 'Here. And look behind the cracked walls: I hid three pages of the ledger, one per zone. With all three, the King would have to bargain.')] } ] }),
+];
+/** Se cuenta una vez, cuando el Palacio se abre. */
+export const GATE_PALACE: Line[] = [
+  L('voice', 'En las montañas, una puerta que nunca respondió se abre sin que nadie la toque.', 'Up in the mountains, a gate that never answered opens with no one touching it.'),
+  L('agata', 'Te ha visto venir. La tercera hoja la guarda él, en persona.', 'He has seen you coming. He keeps the third page himself.'),
+  L('tomo', 'Sus losas cobran a quien las pisa. Si brillan, no te quedes a admirarlas.', 'His slabs charge whoever stands on them. If they glow, don\'t stay to admire them.'),
+];
+export const KING_IN: Line[] = [
+  L('king', 'Contable. Nueve años tarde, y aún traes la misma cara de hacer cuentas.', 'Bookkeeper. Nine years late, and still that same face of doing sums.'),
+  L('hero', 'Vengo a por la última hoja.', 'I have come for the last page.'),
+  L('king', 'Es la única que está en blanco. La guardo para mí. El día que alguien escriba en ella mi nombre, moriré.', 'It is the only blank one. I keep it for myself. The day someone writes my name on it, I will die.'),
+  L('king', 'Por suerte, lo he olvidado.', 'Fortunately, I have forgotten it.'),
+];
+export const KING_AGAIN: Line[] = [
+  L('king', 'Un rey sin nombre no puede morir del todo. Solo se repite.', 'A nameless king cannot quite die. He only repeats.'),
+  L('king', 'Otra vez tú. Vacía los bolsillos: hoy cobro doble.', 'You again. Empty your pockets: today I charge double.'),
+  L('king', 'He soñado que me llamabas por mi nombre. Fue un sueño horrible.', 'I dreamt you called me by my name. It was a horrible dream.'),
+];
+export const KING_OUT: Line[] = [
+  L('king', 'Espera. Espera… Recuerdo algo. Una mujer me llamaba para cenar. ¿Cómo… cómo me llamaba?', 'Wait. Wait… I remember something. A woman calling me to supper. What… what did she call me?'),
+  L('voice', 'La corona rueda por el mármol. En la tercera hoja, la que creía en blanco, hay una línea casi borrada. Es tu letra. Es tu nombre.', 'The crown rolls across the marble. On the third page, the one he thought blank, there is a line almost gone. It is your handwriting. It is your name.'),
+  L('hero', '{yo}. Me llamo {yo}.', '{yo}. My name is {yo}.'),
+];
+export const ENDINGS: Record<1 | 2, { name: Tx; text: Tx; lines: Line[]; seen: string }> = {
+  1: { seen: 'endBreak', name: ['Romper el trato', 'Break the deal'], text: ['Quemar el libro y devolver cada nombre.', 'Burn the ledger and give every name back.'], lines: [
+    L('voice', 'Acercas la hoja a la antorcha. Arde despacio, como arden las cosas que han esperado mucho.', 'You bring the page to the torch. It burns slowly, the way things burn when they have waited long.'),
+    L('voice', 'Cuatrocientas doce mil noventa y una monedas dicen su nombre a la vez. Suena como la lluvia.', 'Four hundred and twelve thousand and ninety-one coins say their names at once. It sounds like rain.'),
+    L('king', 'Anselmo. Era… Anselmo. La sopa se enfría.', 'Anselmo. It was… Anselmo. The soup is getting cold.'),
+    L('voice', 'El trono está vacío. Abajo, en el valle, alguien abre una ventana. Luego otra. Luego todas.', 'The throne is empty. Down in the valley, someone opens a window. Then another. Then all of them.') ] },
+  2: { seen: 'endCrown', name: ['Heredar la corona', 'Inherit the crown'], text: ['Firmar con las tres páginas y cambiar las reglas desde dentro.', 'Sign with the three pages and change the rules from within.'], lines: [
+    L('voice', 'Juntas las tres páginas. Encajan. Son las condiciones que él nunca leyó: quien lleve la corona decide qué se cobra.', 'You join the three pages. They fit. They are the terms he never read: whoever wears the crown decides what is owed.'),
+    L('hero', 'Entonces firmo. Y no se cobra nada.', 'Then I sign. And nothing is owed.'),
+    L('king', 'Yo también dije eso. Que te dure más que a mí, {yo}.', 'I said that too. May it last you longer than it did me, {yo}.'),
+    L('voice', 'La corona pesa más de lo que parece. Los nombres vuelven al valle. El tuyo se queda arriba, de guardia, para que nadie vuelva a venderlo.', 'The crown is heavier than it looks. The names go back to the valley. Yours stays above, on watch, so that no one ever sells it again.') ] },
+};
+export const CREDITS: Tx[] = [
+  ['Valdehondo', 'Valdehondo'], ['Figuras 3D: KayKit, de Kay Lousberg (CC0)', '3D figures: KayKit, by Kay Lousberg (CC0)'], ['Motor gráfico: Three.js (MIT)', 'Graphics engine: Three.js (MIT)'], ['Diseño, historia, código y sonido hechos para este juego', 'Design, story, code and sound made for this game'], ['Gracias por bajar. Y por volver.', 'Thank you for going down. And for coming back.'],
 ];

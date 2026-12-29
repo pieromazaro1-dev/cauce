@@ -8,7 +8,7 @@ import { Rng } from '../src/core/rng';
 
 /** Jugador artificial: esquiva avisos con cierto acierto, se acerca o guarda distancia según su arma, y elige puertas. */
 /** Quien juega con soltura va antes a por quien protege o levanta a los demás. */
-const first = (k: string) => +(k === 'ringer' || k === 'digger' || k === 'snuffer');
+const first = (k: string) => +(k === 'ringer' || k === 'digger' || k === 'snuffer' || k === 'herald' || k === 'thief');
 const onLine = (z: Zone, h: { x: number; z: number }) => { const dx = h.x - z.x, dz = h.z - z.z, f = dx * Math.sin(z.ang) + dz * Math.cos(z.ang); return f > -0.5 && f < z.len + 0.5 && Math.abs(dx * Math.cos(z.ang) - dz * Math.sin(z.ang)) < z.r + 0.6; };
 /** Reparto de puntos del jugador artificial; sin plan, Fuerza y Aguante. */
 export const plan: { attrs?: AttrId[] } = {};
@@ -24,10 +24,13 @@ export function playRun(p: Profile, seed: number, skill: number, check?: (r: Roo
       // La ola del Capataz: a la tarima más cercana en cuanto se ve venir.
       const wave = r.zones.find(z => z.shape === 'flood'), deck = wave && !r.tide!.onDeck(h.x, h.z) ? [...r.tide!.decks].filter(d => !d.breaking).sort((a, b) => Math.hypot(a.x - h.x, a.z - h.z) - Math.hypot(b.x - h.x, b.z - h.z))[0] : undefined; if (wave && !reacted.has(wave.id)) reacted.set(wave.id, rng.next() < skill);
       if (threat && !reacted.has(threat.id)) reacted.set(threat.id, rng.next() < skill);
+      // Losas del Palacio: quien las ve encenderse sale por el lado más corto.
+      const slab = r.tax && r.tax.phase !== 'rest' ? r.tax.lit.find(s => Math.abs(h.x - s.x) < s.hw + 0.3 && Math.abs(h.z - s.z) < s.hd + 0.3) : undefined, sid = -1 - Math.floor(r.time / 12); if (slab && !reacted.has(sid)) reacted.set(sid, rng.next() < skill);
       const foe = r.enemies.filter(e => e.state !== 'dead' && e.kind !== 'debt').sort((a, b) => Math.hypot(a.x - h.x, a.z - h.z) - Math.hypot(b.x - h.x, b.z - h.z)).sort((a, b) => skill >= 0.7 ? first(b.kind) - first(a.kind) : 0)[0];
       let tx = h.x, tz = h.z;
       if (wave && reacted.get(wave.id)) { if (deck) { tx = deck.x; tz = deck.z; } }
       else if (threat && reacted.get(threat.id)) { const mid = threat.shape === 'ring' && Math.hypot(threat.x - h.x, threat.z - h.z) < (threat.inr! + threat.r) / 2, side = Math.cos(threat.ang) * (h.x - threat.x) - Math.sin(threat.ang) * (h.z - threat.z) < 0 ? -1 : 1, s = threat.shape === 'line' ? threat.ang + Math.PI / 2 * (threat.r < 0.9 ? side : 1) : mid ? Math.atan2(threat.x - h.x, threat.z - h.z) : Math.atan2(h.x - threat.x, h.z - threat.z); tx += Math.sin(s) * 3; tz += Math.cos(s) * 3; i.dodge = true; }
+      else if (slab && reacted.get(sid)) { const px = slab.hw - Math.abs(h.x - slab.x), pz = slab.hd - Math.abs(h.z - slab.z); if (px < pz) tx += (h.x < slab.x ? -1 : 1) * 2; else tz += (h.z < slab.z ? -1 : 1) * 2; }
       else if (foe) {
         const d = Math.hypot(foe.x - h.x, foe.z - h.z), w = baseOf(p.gear.weapon.base).weapon!, live = r.enemies.filter(e => e.state !== 'dead' && e.kind !== 'debt'), near = (n: number) => live.filter(e => Math.hypot(e.x - h.x, e.z - h.z) < n).length;
         if (!w.shot) { if (d > 1.8) { tx = foe.x; tz = foe.z; } }

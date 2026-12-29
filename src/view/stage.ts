@@ -14,11 +14,12 @@ import { dungeon, mark, village, type Place } from './places';
 const CAST: Partial<Record<Who, () => Actor>> = {
   brasa: () => { const a = new Actor('Rogue', { tint: 0xffc9a0 }); a.hold('r', 'axe_1handed'); return a; }, tomo: () => { const a = new Actor('Barbarian', { tint: 0xfff0d0 }); a.hold('r', 'mug_full'); return a; },
   agata: () => { const a = new Actor('Mage', { tint: 0xd0ffd0 }); a.hold('l', 'spellbook_open'); return a; }, debt: () => { const a = new Actor('Rogue_Hooded', { tint: 0x9a7ad0 }); a.hold('r', 'Skeleton_Staff'); return a; },
-  ferran: () => { const a = new Actor('Skeleton_Minion', { tint: 0xfff0cc, eyes: 0xffd166 }); a.hold('r', 'staff'); return a; }, boss: () => foeActor('boss'), bell: () => foeActor('bell'), foreman: () => foeActor('foreman'),
+  ferran: () => { const a = new Actor('Skeleton_Minion', { tint: 0xfff0cc, eyes: 0xffd166 }); a.hold('r', 'staff'); return a; }, boss: () => foeActor('boss'), bell: () => foeActor('bell'), foreman: () => foeActor('foreman'), king: () => foeActor('king'),
+  brother: () => { const a = new Actor('Barbarian', { tint: 0xe0ecff, scale: 0.96 }); a.hold('r', 'mug_full'); return a; },
   lope: () => { const a = new Actor('Barbarian', { tint: 0xffd8b0, scale: 0.98 }); a.hold('r', '~pick'); return a; },
 };
 let look: Hero = defaultHero();
-const twoHanded = (m: string) => m.startsWith('sword_2') || m === 'axe_2handed' || m === '~pick';
+const twoHanded = (m: string) => m.startsWith('sword_2') || m === 'axe_2handed' || m === '~pick' || m === '~halberd';
 export function castNpc(ref: string): Actor {
   if (ref === 'hero') return new Actor(look); if (!ref.startsWith('lost:')) return CAST[ref as Who]!();
   const k = ['marta', 'elias', 'rosaura', 'bruno', 'ines'].indexOf(ref.slice(5)), id = (['Mage', 'Rogue', 'Mage', 'Barbarian', 'Rogue'] as CharId[])[k] ?? 'Rogue';
@@ -93,7 +94,7 @@ export class Stage {
   }
   /** Retratos sacados de las propias figuras 3D: siempre coinciden con el juego. */
   portraits(have: Record<string, string>): Record<string, string> {
-    const all = [['brasa', 0x8a3f26, 'Rogue'], ['tomo', 0x8a6420, 'Barbarian'], ['agata', 0x2f6b45, 'Mage'], ['debt', 0x3c2a63, 'Rogue_Hooded'], ['ferran', 0x4a4a58, 'Skeleton_Minion'], ['boss', 0x7a4412, 'Skeleton_Warrior'], ['bell', 0x1f5a58, 'Skeleton_Mage'], ['foreman', 0x5a3a20, 'Skeleton_Warrior'], ['lope', 0x5a4a30, 'Barbarian']] as const, todo = all.filter(([w, , c]) => !have[w] && loaded(c)); if (!todo.length) return have;
+    const all = [['brasa', 0x8a3f26, 'Rogue'], ['tomo', 0x8a6420, 'Barbarian'], ['agata', 0x2f6b45, 'Mage'], ['debt', 0x3c2a63, 'Rogue_Hooded'], ['ferran', 0x4a4a58, 'Skeleton_Minion'], ['boss', 0x7a4412, 'Skeleton_Warrior'], ['bell', 0x1f5a58, 'Skeleton_Mage'], ['foreman', 0x5a3a20, 'Skeleton_Warrior'], ['lope', 0x5a4a30, 'Barbarian'], ['brother', 0x6a5a30, 'Barbarian'], ['king', 0x4a2a5a, 'Skeleton_Warrior']] as const, todo = all.filter(([w, , c]) => !have[w] && loaded(c)); if (!todo.length) return have;
     const out: Record<string, string> = { ...have }, s = new T.Scene(), cam = new T.PerspectiveCamera(26, 1, 0.1, 30), c = document.createElement('canvas'); c.width = c.height = 144;
     const key = new T.DirectionalLight(0xfff0dd, 2.6); key.position.set(2, 3, 4); s.add(new T.HemisphereLight(0xffffff, 0x665577, 2), key); this.renderer.setPixelRatio(1); this.renderer.setSize(144, 144, false);
     for (const [who, bg] of todo) {
@@ -116,7 +117,7 @@ export class Stage {
     this.leave(); this.room = room; this.resize(); const pl = this.place = room.type === 'village' ? village(room, p) : dungeon(room); this.scene.add(pl.group);
     this.scene.background = new T.Color(pl.bg); const f = this.scene.fog as T.Fog; f.color.set(pl.bg); f.near = pl.fog[0]; f.far = pl.fog[1];
     this.hemi.color.set(pl.hemi[0]); this.hemi.groundColor.set(pl.hemi[1]); this.hemi.intensity = pl.hemi[2]; this.sun.color.set(pl.sun[0]); this.sun.intensity = pl.sun[1]; this.lamp.color.set(pl.hero[0]); this.lamp.intensity = pl.hero[1];
-    for (const u of room.uses) { const who = u.kind === 'npc' ? u.ref! : u.kind === 'ferran' ? 'ferran' : u.kind === 'merchant' ? 'debt' : ''; if (who) { const a = castNpc(who); a.root.position.set(u.x, 0, u.z); this.scene.add(a.root); this.npcs.set(u.id, a); if (who === 'ferran') a.play('Interact', { speed: 0.6 }); } }
+    for (const u of room.uses) { const who = u.kind === 'npc' ? u.ref! : u.kind === 'ferran' ? u.ref ?? 'ferran' : u.kind === 'merchant' ? 'debt' : ''; if (who) { const a = castNpc(who); a.root.position.set(u.x, 0, u.z); this.scene.add(a.root); this.npcs.set(u.id, a); if (who === 'ferran') a.play('Interact', { speed: 0.6 }); } }
     this.hero.play('Idle', { again: true }); this.heroState = ''; this.focus.set(room.hero.x, 0, room.hero.z); this.gear(p, true);
   }
   private leave() {
@@ -166,6 +167,11 @@ export class Stage {
       case 'crackdeck': this.jolt(0.5); this.bits.burst(e.x, 0.4, e.z, 0xc89060, 20, 4, { up: 4 }); break;
       case 'sink': this.jolt(0.6); this.bits.burst(e.x, 0.4, e.z, 0xc89060, 40, 5, { up: 7, life: 0.9 }); break;
       case 'surge': this.jolt(0.9); for (let k = 0; k < 14; k++) this.bits.burst((k % 5 - 2) * 3, 0.3, (Math.floor(k / 5) - 1) * 5, 0xbff4ff, 8, 5, { up: 8 }); break;
+      case 'toll': if (e.phase === 'on') { this.jolt(0.25); for (const s of this.room!.tax!.lit) this.bits.burst(s.x, 0.2, s.z, 0xffc83c, 8, 2.4, { up: 4 }); } break;
+      case 'tribute': this.bits.burst(h.x, 0.6, h.z, 0xffc83c, 8, 2.5, { up: 5 }); this.bits.burst(e.x, 1.2, e.z, 0x70ff90, 10, 2, { up: 4 }); break;
+      case 'immune': this.bits.burst(e.x, 1.3, e.z, 0xffe08a, 6, 3); break;
+      case 'steal': { const f = foe(e.id); this.bits.burst(h.x, 1.3, h.z, 0xff80d0, 24, 4, { up: 4 }); if (f) this.arcs.add(f.x, f.z, 0, 1.6, 6.283, 0xff80d0, 0.4, 0.4); this.jolt(0.35); break; }
+      case 'restore': this.bits.burst(e.x, 1, e.z, 0xffd98a, 34, 4, { up: 6 }); this.arcs.add(e.x, e.z, 0, 2, 6.283, 0xffd98a, 0.5, 0.5); break;
       case 'dark': this.bits.burst(h.x, 2, h.z, e.on ? 0x5a70c0 : 0xffd98a, 40, 6, { life: 0.9 }); break;
       case 'flash': this.arcs.add(e.x, e.z, 0, 3.2, 6.283, 0xffe08a, 0.4, 0.3); this.bits.burst(e.x, 1.2, e.z, 0xfff0b0, 30, 6); break;
       case 'phase': { const b = this.room!.boss; if (b) { this.arcs.add(b.x, b.z, 0, 4, 6.283, 0xff7a30, 0.7, 0.9, 0.3); this.bits.burst(b.x, 1.6, b.z, 0xff7a30, 50, 7, { up: 7, life: 0.9 }); } this.jolt(0.8); break; }
@@ -183,7 +189,7 @@ export class Stage {
   }
   private swing() {
     const h = this.room!.hero, w = baseOf(this.weapon!).weapon!, two = twoHanded(w.model);
-    if (w.shot) { this.hero.play(w.model === 'crossbow_2handed' ? '2H_Ranged_Shoot' : w.model === 'crossbow_1handed' ? '1H_Ranged_Shoot' : w.model === 'dagger' || w.model === '~harpoon' ? 'Throw' : 'Spellcast_Shoot', { once: true, dur: w.dur * 1.1, fade: 0.05, again: true }); return; }
+    if (w.shot) { this.hero.play(w.model === 'crossbow_2handed' ? '2H_Ranged_Shoot' : w.model === 'crossbow_1handed' ? '1H_Ranged_Shoot' : w.model === 'dagger' || w.model === '~fang' || w.model === '~harpoon' ? 'Throw' : 'Spellcast_Shoot', { once: true, dur: w.dur * 1.1, fade: 0.05, again: true }); return; }
     const n = two ? ['2H_Melee_Attack_Slice', '2H_Melee_Attack_Slice', '2H_Melee_Attack_Chop'] : ['1H_Melee_Attack_Slice_Diagonal', '1H_Melee_Attack_Slice_Horizontal', '1H_Melee_Attack_Chop'];
     this.hero.play(n[h.combo], { once: true, dur: w.dur * 1.15, fade: 0.05, again: true });
     setTimeout(() => this.arcs.add(h.x, h.z, h.face, w.range + 0.35, w.arc, two ? 0xffd9a0 : 0xe8f4ff, 0.18), w.hitAt * 700);
@@ -222,7 +228,7 @@ export class Stage {
     for (const u of room.uses) { const n = this.npcs.get(u.id); if (n) { const d = Math.hypot(h.x - u.x, h.z - u.z), a = d < 5 ? Math.atan2(h.x - u.x, h.z - u.z) : 0; n.root.rotation.y += Math.atan2(Math.sin(a - n.root.rotation.y), Math.cos(a - n.root.rotation.y)) * Math.min(1, dt * 5); n.update(dt); shadow(u.x, u.z, 1.9); } if (!pl.marks.has(u.id) && (u.kind === 'door' || u.kind === 'exit')) mark(u, pl.group, pl.marks); }
     this.bars.count = bar; this.bars.instanceMatrix.needsUpdate = true; if (this.bars.instanceColor) this.bars.instanceColor.needsUpdate = true; this.blobs.count = blob; this.blobs.instanceMatrix.needsUpdate = true;
 
-    for (const z of room.zones) { let k = this.zones.get(z.id); if (!k) { k = new ZoneMark(z.shape, z.r, z.len, z.ang, z.x, z.z, z.friendly, z.inr, z.raise); if (tide) k.mesh.position.y = DECK + 0.05; if (z.shape === 'flood') k.mesh.visible = false; this.zones.set(z.id, k); this.scene.add(k.mesh); } k.set(z.t / z.dur); }
+    for (const z of room.zones) { let k = this.zones.get(z.id); if (!k) { k = new ZoneMark(z.shape, z.r, z.len, z.ang, z.x, z.z, z.friendly, z.inr, z.raise, z.half); if (tide) k.mesh.position.y = DECK + 0.05; if (z.shape === 'flood') k.mesh.visible = false; this.zones.set(z.id, k); this.scene.add(k.mesh); } k.set(z.t / z.dur); }
     for (const [id, k] of this.zones) if (!room.zones.some(z => z.id === id)) { k.dispose(); this.zones.delete(id); }
     this.missiles(room);
     this.carts = this.carts.filter(c => { c.t += dt / 0.55; const d = -1 + c.t * (c.len + 2); c.m.position.set(c.x + Math.sin(c.ang) * d, 0.1, c.z + Math.cos(c.ang) * d); c.m.rotation.y = c.ang - Math.PI / 2; if (c.t < 1) return true; c.m.removeFromParent(); return false; });
@@ -265,20 +271,21 @@ export class Stage {
     if (e.kind === 'colossus') a.glow.set(e.weak > 0 ? 0x8a7a20 : 0);
     if (e.kind === 'ringer') { const o = a.root.getObjectByName('aura'); if (o) o.visible = e.state !== 'dead' && e.state !== 'spawn' && e.state !== 'stagger'; }
     if (e.kind === 'snuffer') { const o = a.root.getObjectByName('flame'); if (o) o.visible = !e.calls; }
+    if (e.kind === 'thief') { const o = a.root.getObjectByName('loot'); if (o) o.visible = !!e.loot && e.state !== 'dead'; }
     if (e.kind === 'boss') a.mat.color.set(e.gold > 0 ? 0xffcf60 : 0xf0e4d4);
     if (e.state === 'dead') { if (fresh) a.play(e.id % 2 ? 'Death_A' : 'Death_B', { once: true, again: true, dur: 0.9 }); }
     else if (e.state === 'stagger') { if (fresh) a.play('Hit_A', { once: true, again: true, dur: 0.5 }); }
-    else if (e.state === 'wind') { if (fresh) { const n = { hit: e.kind === 'guard' ? '1H_Melee_Attack_Slice_Horizontal' : '1H_Melee_Attack_Chop', leap: 'Jump_Full_Short', cast: 'Spellcast_Shoot', shoot: '2H_Ranged_Shoot', raise: 'Spellcasting', snuff: 'Spellcasting', plant: 'PickUp', toll: '2H_Melee_Attack_Chop', cross: '2H_Melee_Attack_Spin', fan: '2H_Melee_Attack_Slice', call: 'Spellcast_Raise', rain: 'Spellcast_Raise', charge: 'Running_B', slam: '2H_Melee_Attack_Chop' }[e.move] ?? 'Idle'; a.play(n, e.move === 'charge' ? { speed: 1.8 } : { once: true, dur: wind * 1.55, again: true }); } }
-    else if (e.state === 'move' && speed > 0.4) a.play(e.kind === 'guard' || e.kind === 'colossus' || isBoss(e.kind) || e.kind === 'debt' ? 'Walking_A' : 'Running_A', { speed: isBoss(e.kind) || e.kind === 'colossus' ? 0.8 : 1 });
+    else if (e.state === 'wind') { if (fresh) { const n = { hit: e.kind === 'guard' ? '1H_Melee_Attack_Slice_Horizontal' : '1H_Melee_Attack_Chop', leap: 'Jump_Full_Short', cast: 'Spellcast_Shoot', shoot: '2H_Ranged_Shoot', raise: 'Spellcasting', snuff: 'Spellcasting', plant: 'PickUp', toll: '2H_Melee_Attack_Chop', cross: '2H_Melee_Attack_Spin', fan: '2H_Melee_Attack_Slice', call: 'Spellcast_Raise', rain: 'Spellcast_Raise', charge: 'Running_B', slam: e.kind === 'halberdier' || e.kind === 'king' ? '2H_Melee_Attack_Slice' : '2H_Melee_Attack_Chop' }[e.move] ?? 'Idle'; a.play(n, e.move === 'charge' ? { speed: 1.8 } : { once: true, dur: wind * 1.55, again: true }); } }
+    else if (e.state === 'move' && speed > 0.4) a.play(e.kind === 'guard' || e.kind === 'halberdier' || e.kind === 'colossus' || isBoss(e.kind) || e.kind === 'debt' ? 'Walking_A' : 'Running_A', { speed: isBoss(e.kind) || e.kind === 'colossus' ? 0.8 : 1 });
     else if (!a.busy) a.play('Idle');
   }
   private addLoot(p: Pickup) {
     const g = new T.Group(), inner = new T.Group(); g.add(inner); let color = 0xffd050;
-    if (p.kind === 'key') inner.add(prop('mazmorra', 'key', 1.3)); else if (p.kind === 'name') { inner.add(prop('mazmorra', 'coin', 3)); inner.children[0].rotation.x = 1.4; color = 0xfff0b0; }
+    if (p.kind === 'key') inner.add(prop('mazmorra', 'key', 1.3)); else if (p.kind === 'page') { inner.add(new T.Mesh(new T.BoxGeometry(0.5, 0.66, 0.04), new T.MeshLambertMaterial({ color: 0xfff0cc, emissive: 0x8a6a30, emissiveIntensity: 0.4 }))); color = 0xffe6a0; } else if (p.kind === 'name') { inner.add(prop('mazmorra', 'coin', 3)); inner.children[0].rotation.x = 1.4; color = 0xfff0b0; }
     else if (p.kind === 'item') { const b = baseOf(p.item!.base); color = new T.Color(RARITY[p.item!.rarity].color).getHex(); inner.add(b.weapon ? prop('armas', b.weapon.model, 0.7) : b.slot === 'armor' ? prop('armas', 'shield_round_color', 0.9) : b.slot === 'pack' ? prop('mazmorra', 'box_small', 0.6) : prop('mazmorra', 'coin', 2)); }
     else { color = p.kind === 'heart' ? 0x60ff80 : 0xb8cce8; inner.add(new T.Mesh(new T.IcosahedronGeometry(p.kind === 'heart' ? 0.26 : 0.24, 0), new T.MeshLambertMaterial({ color, emissive: color, emissiveIntensity: 0.25, flatShading: true }))); }
     if (p.kind === 'silver') { color = 0x7ff0f0; inner.clear(); inner.add(new T.Mesh(new T.OctahedronGeometry(0.3), new T.MeshLambertMaterial({ color: 0xd8f4f8, emissive: 0x2a8a98, emissiveIntensity: 0.6, flatShading: true }))); }
-    const s = glow(color, p.kind === 'item' || p.kind === 'name' ? 2.6 : 1.5, 0.55); s.position.y = 0.5; g.add(s); if (p.kind === 'item' || p.kind === 'name') g.add(beam(color, 0.9, 3 + (p.item?.rarity ?? 2), 0.7)); return g;
+    const s = glow(color, p.kind === 'item' || p.kind === 'name' || p.kind === 'page' ? 2.6 : 1.5, 0.55); s.position.y = 0.5; g.add(s); if (p.kind === 'item' || p.kind === 'name' || p.kind === 'page') g.add(beam(color, 0.9, 3 + (p.item?.rarity ?? 2), 0.7)); return g;
   }
   /** La carga se ve: el montón de monedas crece en la espalda. */
   private coinPile(room: Room) {

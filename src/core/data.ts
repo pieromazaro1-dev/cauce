@@ -12,7 +12,7 @@ export interface Base { id: string; slot: Slot; name: Tx; stat?: Partial<Record<
   /** Objeto normal del que toma la figura. */
   from?: string;
   /** Solo se encuentra en esta zona. */
-  zone?: 'mines' }
+  zone?: 'mines' | 'palace' }
 export const BASES: Base[] = [
   { id: 'sword', cls: 'warrior', slot: 'weapon', icon: '⚔', name: ['Espada y escudo', 'Sword and shield'], weapon: { dmg: 13, range: 2.0, arc: 1.9, dur: 0.42, hitAt: 0.18, cd: 0.1, stagger: false, model: 'sword_1handed', shield: 'shield_square_color' }, stat: { armor: 6 } },
   { id: 'greatsword', cls: 'warrior', slot: 'weapon', icon: '⚔', name: ['Mandoble', 'Greatsword'], weapon: { dmg: 22, range: 2.7, arc: 2.8, dur: 0.78, hitAt: 0.36, cd: 0.16, stagger: true, model: 'sword_2handed_color' } },
@@ -52,6 +52,10 @@ export const BASES: Base[] = [
   { id: 'pick', zone: 'mines', cls: 'warrior', slot: 'weapon', icon: '⛏', name: ['Pico de veta', 'Vein pick'], weapon: { dmg: 18, range: 2.2, arc: 1.5, dur: 0.6, hitAt: 0.27, cd: 0.1, stagger: false, breaks: true, model: '~pick' }, stat: { hp: 10 } },
   { id: 'lantern', zone: 'mines', cls: 'mage', slot: 'weapon', icon: '⚚', name: ['Farol de mina', 'Mine lantern'], weapon: { dmg: 12.4, range: 6, arc: 0, dur: 0.5, hitAt: 0.2, cd: 0.1, stagger: false, model: '~lantern', shot: { look: 'orb', speed: 12, n: 1, spread: 0, pierce: 0, splash: 1.3 } }, stat: { skill: 6 } },
   { id: 'harpoon', zone: 'mines', cls: 'hunter', slot: 'weapon', icon: '➶', name: ['Arpón de pozo', 'Pit harpoon'], weapon: { dmg: 12.4, range: 6.2, arc: 0, dur: 0.76, hitAt: 0.27, cd: 0.14, stagger: true, model: '~harpoon', shot: { look: 'bolt', speed: 18, n: 1, spread: 0, pierce: 1, splash: 0 } }, stat: { hp: 8 } },
+  // Fase 5: solo salen en el Palacio.
+  { id: 'halberd', zone: 'palace', cls: 'warrior', slot: 'weapon', icon: '⚔', name: ['Alabarda de corte', 'Court halberd'], weapon: { dmg: 21, range: 3.1, arc: 2.2, dur: 0.76, hitAt: 0.34, cd: 0.14, stagger: true, model: '~halberd' } },
+  { id: 'scepter', zone: 'palace', cls: 'mage', slot: 'weapon', icon: '⚚', name: ['Cetro sin dueño', 'Unowned scepter'], weapon: { dmg: 7.4, range: 6.8, arc: 0, dur: 0.54, hitAt: 0.22, cd: 0.1, stagger: false, model: '~scepter', shot: { look: 'spark', speed: 14, n: 2, spread: 0.24, pierce: 1, splash: 0 } }, stat: { crit: 6 } },
+  { id: 'fangs', zone: 'palace', cls: 'hunter', slot: 'weapon', icon: '†', name: ['Colmillos de corte', 'Court fangs'], weapon: { dmg: 6.6, range: 5.6, arc: 0, dur: 0.48, hitAt: 0.18, cd: 0.1, stagger: false, model: '~fang', shield: '~fang', shot: { look: 'knife', speed: 16, n: 2, spread: 0.16, pierce: 1, splash: 0 } }, stat: { speed: 4 } },
 ];
 const like = (id: string) => BASES.find(b => b.id === id)!;
 /** Legendarias: cambian una regla, no solo un número. */
@@ -71,6 +75,9 @@ export const LEGENDS: Base[] = [
   { ...like('ring'), from: 'ring', zone: 'mines', id: 'undertow', name: ['Resaca', 'Undertow'], legend: ['Pegas un 8 % más. Con los pies en el agua, un 30 %, y no te frena.', 'Hit 8% harder. With your feet in water, 30%, and it does not slow you.'] },
   { ...like('frame'), from: 'frame', zone: 'mines', id: 'shortfuse', name: ['Mecha corta', 'Short Fuse'], legend: ['Al esquivar dejas una carga que estalla.', 'Dodging leaves a charge that blows up.'] },
   { ...like('mail'), from: 'mail', zone: 'mines', id: 'lastlight', name: ['Última luz', 'Last Light'], legend: ['Cada diez golpes, un destello aturde a los cercanos.', 'Every ten hits, a flash stuns nearby enemies.'] },
+  { ...like('satchel'), from: 'satchel', zone: 'palace', id: 'paidoff', name: ['Deuda saldada', 'Paid in Full'], legend: ['Cada 10 monedas que llevas, un 4 % más de daño. Hasta un 20 %.', 'Every 10 coins you carry add 4% damage. Up to 20%.'] },
+  { ...like('claw'), from: 'claw', zone: 'palace', id: 'kingsbane', name: ['Azote de reyes', 'Kingsbane'], legend: ['Pegas un 20 % más a jefes y élites.', 'Hit bosses and elites 20% harder.'] },
+  { ...like('pierced'), from: 'pierced', zone: 'palace', id: 'ownname', name: ['Nombre propio', 'A Name of One\'s Own'], legend: ['Empiezas cada expedición con un favor.', 'You start every run with a favour.'] },
 ];
 export const baseOf = (id: string) => [...BASES, ...LEGENDS].find(b => b.id === id)!;
 export const RARITY: { name: Tx; color: string; mark: string }[] = [
@@ -106,8 +113,8 @@ export const BOONS: Record<BoonId, { name: Tx; desc: Tx; icon: string }> = {
   whirl: { icon: '🌀', name: ['Torbellino', 'Whirlwind'], desc: ['Tus habilidades pegan más, llegan más lejos y se recargan antes.', 'Your skills hit harder, reach further and recharge sooner.'] },
 };
 
-export type EnemyKind = 'minion' | 'guard' | 'stalker' | 'mage' | 'boss' | 'debt' | 'archer' | 'ringer' | 'digger' | 'mimic' | 'colossus' | 'bell' | 'miner' | 'drowned' | 'snuffer' | 'foreman';
-export const isBoss = (k: EnemyKind) => k === 'boss' || k === 'bell' || k === 'foreman';
+export type EnemyKind = 'minion' | 'guard' | 'stalker' | 'mage' | 'boss' | 'debt' | 'archer' | 'ringer' | 'digger' | 'mimic' | 'colossus' | 'bell' | 'miner' | 'drowned' | 'snuffer' | 'foreman' | 'halberdier' | 'herald' | 'thief' | 'king';
+export const isBoss = (k: EnemyKind) => k === 'boss' || k === 'bell' || k === 'foreman' || k === 'king';
 export interface EnemyDef { name: Tx; hp: number; dmg: number; speed: number; r: number; xp: number; coins: [number, number]; reach: number; wind: number; rest: number }
 /** Consejos del bestiario: se leen tras el primer encuentro. */
 export const TIPS: Partial<Record<EnemyKind, Tx>> = {
@@ -125,6 +132,10 @@ export const TIPS: Partial<Record<EnemyKind, Tx>> = {
   drowned: ['En el agua es rápido y sale de ella. En seco se arrastra: espéralo sobre una tarima.', 'Fast in water, and rises from it. On dry ground he drags: wait for him on a deck.'],
   snuffer: ['Apaga la luz de la sala. Golpéalo mientras sopla, o véncelo para recuperarla.', 'Puts out the room\'s light. Hit him while he blows, or beat him to get it back.'],
   foreman: ['Cuando abra las compuertas, súbete a una tarima. Luego buscará romperla.', 'When he opens the gates, climb a deck. Then he will try to break it.'],
+  halberdier: ['Su barrido llega lejos, pero no de cerca: pégate a él.', 'His sweep reaches far, but not close: hug him.'],
+  herald: ['Nombra a otro y lo vuelve intocable. Sigue el hilo de luz y calla al Heraldo.', 'Names another and makes them untouchable. Follow the thread of light and silence him.'],
+  thief: ['Si te toca, se lleva un favor. Atrápalo y lo recuperas.', 'If he touches you, he takes a favour. Catch him to get it back.'],
+  king: ['Cobra según lo que cargas. Baja con pocas monedas, y calla a sus Heraldos.', 'He charges by what you carry. Come with few coins, and silence his Heralds.'],
   bell: ['Sus anillos dejan hueco: muévete hacia donde ya sonó. Si llama a un Campanero, ve a por él.', 'Her rings leave a gap: step where it already tolled. If she calls a Ringer, go for him.'],
 };
 export const ENEMIES: Record<EnemyKind, EnemyDef> = {
@@ -143,6 +154,10 @@ export const ENEMIES: Record<EnemyKind, EnemyDef> = {
   drowned: { name: ['Ahogado', 'Drowned'], hp: 64, dmg: 23, speed: 2.0, r: 0.5, xp: 13, coins: [2, 5], reach: 2.7, wind: 0.65, rest: 1.1 },
   snuffer: { name: ['Farolero', 'Snuffer'], hp: 58, dmg: 21, speed: 2.1, r: 0.5, xp: 16, coins: [3, 6], reach: 8, wind: 1.1, rest: 1.5 },
   foreman: { name: ['El Capataz', 'The Foreman'], hp: 1200, dmg: 28, speed: 1.8, r: 1.25, xp: 190, coins: [40, 40], reach: 12, wind: 1.0, rest: 1.0 },
+  halberdier: { name: ['Alabardero', 'Halberdier'], hp: 96, dmg: 30, speed: 2.0, r: 0.6, xp: 18, coins: [3, 6], reach: 3.3, wind: 0.9, rest: 1.3 },
+  herald: { name: ['Heraldo', 'Herald'], hp: 60, dmg: 20, speed: 2.1, r: 0.5, xp: 18, coins: [4, 6], reach: 8, wind: 1.1, rest: 1.6 },
+  thief: { name: ['Ladrón de nombres', 'Name Thief'], hp: 56, dmg: 14, speed: 3.6, r: 0.5, xp: 16, coins: [4, 7], reach: 1.6, wind: 0.5, rest: 0.6 },
+  king: { name: ['El Rey sin Nombre', 'The Nameless King'], hp: 1300, dmg: 29, speed: 1.6, r: 1.25, xp: 260, coins: [60, 60], reach: 13, wind: 1.0, rest: 1.0 },
   debt: { name: ['El Cobrador', 'The Debt Collector'], hp: 1e9, dmg: 0, speed: 2.5, r: 0.5, xp: 0, coins: [0, 0], reach: 0, wind: 0, rest: 0 },
 };
 export type Trait = 'swift' | 'armored' | 'explosive' | 'frost' | 'twin';

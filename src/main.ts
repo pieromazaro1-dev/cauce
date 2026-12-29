@@ -1,12 +1,12 @@
-import { danger, raise, LAST, RULES, advance, prologue, startRun, ZONES, type BossKind, type RoomType, type ZoneId, type RunState } from './core/run';
-import { ENEMIES, LOST, NAMES, TIPS, baseOf, isBoss, type EnemyKind, type Tx } from './core/data';
+import { danger, raise, LAST, RULES, advance, pages, prologue, startRun, ZONES, type BossKind, type RoomType, type ZoneId, type RunState } from './core/run';
+import { BOONS, ENEMIES, LOST, NAMES, TIPS, baseOf, isBoss, type EnemyKind, type Tx } from './core/data';
 import { CLASSES, type Hero } from './core/hero';
 import { BUILD, construct, gainXp, makeItem, maxPotions, setHero, stats, store, type Building } from './core/profile';
 import { ULTS } from './core/talents';
-import { claim } from './core/quests';
+import { claim, claimBounty } from './core/quests';
 import { Room, type Ev, type Input, type Usable } from './core/room';
 import { Rng } from './core/rng';
-import { BELL_AGAIN, BELL_IN, BELL_OUT, BOSS_AGAIN, BOSS_IN, BOSS_OUT, FERRAN, FOREMAN_AGAIN, FOREMAN_IN, FOREMAN_OUT, GATE, INTRO, LOPE, WHO, pending, talk, type Line, type Who } from './core/story';
+import { BELL_AGAIN, BELL_IN, BELL_OUT, BOSS_AGAIN, BOSS_IN, BOSS_OUT, CLERK, CREDITS, ENDINGS, FERRAN, FOREMAN_AGAIN, FOREMAN_IN, FOREMAN_OUT, GATE, GATE_PALACE, INTRO, KING_AGAIN, KING_IN, KING_OUT, LOPE, WHO, pending, talk, type Line, type Who } from './core/story';
 import { hush, play, setMood, unlock } from './ui/audio';
 import { frameTime, note, saveFlow, summary, wipeDiary } from './ui/diary';
 import { bindInput, readInput } from './ui/input';
@@ -23,9 +23,13 @@ const BOSSES: Record<BossKind, { seen: string; first: Line[]; again: Line[]; out
   boss: { seen: 'bossSeen', first: BOSS_IN, again: BOSS_AGAIN, out: BOSS_OUT, hint: ['Rompe su armadura de monedas', 'Break his coin armour'], won: ['El Tesorero ha caído', 'The Treasurer has fallen'] },
   bell: { seen: 'bellSeen', first: BELL_IN, again: BELL_AGAIN, out: BELL_OUT, hint: ['Muévete entre sus anillos', 'Move between her rings'], won: ['La Campanera ha caído', 'The Bell Warden has fallen'] },
   foreman: { seen: 'foremanSeen', first: FOREMAN_IN, again: FOREMAN_AGAIN, out: FOREMAN_OUT, hint: ['Cuando suene el silbato, sube a una tarima', 'When the whistle blows, climb a deck'], won: ['El Capataz ha caído', 'The Foreman has fallen'] },
+  king: { seen: 'kingSeen', first: KING_IN, again: KING_AGAIN, out: KING_OUT, hint: ['Sal de las losas y calla a sus Heraldos', 'Leave the slabs and silence his Heralds'], won: ['El Rey ha caído', 'The King has fallen'] },
 };
-const KNOCK: [string, Tx] = ['⛏️', ['Alguien golpea la roca', 'Someone knocks on rock']], roomOf = (t: RoomType, z?: ZoneId) => t === 'story' && z === 'mines' ? KNOCK : ROOMS[t];
-const CLOSED: Record<string, Tx> = { mines: ['Minas Ahogadas: la verja está sellada. Se abre al vencer a un jefe de la Cripta.', 'Drowned Mines: the gate is sealed. It opens once you beat a Crypt boss.'], palace: ['Palacio del Rey: nadie responde. Todavía.', 'The King\'s Palace: no answer. Not yet.'] };
+const KNOCK: [string, Tx] = ['⛏️', ['Alguien golpea la roca', 'Someone knocks on rock']], LIGHT: [string, Tx] = ['🕯️', ['Una luz encendida', 'A light left on']], roomOf = (t: RoomType, z?: ZoneId) => t === 'story' && z === 'mines' ? KNOCK : t === 'story' && z === 'palace' ? LIGHT : ROOMS[t];
+const WAY: Record<ZoneId, Tx> = { crypt: ['Entrar en la cripta', 'Enter the crypt'], mines: ['Bajar a las Minas', 'Go down the Mines'], palace: ['Subir al Palacio', 'Climb to the Palace'] };
+const CARE: Record<ZoneId, Tx> = { crypt: ['', ''], mines: ['El agua sube: busca las tarimas. ', 'The water rises: look for the decks. '], palace: ['Las losas que brillan te cobran: sal de ellas. ', 'Glowing slabs charge you: step off them. '] };
+const KILLS: Record<BossKind, string> = { boss: 'bossKills', bell: 'bossKills', foreman: 'mineKills', king: 'kingKills' };
+const CLOSED: Record<string, Tx> = { mines: ['Minas Ahogadas: la verja está sellada. Se abre al vencer a un jefe de la Cripta.', 'Drowned Mines: the gate is sealed. It opens once you beat a Crypt boss.'], palace: ['Palacio del Rey: nadie responde. Su puerta se abre al vencer al Capataz.', 'The King\'s Palace: no answer. Its gate opens once you beat the Foreman.'] };
 const wait = (ms: number) => new Promise(r => setTimeout(r, ms));
 
 class Game {
@@ -36,7 +40,7 @@ class Game {
     document.documentElement.lang = settings.lang ? 'en' : 'es';
     // Quien empieza va directo a pelear: la aldea se descarga mientras tanto.
     const fresh = !this.p.flags.intro && !this.p.run, bar = (a: number, b: number) => (k: number) => { $('#boot i').style.transform = `scaleX(${a + (b - a) * k})`; };
-    voice.f = this.p.hero?.sex === 'f'; await need('core', bar(0, fresh ? 1 : 0.5)); if (!fresh) await need('village', bar(0.5, 1));
+    voice.f = this.p.hero?.sex === 'f'; voice.name = this.p.hero?.name ?? ''; await need('core', bar(0, fresh ? 1 : 0.5)); if (!fresh) await need('village', bar(0.5, 1));
     void need('heroes').then(() => need('village')).then(() => need('foes')).catch(() => {});
     this.stage = new Stage($<HTMLCanvasElement>('#c')); applyControls(); this.stage.shaking = settings.shake; this.stage.start(this.p.hero); setPortrait(p => this.stage.shot(p).body); setIcons((b, p, paint) => this.stage.icon(b, p, paint)); this.draw();
     bindInput($('#c'), unlock); addEventListener('pointerdown', unlock); addEventListener('keydown', e => this.key(e));
@@ -59,8 +63,9 @@ class Game {
     if (!this.p.flags.intro) { await converse(INTRO.slice(0, 1), () => {}); this.busy = false; this.hud.build(false, this.p); setMood('fight'); banner(L('Despiertas en la cripta', 'You wake in the crypt'), L('Sin recuerdos y con un arma', 'No memories, only a weapon')); toast(L('Arrastra el dedo para moverte. Al acercarte, atacas solo.', 'Drag to move. Get close and you attack on your own.')); return; }
     this.busy = false; this.hud.build(true, this.p); setMood('village'); saveProfile(this.p); this.tip(); await this.gate();
   }
-  /** La verja de las Minas se abre delante de todos, una sola vez. */
-  private async gate() { const p = this.p; if (p.flags.gate || this.room.run || !ZONES.mines.open(p)) return; p.flags.gate = 1; saveProfile(p); play('open'); await converse(GATE, () => {}); banner(L('Minas Ahogadas', 'Drowned Mines'), L('Cruza el puente, o elige en el Mapa', 'Cross the bridge, or pick it on the Map')); }
+  /** Cada puerta se abre delante de todos, una sola vez. */
+  private async gate() { await this.gateMines(); const p = this.p; if (p.flags.gate2 || this.room.run || !ZONES.palace.open(p)) return; p.flags.gate2 = 1; saveProfile(p); play('open'); await converse(GATE_PALACE, () => {}); banner(L('Palacio del Rey', 'The King\'s Palace'), L('Al noroeste, o elígelo en el Mapa', 'To the north-west, or pick it on the Map')); }
+  private async gateMines() { const p = this.p; if (p.flags.gate || this.room.run || !ZONES.mines.open(p)) return; p.flags.gate = 1; saveProfile(p); play('open'); await converse(GATE, () => {}); banner(L('Minas Ahogadas', 'Drowned Mines'), L('Cruza el puente, o elige en el Mapa', 'Cross the bridge, or pick it on the Map')); }
   private tip() { if (!this.p.seen.includes('tomo1')) toast(L('Arrastra el dedo para caminar. Habla con Tomo, junto a la taberna.', 'Drag to walk. Talk to Tomo, by the tavern.')); }
 
   /** Crea o cambia el personaje; al cancelar, todo queda como estaba. */
@@ -68,7 +73,7 @@ class Game {
     const p = this.p, before = p.hero; this.busy = true; this.hud.hide(); await this.veil(async () => { await need('heroes'); this.stage.openStudio(); }); this.busy = true;
     let last = ''; const show = (h: Hero) => { voice.f = h.sex === 'f'; this.stage.dress(h); if (last !== h.cls + h.sex) this.stage.pose(CLASSES[h.cls].weapon); else this.stage.hold(CLASSES[h.cls].weapon); last = h.cls + h.sex; };
     const h = await createPanel(before, show, a => this.stage.turn(a)); if (h) { setHero(p, h); note('heroe', { clase: h.cls, sexo: h.sex }); saveProfile(p); }
-    const now = p.hero!; voice.f = now.sex === 'f'; this.stage.dress(now); this.stage.closeStudio(); this.draw();
+    const now = p.hero!; voice.f = now.sex === 'f'; voice.name = now.name; this.stage.dress(now); this.stage.closeStudio(); this.draw();
   }
 
   // ---------- Escenas ----------
@@ -82,7 +87,7 @@ class Game {
   private enter() { this.stage.weapon = this.p.gear.weapon.base; this.stage.enter(this.room, this.p); this.relabel(); }
   private async veil(fn: () => void | Promise<void>) { this.busy = true; const v = $('#veil'); v.classList.add('on'); await wait(290); try { await fn(); } catch { toast(L('Falta conexión. Reintentando…', 'No connection. Retrying…')); await wait(2500); location.reload(); return; } await wait(60); v.classList.remove('on'); this.busy = false; }
   private relabel() { $('#labels').replaceChildren(); this.labels.clear(); }
-  async home() { this.p.run = null; saveProfile(this.p); await this.veil(async () => { await need('village'); this.draw(); this.showVillage(); this.hud.build(true, this.p); }); setMood('village'); for (const { q, item } of claim(this.p)) { play('name'); toast(`✔ ${tx(q.text)}${item ? '<br>' + itemIcon(item) : ''}`); } saveProfile(this.p); await this.gate(); }
+  async home() { this.p.run = null; saveProfile(this.p); await this.veil(async () => { await need('village'); this.draw(); this.showVillage(); this.hud.build(true, this.p); }); setMood('village'); for (const { q, item } of claim(this.p)) { play('name'); toast(`✔ ${tx(q.text)}${item ? '<br>' + itemIcon(item) : ''}`); } for (let b = claimBounty(this.p); b; b = claimBounty(this.p)) { play('name'); toast(`✔ ${tx(b.text)}<br>${tx(b.reward)}`); } saveProfile(this.p); await this.gate(); }
   async go(run: RunState) {
     // Se guarda al entrar en cada sala: cerrar el juego nunca pierde más de una.
     this.p.run = run; saveProfile(this.p);
@@ -93,7 +98,7 @@ class Game {
     if (run.depth === 0 && this.p.runs <= 1) toast(L('Acércate: atacas solo. Esquiva cuando veas un círculo rojo.', 'Get close: you attack on your own. Dodge when you see a red circle.'));
   }
   private async descend(zone: ZoneId = 'crypt') {
-    const p = this.p, top = danger(p, zone), levels = [...new Set([top, top - 1, top - 2, 0])].filter(d => d >= 0), pick = await choose(tx(ZONES[zone].name), (zone === 'mines' ? L('El agua sube: busca las tarimas. ', 'The water rises: look for the decks. ') : '') + L('Seis salas. Lo que lleves encima se pierde si caes; lo que traigas a casa es tuyo.', 'Six rooms. What you carry is lost if you fall; what you bring home is yours.'), levels.map((d, k) => ({ icon: d ? '💀' : '⚔️', title: top ? `${L('Bajar', 'Descend')} · ${L('Peligro', 'Danger')} ${d}` : L('Bajar', 'Descend'), text: (d ? (RULES.filter(x => x.at <= d).map(x => tx(x.name)).join(' · ') || L('Enemigos más duros, mejor botín', 'Tougher enemies, better loot')) + '. ' : k ? L('Como la primera vez.', 'Like the first time.') : '') + (k ? '' : L(`Nivel ${p.level} · ${maxPotions(p)} pociones`, `Level ${p.level} · ${maxPotions(p)} potions`)), color: k ? '#8fd8ff' : '#ffc94d' })), L('Todavía no', 'Not yet')); if (pick < 0) return; if (zone === 'crypt') p.flags.danger = top;
+    const p = this.p, top = danger(p, zone), levels = [...new Set([top, top - 1, top - 2, 0])].filter(d => d >= 0), pick = await choose(tx(ZONES[zone].name), tx(CARE[zone]) + L('Seis salas. Lo que lleves encima se pierde si caes; lo que traigas a casa es tuyo.', 'Six rooms. What you carry is lost if you fall; what you bring home is yours.'), levels.map((d, k) => ({ icon: d ? '💀' : '⚔️', title: top ? `${L('Bajar', 'Descend')} · ${L('Peligro', 'Danger')} ${d}` : L('Bajar', 'Descend'), text: (d ? (RULES.filter(x => x.at <= d).map(x => tx(x.name)).join(' · ') || L('Enemigos más duros, mejor botín', 'Tougher enemies, better loot')) + '. ' : k ? L('Como la primera vez.', 'Like the first time.') : '') + (k ? '' : L(`Nivel ${p.level} · ${maxPotions(p)} pociones`, `Level ${p.level} · ${maxPotions(p)} potions`)), color: k ? '#8fd8ff' : '#ffc94d' })), L('Todavía no', 'Not yet')); if (pick < 0) return; if (zone === 'crypt') p.flags.danger = top;
     p.potions = Math.max(p.potions, maxPotions(p)); p.meal = p.build.tavern > 0; p.runs++; note('bajar', { clase: p.hero?.cls ?? '-', nivel: p.level, arma: p.gear.weapon.base }); await this.go(startRun(p, (Date.now() ^ p.runs * 7919) >>> 0, stats(p).maxHp, levels[pick], zone));
   }
   /** Volver a casa: aquí se decide qué queda guardado para siempre. */
@@ -113,6 +118,7 @@ class Game {
     const p = this.p, r = this.room.run;
     if (id === 'potion') { p.potions = Math.min(4, p.potions + 1); toast(L('+1 poción', '+1 potion')); } if (id === 'quest') toast(L('Nuevo encargo: encuentra a Ferrán', 'New quest: find Ferrán'));
     if (id === 'lope') { p.flags.metLope = 1; this.room.drop('silver', 0, -0.6); this.room.drop('silver', 0, -0.6); this.room.drop('key', 0, -0.6); }
+    if (id === 'clerk') { p.flags.metClerk = 1; p.potions = Math.min(4, p.potions + 1); this.room.drop('silver', 0, -0.6); this.room.drop('silver', 0, -0.6); this.room.drop('key', 0, -0.6); }
     if (id === 'giftRing') { const i = makeItem(p, new Rng(5), 0, 2); i.base = 'ring'; i.rarity = 2; i.affixes = [['leech', 2], ['coins', 15]]; store(p, [i]); toast(itemIcon(i)); }
     if (id.startsWith('ferran')) { p.flags.metFerran = 1; if (id === 'ferranName') { for (let k = 0; k < 10; k++) this.room.drop('coin', 0, -0.6); this.room.drop('key', 0, -0.6); this.room.drop('iron', 0, -0.6); } else { this.room.hero.hp = Math.min(this.room.st.maxHp, this.room.hero.hp + this.room.st.maxHp * 0.4); play('potion'); } if (r) r.spared = false; }
   };
@@ -132,8 +138,8 @@ class Game {
         const k = await choose(L('El Cobrador hace negocios', 'The Collector does business'), `${L('«Yo también tengo gastos.»', '"I have expenses too."')} · 🪙 ${have}`, [offer(0, 8, '🧪', L('Poción', 'Potion'), L('Cura casi la mitad de la vida', 'Heals almost half your health')), offer(1, 14, '🗝', L('Llave', 'Key'), L('Abre un cofre dorado', 'Opens a golden chest')), offer(2, 20, '🎁', L('Objeto sin mirar', 'Unseen item'), L('Raro o mejor', 'Rare or better')), offer(3, 26, '🌟', L('Un favor', 'A favour'), L('Elige uno entre tres', 'Choose one of three'))], L('Irse', 'Leave')); if (k < 0) return;
         run.coins -= [8, 14, 20, 26][k]; sold.add(k); play('item'); if (k === 0) p.potions++; if (k === 1) run.keys++; if (k === 2) { const i = makeItem(p, room.rng, 0.05, 1, room.place); run.items.push(i); toast(itemIcon(i)); } if (k === 3) await this.boon(); }
     }
-    if (u.kind === 'ferran') { u.used = true; await converse(u.ref === 'lope' ? LOPE : FERRAN, this.fx); return; }
-    if (u.kind === 'crypt') return this.descend(u.ref === 'mines' ? 'mines' : 'crypt');
+    if (u.kind === 'ferran') { u.used = true; await converse(u.ref === 'lope' ? LOPE : u.ref === 'debt' ? CLERK : FERRAN, this.fx); return; }
+    if (u.kind === 'crypt') return this.descend((u.ref ?? 'crypt') as ZoneId);
     if (u.kind === 'closed') { toast(tx(CLOSED[u.ref!])); return; }
     if (u.kind === 'site') {
       const b = BUILD[u.ref as Building]; if (await choose(L(`Reconstruir ${b.name[0]}`, `Rebuild ${b.name[1]}`), L('Para siempre.', 'For good.'), [{ icon: '🔨', title: `🪙 ${b.cost}`, text: tx(b.gain) + (p.bank < b.cost ? L(` (tienes ${p.bank})`, ` (you have ${p.bank})`) : ''), off: p.bank < b.cost, color: '#ffc94d' }], L('Más tarde', 'Later')) !== 0 || !construct(p, u.ref as Building)) return;
@@ -171,13 +177,13 @@ class Game {
   };
   private useText(r: Room) {
     const u = r.near; if (!u || u.auto || !r.cleared && r.type !== 'village') return '';
-    return { chest: L('Abrir', 'Open'), gold: L('Abrir 🗝', 'Open 🗝'), cursed: L('Abrir cofre maldito: ¡pesa!', 'Open cursed chest: heavy!'), altar: L('Acercarse a la llama', 'Approach the flame'), merchant: L('Comerciar', 'Trade'), crack: L('Empujar el muro', 'Push the wall'), ferran: L('Escuchar', 'Listen'), exit: L('Volver a casa', 'Go home'), door: '', npc: L('Hablar', 'Talk'), crypt: u.ref === 'mines' ? L('Bajar a las Minas', 'Go down the Mines') : L('Entrar en la cripta', 'Enter the crypt'), closed: L('Mirar', 'Look'), site: L('Reconstruir', 'Rebuild') }[u.kind];
+    return { chest: L('Abrir', 'Open'), gold: L('Abrir 🗝', 'Open 🗝'), cursed: L('Abrir cofre maldito: ¡pesa!', 'Open cursed chest: heavy!'), altar: L('Acercarse a la llama', 'Approach the flame'), merchant: L('Comerciar', 'Trade'), crack: L('Empujar el muro', 'Push the wall'), ferran: L('Escuchar', 'Listen'), exit: L('Volver a casa', 'Go home'), door: '', npc: L('Hablar', 'Talk'), crypt: tx(WAY[(u.ref ?? 'crypt') as ZoneId] ?? WAY.crypt), closed: L('Mirar', 'Look'), site: L('Reconstruir', 'Rebuild') }[u.kind];
   }
   private drawLabels(r: Room) {
     const box = $('#labels'), put: [number, number, number][] = []; box.hidden = paused() || this.busy;
     for (const u of r.uses) {
       let e = this.labels.get(u.id);
-      if (!e) { const npc = u.kind === 'npc' && !u.ref!.startsWith('lost:'), t = u.kind === 'door' ? `<b>${roomOf(u.to!, r.place)[0]}</b> ${tx(u.to === 'boss' ? ENEMIES[r.run?.boss ?? 'boss'].name : roomOf(u.to!, r.place)[1])}` : u.kind === 'exit' ? `<b>🏠</b> ${L('A casa', 'Home')}` : npc ? tx(WHO[u.ref as Who].name) : u.kind === 'npc' ? LOST.find(l => l.id === u.ref!.slice(5))!.name : u.kind === 'site' ? `<b>🔨</b> ${BUILD[u.ref as Building].cost}` : u.kind === 'crypt' ? tx(ZONES[u.ref === 'mines' ? 'mines' : 'crypt'].name) : u.kind === 'closed' ? '🔒' : u.kind === 'cursed' ? L('Maldito', 'Cursed') : u.kind === 'gold' ? '🗝' : ''; e = document.createElement('div'); e.className = 'lbl' + (npc && pending(this.p, u.ref as Who) ? ' new' : ''); e.innerHTML = t; box.append(e); this.labels.set(u.id, e); if (!t) e.hidden = true; }
+      if (!e) { const npc = u.kind === 'npc' && !u.ref!.startsWith('lost:'), t = u.kind === 'door' ? `<b>${roomOf(u.to!, r.place)[0]}</b> ${tx(u.to === 'boss' ? ENEMIES[r.run?.boss ?? 'boss'].name : roomOf(u.to!, r.place)[1])}` : u.kind === 'exit' ? `<b>🏠</b> ${L('A casa', 'Home')}` : npc ? tx(WHO[u.ref as Who].name) : u.kind === 'npc' ? LOST.find(l => l.id === u.ref!.slice(5))!.name : u.kind === 'site' ? `<b>🔨</b> ${BUILD[u.ref as Building].cost}` : u.kind === 'crypt' ? tx(ZONES[(u.ref ?? 'crypt') as ZoneId].name) : u.kind === 'closed' ? '🔒' : u.kind === 'cursed' ? L('Maldito', 'Cursed') : u.kind === 'gold' ? '🗝' : ''; e = document.createElement('div'); e.className = 'lbl' + (npc && pending(this.p, u.ref as Who) ? ' new' : ''); e.innerHTML = t; box.append(e); this.labels.set(u.id, e); if (!t) e.hidden = true; }
       if (e.hidden && !u.used) continue; const y = u.kind === 'npc' ? 2.9 : u.kind === 'door' || u.kind === 'crypt' ? 4.1 : 2.3; this.stage.project(u.x, y, u.z, this.pt); if (!e.dataset.w && e.offsetWidth) e.dataset.w = String(e.offsetWidth / 2 + 6); const hw = e.dataset.w ?? 0, off = u.used || this.pt.x < -60 || this.pt.x > innerWidth + 60 || this.pt.y < 90 || this.pt.y > innerHeight + 20; e.style.visibility = off ? 'hidden' : 'visible'; if (off) continue;
       // Dos rótulos juntos no se tapan: el segundo sube un renglón.
       const x = Math.max(+hw, Math.min(innerWidth - +hw, this.pt.x)); let top = this.pt.y; for (let k = 0; k < 4; k++) { const hit = put.find(o => Math.abs(o[0] - x) < o[2] + +hw && Math.abs(o[1] - top) < 28); if (!hit) break; top = hit[1] - 28; } put.push([x, top, +hw]);
@@ -194,15 +200,15 @@ class Game {
       case 'wave': play('quake'); break;
       case 'close': this.pop(h.x, 2.4, h.z, L('¡Por poco!', 'Close one!'), 'good'); break;
       case 'phoenix': play('name'); banner(L('Fénix', 'Phoenix'), L('Todavía no', 'Not yet')); break;
-      case 'hit': if (!this.hitOnce) { this.hitOnce = true; if (this.room.run?.prologue) note('primergolpe', { s: +(performance.now() / 1000).toFixed(1) }); } this.pop(e.x, 2.2, e.z, String(e.n), e.crit ? 'crit' : ''); play(e.crit ? 'crit' : 'hit'); if (e.crit) this.freeze = 0.05; break;
+      case 'hit': if (!this.hitOnce) { this.hitOnce = true; if (this.room.run?.prologue) note('primergolpe', { s: +(performance.now() / 1000).toFixed(1) }); } this.pop(e.x, 2.2, e.z, String(e.n), e.crit ? 'crit' : ''); play(e.crit ? 'crit' : 'hit'); if (e.crit) this.freeze = Math.max(this.freeze, 0.05); break;
       case 'block': this.pop(e.x, 2.4, e.z, L('bloqueado', 'blocked'), 'blk'); play('block'); if (!this.p.flags.tipBlock) { this.p.flags.tipBlock = 1; toast(L('El guardia se cubre: rodéalo, usa una habilidad o espera a que ataque.', 'The guard is covered: circle him, use a skill or wait for his swing.')); } break;
-      case 'hurt': this.pop(h.x, 2.4, h.z, `-${e.n}`, 'me'); play('hurt'); this.freeze = 0.06; navigator.vibrate?.(30); break;
+      case 'hurt': this.pop(h.x, 2.4, h.z, `-${e.n}`, 'me'); play('hurt'); this.freeze = Math.max(this.freeze, 0.06); navigator.vibrate?.(30); break;
       case 'guarded': this.pop(h.x, 2.4, h.z, L('¡Vigilia!', 'Vigil!'), 'good'); play('block'); break;
       case 'lured': toast(L('Tu carga atrae a una élite: más peligro, mejor botín.', 'Your load draws an elite: more danger, better loot.')); play('debt'); break;
       case 'swing': { const s = baseOf(this.p.gear.weapon.base).weapon!.shot; play(!s ? 'swing' : s.look === 'bolt' ? 'shoot' : s.look === 'knife' ? 'swing' : 'cast'); break; }
       case 'cast': if (e.id !== 'meteor' && e.id !== 'nova') play(e.id === 'volley' || e.id === 'leap' ? 'shoot' : e.id === 'trap' ? 'trap' : e.id === 'ward' ? 'block' : e.id === 'blink' ? 'cast' : 'skill'); break; case 'skill': if (e.id === 'nova') play('frost'); else if (e.id === 'meteor' || e.id === 'blink') play('boom'); break; case 'burst': play(e.look === 'trap' ? 'boom' : 'hit'); break; case 'ward': play('block'); break; case 'dodge': play('dodge'); break; case 'boom': play('boom'); break; case 'potion': play('potion'); break; case 'land': if (e.r > 1.5) play('boom'); break;
       case 'die': play('die'); this.freeze = Math.max(this.freeze, 0.035); if (isBoss(e.kind)) { this.freeze = 0.5; this.ending = this.bossDown(e.kind); } break;
-      case 'pick': if (e.kind === 'coin') { play('coin'); if (this.room.burden && this.hint < this.room.burden) { this.hint = this.room.burden; toast(this.hint === 2 ? L('Carga pesada: el Cobrador te huele. Suelta monedas o vuelve a casa.', 'Heavy load: the Collector smells you. Drop coins or go home.') : L('Carga media: más lento, pero atraes élites con mejor botín.', 'Medium load: slower, but you draw elites with better loot.')); } } else if (e.kind === 'item') { play('item'); toast(`${itemIcon(e.item!)}<br>${L('Toca 🎒 para equiparlo', 'Tap 🎒 to equip it')}`); } else if (e.kind === 'name') { play('name'); banner(e.name ? `«${e.name}»` : '✨', L('Un nombre perdido. Llévalo a casa.', 'A lost name. Bring it home.')); } else if (e.kind === 'key') { play('item'); toast(L('🗝 Llave', '🗝 Key')); } else if (e.kind === 'silver') { play('item'); toast(L('💠 Plata ahogada: Brasa sabrá qué hacer con ella', '💠 Drowned silver: Brasa will know what to do with it')); } else play(e.kind === 'heart' ? 'potion' : 'item'); break;
+      case 'pick': if (e.kind === 'coin') { play('coin'); if (this.room.burden && this.hint < this.room.burden) { this.hint = this.room.burden; toast(this.hint === 2 ? L('Carga pesada: el Cobrador te huele. Suelta monedas o vuelve a casa.', 'Heavy load: the Collector smells you. Drop coins or go home.') : L('Carga media: más lento, pero atraes élites con mejor botín.', 'Medium load: slower, but you draw elites with better loot.')); } } else if (e.kind === 'item') { play('item'); toast(`${itemIcon(e.item!)}<br>${L('Toca 🎒 para equiparlo', 'Tap 🎒 to equip it')}`); } else if (e.kind === 'name') { play('name'); banner(e.name ? `«${e.name}»` : '✨', L('Un nombre perdido. Llévalo a casa.', 'A lost name. Bring it home.')); } else if (e.kind === 'page') { play('name'); saveProfile(this.p); banner(L('Página arrancada', 'Torn page'), `${pages(this.p)}/3`); } else if (e.kind === 'key') { play('item'); toast(L('🗝 Llave', '🗝 Key')); } else if (e.kind === 'silver') { play('item'); toast(L('💠 Plata ahogada: Brasa sabrá qué hacer con ella', '💠 Drowned silver: Brasa will know what to do with it')); } else play(e.kind === 'heart' ? 'potion' : 'item'); break;
       case 'level': play('level'); banner(L('¡Subes de nivel!', 'Level up!'), L('Toca tu retrato para mejorar', 'Tap your portrait to improve')); break;
       case 'open': play('open'); break;
       case 'met': toast(`<b>${L('Nuevo', 'New')}: ${tx(ENEMIES[e.kind].name)}</b><br>${tx(TIPS[e.kind]!)}`); break;
@@ -211,6 +217,11 @@ class Game {
       case 'tide': if (e.phase === 'warn') { play(this.room.type === 'boss' ? 'whistle' : 'water'); banner(L('¡Sube el agua!', 'The water is rising!'), L('Súbete a una tarima', 'Climb onto a deck')); if (!this.p.flags.tipTide) { this.p.flags.tipTide = 1; toast(L('El agua te frena y se lleva las monedas del suelo. Las tarimas iluminadas quedan secas.', 'Water slows you and carries off coins on the floor. The lit decks stay dry.')); } } else if (e.phase === 'rise') play('water'); break;
       case 'douse': play('douse'); this.pop(e.x, 1.2, e.z, L('apagada', 'doused'), 'blk'); break; case 'emerge': play('water'); break;
       case 'crackdeck': play('wood'); toast(L('¡La tarima se rompe! Busca otra.', 'The deck is breaking! Find another.')); break; case 'sink': play('boom'); break; case 'surge': play('water'); play('quake'); break; case 'cart': play('boom'); break;
+      case 'toll': if (e.phase === 'warn') { play('toll'); if (!this.p.flags.tipToll) { this.p.flags.tipToll = 1; toast(L('Las losas que brillan van a cobrar. Sal de ellas: te quitan monedas y curan a tus enemigos.', 'Glowing slabs are about to charge. Step off: they take coins and heal your enemies.')); } } break;
+      case 'tribute': play('pay'); this.pop(h.x, 2.4, h.z, e.n ? `-${e.n} 🪙` : L('-vida', '-health'), 'me'); break;
+      case 'immune': this.pop(e.x, 2.6, e.z, L('protegido', 'warded'), 'blk'); play('block'); if (!this.p.flags.tipWard) { this.p.flags.tipWard = 1; toast(L('Un Heraldo lo protege. Sigue el hilo de luz y ve primero a por él.', 'A Herald protects them. Follow the thread of light and get him first.')); } break;
+      case 'steal': play('steal'); toast(e.boon ? L(`El Ladrón te quita «${BOONS[e.boon].name[0]}». Atrápalo.`, `The Thief takes "${BOONS[e.boon].name[1]}". Catch him.`) : L('El Ladrón te quita monedas. Atrápalo.', 'The Thief takes your coins. Catch him.')); break;
+      case 'restore': play('name'); toast(e.boon ? L(`Recuperas «${BOONS[e.boon].name[0]}»`, `You recover "${BOONS[e.boon].name[1]}"`) : L('Recuperas tus monedas', 'You recover your coins')); break;
       case 'dark': play(e.on ? 'douse' : 'ready'); toast(e.on ? L('El Farolero ha apagado la luz. Véncelo para recuperarla.', 'The Snuffer put out the light. Beat him to get it back.') : L('Vuelve la luz', 'The light returns')); break; case 'flash': play('ready'); break;
       case 'raised': play('debt'); break;
       case 'arrow': play('shoot'); break;
@@ -223,9 +234,16 @@ class Game {
     }
   }
   private async cleared() { play('clear'); setMood('calm'); const r = this.room; if (r.run!.prologue) { toast(L('Abre el cofre. Luego, la luz azul te lleva afuera.', 'Open the chest. Then the blue light leads outside.')); return; } await wait(900); while (paused()) await wait(100); if (this.room !== r || r.hero.state === 'dead') return; await this.boon(); if (r.uses.some(u => u.kind === 'crack' && !u.used)) toast(L('Se oye viento detrás de un muro agrietado…', 'You hear wind behind a cracked wall…')); }
+  /** Se elige final cada vez que cae el Rey: así se pueden ver los dos en la misma partida. */
+  private async finale() {
+    const p = this.p, n = pages(p), all = ([1, 2] as const).map(k => ({ icon: k === 1 ? '🔥' : '👑', title: tx(ENDINGS[k].name) + (p.flags[ENDINGS[k].seen] ? ' ✔' : ''), text: k === 2 && n < 3 ? L(`Te faltan páginas arrancadas: ${n}/3. Están tras los muros agrietados, una por zona.`, `You are missing torn pages: ${n}/3. They lie behind the cracked walls, one per zone.`) : tx(ENDINGS[k].text), off: k === 2 && n < 3, color: k === 1 ? '#ff9d5c' : '#e0c8ff' }));
+    let k = -1; while (k < 0) k = await choose(L('La tercera hoja', 'The third page'), L('Tu nombre está en tu mano. ¿Qué haces con el trato?', 'Your name is in your hand. What do you do with the deal?'), all);
+    const e = ENDINGS[k ? 2 : 1], first = !p.flags[e.seen]; p.flags.ending = k + 1; p.flags[e.seen] = 1; note('final', { n: k + 1 }); play('name'); await converse(e.lines, () => {});
+    if (first) await report(tx(e.name), L('Fin de la historia. La partida sigue.', 'End of the story. Your game goes on.'), CREDITS.map(tx), L('Seguir', 'Continue'));
+  }
   /** La charla tras el jefe. Volver a casa espera a que termine. */
   private ending = Promise.resolve();
-  private async bossDown(kind: EnemyKind) { const p = this.p; note('jefe', { nivel: p.level }); setMood('none'); play('win'); raise(p, this.room.run!); const own = kind === 'foreman' ? 'mineKills' : 'bossKills'; p.flags[own] = (p.flags[own] ?? 0) + 1; await wait(1900); if (kind === 'boss' ? p.flags.bossKills === 1 : p.slain[kind] === 1) await converse(BOSSES[kind as BossKind].out, () => {}); setMood('calm'); if (!this.busy) toast(L('Recoge el botín y entra en la luz azul.', 'Gather the loot and step into the blue light.')); }
+  private async bossDown(kind: EnemyKind) { const p = this.p; note('jefe', { nivel: p.level }); setMood('none'); play('win'); raise(p, this.room.run!); const own = KILLS[kind as BossKind]; p.flags[own] = (p.flags[own] ?? 0) + 1; await wait(1900); if (kind === 'boss' ? p.flags.bossKills === 1 : p.slain[kind] === 1) await converse(BOSSES[kind as BossKind].out, () => {}); if (kind === 'king') await this.finale(); setMood('calm'); if (!this.busy) toast(L('Recoge el botín y entra en la luz azul.', 'Gather the loot and step into the blue light.')); }
 }
 const game = new Game(); (window as unknown as { __vh: Game }).__vh = game;
 game.boot().catch(e => { console.error(e); $('#boot').innerHTML = `<h1>Valdehondo</h1><p>${L('No se pudo cargar. Revisa la conexión y recarga la página.', 'Could not load. Check your connection and reload.')}</p>`; });

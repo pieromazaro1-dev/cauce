@@ -1,11 +1,11 @@
-import type { BoonId, EnemyKind, Tx } from './data';
+import { BOONS, type BoonId, type EnemyKind, type Tx } from './data';
 import type { Item, Profile } from './profile';
 import { Rng } from './rng';
 
 export type RoomType = 'combat' | 'elite' | 'treasure' | 'shrine' | 'merchant' | 'story' | 'secret' | 'boss' | 'village';
 export const LAST = 5;
-export type ZoneId = 'crypt' | 'mines';
-export type BossKind = 'boss' | 'bell' | 'foreman';
+export type ZoneId = 'crypt' | 'mines' | 'palace';
+export type BossKind = 'boss' | 'bell' | 'foreman' | 'king';
 export interface RunState {
   seed: number; depth: number; type: RoomType; hp: number; coins: number; iron: number; items: Item[]; boons: BoonId[]; keys: number; names: string[];
   secretAt: number; secretDone: boolean; spared: boolean; kills: number; next: RoomType[];
@@ -24,7 +24,7 @@ export const MAX_DANGER = 10;
 /** Cada victoria en el peligro más alto abre el siguiente. Una partida anterior a la 0.4.0 empieza cerca de la dificultad que ya tenía. */
 const crypt = (p: Profile) => p.flags.danger ?? Math.min(2, Math.ceil((p.flags.bossKills ?? 0) / 3));
 /** Cada zona lleva su propio peligro. Quien ya domina la Cripta no empieza las Minas desde el principio. */
-export const danger = (p: Profile, z: ZoneId = 'crypt') => z === 'crypt' ? crypt(p) : p.flags.dangerMines ?? Math.max(0, crypt(p) - 2);
+export const danger = (p: Profile, z: ZoneId = 'crypt'): number => z === 'crypt' ? crypt(p) : z === 'mines' ? p.flags.dangerMines ?? Math.max(0, crypt(p) - 2) : p.flags.dangerPalace ?? Math.max(0, danger(p, 'mines') - 2);
 export const raise = (p: Profile, s: RunState) => { const z = s.zone ?? 'crypt', top = danger(p, z); p.flags[ZONES[z].flag] = Math.min(MAX_DANGER, (s.danger ?? top) >= top ? top + 1 : top); };
 /** Lo que suma cada nivel: vida y daño del enemigo, y suerte en el botín. */
 export const DANGER = { hp: 0.8, dmg: 0.5, luck: 0.015 };
@@ -32,6 +32,7 @@ export const DANGER = { hp: 0.8, dmg: 0.5, luck: 0.015 };
 export const ZONES: Record<ZoneId, { name: Tx; flag: string; base: number; luck: number; open: (p: Profile) => boolean }> = {
   crypt: { name: ['Cripta del Borde', 'Border Crypt'], flag: 'danger', base: 0, luck: 0, open: () => true },
   mines: { name: ['Minas Ahogadas', 'Drowned Mines'], flag: 'dangerMines', base: 1.7, luck: 0.03, open: p => !!p.flags.bossKills },
+  palace: { name: ['Palacio del Rey', 'The King\'s Palace'], flag: 'dangerPalace', base: 3.2, luck: 0.05, open: p => !!p.flags.mineKills },
 };
 /** Reglas que se suman al alcanzar cada nivel: el peligro cambia cómo se juega, no solo los números. */
 export const RULES: { at: number; name: Tx; text: Tx }[] = [
@@ -44,15 +45,23 @@ export const RULES: { at: number; name: Tx; text: Tx }[] = [
 export const NEWS: EnemyKind[] = ['archer', 'ringer', 'digger', 'colossus'];
 /** Los de las Minas, en el orden en que se presentan. */
 export const DEEP: EnemyKind[] = ['miner', 'drowned', 'snuffer'];
+/** Los del Palacio. */
+export const COURT: EnemyKind[] = ['halberdier', 'herald', 'thief'];
+export const NEWCOMERS: Record<ZoneId, EnemyKind[]> = { crypt: NEWS, mines: DEEP, palace: COURT };
+/** En qué casilla de la partida se cuenta cuántos se han presentado. */
+const MET: Record<ZoneId, string> = { crypt: 'news', mines: 'deep', palace: 'court' };
 export function startRun(p: Profile, seed: number, hp: number, level?: number, zone: ZoneId = 'crypt'): RunState {
   level ??= danger(p, zone);
   const r = new Rng(seed);
   // Un enemigo nuevo por expedición, empiece la partida de cero o venga de antes.
-  if (zone === 'mines') p.flags.deep = Math.min(DEEP.length, (p.flags.deep ?? 0) + 1);
-  else if (p.runs > 1) p.flags.news = Math.min(NEWS.length, (p.flags.news ?? 0) + 1);
-  const s: RunState = { seed, depth: 0, type: 'combat', hp, coins: 0, iron: 0, items: [], boons: [], keys: 0, names: [], secretAt: 1 + r.int(3), secretDone: false, spared: false, kills: 0, next: [], home: structuredClone(p.gear), danger: level, zone, foes: (zone === 'mines' ? p.flags.deep : p.flags.news) ?? 0, boss: zone === 'mines' ? 'foreman' : level > 0 && (p.flags.bossKills ?? 0) % 2 ? 'bell' : 'boss' };
+  if (zone !== 'crypt' || p.runs > 1) p.flags[MET[zone]] = Math.min(NEWCOMERS[zone].length, (p.flags[MET[zone]] ?? 0) + 1);
+  const gift = Object.values(p.gear).some(i => i.base === 'ownname') ? [(Object.keys(BOONS) as BoonId[])[new Rng(seed + 9).int(Object.keys(BOONS).length)]] : [];
+  const s: RunState = { seed, depth: 0, type: 'combat', hp, coins: 0, iron: 0, items: [], boons: gift, keys: 0, names: [], secretAt: 1 + r.int(3), secretDone: false, spared: false, kills: 0, next: [], home: structuredClone(p.gear), danger: level, zone, foes: p.flags[MET[zone]] ?? 0, boss: zone === 'palace' ? 'king' : zone === 'mines' ? 'foreman' : level > 0 && (p.flags.bossKills ?? 0) % 2 ? 'bell' : 'boss' };
   s.next = doors(p, s); return s;
 }
+/** Una página secreta por zona, tras los muros agrietados. Las tres abren el segundo final. */
+export const PAGES: Record<ZoneId, string> = { crypt: 'pageCrypt', mines: 'pageMines', palace: 'pagePalace' };
+export const pages = (p: Profile) => Object.values(PAGES).filter(f => p.flags[f]).length;
 /** Primer minuto del juego: se aprende peleando, y no se puede perder. */
 export function prologue(p: Profile, hp: number): RunState { return { ...startRun(p, 4242, hp), prologue: true, danger: 0, foes: 0, ult: 70, secretAt: 9, next: [] }; }
 /** Dos puertas por sala, siempre con un camino seguro y otro más arriesgado. */
@@ -61,7 +70,7 @@ export function doors(p: Profile, s: RunState): RoomType[] {
   switch (s.depth + 1) {
     case 1: return ['combat', 'treasure'];
     case 2: return r.next() < 0.5 ? ['elite', 'combat'] : ['elite', 'treasure'];
-    case 3: return (s.zone === 'mines' ? p.flags.metLope : p.flags.metFerran) ? ['shrine', 'merchant'] : ['story'];
+    case 3: return p.flags[s.zone === 'palace' ? 'metClerk' : s.zone === 'mines' ? 'metLope' : 'metFerran'] ? ['shrine', 'merchant'] : ['story'];
     case 4: return ['elite', r.next() < 0.5 ? 'shrine' : 'merchant'];
     case LAST: return ['boss'];
     default: return [];

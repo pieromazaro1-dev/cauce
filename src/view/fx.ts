@@ -33,18 +33,18 @@ export class Particles {
 }
 
 const zoneMat = new T.ShaderMaterial({
-  transparent: true, depthWrite: false, uniforms: { p: { value: 0 }, inn: { value: 0 }, w: { value: 0.14 }, line: { value: 0 }, ar: { value: 1 }, col: { value: new T.Color(0xff3b2f) } },
+  transparent: true, depthWrite: false, uniforms: { p: { value: 0 }, inn: { value: 0 }, w: { value: 0.14 }, line: { value: 0 }, half_: { value: 9 }, ang: { value: 0 }, ar: { value: 1 }, col: { value: new T.Color(0xff3b2f) } },
   vertexShader: 'varying vec2 u; void main(){u=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader: `varying vec2 u; uniform float p,line,ar,inn,w; uniform vec3 col;
-  void main(){ float d,e,f; if(line>.5){ d=max(abs(u.x),1.-(1.-abs(u.y))*ar); f=step((u.y+1.)*.5,p);} else { d=length(u); f=step(d,inn+(1.-inn)*p);} if(d>1.||d<inn) discard;
-  e=smoothstep(1.-w,1.-w*.5,d); if(inn>0.) e=max(e,1.-smoothstep(inn+w*.3,inn+w*.7,d)); gl_FragColor=vec4(mix(col,vec3(1.,.93,.75),e*(.35+.65*p)), e*.95+(1.-e)*(.2+f*.34));
+  fragmentShader: `varying vec2 u; uniform float p,line,ar,inn,w,half_,ang; uniform vec3 col;
+  void main(){ float d,e,f; if(line>.5){ d=max(abs(u.x),1.-(1.-abs(u.y))*ar); f=step((u.y+1.)*.5,p);} else { d=length(u); f=step(d,inn+(1.-inn)*p);} if(d>1.||d<inn) discard; float g=99.; if(half_<4.){ float a=atan(u.x,-u.y)-ang; a=abs(atan(sin(a),cos(a))); if(a>half_) discard; g=(half_-a)*d; }
+  e=smoothstep(1.-w,1.-w*.5,d); if(inn>0.) e=max(e,1.-smoothstep(inn+w*.3,inn+w*.7,d)); e=max(e,1.-smoothstep(.03,.07,g)); gl_FragColor=vec4(mix(col,vec3(1.,.93,.75),e*(.35+.65*p)), e*.95+(1.-e)*(.2+f*.34));
   #include <colorspace_fragment>
   }`,
 });
 export class ZoneMark {
   mesh: T.Mesh<T.PlaneGeometry, T.ShaderMaterial>;
-  constructor(shape: 'circle' | 'line' | 'ring' | 'flood', r: number, len: number, ang: number, x: number, z: number, friendly = false, inr = 0, raise = false) {
-    const m = zoneMat.clone(); m.uniforms.inn.value = inr / r; if (shape !== 'line') m.uniforms.w.value = Math.min(0.14, 0.3 / r); if (raise) m.uniforms.col.value = new T.Color(0x9a5cff); if (friendly) m.uniforms.col.value = new T.Color(0x5aa8ff); this.mesh = new T.Mesh(PLANE, m); this.mesh.rotation.x = -Math.PI / 2;
+  constructor(shape: 'circle' | 'line' | 'ring' | 'flood' | 'arc', r: number, len: number, ang: number, x: number, z: number, friendly = false, inr = 0, raise = false, half = 9) {
+    const m = zoneMat.clone(); m.uniforms.inn.value = inr / r; if (shape !== 'line') m.uniforms.w.value = Math.min(0.14, 0.3 / r); if (shape === 'arc') { m.uniforms.half_.value = half; m.uniforms.ang.value = ang; } if (raise) m.uniforms.col.value = new T.Color(0x9a5cff); if (friendly) m.uniforms.col.value = new T.Color(0x5aa8ff); this.mesh = new T.Mesh(PLANE, m); this.mesh.rotation.x = -Math.PI / 2;
     if (shape === 'line') { m.uniforms.line.value = 1; m.uniforms.ar.value = len / 2 / r; this.mesh.scale.set(r * 2, len, 1); this.mesh.rotation.set(-Math.PI / 2, 0, ang + Math.PI); this.mesh.position.set(x + Math.sin(ang) * len / 2, 0.08, z + Math.cos(ang) * len / 2); }
     else { this.mesh.scale.set(r * 2, r * 2, 1); this.mesh.position.set(x, 0.08, z); }
     this.mesh.renderOrder = 2;
