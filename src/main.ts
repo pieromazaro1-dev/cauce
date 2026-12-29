@@ -140,7 +140,7 @@ class Game {
   private key(e: KeyboardEvent) { if (e.repeat || (e.target as HTMLElement).closest?.('#modal')) return; const k = ({ Space: 'dodge', KeyQ: 'skill', KeyJ: 'skill', KeyX: 'skill2', KeyV: 'ult', KeyL: 'ult', KeyK: 'skill2', KeyE: 'use', Enter: 'use', KeyR: 'potion', KeyF: 'drop', Escape: 'pause', KeyI: 'gear', KeyC: 'hero' } as Record<string, Press>)[e.code]; if (k) { e.preventDefault(); void this.press(k); } }
   async press(k: Press) {
     if (this.busy || paused()) return;
-    if (k === 'dodge' || k === 'skill' || k === 'skill2' || k === 'ult' || k === 'drop' || k === 'use' || k === 'potion') { this.want[k] = true; setTimeout(() => { this.want[k] = false; }, 140); return; }
+    if (k === 'dodge' || k === 'skill' || k === 'skill2' || k === 'ult' || k === 'drop' || k === 'use' || k === 'potion') { this.want[k] = true; return; }
     if (k === 'gear') { await gearPanel(this.p, false, () => this.changed(), this.room.run?.items); return; } if (k === 'hero') { if (await heroPanel(this.p, () => { this.changed(); this.hud.build(!this.room.run, this.p); }, !this.room.run, t => note('talento', { id: t })) === 'edit') { await this.create(); this.showVillage(); this.hud.build(true, this.p); this.busy = false; } return; } if (k === 'quests') return questPanel(this.p);
     const r = await settingsPanel([...(this.room.run && !this.room.run.prologue ? [{ id: 'quit', label: L('Salir al título (se guarda la sala)', 'Quit to title (room is saved)') }] : []), { id: 'rate', label: L('Dar mi opinión', 'Give my opinion') }, { id: 'data', label: L('Datos de prueba', 'Test data') }], () => { this.stage.shaking = settings.shake; this.hud.build(!this.room.run, this.p); this.relabel(); }); if (r === 'rate') return this.ask(); if (r === 'data') { saveFlow(); return diary(summary(), wipeDiary); } if (r === 'quit') { note('salir', { sala: this.room.type }); this.p = loadProfile(); setMood('none'); this.showVillage(); await this.menu(); }
   }
@@ -154,6 +154,8 @@ class Game {
     requestAnimationFrame(this.frame); const real = Math.min(0.1, (t - this.last) / 1000); this.last = t; if (this.stage.inStudio) return this.stage.renderStudio(real); let dt = Math.min(0.05, real) * this.speed; const r = this.room, live = !this.busy && !paused();
     if (this.freeze > 0) { this.freeze -= real; dt *= 0.08; }
     if (live) { const [x, z] = readInput(), n = Math.max(1, Math.ceil(dt * 60)); for (let k = 0; k < n && this.room === r; k++) { r.step(dt / n, { ...this.want, x, z }); if (this.want.use || this.want.dodge || this.want.skill || this.want.skill2 || this.want.ult || this.want.drop || this.want.potion) this.want = { x: 0, z: 0 }; } for (const e of r.events.splice(0)) this.event(e); }
+    // Una pulsación espera al siguiente paso del juego aunque haya un tirón; en pausa se olvida.
+    else this.want = { x: 0, z: 0 };
     if (this.room !== r) return; this.stage.sync(r, live || r.hero.state === 'dead' ? dt : paused() ? 0 : dt); this.stage.render(real); if (live) frameTime(real); if (live && r.run) { this.fpsT += real; if (++this.fpsN === 600) { note('fps', { n: Math.round(600 / this.fpsT) }); this.fpsN = this.fpsT = 0; } } if (live) this.hud.update(this.p, r, this.useText(r)); this.drawLabels(r);
   };
   private useText(r: Room) {
