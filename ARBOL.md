@@ -2,7 +2,7 @@
 
 | Rama | Commit de partida | Fecha |
 |---|---|---|
-| `fase-rpg-4` | `80f33a4` | 2026-12-29 |
+| `fase-rpg-4` | `682392a` | 2026-12-29 |
 
 Un archivo no puede contener el código de su propio commit: se anota el inmediatamente anterior.
 
@@ -24,10 +24,10 @@ Un archivo no puede contener el código de su propio commit: se anota el inmedia
 | Favores | `src/core/data.ts` |
 | Equipo | `src/core/data.ts`, `src/core/profile.ts` |
 | Inventario | `src/core/profile.ts` (`bag`), pantalla en `src/ui/ui.ts` |
-| Mapa | `src/view/places.ts`: solo la aldea. Anillos y pantalla de mapa: **NO IMPLEMENTADO** |
-| Niveles | `src/core/run.ts`, `src/core/room.ts`: zona 1. Zonas 2 y 3: **NO IMPLEMENTADO** |
+| Mapa | `src/ui/map.ts` (pantalla por anillos), `src/view/places.ts` (aldea) |
+| Niveles | `src/core/run.ts`, `src/core/room.ts`, `src/core/water.ts`: zonas 1 y 2. Zona 3: **NO IMPLEMENTADO** |
 | Enemigos | `src/core/data.ts`, `src/core/room.ts` |
-| Jefes | `src/core/room.ts`: El Tesorero. Los demás: **NO IMPLEMENTADO** |
+| Jefes | `src/core/room.ts`: Tesorero, Campanera y Capataz. Jefe de la zona 3: **NO IMPLEMENTADO** |
 | Guardado | `src/ui/store.ts`; esquema en `src/core/profile.ts` |
 | Sonido y música | `src/ui/audio.ts` |
 | UI | `src/ui/ui.ts`, `src/ui/ui.css` |
