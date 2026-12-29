@@ -41,7 +41,7 @@ export function drawIcon(renderer: T.WebGLRenderer, base: string, hero: Hero, si
   const cam = new T.OrthographicCamera(-1, 1, 1, -1, 0.1, 40);
   if (b.slot === 'armor') { actor = new Actor(hero, { armor: base }); actor.root.scale.setScalar(1); actor.root.rotation.y = 0.35; actor.play('Idle'); actor.update(0.4); hold.add(actor.root); half = 0.72; cam.position.set(0, 0.92, 10); }
   else {
-    if (b.weapon) { const w = b.weapon, main = prop('armas', w.model), two = w.shield; if (w.model.startsWith('crossbow')) flat(main); else main.rotation.y = 0.35; hold.add(main); if (two) { const o = prop('armas', two); if (two === w.model) { flat(o); main.position.x -= 0.42; o.position.x += 0.42; o.position.y -= 0.3; } else { o.position.set(0.25, 0.25, -0.35); o.rotation.y = 0.3; } hold.add(o); } hold.rotation.z = w.model === 'spellbook_open' ? 0 : -0.72; if (w.model === 'spellbook_open') hold.rotation.x = 0.7; }
+    if (b.weapon) { const w = b.weapon, main = prop('armas', w.model), two = w.shield; if (w.model.startsWith('crossbow')) flat(main); else main.rotation.y = 0.35; hold.add(main); if (two) { const o = prop('armas', two); if (two === w.model) { flat(o); main.position.x -= 0.42; o.position.x += 0.42; o.position.y -= 0.3; } else { o.position.set(0.25, 0.25, -0.35); o.rotation.y = 0.3; } hold.add(o); } if (w.model[0] === '~') main.rotation.y = 0; hold.rotation.z = w.model === 'spellbook_open' ? 0 : -0.72; if (w.model === 'spellbook_open') hold.rotation.x = 0.7; }
     else { hold.add(model(id)); hold.rotation.set(0.12, -0.45, 0); }
     hold.updateMatrixWorld(true); box.setFromObject(hold, true); const c = box.getCenter(new T.Vector3()), z = box.getSize(new T.Vector3()); half = Math.max(z.x, z.y) / 2 * 1.12; cam.position.set(c.x, c.y, c.z + 15);
   }

@@ -3,11 +3,12 @@ import { CLOTHS, HAIRS, SKINS, type Hero } from '../core/hero';
 import { GLTFLoader, type GLTF } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { TOOLS } from './tools';
 
-export type Kit = 'mazmorra' | 'aldea' | 'armas';
+export type Kit = 'mazmorra' | 'aldea' | 'armas' | 'minas';
 export type CharId = 'Knight' | 'Barbarian' | 'Mage' | 'Rogue' | 'Rogue_Hooded' | 'Skeleton_Minion' | 'Skeleton_Warrior' | 'Skeleton_Rogue' | 'Skeleton_Mage';
 /** Descargas por orden: lo justo para el título, los trajes y peinados, la aldea y el resto de enemigos. */
-export const PACKS = { core: ['animaciones', 'mazmorra', 'armas', 'Knight', 'Skeleton_Minion'], heroes: ['Barbarian', 'Mage', 'Rogue'], village: ['aldea', 'Barbarian', 'Mage', 'Rogue', 'Rogue_Hooded'], foes: ['Skeleton_Warrior', 'Skeleton_Rogue', 'Skeleton_Mage'] };
+export const PACKS = { core: ['animaciones', 'mazmorra', 'armas', 'Knight', 'Skeleton_Minion'], heroes: ['Barbarian', 'Mage', 'Rogue'], village: ['aldea', 'Barbarian', 'Mage', 'Rogue', 'Rogue_Hooded'], foes: ['Skeleton_Warrior', 'Skeleton_Rogue', 'Skeleton_Mage'], mines: ['minas'] };
 /** Accesorios que ya vienen puestos y no queremos: las armas se eligen según el equipo. */
 const HIDE = /Sword|Shield|Axe|Knife|Crossbow|Throwable|Wand|Staff|Spellbook|Mug|Blade|Quiver|Arrow/i;
 
@@ -33,7 +34,7 @@ const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), jobs = new Ma
 async function load(f: string) {
   // Un corte breve de red no debe obligar a recargar el juego.
   let g: GLTF; for (let k = 0; ; k++) try { g = await loader.loadAsync(`./modelos/${f}.glb`); break; } catch (e) { if (k === 2) { jobs.delete(f); throw e; } await new Promise(r => setTimeout(r, 700 * (k + 1))); }
-  if (f === 'animaciones') g.animations.forEach(c => clips.set(c.name, c)); else if (f === 'mazmorra' || f === 'aldea' || f === 'armas') { g.scene.updateMatrixWorld(true); kits.set(f, g); } else templates.set(f as CharId, prepare(g));
+  if (f === 'animaciones') g.animations.forEach(c => clips.set(c.name, c)); else if (f === 'mazmorra' || f === 'aldea' || f === 'armas' || f === 'minas') { g.scene.updateMatrixWorld(true); kits.set(f, g); } else templates.set(f as CharId, prepare(g));
 }
 export async function need(pack: keyof typeof PACKS, progress?: (k: number) => void) {
   let done = 0; const all = PACKS[pack];
@@ -117,6 +118,7 @@ function outfit(t: Template, h: Hero, armor?: string) {
   const strap = (s: number, c: number) => add(new T.TorusGeometry(0.42 * b, 0.045, 4, 16).scale(1, 1.05, 1).rotateY(1.571).rotateZ(s * 0.75).translate(0, 0.95, 0.02), c);
   switch (armor) {
     case 'plate': case 'leadheart': plate(0.42, 1.02, armor === 'plate' ? 0xaab2c0 : 0x6d6190, 0.78); add(new T.BoxGeometry(0.05, 0.4, 0.04).translate(0, 1.02, 0.44), armor === 'plate' ? 0x7d8798 : 0xb9a8d8); belt(0.63, 0.43, 0x5b4636); break;
+    case 'lastlight': plate(0.43, 1, 0x6b5a48, 0.9); add(new T.IcosahedronGeometry(0.13, 0).translate(0, 1.04, 0.47), 0xffe08a); each(s => { pad(s, 0.29, 0x8a7458); spike(s * 0.5, 1.4, 0, 0.06, 0.22, -s * 0.4, 0xffe08a, arm(s), 4); }); belt(0.63, 0.43, 0x3a2c22); break;
     case 'leather': strap(1, 0x6b4326); belt(0.63, 0.42, 0x54331d); add(new T.BoxGeometry(0.16, 0.16, 0.1).translate(0.3, 0.57, 0.33), 0x8a5a30, hips); break;
     case 'siege': plate(0.47, 1, 0x59616f, 1.05); add(new T.CylinderGeometry(0.44, 0.34, 0.2, 10, 1, true).translate(0, 1.27, 0), 0x7d8798); each(s => { pad(s, 0.36, 0x59616f, 1.2, 0.46); pad(s, 0.27, 0x7d8798, 1.31, 0.42); spike(s * 0.62, 1.42, 0, 0.07, 0.24, -s * 0.5, 0xd5dbe6, arm(s)); add(new T.BoxGeometry(0.25, 0.2, 0.1).translate(s * 0.18, 0.4, 0.2), 0x7d8798, leg(s)); }); belt(0.63, 0.45, 0x33302f); break;
     case 'wolf': for (let k = 0; k < 16; k++) { const a = k / 16 * 6.283, l = k % 2 ? 0.34 : 0.26; add(new T.ConeGeometry(0.13, l, 4).rotateX(2.5).translate(0, 1.2 - (k % 2) * 0.05, 0.42 * b).rotateY(a), k % 2 ? 0x8b7f73 : 0x5f554d); } each(s => { for (const z of [-0.12, 0.08]) spike(s * 0.55, 1.24, z, 0.13, 0.32, -s * 1.9, 0x77695d, arm(s), 4); spike(s * 0.09, 1.1, 0.47, 0.03, 0.14, 3.14, 0xf3ead2); }); belt(0.6, 0.43, 0x54331d); break;
@@ -177,6 +179,8 @@ function heroTemplate(h: Hero, armor?: string): Template {
 
 export function piece(kit: Kit, name: string) {
   const key = kit + name, hit = pieces.get(key); if (hit) return hit;
+  // Las herramientas de las Minas están hechas por código: se piden igual que las demás.
+  if (name[0] === '~') { const own = { geo: TOOLS[name](), mat: material(null) }; pieces.set(key, own); return own; }
   const root = kits.get(kit)!.scene.children.flatMap(c => [c, ...c.children]).find(o => realName(o) === '#' + name);
   if (!root) throw new Error('Falta la pieza ' + name);
   const inv = root.matrixWorld.clone().invert(), geos: T.BufferGeometry[] = []; let map: T.Texture | null = null;
