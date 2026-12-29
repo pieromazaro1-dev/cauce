@@ -14,7 +14,7 @@ import { applyControls, loadProfile, lost, saveProfile, saveSettings, settings, 
 import { $, Hud, L, banner, choose, converse, createPanel, diary, faces, gearPanel, heroPanel, itemIcon, number, paused, pickBoon, questPanel, report, setFaces, setIcons, setPortrait, settingsPanel, survey, title, toast, type Press } from './ui/ui';
 import { mapPanel } from './ui/map';
 import { need } from './view/assets';
-import { villageRules } from './view/places';
+import { villageRules } from './core/village';
 import { Stage } from './view/stage';
 
 const ROOMS: Record<RoomType, [string, Tx]> = { combat: ['⚔️', ['Combate', 'Combat']], elite: ['💀', ['Élite', 'Elite']], treasure: ['💰', ['Tesoro', 'Treasure']], shrine: ['🕯️', ['Altar', 'Shrine']], merchant: ['⚖️', ['Mercader', 'Merchant']], story: ['🎵', ['Alguien tararea', 'Someone hums']], secret: ['✨', ['Sala secreta', 'Secret room']], boss: ['👑', ['El Tesorero', 'The Treasurer']], village: ['🏠', ['Aldea', 'Village']] };

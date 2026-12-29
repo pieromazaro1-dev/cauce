@@ -1,3 +1,4 @@
+import { BRIDGE, HOMES, SPOTS, river } from '../core/village';
 import * as T from 'three';
 import type { Profile, Building } from '../core/profile';
 import type { Room, Usable } from '../core/room';
@@ -76,29 +77,6 @@ export function mark(u: Usable, group: T.Group, marks: Map<number, T.Object3D>, 
 }
 
 // ---------- Aldea ----------
-const river = (z: number) => 11.5 + Math.sin(z * 0.22) * 1.6;
-const BRIDGE = -3.5;
-export const SPOTS: Record<Building, { x: number; z: number; piece: string; sx: number; sz: number }> = {
-  forge: { x: -9.5, z: -5.5, piece: 'building_blacksmith_red', sx: -10.4, sz: -1.3 }, tavern: { x: 5.6, z: -6.5, piece: 'building_tavern_yellow', sx: 7.2, sz: -2.4 }, church: { x: -9.5, z: 4.6, piece: 'building_market_green', sx: -11, sz: 8.6 },
-};
-export const PEOPLE = { brasa: [-6.8, -1.6], tomo: [4, -2.4], agata: [-6.4, 8], debt: [3, -9.6], lope: [7.6, 0.4] } as const;
-const HOMES: [number, number, string, number][] = [[4.6, 6.2, 'building_home_A_red', 0], [-14.6, -0.6, 'building_home_B_blue', 0.5], [0, 11.6, 'building_home_A_yellow', 3.14], [16.6, 5, 'building_home_B_green', -0.6], [6.6, 11.5, 'building_windmill_yellow', -0.4]];
-export const FOLK: [number, number][] = [[1.8, 7], [-12, 1.8], [2.6, 10.6], [-2.8, 3], [3.2, 2]];
-
-export function villageRules(room: Room, p: Profile) {
-  room.hw = 18.5; room.hd = 14.5; room.hero.x = 0; room.hero.z = 4.2; room.obstacles.length = 0; room.uses.length = 0;
-  const box = (x: number, z: number, hw: number, hd: number) => room.obstacles.push({ x, z, hw, hd });
-  for (const s of Object.values(SPOTS)) box(s.x, s.z, 2.7, 2.4);
-  HOMES.forEach(([x, z], k) => { if (k < p.names.length) box(x, z, 1.8, 1.9); });
-  box(-12, -13.6, 8.6, 2.4); box(10.6, -13.6, 7.6, 2.4); room.obstacles.push({ x: 0, z: 0, r: 1.5 });
-  for (let z = -14; z < 16; z += 1) if (Math.abs(z - BRIDGE) > 1.6) box(river(z), z, 1.7, 0.55);
-  for (const s of [-1, 1]) box(river(BRIDGE), BRIDGE + s * 1.75, 2.4, 0.25);
-  for (const [who, [x, z]] of Object.entries(PEOPLE)) { if (who === 'debt' && !p.deaths || who === 'lope' && !p.flags.metLope) continue; room.addUse('npc', x, z, 2, { ref: who }); room.obstacles.push({ x, z, r: 0.5 }); }
-  p.names.forEach((n, k) => { if (FOLK[k]) room.addUse('npc', FOLK[k][0], FOLK[k][1], 1.6, { ref: 'lost:' + n }); });
-  for (const [b, s] of Object.entries(SPOTS)) if (!p.build[b as Building]) room.addUse('site', s.sx, s.sz, 1.5, { ref: b });
-  room.addUse('crypt', 0, -12.2, 2); room.addUse(ZONES.mines.open(p) ? 'crypt' : 'closed', 16.4, -4, 2, { ref: 'mines' }); room.addUse('closed', -15.6, -10.2, 2, { ref: 'palace' });
-}
-
 export function village(room: Room, p: Profile): Place {
   const group = new T.Group(), marks = new Map<number, T.Object3D>(), b = new Batch(), r = new Rng(77), S = 4.3;
   for (const [k, s] of Object.entries(SPOTS)) { if (p.build[k as Building]) b.add('aldea', s.piece, s.x, s.z, { s: S }); else b.add('aldea', 'building_destroyed', s.x, s.z, { s: S * 0.95 }).add('aldea', 'building_scaffolding', s.x, s.z, { s: S * 0.85 }); }
