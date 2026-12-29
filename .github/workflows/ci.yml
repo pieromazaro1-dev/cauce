@@ -1,0 +1,21 @@
+# Compila y prueba las reglas en cada subida a muestra-v1. Solo acciones oficiales de GitHub,
+# fijadas por su código exacto. No usa claves y solo puede leer el repositorio.
+name: CI
+on:
+  push:
+    branches: [muestra-v1]
+permissions:
+  contents: read
+jobs:
+  comprobar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 26.15.1
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm test

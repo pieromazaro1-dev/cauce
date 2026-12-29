@@ -101,3 +101,29 @@ Hechas sobre el juego compilado. Las de partida las consigue un piloto que solo 
 | [13-movil-vertical](docs/capturas/13-movil-vertical.png), [14-movil-horizontal](docs/capturas/14-movil-horizontal.png) | Hechas en tamaño móvil simulado |
 
 Extra: [15 jefe](docs/capturas/15-jefe-atajo-de-prueba.png), [16 regreso](docs/capturas/16-regreso.png), [17 guardado](docs/capturas/17-guardado.png), [18 ajustes](docs/capturas/18-ajustes.png), [19 inglés](docs/capturas/19-ingles.png), [20](docs/capturas/20-rio-y-montanas.png) y [21 río](docs/capturas/21-rio-y-playa.png).
+
+## 4. Pruebas reales
+| Comando | Resultado | Detalle |
+|---|---|---|
+| `npm run build` | Pasó | Sale idéntico al juego publicado en `/v1/` |
+| `npm run types` | Pasó | Sin errores |
+| `npm test` | Pasó | 16 de 16 |
+| `npm run e2e` | Pasó | 5 de 5: 4 recorridos y 1 de rendimiento |
+| `npm run equilibrio` | Terminó | Tabla en [docs/DATOS.md](docs/DATOS.md) |
+| CI de GitHub (`.github/workflows/ci.yml`) | Pendiente de la primera ejecución | Build y tests en cada subida; las e2e no corren ahí |
+
+**Consola limpia**, comprobado en: una expedición corta completa en Chrome (aldea, combate, tesoro, regreso, equipar y recargar), la sala del jefe, los ajustes, y el arranque del link público en Chrome y en WebKit (el motor de Safari). No se comprobó cada rincón del juego.
+
+## 5. Rendimiento
+| Medida | Valor | Cómo |
+|---|---|---|
+| Fluidez en la aldea | 60 fps de mediana (16,7 ms; 95 % por debajo de 16,9) | Procesador frenado 4 veces |
+| Fluidez con 12 enemigos | 60 fps de mediana (16,7 ms); 95 % por debajo de 33,6 ms: hay tirones | Procesador frenado 4 veces |
+| Carga, 4G normal (9 Mb/s) | 8,1 s | Simulada, procesador frenado 4 veces |
+| Carga, 4G lenta (1,6 Mb/s) | **32,1 s** | Igual |
+| Carga del link público | 2,7 s en Chrome; 3,9 s en WebKit | Conexión de este PC, sin frenar |
+| Tamaño del build | 6,48 MB; 5,92 MB descargados | |
+| Assets 3D | 5,70 MB en 13 archivos | |
+| Código | 763 kB; 208 kB comprimido | |
+
+Equipo: Windows 11, NVIDIA GTX 750 Ti, Chrome 159, WebKit 27.2. **Sin medir:** teléfonos reales, batería y calor. La tarjeta gráfica no se frenó: un móvil modesto puede ir peor.
