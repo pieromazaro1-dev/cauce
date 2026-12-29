@@ -11,7 +11,7 @@ import { hush, play, setMood, unlock } from './ui/audio';
 import { frameTime, note, saveFlow, summary, wipeDiary } from './ui/diary';
 import { bindInput, readInput } from './ui/input';
 import { applyControls, loadProfile, lost, saveProfile, settings, tx, voice, wipe } from './ui/store';
-import { $, Hud, L, banner, choose, converse, createPanel, diary, faces, gearPanel, heroPanel, itemIcon, number, paused, pickBoon, questPanel, report, setFaces, settingsPanel, survey, title, toast, type Press } from './ui/ui';
+import { $, Hud, L, banner, choose, converse, createPanel, diary, faces, gearPanel, heroPanel, itemIcon, number, paused, pickBoon, questPanel, report, setFaces, setPortrait, settingsPanel, survey, title, toast, type Press } from './ui/ui';
 import { need } from './view/assets';
 import { villageRules } from './view/places';
 import { Stage } from './view/stage';
@@ -30,7 +30,7 @@ class Game {
     const fresh = !this.p.flags.intro && !this.p.run, bar = (a: number, b: number) => (k: number) => { $('#boot i').style.transform = `scaleX(${a + (b - a) * k})`; };
     voice.f = this.p.hero?.sex === 'f'; await need('core', bar(0, fresh ? 1 : 0.5)); if (!fresh) await need('village', bar(0.5, 1));
     void need('heroes').then(() => need('village')).then(() => need('foes')).catch(() => {});
-    this.stage = new Stage($<HTMLCanvasElement>('#c')); applyControls(); this.stage.shaking = settings.shake; this.stage.start(this.p.hero); this.draw();
+    this.stage = new Stage($<HTMLCanvasElement>('#c')); applyControls(); this.stage.shaking = settings.shake; this.stage.start(this.p.hero); setPortrait(p => this.stage.shot(p).body); this.draw();
     bindInput($('#c'), unlock); addEventListener('pointerdown', unlock); addEventListener('keydown', e => this.key(e));
     document.addEventListener('visibilitychange', () => { hush(document.hidden); if (document.hidden && !this.busy && !paused() && this.room.type !== 'village') void this.press('pause'); });
     if (fresh) this.showPrologue(); else this.showVillage(); note('inicio', { s: +(performance.now() / 1000).toFixed(1) }); requestAnimationFrame(t => { this.last = t; this.frame(t); }); $('#boot').style.opacity = '0'; setTimeout(() => $('#boot').remove(), 450);
@@ -58,11 +58,11 @@ class Game {
     const p = this.p, before = p.hero; this.busy = true; this.hud.hide(); await this.veil(async () => { await need('heroes'); this.stage.openStudio(); }); this.busy = true;
     let last = ''; const show = (h: Hero) => { voice.f = h.sex === 'f'; this.stage.dress(h); if (last !== h.cls + h.sex) this.stage.pose(CLASSES[h.cls].weapon); else this.stage.hold(CLASSES[h.cls].weapon); last = h.cls + h.sex; };
     const h = await createPanel(before, show, a => this.stage.turn(a)); if (h) { setHero(p, h); note('heroe', { clase: h.cls, sexo: h.sex }); saveProfile(p); }
-    const now = p.hero!; voice.f = now.sex === 'f'; this.stage.dress(now); this.stage.closeStudio(); delete faces.hero; this.draw();
+    const now = p.hero!; voice.f = now.sex === 'f'; this.stage.dress(now); this.stage.closeStudio(); this.draw();
   }
 
   // ---------- Escenas ----------
-  private draw() { setFaces(this.stage.portraits(faces)); }
+  private draw() { setFaces({ ...this.stage.portraits(faces), hero: this.stage.shot(this.p).face }); }
   private showPrologue() { const r = prologue(this.p, stats(this.p).maxHp); this.room = new Room(this.p, r, 'combat'); this.enter(); }
   /** Sale de la cripta por primera vez: aquí se cuenta el resto de la historia. */
   private async wake() {
@@ -134,14 +134,14 @@ class Game {
     }
   }
   private async boon() { const ids = this.room.offerBoons(); if (!ids.length) return; const k = await pickBoon(ids); note('favor', { si: ids[k], no: ids.filter((_, n) => n !== k).join() }); this.room.run!.boons.push(ids[k]); this.room.refresh(); play('item'); }
-  private changed() { this.stage.weapon = this.p.gear.weapon.base; this.stage.gear(this.p); this.room.refresh(); if (!this.room.run) saveProfile(this.p); }
+  private changed() { const face = this.stage.shot(this.p).face; if (faces.hero !== face) { faces.hero = face; const who = $('.who'); if (who) who.style.backgroundImage = `url(${face})`; } this.stage.weapon = this.p.gear.weapon.base; this.stage.gear(this.p); this.room.refresh(); if (!this.room.run) saveProfile(this.p); }
 
   // ---------- Entrada ----------
   private key(e: KeyboardEvent) { if (e.repeat || (e.target as HTMLElement).closest?.('#modal')) return; const k = ({ Space: 'dodge', KeyQ: 'skill', KeyJ: 'skill', KeyX: 'skill2', KeyV: 'ult', KeyL: 'ult', KeyK: 'skill2', KeyE: 'use', Enter: 'use', KeyR: 'potion', KeyF: 'drop', Escape: 'pause', KeyI: 'gear', KeyC: 'hero' } as Record<string, Press>)[e.code]; if (k) { e.preventDefault(); void this.press(k); } }
   async press(k: Press) {
     if (this.busy || paused()) return;
     if (k === 'dodge' || k === 'skill' || k === 'skill2' || k === 'ult' || k === 'drop' || k === 'use' || k === 'potion') { this.want[k] = true; return; }
-    if (k === 'gear') { await gearPanel(this.p, false, () => this.changed(), this.room.run?.items); return; } if (k === 'hero') { if (await heroPanel(this.p, () => { this.changed(); this.hud.build(!this.room.run, this.p); }, !this.room.run, t => note('talento', { id: t })) === 'edit') { await this.create(); this.showVillage(); this.hud.build(true, this.p); this.busy = false; } return; } if (k === 'quests') return questPanel(this.p);
+    if (k === 'gear') { await gearPanel(this.p, false, () => this.changed(), this.room.run?.items, this.room.run?.boons); return; } if (k === 'hero') { if (await heroPanel(this.p, () => { this.changed(); this.hud.build(!this.room.run, this.p); }, !this.room.run, t => note('talento', { id: t }), this.room.run?.boons) === 'edit') { await this.create(); this.showVillage(); this.hud.build(true, this.p); this.busy = false; } return; } if (k === 'quests') return questPanel(this.p);
     const r = await settingsPanel([...(this.room.run && !this.room.run.prologue ? [{ id: 'quit', label: L('Salir al título (se guarda la sala)', 'Quit to title (room is saved)') }] : []), { id: 'rate', label: L('Dar mi opinión', 'Give my opinion') }, { id: 'data', label: L('Datos de prueba', 'Test data') }], () => { this.stage.shaking = settings.shake; this.hud.build(!this.room.run, this.p); this.relabel(); }); if (r === 'rate') return this.ask(); if (r === 'data') { saveFlow(); return diary(summary(), wipeDiary); } if (r === 'quit') { note('salir', { sala: this.room.type }); this.p = loadProfile(); setMood('none'); this.showVillage(); await this.menu(); }
   }
 
