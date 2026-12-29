@@ -62,9 +62,9 @@ export class Stage {
   dress(h: Hero, armor?: string) { look = { ...h }; this.armor = armor; const old = this.hero; this.hero = new Actor(look, { armor }); if (old) { this.hero.root.position.copy(old.root.position); this.hero.root.rotation.copy(old.root.rotation); this.hero.root.visible = old.root.visible; old.dispose(); } (this.studio?.scene ?? this.scene).add(this.hero.root); this.hero.bones.get('chest')!.add(this.pile); this.gearKey = ''; }
   private armor?: string; private icons = new Map<string, string>();
   /** Icono de un objeto. Se pinta una vez y se guarda. */
-  icon(base: string, p: Profile): string {
-    const b = baseOf(base), h = p.hero ?? look, key = b.slot === 'armor' ? base + JSON.stringify(h) : b.from ?? base, hit = this.icons.get(key); if (hit) return hit;
-    const out = drawIcon(this.renderer, base, h); this.resize(); if (this.icons.size > 80) this.icons.clear(); this.icons.set(key, out); return out;
+  icon(base: string, p: Profile, paint = true): string {
+    const b = baseOf(base), h = p.hero ?? look, key = b.slot === 'armor' ? base + JSON.stringify(h) : b.from ?? base, hit = this.icons.get(key); if (hit || !paint) return hit ?? '';
+    const out = drawIcon(this.renderer, base, h); if (this.icons.size > 80) this.icons.clear(); this.icons.set(key, out); return out;
   }
   private studio?: { scene: T.Scene; cam: T.PerspectiveCamera; spin: number };
   get inStudio() { return !!this.studio; }

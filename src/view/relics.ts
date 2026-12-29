@@ -20,6 +20,15 @@ const GEAR: Record<string, () => Bit[]> = {
 function model(id: string): T.Object3D {
   const g = new T.Group(); for (const [geo, c, x = 0, y = 0, z = 0] of GEAR[id]()) { const m = new T.Mesh(geo, new T.MeshLambertMaterial({ color: c, side: T.DoubleSide })); m.position.set(x, y, z); g.add(m); } return g;
 }
+/** De luz lineal a los valores de una imagen normal: el búfer aparte no hace esa conversión. */
+const SRGB = Uint8ClampedArray.from({ length: 256 }, (_, i) => { const v = i / 255; return (v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055) * 255; });
+/** Foto de una escena sin tocar el tamaño del lienzo del juego: cambiarlo dos veces por icono daba tirones. */
+function snap(renderer: T.WebGLRenderer, s: T.Scene, cam: T.Camera, size: number) {
+  const rt = new T.WebGLRenderTarget(size, size, { samples: 4 }), px = new Uint8Array(size * size * 4), c = document.createElement('canvas'), x = c.getContext('2d')!; c.width = c.height = size;
+  renderer.setRenderTarget(rt); renderer.render(s, cam); renderer.readRenderTargetPixels(rt, 0, 0, size, size, px); renderer.setRenderTarget(null); rt.dispose();
+  const img = x.createImageData(size, size); for (let y = 0; y < size; y++) for (let i = 0; i < size * 4; i++) img.data[y * size * 4 + i] = i % 4 === 3 ? 255 : SRGB[px[(size - 1 - y) * size * 4 + i]];
+  x.putImageData(img, 0, 0); return c.toDataURL('image/webp', 0.88);
+}
 /** Gira una pieza para verla por su cara más ancha: lo más largo hacia arriba y lo segundo a lo ancho. */
 function flat(o: T.Object3D) {
   const z = new T.Box3().setFromObject(o).getSize(new T.Vector3()), ax = ([[z.x, new T.Vector3(1, 0, 0)], [z.y, new T.Vector3(0, 1, 0)], [z.z, new T.Vector3(0, 0, 1)]] as [number, T.Vector3][]).sort((a, b) => b[0] - a[0]);
@@ -37,6 +46,6 @@ export function drawIcon(renderer: T.WebGLRenderer, base: string, hero: Hero, si
     hold.updateMatrixWorld(true); box.setFromObject(hold, true); const c = box.getCenter(new T.Vector3()), z = box.getSize(new T.Vector3()); half = Math.max(z.x, z.y) / 2 * 1.12; cam.position.set(c.x, c.y, c.z + 15);
   }
   cam.left = cam.bottom = -half; cam.right = cam.top = half; cam.updateProjectionMatrix();
-  const c = document.createElement('canvas'); c.width = c.height = size; renderer.setPixelRatio(1); renderer.setSize(size, size, false); renderer.render(s, cam); c.getContext('2d')!.drawImage(renderer.domElement, 0, 0, size, size);
-  actor?.dispose(); if (GEAR[id]) hold.traverse(o => { const m = o as T.Mesh; if (m.isMesh && m.geometry !== cord[0]) { m.geometry.dispose(); (m.material as T.Material).dispose(); } }); return c.toDataURL('image/webp', 0.88);
+  const out = snap(renderer, s, cam, size);
+  actor?.dispose(); if (GEAR[id]) hold.traverse(o => { const m = o as T.Mesh; if (m.isMesh && m.geometry !== cord[0]) { m.geometry.dispose(); (m.material as T.Material).dispose(); } }); return out;
 }
