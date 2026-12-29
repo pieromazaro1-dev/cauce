@@ -150,7 +150,7 @@ export class Room {
     this.wantDodge = i.dodge ? 0.16 : Math.max(0, this.wantDodge - dt); this.wantSkill = i.skill ? 0.16 : Math.max(0, this.wantSkill - dt);
     if (this.wantDodge > 0 && h.dodgeCd <= 0 && h.state !== 'dodge') {
       this.wantDodge = 0;
-      h.state = 'dodge'; h.t = 0; h.dodgeCd = 0.95 * this.st.dodge; if (this.boon('shadow')) this.grudge = true; h.inv = Math.max(h.inv, 0.32); h.rammed.clear();
+      h.state = 'dodge'; h.t = 0; h.dodgeCd = 0.95 * this.st.dodge * (this.boon('shadow') ? 0.75 : 1); if (this.boon('shadow')) this.grudge = true; h.inv = Math.max(h.inv, 0.32); h.rammed.clear();
       h.dx = m > 0.1 ? dirx : Math.sin(h.face); h.dz = m > 0.1 ? dirz : Math.cos(h.face); h.face = Math.atan2(h.dx, h.dz);
       if (this.boon('tornbag') && run) this.spill(Math.min(2, run.coins));
       this.events.push({ t: 'dodge' });
@@ -202,7 +202,7 @@ export class Room {
       if (shielded) { this.events.push({ t: 'block', x: e.x, z: e.z }); e.hp -= 1; e.face += wrap(a + Math.PI - e.face) * 0.2; continue; }
       const greed = this.boon('greed') ? 1 + 0.25 * Math.min(1, this.load) : 1;
       const crit = this.grudge || this.rng.next() < this.st.crit; this.grudge = false;
-      this.damage(e, this.st.dmg * mult * greed * (crit ? (this.boon('fortune') ? 2.3 : 1.8) : 1) * this.rng.range(0.92, 1.08) + (this.boon('ember') ? 4 : 0), stagger, crit);
+      this.damage(e, this.st.dmg * mult * greed * (crit ? (this.boon('fortune') ? 2.3 : 1.8) : 1) * this.rng.range(0.92, 1.08) + (this.boon('ember') ? 6 : 0), stagger, crit);
       if (crit && this.boon('spark')) { const o = this.targets().find(o => o !== e && Math.hypot(o.x - e.x, o.z - e.z) < 4); if (o) this.damage(o, this.st.dmg, false); }
     }
   }
@@ -247,10 +247,10 @@ export class Room {
   private hurt(n: number, from: Enemy | undefined) {
     const h = this.hero; if (h.inv > 0 || n <= 0 || h.state === 'dead') return;
     if (this.vigil) { this.vigil = false; h.inv = 0.8; this.events.push({ t: 'guarded' }); return; }
-    n = Math.max(1, Math.round(n * 100 / (100 + this.st.armor * 2.2) * (has(this.p, 'leadheart') && this.burden === 2 ? 0.65 : 1) * (this.boon('thorns') ? 0.9 : 1))); this.lastHit = from ? from.kind + (from.elite ? '+' : '') : 'zona';
+    n = Math.max(1, Math.round(n * 100 / (100 + this.st.armor * 2.2) * (has(this.p, 'leadheart') && this.burden === 2 ? 0.65 : 1) * (this.boon('thorns') ? 0.88 : 1))); this.lastHit = from ? from.kind + (from.elite ? '+' : '') : 'zona';
     h.hp -= n; h.inv = 0.7; this.events.push({ t: 'hurt', n });
     if (this.p.talents.includes('grudge')) this.grudge = true;
-    if (from && this.boon('thorns')) this.damage(from, 30, false);
+    if (from && this.boon('thorns')) this.damage(from, 35, false);
     if (this.run!.prologue) h.hp = Math.max(25, h.hp);
     if (h.hp > 0) return;
     if (has(this.p, 'nameless') && !this.run!.spared && this.coins > 0) { this.run!.spared = true; h.hp = this.st.maxHp * 0.35; h.inv = 2; this.spill(this.coins, true); this.events.push({ t: 'saved' }); return; }

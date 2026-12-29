@@ -2,7 +2,7 @@
 import { playRun, fresh } from './bot';
 import { BOONS, type BoonId } from '../src/core/data';
 import { Room } from '../src/core/room';
-const N = 200, pct = (n: number) => Math.round(n / N * 100);
+const N = 400, pct = (n: number) => Math.round(n / N * 100);
 const run = (weapon: string, first?: BoonId) => {
   const orig = Room.prototype.offerBoons; let won = 0, time = 0;
   if (first) Room.prototype.offerBoons = function (this: Room) { return this.run!.boons.includes(first) ? orig.call(this) : [first]; };

@@ -56,13 +56,13 @@ export const TALENTS: Record<TalentId, { level: number; name: Tx; desc: Tx }> = 
 
 export type BoonId = 'ember' | 'tornbag' | 'echo' | 'executioner' | 'greed' | 'shadow' | 'thorns' | 'spark' | 'fortune' | 'whirl';
 export const BOONS: Record<BoonId, { name: Tx; desc: Tx; icon: string }> = {
-  ember: { icon: '🔥', name: ['Moneda ardiente', 'Burning coin'], desc: ['Tus golpes queman: +4 de daño. Las monedas que sueltas, también.', 'Your hits burn for +4 damage. Coins you drop burn too.'] },
-  tornbag: { icon: '👝', name: ['Bolsa rota', 'Torn bag'], desc: ['+20 de carga y +5 de vida, pero al esquivar se te caen 2 monedas.', '+20 carry and +5 health, but dodging spills 2 coins.'] },
+  ember: { icon: '🔥', name: ['Moneda ardiente', 'Burning coin'], desc: ['Tus golpes queman: +6 de daño. Las monedas que sueltas, también.', 'Your hits burn for +6 damage. Coins you drop burn too.'] },
+  tornbag: { icon: '👝', name: ['Bolsa rota', 'Torn bag'], desc: ['+20 de carga, pero al esquivar se te caen 2 monedas.', '+20 carry, but dodging spills 2 coins.'] },
   echo: { icon: '〰', name: ['Eco', 'Echo'], desc: ['Uno de cada tres golpes se repite.', 'Every third strike repeats.'] },
   executioner: { icon: '🩸', name: ['Verdugo', 'Executioner'], desc: ['Rematar te cura 5 de vida.', 'Kills heal 5 health.'] },
   greed: { icon: '👑', name: ['Avaricia', 'Greed'], desc: ['Cuanto más cargas, más dañas: hasta +25 %.', 'The more you carry the harder you hit: up to +25%.'] },
-  shadow: { icon: '👣', name: ['Pies de sombra', 'Shadow feet'], desc: ['Tu esquiva ignora el peso, y el golpe siguiente siempre es crítico.', 'Your dodge ignores weight, and your next hit is always critical.'] },
-  thorns: { icon: '🌵', name: ['Zarzal', 'Bramble'], desc: ['Quien te golpea recibe 30 de daño, y tú un 10 % menos.', 'Whoever hits you takes 30 damage, and you take 10% less.'] },
+  shadow: { icon: '👣', name: ['Pies de sombra', 'Shadow feet'], desc: ['Tu esquiva ignora el peso, se recarga antes y el golpe siguiente es crítico.', 'Your dodge ignores weight, recharges sooner and makes your next hit critical.'] },
+  thorns: { icon: '🌵', name: ['Zarzal', 'Bramble'], desc: ['Quien te golpea recibe 35 de daño, y tú un 12 % menos.', 'Whoever hits you takes 35 damage, and you take 12% less.'] },
   spark: { icon: '⚡', name: ['Chispa', 'Spark'], desc: ['+20 % de crítico, y los críticos saltan a otro enemigo.', '+20% critical, and criticals jump to another enemy.'] },
   fortune: { icon: '🍀', name: ['Buena estrella', 'Good star'], desc: ['+15 % de crítico, críticos más fuertes y más objetos.', '+15% critical, stronger criticals and more items.'] },
   whirl: { icon: '🌀', name: ['Torbellino', 'Whirlwind'], desc: ['Tu giro pega más, llega más lejos y se recarga en la mitad de tiempo.', 'Your spin hits harder, reaches further and recharges in half the time.'] },

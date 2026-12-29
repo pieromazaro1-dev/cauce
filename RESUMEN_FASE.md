@@ -1,23 +1,23 @@
 # Valdehondo · Fase 2, paso 1: pulido
 
-**Jugar:** https://pieromazaro1-dev.github.io/cauce/ · versión anterior guardada en la rama `muestra-v1`.
+**Jugar:** https://pieromazaro1-dev.github.io/cauce/ · muestra anterior: https://pieromazaro1-dev.github.io/cauce/v1/ (rama `muestra-v1`). `docs/` = versión nueva, `docs/v1/` = muestra anterior.
 
 | Mejora | Antes | Ahora |
 |---|---|---|
-| Victorias por arma: espada / mandoble / hacha | 17 / 57 / 35 % | 28 / 27 / 33 % |
+| Victorias por arma: espada / mandoble / hacha | 17 / 57 / 35 % | 36 / 36 / 33 % |
 | Entrar a jugar, 4G normal / lenta (procesador 4× más lento) | 8,0 / 31,7 s | 3,8 / 11,5 s |
 | Peso total | 6,2 MB | 4,5 MB |
 | Primer combate | Tras conversaciones y aldea | Menos de 15 s tras el primer texto |
 
 - **Controles:** la esquiva y el giro pulsados hasta 0,16 s antes se recuerdan; la esquiva corta el ataque.
-- **Favores:** los 10 rehechos. Fijando uno desde el inicio, las victorias van de 22 a 38 %.
+- **Favores:** los 10 rehechos. Fijando uno desde el inicio, las victorias van de 27 a 35 %.
 - **Carga:** media o pesada atrae una élite por sala de combate y mejora el botín.
 - **Equipo en la cripta:** botón de mochila. Si caes, vuelves con el equipo que traías de casa.
 - **Prólogo jugable:** despiertas peleando, abres un cofre y sales a la aldea.
 - **Mochila llena:** se funde lo menos valioso, nunca lo mejor.
 - **Datos de prueba** (menú de pausa): caídas, favores, armas y fluidez. Solo en el dispositivo; nada se envía.
 
-Curva con jugador artificial, 1.ª → 6.ª expedición: novato 0 → 83 %, normal 15 → 100 %, experto 65 → 100 %.
+Curva con jugador artificial, 1.ª → 6.ª expedición: novato 0 → 93 %, normal 20 → 100 %, experto 75 → 100 %.
 
 Comprobado: reglas 22 de 22, navegador y rendimiento 6 de 6. En combate con 12 enemigos la mediana es 16,7 ms (60 fps); hay cuadros sueltos lentos, 13–16 de 280, igual o menos que en la versión anterior (10–30).
 

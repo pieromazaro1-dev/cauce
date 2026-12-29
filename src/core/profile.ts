@@ -49,7 +49,7 @@ export function weaponDamage(i: Item) { return (baseOf(i.base).weapon?.dmg ?? 0)
 export function stats(p: Profile, boons: readonly BoonId[] = []): Stats {
   const sum = (s: StatId) => Object.values(p.gear).reduce((n, i) => n + itemStat(i, s), 0);
   return {
-    maxHp: 100 + p.attrs.end * 10 + sum('hp') + (p.meal ? 15 : 0) + (boons.includes('tornbag') ? 5 : 0),
+    maxHp: 100 + p.attrs.end * 10 + sum('hp') + (p.meal ? 15 : 0),
     dmg: weaponDamage(p.gear.weapon) * (1 + p.attrs.str * 0.06 + sum('dmg') / 100),
     crit: Math.min(0.75, (5 + p.attrs.cun * 2 + sum('crit') + (boons.includes('fortune') ? 15 : 0) + (boons.includes('spark') ? 20 : 0)) / 100),
     speed: 5.3 * (1 + sum('speed') / 100), coins: 1 + sum('coins') / 100, leech: sum('leech') + (boons.includes('executioner') ? 5 : 0),
