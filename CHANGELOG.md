@@ -1,5 +1,19 @@
 # Cambios
 
+## 0.8.0 — 2026-12-29 · Clases y equipo
+- Cada clase lleva sus tres habilidades a la vez, con los segundos de espera sobre el botón. La tercera se abre a nivel 4.
+- Una pasiva por clase: Temple, Resonancia y Rastro.
+- Talentos en dos rutas por clase. Con cuatro de la misma ruta ganas un extra. Tus talentos se conservan.
+- Huecos nuevos: casco y botas, visibles en tu personaje. El casco se puede ocultar.
+- Seis conjuntos, dos por clase, con premio por 2 y por 4 piezas. Dos legendarias nuevas.
+- Nivel requerido en los objetos nuevos. Los que ya tenías no piden nada.
+- Puesto de Olmo en la aldea: comprar, vender y materiales, solo con monedas del juego.
+- Crear equipo en la forja con hierro, retales y esencia.
+- Mochila de 18 huecos.
+- Las Minas y el Palacio son más duros, porque tu personaje es más fuerte.
+- Corregido, grave: con Mago o Cazador, reunir 6 de hierro congelaba el juego al volver a la aldea.
+- La versión de prueba usa una copia de la partida.
+
 ## 0.7.0 — 2026-12-29 · Fase RPG 5
 - Tercera zona: el Palacio del Rey. Se abre al vencer al Capataz; si ya lo venciste, está abierto.
 - Losas del tributo: avisan, se encienden, te quitan monedas y curan a tus enemigos.

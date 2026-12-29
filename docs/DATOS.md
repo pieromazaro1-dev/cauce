@@ -1,4 +1,4 @@
-# Datos del juego · `fase-rpg-5`
+# Datos del juego · `fase-rpg-6`
 
 **Todo está escrito en el código (hardcodeado)**; no hay archivos de datos aparte. Cada sección dice dónde.
 
@@ -31,7 +31,18 @@ La vida incluye +10 de la cota inicial. Lo común a las tres:
 | Astucia | +2 % de crítico y mejor botín |
 
 ## Habilidades
-Texto y espera: `src/core/hero.ts`. Daño: `stepSkill()` y `stepUlt()` en `src/core/room.ts`. No hay maná: ninguna cuesta recursos. Se llevan 2 de 3; la tercera se aprende a nivel 4.
+Texto y espera: `src/core/hero.ts`. Daño: `stepSkill()` y `stepUlt()` en `src/core/room.ts`. No hay maná: ninguna cuesta recursos. Cada clase lleva sus tres habilidades, una por botón; la tercera se abre a nivel 4. El botón enseña los segundos que faltan.
+
+### Ataque básico y pasiva
+| Clase | Ataque básico | Qué hace | Pasiva | Qué hace siempre |
+| --- | --- | --- | --- | --- |
+| Guerrero | Tajo | Golpea de cerca a todo lo que tienes delante. El tercer golpe seguido aturde. | Temple | Recibes un 5 % menos de daño por cada enemigo cercano, hasta un 20 %. |
+| Mago | Descarga | Dispara energía a distancia. Según el arma estalla, atraviesa o se divide. | Resonancia | Tras usar una habilidad, tu siguiente ataque básico pega un 50 % más. |
+| Cazador | Disparo | Tira a distancia sin dejar de moverte. Según el arma atraviesa o lanza varios. | Rastro | Al vencer a un enemigo corres un 15 % más durante 3 segundos. |
+
+El ataque básico sale solo al acercarte. Su daño y ritmo dependen del arma (ver «Armas»).
+
+### Habilidades activas
 
 El daño de habilidad no depende del arma base, pero sí de su rareza, mejoras y tus extras. Valores con arma común sin mejorar, ±8 %.
 
@@ -65,46 +76,55 @@ Se cargan peleando, de 0 a 100. El progreso pasa de sala a sala.
 Peso: desde 50 % de carga, velocidad ×0,88 y puede acudir una élite; desde 100 %, ×0,74 y esquiva más corta. Tras 10 s con carga pesada aparece el Cobrador, que quita el 40 % de las monedas si te toca.
 
 ### Talentos
-36 en total: 12 por clase, uno de cada pareja. Reinicio gratis. Archivo: `src/core/talents.ts`.
+Dos rutas por clase, con un talento de cada una en cada escalón: 36 en total. Se elige uno por escalón y se pueden mezclar. Con 4 de la misma ruta la dominas y ganas su extra. Reinicio gratis. Archivo: `src/core/talents.ts`.
 
-| Clase | Nivel | Talento | Efecto |
+| Clase | Ruta | De qué va | Al dominarla |
 | --- | --- | --- | --- |
-| Guerrero | 3 | Vigilia | El primer golpe de cada sala te hace menos de la mitad de daño. |
-| Guerrero | 3 | Embate | Esquivar a través de enemigos los golpea y aturde. |
-| Guerrero | 6 | Réplica | Giro golpea una segunda vez. |
-| Guerrero | 6 | Estampida | Cada enemigo que arrolla Embestida te cura 4. |
-| Guerrero | 9 | Inercia | El tercer golpe seguido pega un 60 % más. |
-| Guerrero | 9 | Rompescudos | Tus golpes ignoran los escudos y pegan un 10 % más. |
-| Guerrero | 12 | Rencor | Tras recibir daño, tu siguiente golpe es crítico. |
-| Guerrero | 12 | Bastión | Muro dura 2 segundos más. |
-| Guerrero | 15 | Último aliento | Con menos del 30 % de vida, pegas un 30 % más y recibes un 20 % menos. |
-| Guerrero | 15 | Pies ligeros | La carga media ya no te frena. |
-| Guerrero | 18 | Falla | Terremoto lanza dos ondas más. |
-| Guerrero | 18 | Juramento | Terremoto te cura un 10 % de la vida y activa Muro un momento. |
-| Mago | 3 | Estela helada | Al esquivar, congelas a quien pasa cerca. |
-| Mago | 3 | Pozo | Cada enemigo vencido adelanta 1 segundo tus habilidades. |
-| Mago | 6 | Meteoro gemelo | Cae un segundo meteoro, a media fuerza. |
-| Mago | 6 | Hielo profundo | Lo que toca Escarcha recibe un 40 % más de daño durante 3 segundos. |
-| Mago | 9 | Sobrecarga | Uno de cada cinco disparos pega el doble. |
-| Mago | 9 | Vista lejana | +25 % de daño a enemigos lejanos. |
-| Mago | 12 | Invierno | Escarcha llega más lejos y se recarga antes. |
-| Mago | 12 | Doble umbral | Paso arcano también explota donde apareces. |
-| Mago | 15 | Fénix | Una vez por expedición, renaces con un cuarto de la vida. |
-| Mago | 15 | Levitar | La carga media no te frena y corres un 8 % más. |
-| Mago | 18 | Constelación | Caen tres estrellas más. |
-| Mago | 18 | Cero absoluto | Cada estrella congela un segundo. |
-| Cazador | 3 | Rodar y tirar | Al terminar de esquivar disparas una saeta. |
-| Cazador | 3 | Zancada | Corres un 12 % más rápido. |
-| Cazador | 6 | Andanada densa | Andanada lanza diez saetas en vez de siete. |
-| Cazador | 6 | Cepo doble | Trampa deja otra a tu espalda. |
-| Cazador | 9 | Punto débil | El primer golpe a un enemigo ileso es crítico. |
-| Cazador | 9 | Tiro largo | +25 % de daño a enemigos lejanos. |
-| Cazador | 12 | Cepo venenoso | Quien cae en la trampa recibe un 40 % más de daño durante 3 segundos. |
-| Cazador | 12 | Ágil | Salto atrás se recarga un 30 % antes. |
-| Cazador | 15 | Buen olfato | Los enemigos sueltan el doble de corazones. |
-| Cazador | 15 | Instinto | Con menos de media vida, esquivas mucho más a menudo. |
-| Cazador | 18 | Diluvio | Tormenta de saetas dura segundo y medio más. |
-| Cazador | 18 | Metralla | Tormenta de saetas pega un 25 % más y aturde. |
+| Guerrero | Muralla | Aguantar, curarte y romper escudos. | +12 de defensa |
+| Guerrero | Furia | Golpear más y más fuerte. | +10 % de daño |
+| Mago | Escarcha | Congelar y mantener la distancia. | Habilidades un 12 % más rápidas |
+| Mago | Estallido | Más explosiones y más seguidas. | +10 % de daño |
+| Cazador | Saetas | Disparar más, desde más lejos. | +10 % de daño |
+| Cazador | Acecho | Trampas, velocidad y primer golpe. | +8 % de crítico |
+
+| Clase | Ruta | Nivel | Talento | Efecto |
+| --- | --- | --- | --- | --- |
+| Guerrero | Muralla | 3 | Vigilia | El primer golpe de cada sala te hace menos de la mitad de daño. |
+| Guerrero | Muralla | 6 | Estampida | Cada enemigo que arrolla Embestida te cura 4. |
+| Guerrero | Muralla | 9 | Rompescudos | Tus golpes ignoran los escudos y pegan un 10 % más. |
+| Guerrero | Muralla | 12 | Bastión | Muro dura 2 segundos más. |
+| Guerrero | Muralla | 15 | Pies ligeros | La carga media ya no te frena. |
+| Guerrero | Muralla | 18 | Juramento | Terremoto te cura un 10 % de la vida y activa Muro un momento. |
+| Guerrero | Furia | 3 | Embate | Esquivar a través de enemigos los golpea y aturde. |
+| Guerrero | Furia | 6 | Réplica | Giro golpea una segunda vez. |
+| Guerrero | Furia | 9 | Inercia | El tercer golpe seguido pega un 60 % más. |
+| Guerrero | Furia | 12 | Rencor | Tras recibir daño, tu siguiente golpe es crítico. |
+| Guerrero | Furia | 15 | Último aliento | Con menos del 30 % de vida, pegas un 30 % más y recibes un 20 % menos. |
+| Guerrero | Furia | 18 | Falla | Terremoto lanza dos ondas más. |
+| Mago | Escarcha | 3 | Estela helada | Al esquivar, congelas a quien pasa cerca. |
+| Mago | Escarcha | 6 | Hielo profundo | Lo que toca Escarcha recibe un 40 % más de daño durante 3 segundos. |
+| Mago | Escarcha | 9 | Vista lejana | +25 % de daño a enemigos lejanos. |
+| Mago | Escarcha | 12 | Invierno | Escarcha llega más lejos y se recarga antes. |
+| Mago | Escarcha | 15 | Levitar | La carga media no te frena y corres un 8 % más. |
+| Mago | Escarcha | 18 | Cero absoluto | Cada estrella congela un segundo. |
+| Mago | Estallido | 3 | Pozo | Cada enemigo vencido adelanta 1 segundo tus habilidades. |
+| Mago | Estallido | 6 | Meteoro gemelo | Cae un segundo meteoro, a media fuerza. |
+| Mago | Estallido | 9 | Sobrecarga | Uno de cada cinco disparos pega el doble. |
+| Mago | Estallido | 12 | Doble umbral | Paso arcano también explota donde apareces. |
+| Mago | Estallido | 15 | Fénix | Una vez por expedición, renaces con un cuarto de la vida. |
+| Mago | Estallido | 18 | Constelación | Caen tres estrellas más. |
+| Cazador | Saetas | 3 | Rodar y tirar | Al terminar de esquivar disparas una saeta. |
+| Cazador | Saetas | 6 | Andanada densa | Andanada lanza diez saetas en vez de siete. |
+| Cazador | Saetas | 9 | Tiro largo | +25 % de daño a enemigos lejanos. |
+| Cazador | Saetas | 12 | Ágil | Salto atrás se recarga un 30 % antes. |
+| Cazador | Saetas | 15 | Instinto | Con menos de media vida, esquivas mucho más a menudo. |
+| Cazador | Saetas | 18 | Diluvio | Tormenta de saetas dura segundo y medio más. |
+| Cazador | Acecho | 3 | Zancada | Corres un 12 % más rápido. |
+| Cazador | Acecho | 6 | Cepo doble | Trampa deja otra a tu espalda. |
+| Cazador | Acecho | 9 | Punto débil | El primer golpe a un enemigo ileso es crítico. |
+| Cazador | Acecho | 12 | Cepo venenoso | Quien cae en la trampa recibe un 40 % más de daño durante 3 segundos. |
+| Cazador | Acecho | 15 | Buen olfato | Los enemigos sueltan el doble de corazones. |
+| Cazador | Acecho | 18 | Metralla | Tormenta de saetas pega un 25 % más y aturde. |
 
 ### Favores (duran una expedición; se elige 1 de 3)
 | Favor | Efecto |
@@ -148,29 +168,81 @@ Archivo: `BASES`, `LEGENDS`, `RARITY` y `STATS` en `src/core/data.ts`; botín en
 Pico, farol y arpón solo aparecen en las Minas. Alabarda, cetro y colmillos, solo en el Palacio.
 
 ### Resto del equipo
-| Objeto | Hueco | Clase | Estadísticas |
-| --- | --- | --- | --- |
-| Cota remendada | Armadura | Todas | +8 defensa, +10 vida |
-| Coraza de guardia | Armadura | Todas | +16 defensa, -4% velocidad |
-| Cuero de viajero | Armadura | Todas | +4 defensa, +6% velocidad, +8% esquiva más rápida |
-| Diente de plata | Amuleto | Todas | +6% crítico |
-| Campanilla muda | Amuleto | Todas | +12% habilidad más rápida |
-| Anillo prestado | Amuleto | Todas | +18 vida |
-| Saco de grano | Mochila | Todas | +6 carga |
-| Armazón de buhonero | Mochila | Todas | +14 carga, -3% velocidad |
-| Zurrón ligero | Mochila | Todas | +3 carga, +4% velocidad |
-| Coraza de asedio | Armadura | Guerrero | +20 defensa, +8 vida, -7% velocidad |
-| Piel de lobo | Armadura | Guerrero | +7 defensa, +8% daño, +6 vida |
-| Arnés dorado | Armadura | Guerrero | +10 defensa, +10% habilidad más rápida, +3% crítico |
-| Toga estelar | Armadura | Mago | +3 defensa, +14% habilidad más rápida, +6 vida |
-| Manto de escarcha | Armadura | Mago | +13 defensa, +8 vida |
-| Túnica de brasas | Armadura | Mago | +4 defensa, +10% daño |
-| Capa de sombra | Armadura | Cazador | +5 defensa, +14% esquiva más rápida, +4% velocidad |
-| Coselete de escamas | Armadura | Cazador | +13 defensa, +8 vida |
-| Arreos de batidor | Armadura | Cazador | +5 defensa, +8% crítico, +4 carga |
-| Moneda agujereada | Amuleto | Todas | +18% monedas extra |
-| Garra de cuervo | Amuleto | Todas | +2 vida al rematar |
-| Pluma de lechuza | Amuleto | Todas | +10% esquiva más rápida, +3% velocidad |
+Seis huecos: arma, casco, armadura, botas, accesorio y mochila. Arma, casco, armadura y botas se ven puestos en la figura; accesorio y mochila, solo en su icono. El casco se puede ocultar desde su ficha. La capucha y las botas de inicio no se dibujan. Cascos, botas y accesorios están hechos por código: `src/view/wear.ts` y `relics.ts`.
+
+| Objeto | Hueco | Clase | Conjunto | Estadísticas |
+| --- | --- | --- | --- | --- |
+| Capucha de lana | Casco | Todas | — | +2 defensa |
+| Casco de guardia | Casco | Todas | — | +7 defensa, -1% velocidad |
+| Cinta de viajero | Casco | Todas | — | +4% crítico, +2% velocidad |
+| Yelmo de asedio | Casco | Guerrero | Asedio | +8 defensa, +6 vida |
+| Cabeza de lobo | Casco | Guerrero | Manada | +4% daño, +3 defensa |
+| Diadema estelar | Casco | Mago | Firmamento | +6% habilidad más rápida |
+| Corona de escarcha | Casco | Mago | Ventisca | +5 defensa, +6 vida |
+| Embozo de sombra | Casco | Cazador | Crepúsculo | +6% esquiva más rápida, +2 defensa |
+| Gorro de batidor | Casco | Cazador | Batida | +5% crítico |
+| Cota remendada | Armadura | Todas | — | +8 defensa, +10 vida |
+| Coraza de guardia | Armadura | Todas | — | +16 defensa, -4% velocidad |
+| Cuero de viajero | Armadura | Todas | — | +4 defensa, +6% velocidad, +8% esquiva más rápida |
+| Coraza de asedio | Armadura | Guerrero | Asedio | +20 defensa, +8 vida, -7% velocidad |
+| Piel de lobo | Armadura | Guerrero | Manada | +7 defensa, +8% daño, +6 vida |
+| Arnés dorado | Armadura | Guerrero | — | +10 defensa, +10% habilidad más rápida, +3% crítico |
+| Toga estelar | Armadura | Mago | Firmamento | +3 defensa, +14% habilidad más rápida, +6 vida |
+| Manto de escarcha | Armadura | Mago | Ventisca | +13 defensa, +8 vida |
+| Túnica de brasas | Armadura | Mago | — | +4 defensa, +10% daño |
+| Capa de sombra | Armadura | Cazador | Crepúsculo | +5 defensa, +14% esquiva más rápida, +4% velocidad |
+| Coselete de escamas | Armadura | Cazador | — | +13 defensa, +8 vida |
+| Arreos de batidor | Armadura | Cazador | Batida | +5 defensa, +8% crítico, +4 carga |
+| Botas gastadas | Botas | Todas | — | +1% velocidad |
+| Grebas de guardia | Botas | Todas | — | +6 defensa |
+| Botas de viajero | Botas | Todas | — | +5% velocidad |
+| Escarpes de asedio | Botas | Guerrero | Asedio | +7 defensa |
+| Botas de piel | Botas | Guerrero | Manada | +4% velocidad, +2 defensa |
+| Zapatos de noche | Botas | Mago | Firmamento | +3% velocidad, +3% habilidad más rápida |
+| Botas de nieve | Botas | Mago | Ventisca | +4 defensa, +5% esquiva más rápida |
+| Pasos callados | Botas | Cazador | Crepúsculo | +5% velocidad |
+| Botas de monte | Botas | Cazador | Batida | +3% velocidad, +3 carga |
+| Diente de plata | Accesorio | Todas | — | +6% crítico |
+| Campanilla muda | Accesorio | Todas | — | +12% habilidad más rápida |
+| Anillo prestado | Accesorio | Todas | — | +18 vida |
+| Moneda agujereada | Accesorio | Todas | — | +18% monedas extra |
+| Garra de cuervo | Accesorio | Todas | — | +2 vida al rematar |
+| Pluma de lechuza | Accesorio | Todas | — | +10% esquiva más rápida, +3% velocidad |
+| Sello de asedio | Accesorio | Guerrero | Asedio | +5 defensa, +8 vida |
+| Colmillo de manada | Accesorio | Guerrero | Manada | +5% daño |
+| Astrolabio | Accesorio | Mago | Firmamento | +8% habilidad más rápida, +3% crítico |
+| Copo eterno | Accesorio | Mago | Ventisca | +14 vida |
+| Luna menguante | Accesorio | Cazador | Crepúsculo | +8% esquiva más rápida |
+| Brújula de cuerno | Accesorio | Cazador | Batida | +5% crítico, +3 carga |
+| Saco de grano | Mochila | Todas | — | +6 carga |
+| Armazón de buhonero | Mochila | Todas | — | +14 carga, -3% velocidad |
+| Zurrón ligero | Mochila | Todas | — | +3 carga, +4% velocidad |
+
+### Conjuntos
+Cuatro piezas: casco, armadura, botas y accesorio. Archivo: `SETS` en `data.ts`.
+
+| Conjunto | Clase | Piezas | Con 2 | Con 4 |
+| --- | --- | --- | --- | --- |
+| Asedio | Guerrero | Coraza de asedio, Yelmo de asedio, Escarpes de asedio, Sello de asedio | +10 de defensa | Quien te golpea recibe el 80 % de tu daño. |
+| Manada | Guerrero | Piel de lobo, Cabeza de lobo, Botas de piel, Colmillo de manada | +8 % de daño | Vencer a un enemigo te da un 15 % más de daño y velocidad durante 3 segundos. |
+| Firmamento | Mago | Toga estelar, Diadema estelar, Zapatos de noche, Astrolabio | Habilidades un 10 % más rápidas | Cada habilidad hace caer una estrella sobre el enemigo más cercano. |
+| Ventisca | Mago | Manto de escarcha, Corona de escarcha, Botas de nieve, Copo eterno | +20 de vida | Pegas un 30 % más a los enemigos congelados o aturdidos. |
+| Crepúsculo | Cazador | Capa de sombra, Embozo de sombra, Pasos callados, Luna menguante | Esquiva un 10 % más rápida | Durante 2 segundos tras esquivar, pegas un 30 % más. |
+| Batida | Cazador | Arreos de batidor, Gorro de batidor, Botas de monte, Brújula de cuerno | +6 % de crítico | Cada crítico adelanta tus habilidades 0,4 segundos. |
+
+Una legendaria hecha sobre una pieza de conjunto cuenta como esa pieza.
+
+### Nivel requerido
+| Rareza o zona | Pide nivel |
+|---|---|
+| Común | 1 |
+| Rara | 3 |
+| Épica | 6 |
+| Legendaria | 9 |
+| Pieza propia de las Minas | 7 o más |
+| Pieza propia del Palacio | 10 o más |
+
+Nunca pide más de 2 niveles por encima del tuyo al encontrarla. Lo comprado pide como mucho 1 más. Lo creado se puede llevar ya. Los objetos anteriores a la 0.8.0 no piden nivel. Archivo: `forgeItem()` en `profile.ts`.
 
 ### Legendarias
 | Objeto | Clase | Hueco | Base | Efecto |
@@ -178,21 +250,23 @@ Pico, farol y arpón solo aparecen en las Minas. Alabarda, cetro y colmillos, so
 | El Recaudador | Guerrero | Arma | Daño 13, +6 defensa | Cada enemigo rematado suelta una moneda más. |
 | La Viuda | Guerrero | Arma | Daño 22 | Con carga media o pesada, rematar provoca una explosión. |
 | Cometa | Mago | Arma | Daño 15, +6% habilidad más rápida | Tus orbes estallan en un área mucho mayor. |
-| Veredicto | Cazador | Arma | Daño 15.5 | La saeta los atraviesa a todos y pega más a cada uno. |
+| Veredicto | Cazador | Arma | Daño 15,5 | La saeta los atraviesa a todos y pega más a cada uno. |
 | Corazón de plomo | Todas | Armadura | +16 defensa, -4% velocidad | Con carga pesada recibes un 35 % menos de daño. |
-| Sin Nombre | Todas | Amuleto | +18 vida | Una vez por expedición, un golpe mortal te quita las monedas y no la vida. |
+| Sin Nombre | Todas | Accesorio | +18 vida | Una vez por expedición, un golpe mortal te quita las monedas y no la vida. |
 | Última palabra | Guerrero | Arma | Daño 27 | Pegas un 50 % más a quien tiene menos de media vida. |
 | Juramento | Guerrero | Armadura | +10 defensa, +10% habilidad más rápida, +3% crítico | Usar una habilidad te cura 5 de vida. |
 | Último invierno | Mago | Armadura | +13 defensa, +8 vida | Al recibir un golpe, congelas a los cercanos. Una vez cada 6 segundos. |
 | Manto sin luna | Cazador | Armadura | +5 defensa, +14% esquiva más rápida, +4% velocidad | Tras esquivar, tu siguiente golpe es crítico. |
 | Zurrón sin fondo | Todas | Mochila | +3 carga, +4% velocidad | La carga media no te frena. |
-| Campana partida | Todas | Amuleto | +12% habilidad más rápida | Entras en cada sala con 15 más de carga de definitiva. |
-| Resaca | Todas | Amuleto | +18 vida | Pegas un 8 % más. Con los pies en el agua, un 30 %, y no te frena. |
+| Campana partida | Todas | Accesorio | +12% habilidad más rápida | Entras en cada sala con 15 más de carga de definitiva. |
+| Resaca | Todas | Accesorio | +18 vida | Pegas un 8 % más. Con los pies en el agua, un 30 %, y no te frena. |
 | Mecha corta | Todas | Mochila | +14 carga, -3% velocidad | Al esquivar dejas una carga que estalla. |
 | Última luz | Todas | Armadura | +8 defensa, +10 vida | Cada diez golpes, un destello aturde a los cercanos. |
 | Deuda saldada | Todas | Mochila | +3 carga, +4% velocidad | Cada 10 monedas que llevas, un 4 % más de daño. Hasta un 20 %. |
-| Azote de reyes | Todas | Amuleto | +2 vida al rematar | Pegas un 20 % más a jefes y élites. |
-| Nombre propio | Todas | Amuleto | +18% monedas extra | Empiezas cada expedición con un favor. |
+| Azote de reyes | Todas | Accesorio | +2 vida al rematar | Pegas un 20 % más a jefes y élites. |
+| Nombre propio | Todas | Accesorio | +18% monedas extra | Empiezas cada expedición con un favor. |
+| Frente alta | Todas | Casco | +7 defensa, -1% velocidad | Con más del 80 % de vida pegas un 15 % más. |
+| Camino largo | Todas | Botas | +5% velocidad | Tras esquivar corres un 25 % más durante 2 segundos. |
 
 ### Rareza
 | Rareza | Probabilidad sin suerte | Extras al azar | Daño de arma | Estadística base |
@@ -252,7 +326,7 @@ Archivo: `ENEMIES` en `src/core/data.ts`; conducta en `src/core/room.ts`.
 | Farolero | 58 | 21 | 2,1 | 1,1 s | 16 | 3 a 6 |
 | El Capataz (**jefe**) | 1200 | 28 | 1,8 | 1 s | 190 | 40 |
 
-- La zona suma 1,7 al peligro elegido al calcular vida y daño. Su nivel de peligro es propio.
+- La zona suma 2,1 al peligro elegido al calcular vida y daño. Su nivel de peligro es propio.
 - **Agua** (`src/core/water.ts`): 11 s en seco, 2,6 s de aviso, 1 s subiendo, 8 s alta y 1,2 s bajando. Frena al héroe y arrastra las monedas del suelo hacia el desagüe. Las tarimas quedan secas.
 - **Minero**: lanza cargas con mecha. **Ahogado**: rápido en el agua y lento en seco. **Farolero**: apaga la luz de la sala; un golpe mientras sopla lo impide y vencerlo la devuelve.
 - **El Capataz**: tres fases. Inunda la sala, manda vagonetas y rompe tarimas.
@@ -265,7 +339,7 @@ Archivo: `ENEMIES` en `src/core/data.ts`; conducta en `src/core/room.ts`.
 | Ladrón de nombres | 50 | 14 | 3,6 | 0,5 s | 16 | 4 a 7 |
 | El Rey sin Nombre (**jefe**) | 950 | 26 | 1,6 | 1 s | 260 | 60 |
 
-- La zona suma 2,85 al calcular vida y daño, y su peligro propio cuenta al 55 %.
+- La zona suma 3,7 al calcular vida y daño, y su peligro propio cuenta al 55 %.
 - **Losas del tributo** (`src/core/toll.ts`): 5,5 s apagadas, 1,7 s de aviso y 4,2 s encendidas. Cada 0,45 s cobran 2 monedas a quien las pisa; sin monedas, un 3 % de la vida, sin llegar a matar. Lo cobrado cura al enemigo más herido: 8 % de su vida, o 0,6 % si es un jefe.
 - **Alabardero**: barrido en arco hasta 4 pasos; pegado a él no alcanza. **Heraldo**: a quien nombra no se le hiere hasta callarlo. **Ladrón de nombres**: su golpe te quita un favor, o 4 monedas si no llevas; vencerlo lo devuelve.
 - **El Rey sin Nombre**: tres fases. Enciende losas, llama a Heraldos y lanza más golpes cuanta más carga lleves.
@@ -291,12 +365,14 @@ Archivo: `doors()` en `src/core/run.ts`; oleadas en `build()` de `room.ts`.
 | Palacio del Rey | Vencer una vez al Capataz |
 
 ## Economía
-Tres recursos: **monedas**, **hierro** y **plata ahogada**. La plata sale en las Minas y en el Palacio, y solo sirve para las mejoras +6, +7 y +8. No hay moneda de pago ni compras reales.
+Cinco recursos: **monedas**, **hierro**, **retales**, **esencia** y **plata ahogada**. Solo las monedas pesan al cargarlas. Los retales y la esencia sirven para crear equipo. La plata sale en las Minas y en el Palacio, y solo sirve para las mejoras +6, +7 y +8. No hay moneda de pago ni compras reales.
 
 ### Fuentes
 | Fuente | Da | Archivo |
 |---|---|---|
 | Enemigos | Monedas de la tabla; hierro 16 % (60 % guardia y élite) | `room.ts` |
+| Retales | 24 % por enemigo | `room.ts` |
+| Esencia | 1 el 60 % de las élites, 3 los jefes; al fundir: rara 1, épica 3, legendaria 6 | `room.ts` y `profile.ts` |
 | Cofre | 7 monedas y 1 objeto; 50 % de llave | `room.ts` |
 | Cofre dorado (1 llave) | 12 monedas y 1 objeto épico o mejor | `room.ts` |
 | Cofre maldito | 80 % de tu carga en monedas (mínimo 14) y 2 objetos raros o mejores | `room.ts` |
@@ -306,6 +382,36 @@ Tres recursos: **monedas**, **hierro** y **plata ahogada**. La plata sale en las
 | Tablón de Tomo, sin fin | 22 monedas; 30 y 1 de plata con las Minas abiertas; 38 y 1 de plata con el Palacio | `bounty()` en `quests.ts` |
 
 Al caer se pierde lo cargado en esa expedición; lo de la aldea queda a salvo.
+
+### Puesto de Olmo, en la aldea
+Cuatro piezas de tu clase, nuevas tras cada expedición. Nunca vende legendarias. Solo acepta monedas del juego: no hay compra con dinero real. Archivo: `PRICE` y `stock()` en `profile.ts`.
+
+| Rareza | Comprar | Vender |
+|---|---|---|
+| Común | 10 monedas | 3 monedas |
+| Rara | 22 monedas | 7 monedas |
+| Épica | 55 monedas | 16 monedas |
+| Legendaria | No se vende | 40 monedas |
+
+Al vender, cada mejora suma 4 monedas. Lo bloqueado no se puede vender.
+
+| Material | Precio | Límite |
+|---|---|---|
+| Hierro | 5 monedas | 5 por expedición |
+| Retales | 4 monedas | 5 por expedición |
+| Poción | 12 monedas | Hasta llevar 4 |
+
+### Crear en la forja de Brasa
+Eliges la pieza exacta. Sale rara; la de conjunto sale épica. No se crean legendarias ni piezas propias de una zona.
+
+| Hueco | Pieza normal (rara) | Pieza de conjunto (épica) |
+| --- | --- | --- |
+| Arma | 24 monedas, 5 hierro, 2 retales | — |
+| Armadura | 20 monedas, 4 hierro, 5 retales | 36 monedas, 4 hierro, 5 retales, 4 esencia |
+| Casco | 14 monedas, 3 hierro, 3 retales | 30 monedas, 3 hierro, 3 retales, 4 esencia |
+| Botas | 14 monedas, 1 hierro, 5 retales | 30 monedas, 1 hierro, 5 retales, 4 esencia |
+| Accesorio | 16 monedas, 2 hierro, 1 retal | 32 monedas, 2 hierro, 1 retal, 4 esencia |
+| Mochila | 12 monedas, 6 retales | — |
 
 ### Gastos
 | Gasto | Precio | Archivo |
@@ -326,7 +432,7 @@ Archivo: `DANGER`, `RULES`, `danger()` y `raise()` en `src/core/run.ts`.
 | Niveles | 0 a 10. La primera expedición es peligro 0, igual que en 0.3.0 |
 | Cómo sube | Al vencer al jefe en tu peligro más alto se abre el siguiente |
 | Qué puedes elegir al bajar | El más alto, los dos anteriores y el 0 |
-| Cada nivel | Vida del enemigo +80 % y daño +50 % de la base; suerte del botín +1,5 puntos. Del 6 en adelante cada nivel suma el 35 % de eso, porque ya trae reglas nuevas |
+| Cada nivel | Vida del enemigo +90 % y daño +55 % de la base; suerte del botín +1,5 puntos. Del 6 en adelante cada nivel suma el 35 % de eso, porque ya trae reglas nuevas |
 | Partidas anteriores a 0.4.0 | 0 sin victorias, 1 con una a tres, 2 con cuatro o más |
 
 | Desde | Regla | Efecto |
@@ -340,33 +446,31 @@ Archivo: `DANGER`, `RULES`, `danger()` y `raise()` en `src/core/run.ts`.
 `tests/extremo.ts`: nivel 20, todos los talentos y equipo épico +8. 30 partidas por casilla, así que cada una puede bailar unos 9 puntos.
 
 | Clase | Zona | 5 normal | 5 experto | 8 normal | 8 experto | 10 normal | 10 experto |
-|---|---|---|---|---|---|---|---|
-| Guerrero | Cripta | 73 % | 100 % | 0 % | 50 % | 3 % | 33 % |
-| Guerrero | Minas | 7 % | 53 % | 0 % | 20 % | 0 % | 10 % |
-| Guerrero | Palacio | 10 % | 73 % | 0 % | 33 % | 0 % | 23 % |
-| Mago | Cripta | 47 % | 100 % | 7 % | 83 % | 10 % | 53 % |
-| Mago | Minas | 13 % | 87 % | 3 % | 33 % | 0 % | 33 % |
-| Mago | Palacio | 17 % | 83 % | 3 % | 43 % | 0 % | 27 % |
-| Cazador | Cripta | 23 % | 90 % | 0 % | 57 % | 0 % | 40 % |
-| Cazador | Minas | 3 % | 47 % | 0 % | 13 % | 0 % | 7 % |
-| Cazador | Palacio | 0 % | 47 % | 0 % | 23 % | 0 % | 20 % |
-
-Hasta la 0.6.1 el peligro 8 y 10 era un muro: con ese mismo equipo el perfil experto ganaba entre 0 y 28 % (25 partidas por casilla).
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Guerrero | Cripta | 73 % | 97 % | 13 % | 77 % | 3 % | 57 % |
+| Guerrero | Minas | 20 % | 57 % | 0 % | 33 % | 0 % | 23 % |
+| Guerrero | Palacio | 3 % | 40 % | 0 % | 27 % | 0 % | 10 % |
+| Mago | Cripta | 70 % | 100 % | 33 % | 93 % | 13 % | 70 % |
+| Mago | Minas | 33 % | 83 % | 3 % | 47 % | 0 % | 30 % |
+| Mago | Palacio | 23 % | 70 % | 3 % | 33 % | 0 % | 27 % |
+| Cazador | Cripta | 27 % | 93 % | 0 % | 60 % | 3 % | 33 % |
+| Cazador | Minas | 3 % | 43 % | 0 % | 13 % | 0 % | 10 % |
+| Cazador | Palacio | 7 % | 30 % | 0 % | 17 % | 0 % | 0 % |
 
 ## Dificultad medida
-`npm run equilibrio`, 2026-12-29: 60 partidas por casilla, 6 expediciones seguidas, siempre en el peligro más alto. Es un **jugador artificial**, no personas.
+`npm run equilibrio`, 2026-12-29: 60 partidas por casilla, 6 expediciones seguidas, siempre en el peligro más alto. Es un **jugador artificial**, no personas. Equipa y mejora lo que encuentra, pero no usa la tienda ni crea piezas: quien lo haga irá algo mejor.
 
 | Clase | Perfil | 1.ª | 2.ª | 3.ª | 4.ª | 5.ª | 6.ª |
-|---|---|---|---|---|---|---|---|
-| Guerrero | Novato | 2 % | 18 % | 58 % | 58 % | 40 % | 38 % |
-| Guerrero | Normal | 27 % | 70 % | 80 % | 75 % | 67 % | 57 % |
-| Guerrero | Experto | 80 % | 98 % | 88 % | 100 % | 80 % | 88 % |
-| Mago | Novato | 0 % | 7 % | 35 % | 58 % | 38 % | 37 % |
-| Mago | Normal | 22 % | 68 % | 82 % | 77 % | 57 % | 55 % |
-| Mago | Experto | 85 % | 98 % | 95 % | 87 % | 90 % | 80 % |
-| Cazador | Novato | 0 % | 17 % | 43 % | 52 % | 20 % | 23 % |
-| Cazador | Normal | 30 % | 78 % | 68 % | 63 % | 52 % | 42 % |
-| Cazador | Experto | 93 % | 100 % | 95 % | 93 % | 90 % | 70 % |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Guerrero | Novato | 13 % | 52 % | 47 % | 77 % | 50 % | 52 % |
+| Guerrero | Normal | 53 % | 72 % | 77 % | 82 % | 68 % | 57 % |
+| Guerrero | Experto | 87 % | 98 % | 87 % | 100 % | 95 % | 92 % |
+| Mago | Novato | 7 % | 30 % | 62 % | 62 % | 57 % | 45 % |
+| Mago | Normal | 50 % | 70 % | 82 % | 88 % | 53 % | 68 % |
+| Mago | Experto | 93 % | 90 % | 95 % | 100 % | 93 % | 98 % |
+| Cazador | Novato | 12 % | 73 % | 47 % | 60 % | 47 % | 47 % |
+| Cazador | Normal | 63 % | 70 % | 80 % | 88 % | 67 % | 67 % |
+| Cazador | Experto | 100 % | 100 % | 93 % | 97 % | 93 % | 92 % |
 
 Porcentaje de victorias sobre el jefe. Meta: perfil normal entre 60 y 80 % en la 4.ª. Con 60 partidas una casilla puede bailar unos 6 puntos.
 
@@ -374,36 +478,36 @@ Porcentaje de victorias sobre el jefe. Meta: perfil normal entre 60 y 80 % en la
 Seis expediciones seguidas a las Minas, con el nivel y el equipo que deja la Cripta. Meta: perfil normal entre 60 y 80 % en la primera. El peligro sube solo con cada victoria.
 
 | Clase | Perfil | 1.ª | 2.ª | 3.ª | 4.ª | 5.ª | 6.ª |
-|---|---|---|---|---|---|---|---|
-| Guerrero | Novato | 45 % | 47 % | 40 % | 43 % | 40 % | 35 % |
-| Guerrero | Normal | 83 % | 78 % | 78 % | 80 % | 53 % | 67 % |
-| Guerrero | Experto | 97 % | 83 % | 88 % | 83 % | 83 % | 87 % |
-| Mago | Novato | 17 % | 27 % | 38 % | 37 % | 45 % | 52 % |
-| Mago | Normal | 72 % | 72 % | 78 % | 62 % | 63 % | 67 % |
-| Mago | Experto | 98 % | 92 % | 92 % | 88 % | 97 % | 90 % |
-| Cazador | Novato | 17 % | 20 % | 25 % | 22 % | 18 % | 27 % |
-| Cazador | Normal | 67 % | 68 % | 58 % | 63 % | 63 % | 43 % |
-| Cazador | Experto | 95 % | 85 % | 83 % | 78 % | 83 % | 93 % |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Guerrero | Novato | 48 % | 45 % | 43 % | 57 % | 63 % | 63 % |
+| Guerrero | Normal | 77 % | 60 % | 73 % | 80 % | 72 % | 80 % |
+| Guerrero | Experto | 93 % | 95 % | 88 % | 82 % | 88 % | 93 % |
+| Mago | Novato | 35 % | 55 % | 57 % | 57 % | 57 % | 48 % |
+| Mago | Normal | 62 % | 73 % | 68 % | 82 % | 83 % | 85 % |
+| Mago | Experto | 97 % | 93 % | 93 % | 97 % | 100 % | 95 % |
+| Cazador | Novato | 40 % | 53 % | 48 % | 45 % | 43 % | 45 % |
+| Cazador | Normal | 67 % | 72 % | 78 % | 75 % | 48 % | 68 % |
+| Cazador | Experto | 90 % | 93 % | 85 % | 88 % | 92 % | 97 % |
 
 ### Palacio del Rey
-Tras la Cripta y las Minas. Meta: perfil normal entre 60 y 80 % en la primera. Medida aparte con 150 partidas, la primera entrada da 79, 82 y 61 % (guerrero, mago, cazador).
+Tras la Cripta y las Minas. Meta: perfil normal entre 60 y 80 % en la primera.
 
 | Clase | Perfil | 1.ª | 2.ª | 3.ª | 4.ª | 5.ª | 6.ª |
-|---|---|---|---|---|---|---|---|
-| Guerrero | Novato | 3 % | 5 % | 7 % | 10 % | 30 % | 18 % |
-| Guerrero | Normal | 83 % | 93 % | 92 % | 97 % | 93 % | 72 % |
-| Guerrero | Experto | 97 % | 98 % | 100 % | 95 % | 90 % | 97 % |
-| Mago | Novato | 17 % | 18 % | 25 % | 28 % | 37 % | 25 % |
-| Mago | Normal | 75 % | 90 % | 93 % | 95 % | 77 % | 82 % |
-| Mago | Experto | 98 % | 97 % | 95 % | 98 % | 100 % | 100 % |
-| Cazador | Novato | 2 % | 3 % | 3 % | 10 % | 7 % | 7 % |
-| Cazador | Normal | 75 % | 60 % | 70 % | 72 % | 65 % | 52 % |
-| Cazador | Experto | 97 % | 98 % | 95 % | 90 % | 88 % | 88 % |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Guerrero | Novato | 5 % | 8 % | 12 % | 17 % | 20 % | 23 % |
+| Guerrero | Normal | 63 % | 83 % | 93 % | 92 % | 88 % | 83 % |
+| Guerrero | Experto | 90 % | 95 % | 97 % | 98 % | 97 % | 87 % |
+| Mago | Novato | 12 % | 18 % | 20 % | 40 % | 38 % | 38 % |
+| Mago | Normal | 75 % | 88 % | 95 % | 93 % | 93 % | 90 % |
+| Mago | Experto | 98 % | 98 % | 100 % | 98 % | 97 % | 100 % |
+| Cazador | Novato | 10 % | 12 % | 23 % | 18 % | 20 % | 25 % |
+| Cazador | Normal | 65 % | 75 % | 78 % | 82 % | 67 % | 70 % |
+| Cazador | Experto | 97 % | 100 % | 95 % | 95 % | 97 % | 95 % |
 
 
 ### Armas comunes, nivel 5, 300 partidas
 | Clase | Arma 1 | Arma 2 | Arma 3 | Arma 4 | Arma de las Minas | Arma del Palacio |
-|---|---|---|---|---|---|---|
-| Guerrero | Espada y escudo 40 % | Mandoble 44 % | Hacha de leñador 41 % | Hacha de verdugo 42 % | Pico de veta 55 % | Alabarda de corte 47 % |
-| Mago | Bastón de fresno 49 % | Varita inquieta 51 % | Grimorio 49 % | Báculo de hueso 41 % | Farol de mina 43 % | Cetro sin dueño 55 % |
-| Cazador | Ballesta de mano 48 % | Ballesta pesada 57 % | Cuchillos 56 % | Ballestas gemelas 58 % | Arpón de pozo 64 % | Colmillos de corte 62 % |
+| --- | --- | --- | --- | --- | --- | --- |
+| Guerrero | Espada y escudo 78 % | Mandoble 69 % | Hacha de leñador 75 % | Hacha de verdugo 68 % | Pico de veta 85 % | Alabarda de corte 76 % |
+| Mago | Bastón de fresno 73 % | Varita inquieta 69 % | Grimorio 80 % | Báculo de hueso 75 % | Farol de mina 79 % | Cetro sin dueño 82 % |
+| Cazador | Ballesta de mano 93 % | Ballesta pesada 93 % | Cuchillos 90 % | Ballestas gemelas 92 % | Arpón de pozo 94 % | Colmillos de corte 93 % |

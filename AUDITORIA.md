@@ -1,6 +1,28 @@
-# Auditoría · `fase-rpg-5`
+# Auditoría · `fase-rpg-6`
 
-Fecha: 2026-12-29, versión 0.7.0, fase RPG 5 de 5. Sale de `fase-rpg-4`. Publicada como prueba, con copia de la partida: https://pieromazaro1-dev.github.io/cauce/rpg5/
+Fecha: 2026-12-29, versión 0.8.0, clases y equipo. Sale de `fase-rpg-5`. Publicada como prueba, con copia de la partida: https://pieromazaro1-dev.github.io/cauce/rpg6/
+
+## Clases y equipo (0.8.0)
+| Pedido | Estado | Archivo | Cómo probarlo en 1 paso | Captura |
+|---|---|---|---|---|
+| Ataque básico propio | Hecho: Tajo, Descarga y Disparo, con su ficha | `BASIC` en `src/core/hero.ts` | Botón Héroe → Habilidades | [50](docs/capturas/50-habilidades-movil.png) |
+| 3 habilidades activas | Hecho: las tres a la vez, un botón cada una. La tercera se abre a nivel 4 | `src/core/hero.ts`, `room.ts` | Q, X y Z en combate | [52](docs/capturas/52-tres-habilidades-apaisado.png), [53](docs/capturas/53-tres-habilidades-320.png) |
+| Definitiva | Hecho; ya existía | `src/core/talents.ts` | V cuando brille | [definitivas](muestra/definitivas-y-talentos.png) |
+| 1 pasiva por clase | Hecho: Temple, Resonancia y Rastro | `PASSIVES` en `src/core/hero.ts` | Botón Héroe → Habilidades | [50](docs/capturas/50-habilidades-movil.png) |
+| 2 rutas de talentos por clase | Hecho: los 36 talentos, en 6 rutas con nombre. Con 4 de la misma hay un extra | `ROUTES` en `src/core/talents.ts` | Botón Héroe → Talentos | [51](docs/capturas/51-rutas-talentos-movil.png) |
+| Esperas visibles | Hecho: segundos sobre cada botón | `src/ui/ui.ts` | Usa una habilidad | [52](docs/capturas/52-tres-habilidades-apaisado.png) |
+| Arma, armadura, casco, botas y accesorio | Hecho, más la mochila que ya había. Icono propio cada pieza; las legendarias comparten forma con su pieza normal, con fondo dorado y destellos propios | `src/core/data.ts`, `src/view/wear.ts`, `relics.ts` | Botón Equipo | [49](docs/capturas/49-equipo-conjunto-movil.png) |
+| Aspecto visible | Hecho en arma, armadura, casco y botas. Accesorio y mochila no se ven en la figura. El casco se puede ocultar | `src/view/wear.ts`, `assets.ts` | Equipa un casco | [54](docs/capturas/54-seis-conjuntos.png) |
+| Rareza, stats y nivel requerido | Hecho. Los objetos antiguos no piden nivel | `forgeItem()` en `src/core/profile.ts` | Toca un objeto | [49](docs/capturas/49-equipo-conjunto-movil.png) |
+| Conjuntos con 2 y 4 piezas | Hecho: 6, dos por clase | `SETS` en `src/core/data.ts` | Ponte dos piezas iguales | [49](docs/capturas/49-equipo-conjunto-movil.png), [54](docs/capturas/54-seis-conjuntos.png) |
+| Botín en cripta | Hecho: sueltan los seis huecos, retales y esencia | `src/core/room.ts` | Vence una sala | Sin captura propia |
+| Tienda en la aldea y venta | Hecho: puesto de Olmo | `src/view/places.ts`, `shopPanel()` en `src/ui/ui.ts` | Habla con Olmo, junto a la forja | [46](docs/capturas/46-puesto-olmo-movil.png), [47](docs/capturas/47-tienda-comprar-movil.png) |
+| Crear con materiales | Hecho: en la forja, eliges la pieza exacta | `craft()` en `src/core/profile.ts` | Brasa → Crear | [48](docs/capturas/48-crear-equipo-movil.png) |
+| Nada pay-to-win | Hecho: solo monedas del juego; no hay pagos | `PRICE` en `src/core/profile.ts` | Tabla en [docs/DATOS.md](docs/DATOS.md) | — |
+| Equilibrio | Primera entrada, jugador artificial normal: Cripta 50 a 63 %, Minas 62 a 77 %, Palacio 63 a 75 % (60 partidas). La 4.ª de la Cripta da 82 a 88 %, algo por encima de la meta de 60 a 80 %. Sin medir con personas | `src/core/run.ts` | `npm run equilibrio` | — |
+| La partida sigue valiendo | Hecho: las antiguas reciben casco y botas de inicio, y ningún número baja | `tests/reglas.test.ts`, `tests/clases.test.ts` | Abre el enlace con tu partida | [17](docs/capturas/17-guardado.png) |
+
+Las capturas 46 a 53 usan una partida preparada, no ganada jugando. La 54 es un montaje con los retratos e iconos del propio juego.
 
 ## Fase RPG 5
 | Pedido | Estado | Archivo | Cómo probarlo en 1 paso | Captura |
@@ -116,17 +138,17 @@ No hay nada que rotar.
 | Sistema | Estado | Archivo | Cómo probarlo en 1 paso | Captura |
 |---|---|---|---|---|
 | Ataque básico, Guerrero | Hecho | `src/core/room.ts` | Acércate a un enemigo | [11](docs/capturas/11-combate.png) |
-| 3 habilidades, Guerrero | Hecho: Giro, Embestida, Muro. Se llevan 2; la tercera, a nivel 4 | `src/core/hero.ts`, `room.ts` | Q o X en combate | [08](docs/capturas/08-habilidades.png) |
+| 3 habilidades, Guerrero | Hecho: Giro, Embestida, Muro. Van las tres; la tercera se abre a nivel 4 | `src/core/hero.ts`, `room.ts` | Q, X o Z en combate | [08](docs/capturas/08-habilidades.png) |
 | Definitiva, Guerrero | Hecho | `src/core/talents.ts`, `room.ts` | V cuando brille | [definitivas](muestra/definitivas-y-talentos.png) |
-| Pasiva, Guerrero | Parcial: 12 talentos pasivos elegibles; ninguna pasiva fija de nacimiento | `src/core/talents.ts` | Botón Héroe, desde nivel 3 | [definitivas](muestra/definitivas-y-talentos.png) |
+| Pasiva, Guerrero | Hecho: Temple, más 12 talentos en dos rutas | `src/core/hero.ts`, `talents.ts` | Botón Héroe → Habilidades | [50](docs/capturas/50-habilidades-movil.png) |
 | Ataque básico, Mago | Hecho | `src/core/room.ts` | Acércate a un enemigo | [combate](muestra/combate-b.png) |
-| 3 habilidades, Mago | Hecho: Meteoro, Escarcha, Paso arcano. Se llevan 2; la tercera, a nivel 4 | `src/core/hero.ts`, `room.ts` | Q o X en combate | [04](docs/capturas/04-mago-masculino.png) |
+| 3 habilidades, Mago | Hecho: Meteoro, Escarcha, Paso arcano. Van las tres; la tercera se abre a nivel 4 | `src/core/hero.ts`, `room.ts` | Q, X o Z en combate | [04](docs/capturas/04-mago-masculino.png) |
 | Definitiva, Mago | Hecho | `src/core/talents.ts`, `room.ts` | V cuando brille | [definitivas](muestra/definitivas-y-talentos.png) |
-| Pasiva, Mago | Parcial: 12 talentos pasivos elegibles; ninguna pasiva fija de nacimiento | `src/core/talents.ts` | Botón Héroe, desde nivel 3 | [definitivas](muestra/definitivas-y-talentos.png) |
+| Pasiva, Mago | Hecho: Resonancia, más 12 talentos en dos rutas | `src/core/hero.ts`, `talents.ts` | Botón Héroe → Habilidades | [50](docs/capturas/50-habilidades-movil.png) |
 | Ataque básico, Cazador | Hecho | `src/core/room.ts` | Acércate a un enemigo | [combate](muestra/combate-c.png) |
-| 3 habilidades, Cazador | Hecho: Andanada, Trampa, Salto atrás. Se llevan 2; la tercera, a nivel 4 | `src/core/hero.ts`, `room.ts` | Q o X en combate | [06](docs/capturas/06-cazador-masculino.png) |
+| 3 habilidades, Cazador | Hecho: Andanada, Trampa, Salto atrás. Van las tres; la tercera se abre a nivel 4 | `src/core/hero.ts`, `room.ts` | Q, X o Z en combate | [06](docs/capturas/06-cazador-masculino.png) |
 | Definitiva, Cazador | Hecho | `src/core/talents.ts`, `room.ts` | V cuando brille | [definitivas](muestra/definitivas-y-talentos.png) |
-| Pasiva, Cazador | Parcial: 12 talentos pasivos elegibles; ninguna pasiva fija de nacimiento | `src/core/talents.ts` | Botón Héroe, desde nivel 3 | [definitivas](muestra/definitivas-y-talentos.png) |
+| Pasiva, Cazador | Hecho: Rastro, más 12 talentos en dos rutas | `src/core/hero.ts`, `talents.ts` | Botón Héroe → Habilidades | [50](docs/capturas/50-habilidades-movil.png) |
 
 ### Equipo
 | Sistema | Estado | Archivo | Cómo probarlo en 1 paso | Captura |
@@ -190,6 +212,8 @@ Hechas sobre el juego compilado. Las de partida las consigue un piloto que solo 
 | [13-movil-vertical](docs/capturas/13-movil-vertical.png) | Hecha, tamaño móvil simulado |
 | [14-movil-horizontal](docs/capturas/14-movil-horizontal.png) | Hecha, tamaño móvil simulado |
 
+De clases y equipo: 46 a 54, enlazadas arriba.
+
 Extra: [15 jefe](docs/capturas/15-jefe-atajo-de-prueba.png), [16 regreso](docs/capturas/16-regreso.png), [17 guardado](docs/capturas/17-guardado.png), [18 ajustes](docs/capturas/18-ajustes.png), [19 inglés](docs/capturas/19-ingles.png), [21 río y mar](docs/capturas/21-rio-y-playa.png). Extra de esta fase: [22 antes y después](docs/capturas/22-heroe-antes-despues.png), [23 siluetas](docs/capturas/23-siluetas.png). Fase 2, en vertical y apaisado: 24 forja, 25 legendaria, 26 peligro, 27 cripta; y [28 armaduras](docs/capturas/28-armaduras.png). Las capturas 01 a 21 son anteriores a esta fase: en la 09, los iconos eran símbolos. Las [definitivas](muestra/definitivas-y-talentos.png) y los [combates por clase](muestra/combate-b.png) son de la entrega anterior, con las siluetas antiguas; las definitivas se tomaron con la barra llena por atajo.
 
 ## 4. Pruebas reales
@@ -197,8 +221,8 @@ Extra: [15 jefe](docs/capturas/15-jefe-atajo-de-prueba.png), [16 regreso](docs/c
 |---|---|---|
 | `npm run build` | Pasó | |
 | `npm run types` | Pasó | Sin errores |
-| `npm test` | Pasó | 140 de 140, con partidas de 0.2.0 a 0.6.1 |
-| `npm run e2e` | Pasó | 40 de 40, contando las de rendimiento y Safari |
+| `npm test` | Pasó | 161 de 161, con partidas de 0.2.0 a 0.7.0 |
+| `npm run e2e` | Pasó | 44 de 44. Las de Safari y fluidez se repitieron: ver sección 5 |
 | `npm run equilibrio` | Terminó | Tabla en [docs/DATOS.md](docs/DATOS.md) |
 | CI de GitHub (`.github/workflows/ci.yml`) | Pasó | Build y tests en cada subida; las e2e no corren ahí |
 
@@ -207,24 +231,29 @@ Extra: [15 jefe](docs/capturas/15-jefe-atajo-de-prueba.png), [16 regreso](docs/c
 ## 5. Rendimiento
 | Medida | Valor | Cómo |
 |---|---|---|
-| Fluidez en la aldea | 60 fps de mediana (16,7 ms); 95 % por debajo de 16,8 ms | Procesador frenado 4 veces |
+| Fluidez en la aldea | 60 fps de mediana (16,7 ms); 95 % por debajo de 16,8 ms; en una de tres, 33,5 ms | Procesador frenado 4 veces |
 | Fluidez con 12 enemigos en la Cripta | 60 fps de mediana; 95 % por debajo de 33,5 ms | Procesador frenado 4 veces |
-| Fluidez con 12 enemigos en las Minas inundadas | 60 fps de mediana; 95 % por debajo de 16,9 ms | Igual |
-| Fluidez con 12 enemigos en el Palacio, todas las losas encendidas | 60 fps de mediana; 95 % por debajo de 16,9 ms | Igual |
-| Carga, 4G normal (9 Mb/s) | 4,5 s | Simulada, procesador frenado 4 veces |
-| Carga, 4G lenta (1,6 Mb/s) | 12,5 s | Igual |
+| Fluidez con 12 enemigos en las Minas inundadas | 60 fps de mediana; 95 % por debajo de 33,4 ms | Igual |
+| Fluidez con 12 enemigos en el Palacio, todas las losas encendidas | 60 fps de mediana; 95 % por debajo de 33,5 ms | Igual |
+| Carga, 4G normal (9 Mb/s) | 4,7 s | Simulada, procesador frenado 4 veces |
+| Carga, 4G lenta (1,6 Mb/s) | 12,9 s | Igual |
 | Descarga hasta poder jugar | 2,1 a 2,6 MB | El resto llega mientras juegas |
-| Tamaño del build | 4,95 MB | |
+| Tamaño del build | 4,98 MB | |
 | Abrir la forja por primera vez, 13 iconos | Abre en unos 0,2 s y pinta los iconos en 1 s, con el juego en pausa | PC sin frenar, dos páginas a la vez |
 | Assets 3D | 3,96 MB en 14 archivos; esta fase no añade ninguno | |
-| Código | 976 kB | |
+| Código | 1.003 kB (291 kB comprimido) | |
 
-Equipo: Windows 11, NVIDIA GTX 750 Ti, Chrome 159, WebKit 27.2. En la 0.6.0 dos de siete mediciones salieron del límite mientras otro juego pesado estaba abierto en el PC. Sin medir: teléfonos reales, batería y calor.
+Equipo: Windows 11, NVIDIA GTX 750 Ti, Chrome 159, WebKit 27.2. En la 0.6.0 dos de siete mediciones salieron del límite mientras otro juego pesado estaba abierto en el PC. En la 0.8.0 pasó lo mismo con otro juego 3D abierto: dos de seis mediciones de fluidez salieron del límite (50 y 67 ms) y cinco de doce repeticiones en el motor de Safari fallaron, tres por tiempo de carga y dos porque alguna textura no llegó a cargar. Repetidas después: fluidez 3 de 3 y Safari 12 de 12. No se ha demostrado la causa; conviene vigilarlo en un iPhone real. Sin medir: teléfonos reales, batería y calor.
 
 ## 6. Bugs conocidos
 | Gravedad | Bug | Estado |
 |---|---|---|
 | — | Ninguno conocido ahora mismo. Ver «Funciona, pero se ve mal» y «Riesgos» | — |
+
+### Corregidos en 0.8.0
+| Gravedad | Bug | Arreglo |
+|---|---|---|
+| **Grave** | Con Mago o Cazador, volver a la aldea tras reunir 6 de hierro congelaba el juego: la recompensa de Brasa buscaba sin fin un arma de Guerrero. **Sigue en la 0.6.1 publicada como juego principal y en la prueba 0.7.0** | La recompensa se crea para tu clase; prueba en `tests/clases.test.ts` |
 
 ### Corregidos en 0.7.0
 | Gravedad | Bug | Arreglo |
@@ -284,6 +313,8 @@ Equipo: Windows 11, NVIDIA GTX 750 Ti, Chrome 159, WebKit 27.2. En la 0.6.0 dos 
 - Los obstáculos y andamios tapan al héroe en algunos puntos.
 
 ### Riesgos
+- Tienda, materiales y precios no se han probado con personas. El jugador artificial no compra ni crea.
+- Con nivel 5, el Cazador gana más que las otras clases en la medida de armas (90 a 94 %, frente a 68 a 85 %).
 - Sin prueba en teléfonos reales ni con personas.
 - Contenido: 15 enemigos, 4 jefes, 3 zonas y 2 finales. Ver todo una vez puede ser corto para algunos.
 - El peligro se ajustó con un jugador artificial: puede resultar duro o fácil a personas.
@@ -294,10 +325,10 @@ Equipo: Windows 11, NVIDIA GTX 750 Ti, Chrome 159, WebKit 27.2. En la 0.6.0 dos 
 | Pregunta | Respuesta |
 |---|---|
 | Dónde | `localStorage` del navegador, solo en ese dispositivo |
-| Nombres | `valdehondo.partida`, `valdehondo.ajustes`, `valdehondo.diario` y, si hizo falta, `valdehondo.partida.copia`. La primera muestra usa `valdehondo.v1.partida`; las carpetas de prueba `/rpg1/` a `/rpg5/`, `valdehondo.rpgN.partida`; lo avanzado allí no pasa a la partida principal |
+| Nombres | `valdehondo.partida`, `valdehondo.ajustes`, `valdehondo.diario` y, si hizo falta, `valdehondo.partida.copia`. La primera muestra usa `valdehondo.v1.partida`; las carpetas de prueba `/rpg1/` a `/rpg6/`, `valdehondo.rpgN.partida`; lo avanzado allí no pasa a la partida principal |
 | Formato | JSON. Esquema: `Profile` en `src/core/profile.ts` |
 | Versión | `v: 1` |
-| Contenido | Personaje, habilidades, nivel, atributos, talentos, equipo, mochila, monedas, hierro, pociones, edificios, nombres rescatados, conversaciones vistas y expedición en curso |
+| Contenido | Personaje, habilidades, nivel, atributos, talentos, equipo, mochila, monedas, hierro, retales, esencia, género de la tienda, pociones, edificios, nombres rescatados, conversaciones vistas y expedición en curso |
 | Cuándo guarda | Al entrar en cada sala, al volver y al cambiar algo en la aldea. Cerrar a mitad de sala la reinicia |
 | **¿Valdrá al actualizar?** | Sí para lo hecho hasta hoy: las partidas anteriores a las clases se abren y piden crear personaje. Si una versión futura no pudiera abrirla, se guarda copia y se avisa |
 | Recuperar la copia | No hay botón; hay que hacerlo a mano |

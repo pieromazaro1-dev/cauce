@@ -1,12 +1,12 @@
 {
   "nombre": "Valdehondo",
-  "rama": "fase-rpg-5",
-  "commit": "73751eb",
+  "rama": "fase-rpg-6",
+  "commit": "b9f07a8",
   "notaCommit": "Commit de partida: un archivo no puede contener el suyo propio",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "fecha": "2026-12-29",
   "estado": "muestra, no versión final",
-  "linkJugable": "https://pieromazaro1-dev.github.io/cauce/rpg5/",
+  "linkJugable": "https://pieromazaro1-dev.github.io/cauce/rpg6/",
   "primeraMuestra": "https://pieromazaro1-dev.github.io/cauce/v1/",
   "puntoDeEntrada": {
     "codigo": "src/main.ts",
@@ -27,9 +27,9 @@
   "resultados": {
     "build": "pasó",
     "typecheck": "pasó",
-    "tests": "pasó (140/140)",
-    "e2e": "pasó (40/40)",
-    "ci": "pasó"
+    "tests": "pasó (161/161)",
+    "e2e": "pasó (44/44)",
+    "ci": "pendiente"
   },
   "consola": {
     "estado": "limpia",
@@ -39,11 +39,11 @@
     "fpsMedianaAldea": 60,
     "fpsMedianaCombate12Enemigos": 60,
     "p95CombateMs": 33.5,
-    "p95MinaInundadaMs": 16.9,
-    "p95PalacioLlenoMs": 16.9,
-    "cargaSegundos4GNormal": 4.5,
-    "cargaSegundos4GLenta": 12.5,
-    "buildMB": 4.95,
+    "p95MinaInundadaMs": 33.4,
+    "p95PalacioLlenoMs": 33.5,
+    "cargaSegundos4GNormal": 4.7,
+    "cargaSegundos4GLenta": 12.9,
+    "buildMB": 4.98,
     "descargaInicialMB": 2.6,
     "assetsMB": 3.96,
     "equipo": "Windows 11, GTX 750 Ti, Chrome 159; procesador frenado 4 veces",
@@ -178,7 +178,7 @@
     "habilidades": {
       "estado": "hecho",
       "archivo": "src/core/hero.ts",
-      "captura": "docs/capturas/08-habilidades.png"
+      "captura": "docs/capturas/52-tres-habilidades-apaisado.png"
     },
     "definitiva": {
       "estado": "hecho",
@@ -186,10 +186,34 @@
       "captura": "muestra/definitivas-y-talentos.png"
     },
     "pasiva": {
-      "estado": "parcial",
+      "estado": "hecho",
+      "archivo": "src/core/hero.ts",
+      "captura": "docs/capturas/50-habilidades-movil.png"
+    },
+    "rutasDeTalentos": {
+      "estado": "hecho",
       "archivo": "src/core/talents.ts",
-      "captura": "muestra/definitivas-y-talentos.png",
-      "nota": "12 talentos por clase; sin pasiva fija"
+      "captura": "docs/capturas/51-rutas-talentos-movil.png"
+    },
+    "cascosYBotas": {
+      "estado": "hecho",
+      "archivo": "src/view/wear.ts",
+      "captura": "docs/capturas/54-seis-conjuntos.png"
+    },
+    "conjuntos": {
+      "estado": "hecho",
+      "archivo": "src/core/data.ts",
+      "captura": "docs/capturas/49-equipo-conjunto-movil.png"
+    },
+    "tienda": {
+      "estado": "hecho",
+      "archivo": "src/core/profile.ts",
+      "captura": "docs/capturas/47-tienda-comprar-movil.png"
+    },
+    "crearEquipo": {
+      "estado": "hecho",
+      "archivo": "src/core/profile.ts",
+      "captura": "docs/capturas/48-crear-equipo-movil.png"
     },
     "equipo": {
       "estado": "hecho",
@@ -225,7 +249,7 @@
       "estado": "parcial",
       "archivo": "src/view/places.ts",
       "captura": "docs/capturas/10-mapa.png",
-      "nota": "1 abierta, 2 sin contenido"
+      "nota": "tres, una por zona; abren por progreso"
     },
     "rio": {
       "estado": "parcial",
@@ -244,12 +268,14 @@
       "captura": "docs/capturas/15-jefe-atajo-de-prueba.png"
     },
     "zona2": {
-      "estado": "no hecho",
-      "archivo": null
+      "estado": "hecho",
+      "archivo": "src/core/water.ts",
+      "captura": "docs/capturas/35-minas-agua-movil.png"
     },
     "zona3": {
-      "estado": "no hecho",
-      "archivo": null
+      "estado": "hecho",
+      "archivo": "src/core/toll.ts",
+      "captura": "docs/capturas/40-palacio-enemigos-movil.png"
     },
     "capaMovimientoProcedural": {
       "estado": "parcial",
@@ -373,7 +399,16 @@
       "docs/capturas/42-eleccion-final-movil.png",
       "docs/capturas/43-aldea-tras-final.png",
       "docs/capturas/44-encargos-movil.png",
-      "docs/capturas/45-mapa-tres-zonas-movil.png"
+      "docs/capturas/45-mapa-tres-zonas-movil.png",
+      "docs/capturas/46-puesto-olmo-movil.png",
+      "docs/capturas/47-tienda-comprar-movil.png",
+      "docs/capturas/48-crear-equipo-movil.png",
+      "docs/capturas/49-equipo-conjunto-movil.png",
+      "docs/capturas/50-habilidades-movil.png",
+      "docs/capturas/51-rutas-talentos-movil.png",
+      "docs/capturas/52-tres-habilidades-apaisado.png",
+      "docs/capturas/53-tres-habilidades-320.png",
+      "docs/capturas/54-seis-conjuntos.png"
     ],
     "pendientes": []
   },
