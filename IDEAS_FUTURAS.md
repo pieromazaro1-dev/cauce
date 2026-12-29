@@ -15,3 +15,7 @@ Conceptos aparcados el 2026-12-29 por decisión del usuario, **no descartados**.
 - **En contra:** pide mucho contenido.
 - **Cuándo retomarla:** como segundo juego en el mismo mundo, o como modo tranquilo si los jugadores de Cauce piden algo sin combate.
 - **Qué reutilizaría de Cauce:** mapa por anillos, biomas, arte y economía.
+
+## A. Cauce — trazar ríos (aparcada el 2026-12-29)
+- **Estado:** prototipo jugable en la rama `fase-1-prototipo`. Al usuario no le gustó el resultado y no lo sintió como roguelite.
+- **Cuándo retomarla:** solo como captura de territorio, con arte de verdad, o como minijuego.
