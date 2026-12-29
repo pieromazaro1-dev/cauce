@@ -17,6 +17,9 @@ export const FEAST: [number, number] = [-3, -1.2];
 /** Ferrán vuelve con su hermano cuando cae el Rey. */
 const BROTHER: [number, number] = [5.6, 2.2];
 
+/** Puesto de Olmo: figura y mostrador. */
+export const STALL: [number, number] = [-3.6, -6.2];
+
 export function villageRules(room: Room, p: Profile) {
   room.hw = 18.5; room.hd = 14.5; room.hero.x = 0; room.hero.z = 4.2; room.obstacles.length = 0; room.uses.length = 0;
   const box = (x: number, z: number, hw: number, hd: number) => room.obstacles.push({ x, z, hw, hd });
@@ -27,6 +30,7 @@ export function villageRules(room: Room, p: Profile) {
   for (let z = -14; z < 16; z += 0.5) if (Math.abs(z - BRIDGE) > 1.6) box(river(z), z, 2.3, 0.3);
   for (const s of [-1, 1]) box(river(BRIDGE), BRIDGE + s * 1.75, 2.4, 0.25);
   for (const [who, [x, z]] of Object.entries(PEOPLE)) { if (who === 'debt' && !p.deaths && !p.flags.ending || who === 'lope' && !p.flags.metLope) continue; room.addUse('npc', x, z, 2, { ref: who }); room.obstacles.push({ x, z, r: 0.5 }); }
+  room.addUse('shop', ...STALL, 2); room.obstacles.push({ x: STALL[0], z: STALL[1], r: 0.5 }, { x: STALL[0] - 0.1, z: STALL[1] - 1.7, hw: 1.5, hd: 0.8 });
   p.names.forEach((n, k) => { if (FOLK[k]) room.addUse('npc', FOLK[k][0], FOLK[k][1], 1.6, { ref: 'lost:' + n }); });
   for (const [b, s] of Object.entries(SPOTS)) if (!p.build[b as Building]) room.addUse('site', s.sx, s.sz, 1.5, { ref: b });
   room.addUse('crypt', 0, -12.2, 2); room.addUse(ZONES.mines.open(p) ? 'crypt' : 'closed', 16.4, -4, 2, { ref: 'mines' }); room.addUse(ZONES.palace.open(p) ? 'crypt' : 'closed', -15.6, -10.2, 2, { ref: 'palace' });

@@ -4,6 +4,7 @@ import { GLTFLoader, type GLTF } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { TOOLS } from './tools';
+import { BOOTS, HELMS, fuse } from './wear';
 
 export type Kit = 'mazmorra' | 'aldea' | 'armas' | 'minas';
 export type CharId = 'Knight' | 'Barbarian' | 'Mage' | 'Rogue' | 'Rogue_Hooded' | 'Skeleton_Minion' | 'Skeleton_Warrior' | 'Skeleton_Rogue' | 'Skeleton_Mage';
@@ -89,6 +90,15 @@ function rigged(t: Template, src: T.BufferGeometry, color: T.Color, weigh: (x: n
   for (let i = 0; i < n; i++) { color.toArray(col, i * 3); weigh(p.getX(i), p.getY(i)).forEach(([b, w], k) => { si[i * 4 + k] = Math.max(0, t.names.indexOf(b)); sw[i * 4 + k] = w; }); }
   g.setAttribute('color', new T.BufferAttribute(col, 3)); g.setAttribute('skinIndex', new T.BufferAttribute(si, 4)); g.setAttribute('skinWeight', new T.BufferAttribute(sw, 4)); g.setIndex([...Array(n).keys()]); return g;
 }
+/** Lo que se ve puesto, además del arma. */
+export interface Wear { armor?: string; helm?: string; boots?: string }
+/** Casco sujeto a la cabeza y botas que siguen a la pierna y al pie. */
+function onBody(t: Template, w: Wear) {
+  const out: T.BufferGeometry[] = [], bind = (g: T.BufferGeometry, bone: (y: number) => string) => { const p = g.getAttribute('position'), n = p.count, si = new Uint16Array(n * 4), sw = new Float32Array(n * 4); for (let i = 0; i < n; i++) { si[i * 4] = Math.max(0, t.names.indexOf(bone(p.getY(i)))); sw[i * 4] = 1; } g.setAttribute('skinIndex', new T.BufferAttribute(si, 4)); g.setAttribute('skinWeight', new T.BufferAttribute(sw, 4)); g.setIndex([...Array(n).keys()]); out.push(g); return g; };
+  if (w.helm) bind(fuse(HELMS[w.helm]()), () => 'head').applyMatrix4(t.inverses[t.names.indexOf('head')].clone().invert());
+  if (w.boots) for (const s of [1, -1]) bind(fuse(BOOTS[w.boots]()).translate(s * 0.17, 0, 0), y => (y > 0.16 ? 'lowerleg' : 'foot') + (s > 0 ? 'l' : 'r'));
+  return out;
+}
 /** Lo que distingue a cada clase y sexo de lejos: hombreras, túnica, aljaba o faldón. */
 function extras(t: Template, h: Hero) {
   const out: T.BufferGeometry[] = [], f = h.sex === 'f', cloth = new T.Color(CLOTHS[h.cloth]), dark = cloth.clone().multiplyScalar(0.55), steel = new T.Color(0x8d97ab), gold = new T.Color(0xd9a640), wood = new T.Color(0x6b4326);
@@ -154,7 +164,8 @@ const lum = (c: T.Color) => c.r * 0.3 + c.g * 0.59 + c.b * 0.11;
  * Los trajes comparten esqueleto y cuadrícula de color: se toma cuerpo de una clase, cabeza de un peinado,
  * y se tiñen piel, pelo y ropa conservando las sombras originales. Todo queda en una sola malla.
  */
-function heroTemplate(h: Hero, armor?: string): Template {
+function heroTemplate(h: Hero, wear: Wear): Template {
+  const { armor, helm } = wear;
   const id = BODY[h.cls], base = templates.get(id)!, headId = HEAD[h.sex][h.style], c = new T.Color(), geos: T.BufferGeometry[] = [];
   const add = (from: CharId, name: string) => {
     const src = templates.get(from)!, g0 = src.parts.get(name); if (!g0) return; const g = g0.clone(), uv = g.getAttribute('uv'), pos = g.getAttribute('position') as T.BufferAttribute, si = g.getAttribute('skinIndex') as T.BufferAttribute, col = new Float32Array(pos.count * 3), skin = new Set<number>();
@@ -170,10 +181,10 @@ function heroTemplate(h: Hero, armor?: string): Template {
     g.deleteAttribute('uv'); g.setAttribute('color', new T.BufferAttribute(col, 3)); geos.push(cloths(g, i => !head && !skin.has(i)));
   };
   for (const n of ['Body', 'ArmLeft', 'ArmRight', 'LegLeft', 'LegRight', 'Cape']) add(id, n);
-  add(headId, 'Head'); if (h.hat && h.cls !== 'hunter') add(id, h.cls === 'mage' ? 'Hat' : 'Helmet');
-  if (h.hat && h.cls === 'hunter') geos.push(cloths(cap(base, CLOTHS[h.cloth]), () => true));
+  add(headId, 'Head'); if (h.hat && !helm && h.cls !== 'hunter') add(id, h.cls === 'mage' ? 'Hat' : 'Helmet');
+  if (h.hat && !helm && h.cls === 'hunter') geos.push(cloths(cap(base, CLOTHS[h.cloth]), () => true));
   geos.push(...extras(base, h).map(g => cloths(g, () => true)));
-  geos.push(...outfit(base, h, armor).map(g => cloths(g, () => false)));
+  geos.push(...outfit(base, h, armor).map(g => cloths(g, () => false)), ...onBody(base, wear).map(g => cloths(g, () => false)));
   return { ...base, body: mergeGeometries(geos), dyed: true, eyes: undefined, map: null };
 }
 
@@ -225,8 +236,8 @@ export class Actor {
   flash = 0; glow = new T.Color(0);
   private own?: T.BufferGeometry;
   private plain?: Float32Array; private who?: Hero; private blend = 1; private rest = new Map<string, { bone: T.Bone; saved: T.Quaternion; axes: T.Vector3[] }>();
-  constructor(id: CharId | Hero, o: { tint?: number; scale?: number; eyes?: number; armor?: string } = {}) {
-    const t = typeof id === 'string' ? templates.get(id)! : heroTemplate(id, o.armor), rig = t.rig.clone(true); rig.traverse(b => this.bones.set(b.name, b as T.Bone));
+  constructor(id: CharId | Hero, o: { tint?: number; scale?: number; eyes?: number; wear?: Wear } = {}) {
+    const t = typeof id === 'string' ? templates.get(id)! : heroTemplate(id, o.wear ?? {}), rig = t.rig.clone(true); rig.traverse(b => this.bones.set(b.name, b as T.Bone));
     this.skeleton = new T.Skeleton(t.names.map(n => this.bones.get(n)!), t.inverses);
     this.mat = new T.MeshLambertMaterial({ map: t.map, color: o.tint ?? 0xffffff, vertexColors: !!t.dyed }); if (t.dyed) this.own = t.body;
     const add = (g: T.BufferGeometry, m: T.Material) => { const s = new T.SkinnedMesh(g, m); s.bind(this.skeleton, new T.Matrix4()); s.frustumCulled = false; s.castShadow = true; rig.add(s); };

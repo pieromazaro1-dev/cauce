@@ -1,4 +1,4 @@
-import { BRIDGE, HOMES, SPOTS, river } from '../core/village';
+import { BRIDGE, HOMES, SPOTS, STALL, river } from '../core/village';
 import * as T from 'three';
 import type { Profile, Building } from '../core/profile';
 import type { Room, Usable } from '../core/room';
@@ -79,6 +79,14 @@ export function mark(u: Usable, group: T.Group, marks: Map<number, T.Object3D>, 
 }
 
 // ---------- Aldea ----------
+/** Puesto con toldo a rayas, hecho por código, y género de los paquetes que ya se descargan. */
+function stall(group: T.Group, b: Batch) {
+  const [x, z] = STALL, g = new T.Group(), box = (w: number, h: number, d: number, c: number, px: number, py: number, pz: number, rx = 0) => { const m = new T.Mesh(new T.BoxGeometry(w, h, d), new T.MeshLambertMaterial({ color: c })); m.position.set(px, py, pz); m.rotation.x = rx; m.castShadow = true; m.userData.own = true; g.add(m); };
+  for (const s of [-1, 1]) { box(0.13, 2.3, 0.13, 0x6b4326, s * 1.45, 1.15, 0.55); box(0.13, 2.8, 0.13, 0x6b4326, s * 1.45, 1.4, -0.75); }
+  box(3, 0.9, 0.7, 0x8a5a34, 0, 0.45, 0.4); box(3.1, 0.1, 0.85, 0xb07a48, 0, 0.93, 0.4); for (let k = 0; k < 6; k++) box(0.55, 0.07, 1.9, k % 2 ? 0xf2e6cc : 0x2f9a86, -1.375 + k * 0.55, 2.62, -0.1, 0.36);
+  g.position.set(x - 0.1, 0, z - 1.7); group.add(g);
+  b.add('mazmorra', 'barrel_small_stack', x + 1.9, z - 1.5, { s: 0.7 }).add('mazmorra', 'box_small', x - 0.9, z - 1.35, { y: 0.98, s: 0.45 }).add('mazmorra', 'candle_triple', x + 0.9, z - 1.35, { y: 0.98, s: 0.6 });
+}
 export function village(room: Room, p: Profile): Place {
   const group = new T.Group(), marks = new Map<number, T.Object3D>(), b = new Batch(), r = new Rng(77), S = 4.3;
   for (const [k, s] of Object.entries(SPOTS)) { if (p.build[k as Building]) b.add('aldea', s.piece, s.x, s.z, { s: S }); else b.add('aldea', 'building_destroyed', s.x, s.z, { s: S * 0.95 }).add('aldea', 'building_scaffolding', s.x, s.z, { s: S * 0.85 }); }
@@ -93,7 +101,7 @@ export function village(room: Room, p: Profile): Place {
     const x = r.range(-22, 24), z = r.range(-15, 15.5); if (Math.abs(x - river(z)) < 2.8 || Math.abs(x) < 15.2 && z > -12.5 || Math.abs(x) < 5 || Math.abs(z + 4) < 2.8 && x > 0 || x < -13 && z < -7) continue;
     b.add('aldea', r.next() < 0.5 ? 'tree_single_A' : 'tree_single_B', x, z, { s: 2.6 + r.next() * 1.4, rot: r.next() * 6 });
   }
-  for (const [x, z] of [[-3.4, -7.6], [-13.8, -4], [8.6, 3], [1.6, -14.2], [-5.2, -9.8], [-14, 12], [7.8, 9.2], [-4.4, 12.4]]) b.add('aldea', r.next() < 0.5 ? 'tree_single_A' : 'tree_single_B', x, z, { s: 3, rot: r.next() * 6 });
+  for (const [x, z] of [[-13.8, -4], [8.6, 3], [1.6, -14.2], [-5.2, -9.8], [-14, 12], [7.8, 9.2], [-4.4, 12.4]]) b.add('aldea', r.next() < 0.5 ? 'tree_single_A' : 'tree_single_B', x, z, { s: 3, rot: r.next() * 6 });
   for (let k = 0; k < 26; k++) { const z = r.range(-13, 14), s = r.next() < 0.5 ? -1 : 1; if (Math.abs(z - BRIDGE) < 2.4) continue; b.add('aldea', 'rock_single_' + 'ABCD'[r.int(4)], river(z) + s * r.range(1.9, 2.5), z, { s: 2.6, rot: r.next() * 6 }); if (k % 2) b.add('aldea', k % 4 === 1 ? 'waterlily_A' : 'waterplant_A', river(z + 1) + r.range(-0.9, 0.9), z + 1, { s: 4, y: -0.42 }); }
   // Puente de tablas hacia las Minas.
   const planks = new T.Mesh(new T.BoxGeometry(4.8, 0.22, 2.8), new T.MeshLambertMaterial({ color: 0x9a6a42 })); planks.position.set(river(BRIDGE), 0.05, BRIDGE); planks.receiveShadow = true; group.add(planks);
@@ -107,7 +115,8 @@ export function village(room: Room, p: Profile): Place {
   const gate3 = ZONES.palace.open(p); if (gate3) { const hole = new T.Mesh(dark.geometry, dark.material); hole.position.set(-15.6, 1.6, -12.3); group.add(hole); }
   if (p.flags.ending) feast(p.flags.ending, group);
   b.add('mazmorra', gate3 ? 'wall_doorway' : 'wall_gated', -15.6, -11.8, { tint: 0xffd9d9 }).add('mazmorra', 'pillar', -18, -11.8, { tint: 0xffd9d9 }).add('mazmorra', 'pillar', -13.2, -11.8, { tint: 0xffd9d9 });
-  b.add('aldea', 'weaponrack', -7.4, -3.4, { s: 5 }).add('aldea', 'barrel', 2.4, -4, { s: 5 }).add('aldea', 'barrel', 1.8, -3.4, { s: 5 }).add('aldea', 'crate_A_big', -5.6, 5.4, { s: 5, rot: 0.4 }).add('aldea', 'sack', -5.4, 6.6, { s: 5 }).add('aldea', 'wheelbarrow', -4, -5, { s: 4, rot: 1 }).add('aldea', 'target', -13, -8, { s: 5 }).add('aldea', 'resource_stone', -13.4, 4.2, { s: 3.4 }).add('aldea', 'tent', -2.5, 9.2, { s: 5, rot: 0.6 });
+  b.add('aldea', 'weaponrack', -7.4, -3.4, { s: 5 }).add('aldea', 'barrel', 2.4, -4, { s: 5 }).add('aldea', 'barrel', 1.8, -3.4, { s: 5 }).add('aldea', 'crate_A_big', -5.6, 5.4, { s: 5, rot: 0.4 }).add('aldea', 'sack', -5.4, 6.6, { s: 5 }).add('aldea', 'wheelbarrow', -5.4, -4.6, { s: 4, rot: 1 }).add('aldea', 'target', -13, -8, { s: 5 }).add('aldea', 'resource_stone', -13.4, 4.2, { s: 3.4 }).add('aldea', 'tent', -2.5, 9.2, { s: 5, rot: 0.6 });
+  stall(group, b);
   for (const u of room.uses) mark(u, group, marks);
   const built = b.build(); group.add(built, ground(), water(group));
   if (p.build.forge) { const f = glow(0xff7a30, 4, 0.7); f.position.set(-8, 1.4, -3.2); group.add(f); }

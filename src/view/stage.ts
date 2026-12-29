@@ -1,3 +1,4 @@
+import { BOOTS, HELMS, gearFigure } from './wear';
 import * as T from 'three';
 import { ENEMIES, RARITY, baseOf, isBoss, type EnemyKind } from '../core/data';
 import type { Profile } from '../core/profile';
@@ -5,13 +6,14 @@ import type { Enemy, Ev, Pickup, Room } from '../core/room';
 import type { Who } from '../core/story';
 import { defaultHero, type Hero } from '../core/hero';
 import { drawIcon } from './relics';
-import { Actor, loaded, piece, prop, type CharId } from './assets';
+import { Actor, loaded, piece, prop, type CharId, type Wear } from './assets';
 import { foeActor } from './foes';
 import { Arcs, Particles, ZoneMark, beam, glow, glowTex } from './fx';
 import { DECK, FLOOD, SINK } from './mine';
 import { dungeon, mark, village, type Place } from './places';
 
 const CAST: Partial<Record<Who, () => Actor>> = {
+  olmo: () => { const a = new Actor('Rogue_Hooded', { tint: 0xa8e0d0, scale: 0.95 }); return a; },
   brasa: () => { const a = new Actor('Rogue', { tint: 0xffc9a0 }); a.hold('r', 'axe_1handed'); return a; }, tomo: () => { const a = new Actor('Barbarian', { tint: 0xfff0d0 }); a.hold('r', 'mug_full'); return a; },
   agata: () => { const a = new Actor('Mage', { tint: 0xd0ffd0 }); a.hold('l', 'spellbook_open'); return a; }, debt: () => { const a = new Actor('Rogue_Hooded', { tint: 0x9a7ad0 }); a.hold('r', 'Skeleton_Staff'); return a; },
   ferran: () => { const a = new Actor('Skeleton_Minion', { tint: 0xfff0cc, eyes: 0xffd166 }); a.hold('r', 'staff'); return a; }, boss: () => foeActor('boss'), bell: () => foeActor('bell'), foreman: () => foeActor('foreman'), king: () => foeActor('king'),
@@ -58,12 +60,12 @@ export class Stage {
   }
   start(h: Hero | null) { this.dress(h ?? look); }
   /** Cambia el personaje entero: clase, sexo, peinado y colores. */
-  dress(h: Hero, armor?: string) { look = { ...h }; this.armor = armor; const old = this.hero; this.hero = new Actor(look, { armor }); if (old) { this.hero.root.position.copy(old.root.position); this.hero.root.rotation.copy(old.root.rotation); this.hero.root.visible = old.root.visible; old.dispose(); } (this.studio?.scene ?? this.scene).add(this.hero.root); this.hero.bones.get('chest')!.add(this.pile); this.gearKey = ''; }
-  private armor?: string; private icons = new Map<string, string>();
+  dress(h: Hero, wear: Wear = {}) { look = { ...h }; this.dressed = JSON.stringify(wear); const old = this.hero; this.hero = new Actor(look, { wear }); if (old) { this.hero.root.position.copy(old.root.position); this.hero.root.rotation.copy(old.root.rotation); this.hero.root.visible = old.root.visible; old.dispose(); } (this.studio?.scene ?? this.scene).add(this.hero.root); this.hero.bones.get('chest')!.add(this.pile); this.gearKey = ''; }
+  private dressed = '{}'; private icons = new Map<string, string>();
   /** Icono de un objeto. Se pinta una vez y se guarda. */
   icon(base: string, p: Profile, paint = true): string {
-    const b = baseOf(base), h = p.hero ?? look, key = b.slot === 'armor' ? base + JSON.stringify(h) : b.from ?? base, hit = this.icons.get(key); if (hit || !paint) return hit ?? '';
-    const out = drawIcon(this.renderer, base, h); if (this.icons.size > 80) this.icons.clear(); this.icons.set(key, out); return out;
+    const b = baseOf(base), h = p.hero ?? look, key = b.slot === 'armor' ? base + JSON.stringify(h) : base, hit = this.icons.get(key); if (hit || !paint) return hit ?? '';
+    const out = drawIcon(this.renderer, base, h); if (this.icons.size > 120) this.icons.clear(); this.icons.set(key, out); return out;
   }
   private studio?: { scene: T.Scene; cam: T.PerspectiveCamera; spin: number };
   get inStudio() { return !!this.studio; }
@@ -86,8 +88,8 @@ export class Stage {
   private shots = new Map<string, { face: string; body: string }>();
   /** Retrato del héroe tal como va vestido: la cara para el marcador y de cuerpo entero para las ventanas. */
   shot(p: Profile): { face: string; body: string } {
-    const h = p.hero ?? look, key = [JSON.stringify(h), p.gear.weapon.base, p.gear.armor.base].join(), hit = this.shots.get(key); if (hit) return hit;
-    const a = new Actor(h, { armor: p.gear.armor.base }), s = new T.Scene(), c = document.createElement('canvas'), x = c.getContext('2d')!; this.wear(a, p); a.stand(twoHanded(baseOf(p.gear.weapon.base).weapon!.model)); a.root.scale.setScalar(1); a.root.rotation.y = 0.35; a.update(0.4); s.add(a.root);
+    const h = p.hero ?? look, key = [JSON.stringify(h), p.gear.weapon.base, JSON.stringify(wearOf(p)), p.gear.armor.base].join(), hit = this.shots.get(key); if (hit) return hit;
+    const a = new Actor(h, { wear: wearOf(p) }), s = new T.Scene(), c = document.createElement('canvas'), x = c.getContext('2d')!; this.wear(a, p); a.stand(twoHanded(baseOf(p.gear.weapon.base).weapon!.model)); a.root.scale.setScalar(1); a.root.rotation.y = 0.35; a.update(0.4); s.add(a.root);
     const key1 = new T.DirectionalLight(0xfff0dd, 2.6); key1.position.set(2, 3, 4); s.add(new T.HemisphereLight(0xffffff, 0x665577, 2), key1); s.background = new T.Color(0x35517c); this.renderer.setPixelRatio(1);
     const take = (w: number, hh: number, fov: number, y: number, dx = 0) => { const cam = new T.PerspectiveCamera(fov, w / hh, 0.1, 30); cam.position.set(dx, y + 0.15, 5.2); cam.lookAt(dx, y, 0); c.width = w; c.height = hh; this.renderer.setSize(w, hh, false); this.renderer.render(s, cam); x.drawImage(this.renderer.domElement, 0, 0, w, hh); return c.toDataURL('image/webp', 0.88); };
     const out = { face: take(144, 144, 26, 1.75), body: take(264, 336, 34, 1.2, -0.16) }; a.dispose(); this.resize(); if (this.shots.size > 30) this.shots.clear(); this.shots.set(key, out); return out;
@@ -117,7 +119,7 @@ export class Stage {
     this.leave(); this.room = room; this.resize(); const pl = this.place = room.type === 'village' ? village(room, p) : dungeon(room); this.scene.add(pl.group);
     this.scene.background = new T.Color(pl.bg); const f = this.scene.fog as T.Fog; f.color.set(pl.bg); f.near = pl.fog[0]; f.far = pl.fog[1];
     this.hemi.color.set(pl.hemi[0]); this.hemi.groundColor.set(pl.hemi[1]); this.hemi.intensity = pl.hemi[2]; this.sun.color.set(pl.sun[0]); this.sun.intensity = pl.sun[1]; this.lamp.color.set(pl.hero[0]); this.lamp.intensity = pl.hero[1];
-    for (const u of room.uses) { const who = u.kind === 'npc' ? u.ref! : u.kind === 'ferran' ? u.ref ?? 'ferran' : u.kind === 'merchant' ? 'debt' : ''; if (who) { const a = castNpc(who); a.root.position.set(u.x, 0, u.z); this.scene.add(a.root); this.npcs.set(u.id, a); if (who === 'ferran') a.play('Interact', { speed: 0.6 }); } }
+    for (const u of room.uses) { const who = u.kind === 'npc' ? u.ref! : u.kind === 'ferran' ? u.ref ?? 'ferran' : u.kind === 'merchant' ? 'debt' : u.kind === 'shop' ? 'olmo' : ''; if (who) { const a = castNpc(who); a.root.position.set(u.x, 0, u.z); this.scene.add(a.root); this.npcs.set(u.id, a); if (who === 'ferran') a.play('Interact', { speed: 0.6 }); } }
     this.hero.play('Idle', { again: true }); this.heroState = ''; this.focus.set(room.hero.x, 0, room.hero.z); this.gear(p, true);
   }
   private leave() {
@@ -128,8 +130,8 @@ export class Stage {
   }
   /** El arma, el escudo y la armadura equipados se ven en el personaje. */
   gear(p: Profile, force = false) {
-    const g = p.gear, key = [g.weapon.uid, g.weapon.plus, g.armor.uid].join(); if (key === this.gearKey && !force) return; this.gearKey = key;
-    if (g.armor.base !== this.armor) { this.dress(look, g.armor.base); this.heroState = ''; this.gearKey = key; }
+    const g = p.gear, key = [g.weapon.uid, g.weapon.plus, g.armor.uid, JSON.stringify(wearOf(p))].join(); if (key === this.gearKey && !force) return; this.gearKey = key;
+    const wear = wearOf(p); if (JSON.stringify(wear) !== this.dressed) { this.dress(look, wear); this.heroState = ''; this.gearKey = key; }
     this.wear(this.hero, p);
   }
   /** Una sola forma de vestir al héroe: mundo, HUD y ventanas salen iguales. */
@@ -282,8 +284,10 @@ export class Stage {
   private addLoot(p: Pickup) {
     const g = new T.Group(), inner = new T.Group(); g.add(inner); let color = 0xffd050;
     if (p.kind === 'key') inner.add(prop('mazmorra', 'key', 1.3)); else if (p.kind === 'page') { inner.add(new T.Mesh(new T.BoxGeometry(0.5, 0.66, 0.04), new T.MeshLambertMaterial({ color: 0xfff0cc, emissive: 0x8a6a30, emissiveIntensity: 0.4 }))); color = 0xffe6a0; } else if (p.kind === 'name') { inner.add(prop('mazmorra', 'coin', 3)); inner.children[0].rotation.x = 1.4; color = 0xfff0b0; }
-    else if (p.kind === 'item') { const b = baseOf(p.item!.base); color = new T.Color(RARITY[p.item!.rarity].color).getHex(); inner.add(b.weapon ? prop('armas', b.weapon.model, 0.7) : b.slot === 'armor' ? prop('armas', 'shield_round_color', 0.9) : b.slot === 'pack' ? prop('mazmorra', 'box_small', 0.6) : prop('mazmorra', 'coin', 2)); }
+    else if (p.kind === 'item') { const b = baseOf(p.item!.base); color = new T.Color(RARITY[p.item!.rarity].color).getHex(); inner.add(b.weapon ? prop('armas', b.weapon.model, 0.7) : b.slot === 'armor' ? prop('armas', 'shield_round_color', 0.9) : b.slot === 'helm' || b.slot === 'boots' ? drop(b.id) : b.slot === 'pack' ? prop('mazmorra', 'box_small', 0.6) : prop('mazmorra', 'coin', 2)); }
     else { color = p.kind === 'heart' ? 0x60ff80 : 0xb8cce8; inner.add(new T.Mesh(new T.IcosahedronGeometry(p.kind === 'heart' ? 0.26 : 0.24, 0), new T.MeshLambertMaterial({ color, emissive: color, emissiveIntensity: 0.25, flatShading: true }))); }
+    if (p.kind === 'cloth') { color = 0xe8b88a; inner.clear(); inner.add(new T.Mesh(new T.BoxGeometry(0.46, 0.12, 0.34), new T.MeshLambertMaterial({ color: 0xc8704a })), new T.Mesh(new T.CylinderGeometry(0.1, 0.1, 0.4, 7).rotateZ(1.571).translate(0, 0.14, 0), new T.MeshLambertMaterial({ color: 0xf0d8b0 }))); }
+    if (p.kind === 'essence') { color = 0xd0a0ff; inner.clear(); inner.add(new T.Mesh(new T.IcosahedronGeometry(0.24, 1), new T.MeshLambertMaterial({ color: 0xe8d0ff, emissive: 0x7a3ac0, emissiveIntensity: 0.7 }))); }
     if (p.kind === 'silver') { color = 0x7ff0f0; inner.clear(); inner.add(new T.Mesh(new T.OctahedronGeometry(0.3), new T.MeshLambertMaterial({ color: 0xd8f4f8, emissive: 0x2a8a98, emissiveIntensity: 0.6, flatShading: true }))); }
     const s = glow(color, p.kind === 'item' || p.kind === 'name' || p.kind === 'page' ? 2.6 : 1.5, 0.55); s.position.y = 0.5; g.add(s); if (p.kind === 'item' || p.kind === 'name' || p.kind === 'page') g.add(beam(color, 0.9, 3 + (p.item?.rarity ?? 2), 0.7)); return g;
   }
@@ -300,4 +304,8 @@ export class Stage {
     this.slowT += dt; this.slowN++; if (this.slowT > 2.5) { const fps = this.slowN / this.slowT; this.slowT = this.slowN = 0; if (fps < 48 && document.visibilityState === 'visible') { if (this.ratio > 1) { this.ratio = Math.max(1, this.ratio - 0.35); this.resize(); } else if (this.sun.castShadow) this.sun.castShadow = false; } }
   }
 }
+/** Qué se ve puesto. La capucha y las botas de inicio no se dibujan: dejan ver el peinado y el gorro elegidos. */
+export const wearOf = (p: Profile): Wear => { const id = (s: 'helm' | 'boots') => p.gear[s].base, h = id('helm'), b = id('boots'); return { armor: p.gear.armor.base, ...(h === 'hood' || p.flags.hideHelm ? {} : { helm: h }), ...(b === 'wraps' ? {} : { boots: b }) }; };
+const drops = new Map<string, T.Mesh>();
+const drop = (id: string) => { let m = drops.get(id); if (!m) drops.set(id, m = gearFigure(HELMS[id] || BOOTS[id] ? id : 'cask')); const o = m.clone(); o.scale.setScalar(HELMS[id] ? 0.5 : 0.9); if (HELMS[id]) o.position.y = -0.4; return o; };
 const PV = new T.Vector3(), ORB = new T.IcosahedronGeometry(1, 1), SHOT = { orb: 0xb58cff, spark: 0x7fd8ff, bolt: 0xf0ffc8, knife: 0xdfe8f4 };

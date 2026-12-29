@@ -1,9 +1,9 @@
 import type { Tx } from './data';
 import type { Profile } from './profile';
 
-export type Who = 'hero' | 'brasa' | 'tomo' | 'agata' | 'debt' | 'ferran' | 'boss' | 'bell' | 'foreman' | 'king' | 'brother' | 'lope' | 'voice';
+export type Who = 'olmo' | 'hero' | 'brasa' | 'tomo' | 'agata' | 'debt' | 'ferran' | 'boss' | 'bell' | 'foreman' | 'king' | 'brother' | 'lope' | 'voice';
 export const WHO: Record<Who, { name: Tx; color: string }> = {
-  hero: { name: ['Tú', 'You'], color: '#9fd0ff' }, brasa: { name: ['Brasa, herrera', 'Brasa, smith'], color: '#ff9d5c' }, tomo: { name: ['Tomo, tabernero', 'Tomo, innkeeper'], color: '#ffd166' },
+  hero: { name: ['Tú', 'You'], color: '#9fd0ff' }, olmo: { name: ['Olmo, buhonero', 'Olmo, pedlar'], color: '#8fd0c0' }, brasa: { name: ['Brasa, herrera', 'Brasa, smith'], color: '#ff9d5c' }, tomo: { name: ['Tomo, tabernero', 'Tomo, innkeeper'], color: '#ffd166' },
   agata: { name: ['Ágata, boticaria', 'Agata, apothecary'], color: '#9be88f' }, debt: { name: ['El Cobrador', 'The Debt Collector'], color: '#c9a0ff' }, ferran: { name: ['Peón que recuerda', 'Thrall who remembers'], color: '#e8e2cf' },
   boss: { name: ['El Tesorero', 'The Treasurer'], color: '#ffb52e' }, bell: { name: ['La Campanera', 'The Bell Warden'], color: '#7fd8d0' }, foreman: { name: ['El Capataz', 'The Foreman'], color: '#ffa860' }, king: { name: ['El Rey sin Nombre', 'The Nameless King'], color: '#e0c8ff' }, brother: { name: ['Ferrán, hermano de Tomo', 'Ferrán, Tomo\'s brother'], color: '#ffe0a0' }, lope: { name: ['Lope, minero', 'Lope, miner'], color: '#e8c48a' }, voice: { name: ['', ''], color: '#e8e2cf' },
 };
