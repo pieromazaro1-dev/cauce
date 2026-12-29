@@ -177,6 +177,7 @@ Equipo: Windows 11, NVIDIA GTX 750 Ti, Chrome 159, WebKit 27.2. Fluidez: 1 medic
 | Leve | Al cambiar idioma en Pausa, el marcador queda vacío y dos botones siguen en español hasta cerrar | [Captura 19](docs/capturas/19-ingles.png) |
 | Leve | En horizontal, la barra del jefe pisa la de carga | [Captura 15](docs/capturas/15-jefe-atajo-de-prueba.png) |
 | Leve | En vertical, el rótulo de Tomo se encima con el precio de la taberna | [Captura 13](docs/capturas/13-movil-vertical.png) |
+| Leve | En el motor de Safari, a veces aparece «Couldn't load texture» en la consola alrededor de una recarga | Visto en 1 de 9 secuencias de recarga y en 0 de 2 cargas sin recargar. Al final no faltaba ninguna textura. Causa sin confirmar |
 | Leve | El héroe puede quedar pisando el borde del río | [Captura 21](docs/capturas/21-rio-y-playa.png) |
 
 ### Corregidos en 0.4.0
