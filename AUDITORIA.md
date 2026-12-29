@@ -1,0 +1,103 @@
+# Auditoría · `muestra-v1`
+
+Fecha: 2026-12-29. Se audita **solo esta rama**. Clases, sexos, creación de personaje, definitivas y talentos por clase existen en la rama `fase-4-definitiva` (https://pieromazaro1-dev.github.io/cauce/), pero **no aquí**: por eso figuran como no hechos.
+
+## 1. Seguridad
+| Revisión | Resultado |
+|---|---|
+| Claves, tokens y contraseñas, en todo el historial de todas las ramas | Ninguno. Búsqueda por patrones conocidos |
+| Archivos `.env`, certificados y almacenes de claves | Ninguno, ni borrado |
+| Correos personales | Ninguno; los commits usan la dirección privada de GitHub |
+| Variables de entorno | El juego no usa. No se crea `.env.example` |
+| Carpeta de figuras con un espacio en el nombre | **Nunca existió** en ninguna rama. La ruta siempre fue `public/modelos`. Se reescribieron textos para que la búsqueda dé cero |
+| Vulnerabilidades en lo que se publica (`npm audit --omit=dev`) | 0 |
+
+No hay nada que rotar.
+
+## 2. Estado de cada sistema
+**Hecho** = tiene archivo, prueba y captura. **Parcial** = funciona una parte. **No hecho** = no está en esta rama.
+
+### Personajes
+| Sistema | Estado | Archivo | Cómo probarlo en 1 paso | Captura |
+|---|---|---|---|---|
+| Guerrero | Parcial: es el único héroe, no una clase elegible | `src/view/stage.ts` | Pulsa Jugar | [02](docs/capturas/02-guerrero-masculino.png) |
+| Mago | No hecho. Ágata lleva esa figura, pero es vecina | — | — | Pendiente |
+| Cazador | No hecho. Brasa usa la figura de pícara, pero es vecina | — | — | Pendiente |
+| Guerrero masculino | Parcial: figura fija, sin elección de sexo | `src/view/stage.ts` | Pulsa Jugar | [02](docs/capturas/02-guerrero-masculino.png) |
+| Guerrero femenino | No hecho | — | — | Pendiente |
+| Mago masculino y femenino | No hecho | — | — | Pendiente |
+| Cazador masculino y femenino | No hecho | — | — | Pendiente |
+| Personalizar pelo | No hecho | — | — | Pendiente |
+| Personalizar piel | No hecho | — | — | Pendiente |
+| Personalizar ropa | No hecho. La armadura puesta solo cambia el tono | `gear()` en `src/view/stage.ts` | — | Pendiente |
+
+### Habilidades
+| Sistema | Estado | Archivo | Cómo probarlo en 1 paso | Captura |
+|---|---|---|---|---|
+| Ataque básico, Guerrero | Hecho | `src/core/room.ts` | Acércate a un enemigo | [11](docs/capturas/11-combate.png) |
+| 3 habilidades, Guerrero | Parcial: 1 de 3 (giro) | `src/core/room.ts` | Q en combate | [08](docs/capturas/08-habilidades.png) |
+| Definitiva, Guerrero | No hecho | — | — | Pendiente |
+| Pasiva, Guerrero | Parcial: 4 talentos en parejas; ninguna pasiva propia de clase | `src/core/data.ts` | Botón Héroe, desde nivel 3 | [Héroe](muestra/4-heroe.png) |
+| Ataque, habilidades, definitiva y pasiva, Mago | No hecho | — | — | Pendiente |
+| Ataque, habilidades, definitiva y pasiva, Cazador | No hecho | — | — | Pendiente |
+
+### Equipo
+| Sistema | Estado | Archivo | Cómo probarlo en 1 paso | Captura |
+|---|---|---|---|---|
+| Equipo con imagen | Parcial: símbolos por tipo, no dibujos. El arma sí se ve en el héroe | `src/core/data.ts` | Botón Equipo | [09](docs/capturas/09-equipo.png) |
+| Variedad por clase | No hecho: 16 objetos comunes a todos | `src/core/data.ts` | — | Pendiente |
+| Comparar | Hecho | `src/ui/ui.ts` | Toca un objeto de la mochila | [09](docs/capturas/09-equipo.png) |
+| Equipar | Hecho, solo en la aldea | `src/core/profile.ts` | Pulsa Equipar | [09](docs/capturas/09-equipo.png) |
+
+### Mundo
+| Sistema | Estado | Archivo | Cómo probarlo en 1 paso | Captura |
+|---|---|---|---|---|
+| Mapa: centro con anillos | No hecho. La aldea es el centro, pero no hay anillos ni pantalla de mapa | `src/view/places.ts` | — | [10, aldea](docs/capturas/10-mapa.png) |
+| Puertas | Parcial: 1 abierta y 2 cerradas sin nada detrás | `src/view/places.ts` | Camina al norte | [10](docs/capturas/10-mapa.png) |
+| Río de montaña al mar | Parcial: baja entre montañas hasta la playa; la cámara no llega a mostrar bien el mar | `river()` en `src/view/places.ts` | Sigue el río al sur | [20](docs/capturas/20-rio-y-montanas.png), [21](docs/capturas/21-rio-y-playa.png) |
+| Niveles, zona 1 (Cripta) | Hecho: 6 salas | `src/core/run.ts` | Entra por la puerta morada | [12](docs/capturas/12-zona-o-nivel.png) |
+| Jefe, zona 1 (El Tesorero) | Hecho | `src/core/room.ts` | Llega a la sala 6 | [15, abierta con atajo de prueba](docs/capturas/15-jefe-atajo-de-prueba.png) |
+| Zona 2 (Minas): niveles y jefe | No hecho | — | — | Pendiente |
+| Zona 3 (Palacio): niveles y jefe | No hecho | — | — | Pendiente |
+
+### Las 6 capas visuales
+| Capa | Estado | Archivo | Cómo probarlo en 1 paso | Captura |
+|---|---|---|---|---|
+| 1. Movimiento procedural | Parcial: salto del acechador, temblor de cámara, partículas y monedas por código; los cuerpos usan animaciones grabadas | `src/view/stage.ts`, `fx.ts` | Pelea en una sala | [08](docs/capturas/08-habilidades.png) |
+| 2. Materiales | Parcial: color y textura sencillos, sin metal ni rugosidad | `src/view/assets.ts` | Mira la aldea | [10](docs/capturas/10-mapa.png) |
+| 3. Reflejos | No hecho | — | — | Pendiente |
+| 4. Luces con brillo | Hecho: antorchas y botín con halo; sin resplandor de pantalla | `glow()` en `src/view/fx.ts` | Entra en la cripta | [12](docs/capturas/12-zona-o-nivel.png) |
+| 5. Luz volumétrica 2D | Parcial: columnas de luz planas en salidas y botín | `beam()` en `src/view/fx.ts` | Mira «A casa» en una sala vencida | [12](docs/capturas/12-zona-o-nivel.png) |
+| 6. Corrección de color | No hecho. Cada sala tiene su paleta, sin ajuste final de imagen | — | — | Pendiente |
+
+### Generales
+| Sistema | Estado | Archivo | Cómo probarlo en 1 paso | Captura |
+|---|---|---|---|---|
+| Controles móvil | Hecho; sin probar en un teléfono físico | `src/ui/input.ts` | Arrastra el dedo | [13](docs/capturas/13-movil-vertical.png), [14](docs/capturas/14-movil-horizontal.png) |
+| Controles PC | Hecho; sin mando ni cambio de teclas | `src/ui/input.ts` | WASD | [10](docs/capturas/10-mapa.png) |
+| Guardado y carga | Hecho, con un bug grave (sección 6) | `src/ui/store.ts` | Recarga y pulsa Continuar | [17](docs/capturas/17-guardado.png) |
+| Sonido | Parcial: existe y se activa; calidad no juzgada de oído, pruebas en silencio | `src/ui/audio.ts` | Juega con volumen | [18, ajuste](docs/capturas/18-ajustes.png) |
+| Música | Parcial: por el mismo motivo | `src/ui/audio.ts` | Entra en la aldea | [18, ajuste](docs/capturas/18-ajustes.png) |
+| Español e inglés | Hecho, con un bug (sección 6) | `src/ui/store.ts` | Pausa → Español / English | [19](docs/capturas/19-ingles.png) |
+| Accesibilidad | Parcial: botones de 48 px, rareza con forma y color, quitar temblor, foco visible. Faltan texto grande, zurdos y avisos para daltonismo | `src/ui/ui.css`, `ui.ts` | Pausa → Temblor | [18](docs/capturas/18-ajustes.png) |
+| Monetización | No hecho | — | — | Pendiente |
+| Analítica | No hecho | — | — | Pendiente |
+
+## 3. Capturas
+Hechas sobre el juego compilado. Las de partida las consigue un piloto que solo pulsa teclas, sin tocar vida, daño ni botín. **Única excepción:** la 15 abre la sala del jefe con un atajo.
+
+| Pedida | Estado |
+|---|---|
+| 01-creacion-personaje | **Pendiente**: no existe en esta rama |
+| [02-guerrero-masculino](docs/capturas/02-guerrero-masculino.png) | Hecha: el héroe único |
+| 03-guerrero-femenino | **Pendiente**: no existe |
+| 04-mago-masculino, 05-mago-femenino | **Pendientes**: no existen |
+| 06-cazador-masculino, 07-cazador-femenino | **Pendientes**: no existen |
+| [08-habilidades](docs/capturas/08-habilidades.png) | Hecha: el giro, única habilidad |
+| [09-equipo](docs/capturas/09-equipo.png) | Hecha, con botín ganado jugando |
+| [10-mapa](docs/capturas/10-mapa.png) | Hecha: la aldea. No hay pantalla de mapa |
+| [11-combate](docs/capturas/11-combate.png) | Hecha |
+| [12-zona-o-nivel](docs/capturas/12-zona-o-nivel.png) | Hecha: sala de tesoro |
+| [13-movil-vertical](docs/capturas/13-movil-vertical.png), [14-movil-horizontal](docs/capturas/14-movil-horizontal.png) | Hechas en tamaño móvil simulado |
+
+Extra: [15 jefe](docs/capturas/15-jefe-atajo-de-prueba.png), [16 regreso](docs/capturas/16-regreso.png), [17 guardado](docs/capturas/17-guardado.png), [18 ajustes](docs/capturas/18-ajustes.png), [19 inglés](docs/capturas/19-ingles.png), [20](docs/capturas/20-rio-y-montanas.png) y [21 río](docs/capturas/21-rio-y-playa.png).
