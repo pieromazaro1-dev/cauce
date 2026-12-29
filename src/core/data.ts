@@ -54,8 +54,8 @@ export const BASES: Base[] = [
   { id: 'harpoon', zone: 'mines', cls: 'hunter', slot: 'weapon', icon: '➶', name: ['Arpón de pozo', 'Pit harpoon'], weapon: { dmg: 12.4, range: 6.2, arc: 0, dur: 0.76, hitAt: 0.27, cd: 0.14, stagger: true, model: '~harpoon', shot: { look: 'bolt', speed: 18, n: 1, spread: 0, pierce: 1, splash: 0 } }, stat: { hp: 8 } },
   // Fase 5: solo salen en el Palacio.
   { id: 'halberd', zone: 'palace', cls: 'warrior', slot: 'weapon', icon: '⚔', name: ['Alabarda de corte', 'Court halberd'], weapon: { dmg: 21, range: 3.1, arc: 2.2, dur: 0.76, hitAt: 0.34, cd: 0.14, stagger: true, model: '~halberd' } },
-  { id: 'scepter', zone: 'palace', cls: 'mage', slot: 'weapon', icon: '⚚', name: ['Cetro sin dueño', 'Unowned scepter'], weapon: { dmg: 7.4, range: 6.8, arc: 0, dur: 0.54, hitAt: 0.22, cd: 0.1, stagger: false, model: '~scepter', shot: { look: 'spark', speed: 14, n: 2, spread: 0.24, pierce: 1, splash: 0 } }, stat: { crit: 6 } },
-  { id: 'fangs', zone: 'palace', cls: 'hunter', slot: 'weapon', icon: '†', name: ['Colmillos de corte', 'Court fangs'], weapon: { dmg: 6.6, range: 5.6, arc: 0, dur: 0.48, hitAt: 0.18, cd: 0.1, stagger: false, model: '~fang', shield: '~fang', shot: { look: 'knife', speed: 16, n: 2, spread: 0.16, pierce: 1, splash: 0 } }, stat: { speed: 4 } },
+  { id: 'scepter', zone: 'palace', cls: 'mage', slot: 'weapon', icon: '⚚', name: ['Cetro sin dueño', 'Unowned scepter'], weapon: { dmg: 6.7, range: 6.8, arc: 0, dur: 0.54, hitAt: 0.22, cd: 0.1, stagger: false, model: '~scepter', shot: { look: 'spark', speed: 14, n: 2, spread: 0.24, pierce: 1, splash: 0 } }, stat: { crit: 6 } },
+  { id: 'fangs', zone: 'palace', cls: 'hunter', slot: 'weapon', icon: '†', name: ['Colmillos de corte', 'Court fangs'], weapon: { dmg: 5.9, range: 5.6, arc: 0, dur: 0.48, hitAt: 0.18, cd: 0.1, stagger: false, model: '~fang', shield: '~fang', shot: { look: 'knife', speed: 16, n: 2, spread: 0.16, pierce: 1, splash: 0 } }, stat: { speed: 4 } },
 ];
 const like = (id: string) => BASES.find(b => b.id === id)!;
 /** Legendarias: cambian una regla, no solo un número. */
@@ -154,10 +154,10 @@ export const ENEMIES: Record<EnemyKind, EnemyDef> = {
   drowned: { name: ['Ahogado', 'Drowned'], hp: 64, dmg: 23, speed: 2.0, r: 0.5, xp: 13, coins: [2, 5], reach: 2.7, wind: 0.65, rest: 1.1 },
   snuffer: { name: ['Farolero', 'Snuffer'], hp: 58, dmg: 21, speed: 2.1, r: 0.5, xp: 16, coins: [3, 6], reach: 8, wind: 1.1, rest: 1.5 },
   foreman: { name: ['El Capataz', 'The Foreman'], hp: 1200, dmg: 28, speed: 1.8, r: 1.25, xp: 190, coins: [40, 40], reach: 12, wind: 1.0, rest: 1.0 },
-  halberdier: { name: ['Alabardero', 'Halberdier'], hp: 96, dmg: 30, speed: 2.0, r: 0.6, xp: 18, coins: [3, 6], reach: 3.3, wind: 0.9, rest: 1.3 },
+  halberdier: { name: ['Alabardero', 'Halberdier'], hp: 90, dmg: 27, speed: 2.0, r: 0.6, xp: 18, coins: [3, 6], reach: 3.3, wind: 0.9, rest: 1.3 },
   herald: { name: ['Heraldo', 'Herald'], hp: 60, dmg: 20, speed: 2.1, r: 0.5, xp: 18, coins: [4, 6], reach: 8, wind: 1.1, rest: 1.6 },
-  thief: { name: ['Ladrón de nombres', 'Name Thief'], hp: 56, dmg: 14, speed: 3.6, r: 0.5, xp: 16, coins: [4, 7], reach: 1.6, wind: 0.5, rest: 0.6 },
-  king: { name: ['El Rey sin Nombre', 'The Nameless King'], hp: 1300, dmg: 29, speed: 1.6, r: 1.25, xp: 260, coins: [60, 60], reach: 13, wind: 1.0, rest: 1.0 },
+  thief: { name: ['Ladrón de nombres', 'Name Thief'], hp: 50, dmg: 14, speed: 3.6, r: 0.5, xp: 16, coins: [4, 7], reach: 1.6, wind: 0.5, rest: 0.6 },
+  king: { name: ['El Rey sin Nombre', 'The Nameless King'], hp: 950, dmg: 26, speed: 1.6, r: 1.25, xp: 260, coins: [60, 60], reach: 13, wind: 1.0, rest: 1.0 },
   debt: { name: ['El Cobrador', 'The Debt Collector'], hp: 1e9, dmg: 0, speed: 2.5, r: 0.5, xp: 0, coins: [0, 0], reach: 0, wind: 0, rest: 0 },
 };
 export type Trait = 'swift' | 'armored' | 'explosive' | 'frost' | 'twin';

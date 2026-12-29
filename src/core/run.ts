@@ -27,12 +27,14 @@ const crypt = (p: Profile) => p.flags.danger ?? Math.min(2, Math.ceil((p.flags.b
 export const danger = (p: Profile, z: ZoneId = 'crypt'): number => z === 'crypt' ? crypt(p) : z === 'mines' ? p.flags.dangerMines ?? Math.max(0, crypt(p) - 2) : p.flags.dangerPalace ?? Math.max(0, danger(p, 'mines') - 2);
 export const raise = (p: Profile, s: RunState) => { const z = s.zone ?? 'crypt', top = danger(p, z); p.flags[ZONES[z].flag] = Math.min(MAX_DANGER, (s.danger ?? top) >= top ? top + 1 : top); };
 /** Lo que suma cada nivel: vida y daño del enemigo, y suerte en el botín. */
+/** Desde el 6 el peligro ya trae reglas nuevas: vida y daño suben más despacio para que siga siendo jugable. */
+export const steep = (d: number) => d <= 5 ? d : 5 + (d - 5) * 0.35;
 export const DANGER = { hp: 0.8, dmg: 0.5, luck: 0.015 };
 /** `base` es lo que ya pesa la zona por estar más lejos: se suma al peligro para la vida y el daño, no para las reglas. */
 export const ZONES: Record<ZoneId, { name: Tx; flag: string; base: number; luck: number; open: (p: Profile) => boolean }> = {
   crypt: { name: ['Cripta del Borde', 'Border Crypt'], flag: 'danger', base: 0, luck: 0, open: () => true },
   mines: { name: ['Minas Ahogadas', 'Drowned Mines'], flag: 'dangerMines', base: 1.7, luck: 0.03, open: p => !!p.flags.bossKills },
-  palace: { name: ['Palacio del Rey', 'The King\'s Palace'], flag: 'dangerPalace', base: 3.2, luck: 0.05, open: p => !!p.flags.mineKills },
+  palace: { name: ['Palacio del Rey', 'The King\'s Palace'], flag: 'dangerPalace', base: 2.85, luck: 0.05, open: p => !!p.flags.mineKills },
 };
 /** Reglas que se suman al alcanzar cada nivel: el peligro cambia cómo se juega, no solo los números. */
 export const RULES: { at: number; name: Tx; text: Tx }[] = [

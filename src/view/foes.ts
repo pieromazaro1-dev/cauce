@@ -42,7 +42,7 @@ export function foeActor(kind: Exclude<EnemyKind, 'debt'>, elite?: Trait, small 
   if (kind === 'halberdier') { const c = mesh(tooth, paint(0x7a2440), 0, 1.02, -0.05); c.scale.set(2.2, 3.4, 4.5); on('head', c); on('chest', mesh(tabard, paint(0x7a2440), 0, 0.12, 0.42)); }
   if (kind === 'herald') { on('chest', mesh(tabard, paint(0xd9a640), 0, 0.1, 0.42), mesh(tabard, paint(0xd9a640), 0, 0.1, -0.42)); const g = glow(0xffe08a, 1.6, 0.5); g.position.y = 0.6; on('head', g); }
   if (kind === 'thief') { const h = mesh(hood, paint(0x3c2f58), 0, 0.72, -0.08); h.rotation.x = -0.28; const k = mesh(ball, paint(0x6b5a48), 0.1, 0.2, -0.5); k.scale.setScalar(2.4); on('head', h); on('chest', k); const g = glow(0xffd98a, 2.2, 0.9); g.name = 'loot'; g.visible = false; g.position.set(0.1, 0.4, -0.6); on('chest', g); }
-  if (kind === 'king') { const c = prop('armas', '~crown', 1.05); c.position.y = 0.98; on('head', c); const w = mesh(cape, paint(0x5a2448), 0, -0.25, -0.42); w.rotation.x = 0.16; on('chest', w); for (const s of [-1, 1]) on('chest', mesh(rock, paint(0xd9a640), s * 0.62, 0.55, 0)); a.bones.get('handslotr')!.children[0]?.scale.setScalar(1.4); }
+  if (kind === 'king') { const c = prop('armas', '~crown', 1.05); c.position.y = 0.98; on('head', c); const w = mesh(cape, paint(0x5a2448), 0, -0.25, -0.42); w.rotation.x = 0.16; on('chest', w); for (const s of [-1, 1]) { const m = mesh(rock, paint(0xd9a640), s * 0.56, 0.5, 0); m.scale.setScalar(0.55); on('chest', m); } a.bones.get('handslotr')!.children[0]?.scale.setScalar(1.4); }
   if (elite) a.glow.set(TRAIT_GLOW[elite]).multiplyScalar(0.55); else if (small) a.glow.set(0x4a1f70);
   return a;
 }

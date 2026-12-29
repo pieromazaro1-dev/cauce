@@ -3,7 +3,7 @@ import { CLASSES, SKILLS, type SkillId } from './hero';
 import { ULTS, type TalentId, type UltId } from './talents';
 import { classOf, gainXp, has, hasTalent, makeItem, stats, taken, type Item, type Profile, type Stats } from './profile';
 import { Rng } from './rng';
-import { DANGER, danger, LAST, NEWCOMERS, PAGES, roomSeed, ZONES, type RoomType, type RunState } from './run';
+import { DANGER, danger, LAST, NEWCOMERS, PAGES, roomSeed, steep, ZONES, type RoomType, type RunState } from './run';
 import { BOSS_DECKS, MINE_ROOMS, Tide } from './water';
 import { BOSS_SLABS, FEE, SLABS, TICK, Toll, type TollPhase } from './toll';
 
@@ -99,7 +99,8 @@ export class Room {
   get danger() { return this.run?.danger ?? danger(this.p); }
   get place() { return this.run?.zone ?? 'crypt'; }
   /** Peligro más lo que pesa la zona: manda en la vida y el daño del enemigo. */
-  get weight() { return this.danger + ZONES[this.place].base; }
+  /** El Palacio ya empieza alto: su peligro sube a la mitad de ritmo. */
+  get weight() { return steep(this.danger) * (this.place === 'palace' ? 0.55 : 1) + ZONES[this.place].base; }
   /** Alguien ha apagado la luz de la sala. */
   get dark() { return this.enemies.some(e => e.kind === 'snuffer' && e.calls > 0 && e.state !== 'dead'); }
   private wet(o: { x: number; z: number }) { return !!this.tide?.wet(o.x, o.z); }
@@ -529,10 +530,10 @@ export class Room {
     const n = this.rng.next(), ph = e.phase, h = this.hero;
     if (e.calls < ph) { e.calls++; e.move = 'call'; this.spawn('herald', 5, -7); this.spawn(ph === 2 ? 'herald' : 'halberdier', -5, -7); }
     else if (this.tax?.phase === 'rest' && this.tideCd <= 0) { this.tideCd = 15; this.tax.open(); e.move = 'call'; }
-    else if (n < 0.32) { e.move = 'rain'; const c = 3 + ph + Math.round(4 * Math.min(1, this.load)); for (let k = 0; k < c; k++) this.zone(clamp(h.x + (k ? this.rng.range(-4, 4) : 0), -this.hw + 1, this.hw - 1), clamp(h.z + (k ? this.rng.range(-4, 4) : 0), -this.hd + 1, this.hd - 1), 1.35, wind + k * 0.17, dmg * 0.8, -1); }
-    else if (n < 0.52) { e.move = 'fan'; const c = 1 + ph; for (let k = -c; k <= c; k++) this.zone(e.x, e.z, 0.5, wind, dmg * 0.8, e.id, { shape: 'line', ang: a + k * 0.36, len: 13 }); }
+    else if (n < 0.32) { e.move = 'rain'; const c = 3 + ph + Math.round(4 * Math.min(1, this.load)); for (let k = 0; k < c; k++) this.zone(clamp(h.x + (k ? this.rng.range(-4, 4) : 0), -this.hw + 1, this.hw - 1), clamp(h.z + (k ? this.rng.range(-4, 4) : 0), -this.hd + 1, this.hd - 1), 1.35, wind + k * 0.17, dmg * 0.62, -1); }
+    else if (n < 0.52) { e.move = 'fan'; const c = 1 + ph; for (let k = -c; k <= c; k++) this.zone(e.x, e.z, 0.5, wind, dmg * 0.66, e.id, { shape: 'line', ang: a + k * 0.36, len: 13 }); }
     else if (dist > 5.6 || ph && n < 0.68) { e.move = 'toll'; [[0, 3], [3, 6], ...(ph ? [[6, 9]] : [])].forEach(([inr, r], k) => this.zone(e.x, e.z, r, wind + k * 0.6, dmg, k ? -1 : e.id, inr ? { shape: 'ring', inr } : {})); }
-    else { e.move = 'slam'; this.zone(e.x, e.z, 5.6, wind, dmg, e.id, { shape: 'arc', ang: a, half: 1.2, inr: 1.7 }); if (ph) this.zone(e.x, e.z, 5.6, wind + 0.65, dmg * 0.9, -1, { shape: 'arc', ang: a + Math.PI, half: 1.2, inr: 1.7 }); }
+    else { e.move = 'slam'; this.zone(e.x, e.z, 5.6, wind, dmg, e.id, { shape: 'arc', ang: a, half: 1.2, inr: 1.35 }); if (ph) this.zone(e.x, e.z, 5.6, wind + 0.65, dmg * 0.9, -1, { shape: 'arc', ang: a + Math.PI, half: 1.2, inr: 1.35 }); }
   }
   /** Las losas encendidas cobran: monedas y, si no hay, vida. Lo cobrado cura al enemigo más herido. */
   private stepToll(dt: number) {

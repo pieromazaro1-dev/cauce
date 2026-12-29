@@ -12,8 +12,11 @@ const cls = (process.argv[2] ?? 'warrior') as 'warrior' | 'mage' | 'hunter';
 const games = +(process.argv[4] ?? 40);
 // Cuarto: `mines` juega primero la Cripta hasta vencer a un jefe, al menos cuatro expediciones, y luego mide las Minas. `palace` juega además las Minas hasta vencer al Capataz.
 const zone = (process.argv[5] ?? 'crypt') as ZoneId;
+// Quinto: `1` mide solo la primera entrada del jugador normal, para ajustar rápido.
+const quick = process.argv[6] === '1';
 if (process.argv[3]) plan.attrs = process.argv[3].split(',') as AttrId[];
 for (const [name, skill] of [['novato', 0.45], ['normal', 0.7], ['experto', 0.92]] as const) {
+  if (quick && name !== 'normal') continue;
   const by: { won: boolean; depth: number; time: number; coins: number; level: number }[][] = Array.from({ length: 6 }, () => []);
   for (let g = 0; g < games; g++) {
     const p = fresh(cls); let k = 0;
@@ -26,7 +29,7 @@ for (const [name, skill] of [['novato', 0.45], ['normal', 0.7], ['experto', 0.92
     };
     if (zone !== 'crypt') while (k < 4 || !p.flags.bossKills && k < 14) go('crypt');
     if (zone === 'palace') { p.flags.bossKills ??= 1; for (let m = 0; m < 2 || !p.flags.mineKills && m < 10; m++) go('mines'); p.flags.mineKills ??= 1; }
-    for (let n = 0; n < 6; n++) by[n].push(go(zone));
+    for (let n = 0; n < (quick ? 1 : 6); n++) by[n].push(go(zone));
   }
   console.log(cls, name.padEnd(8), by.map((r, n) => `#${n + 1} gana ${Math.round(r.filter(x => x.won).length / r.length * 100)}% sala ${med(r.map(x => x.depth))} ${Math.round(med(r.map(x => x.time)))}s niv ${med(r.map(x => x.level))} mon ${med(r.map(x => x.coins))}`).join(' | '));
 }

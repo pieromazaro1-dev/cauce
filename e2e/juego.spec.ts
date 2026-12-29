@@ -189,7 +189,7 @@ test('la barra del jefe no tapa la vida, la carga ni la pausa en ningún tamaño
 });
 test('el bestiario enseña lo visto y calla lo que falta', async ({ page }) => {
   await start(page); await page.evaluate(() => { const g = (window as any).__vh; g.p.slain = { minion: 12, archer: 2 }; }); await page.click('[data-p=quests]'); await page.click('[data-t=b]');
-  await expect(page.locator('.beast')).toHaveCount(15); await expect(page.locator('.beast.off')).toHaveCount(13); await expect(page.locator('.beast').first()).toContainText('× 12'); expect(await page.locator('.beast img').evaluateAll(l => l.every(i => (i as HTMLImageElement).naturalWidth === 144))).toBe(true); await page.click('#modal [data-x]'); await expect.poll(() => val(page, 'g.busy')).toBe(false);
+  await expect(page.locator('.beast')).toHaveCount(19); await expect(page.locator('.beast.off')).toHaveCount(17); await expect(page.locator('.beast').first()).toContainText('× 12'); expect(await page.locator('.beast img').evaluateAll(l => l.every(i => (i as HTMLImageElement).naturalWidth === 144))).toBe(true); await page.click('#modal [data-x]'); await expect.poll(() => val(page, 'g.busy')).toBe(false);
 });
 
 /** Partida con un jefe de la Cripta vencido: la verja de las Minas acaba de abrirse. */
@@ -218,6 +218,36 @@ test('Minas: vencer al Capataz trae plata, la segunda hoja y más peligro, sin t
   await page.evaluate(() => { const r = (window as any).__vh.room; r.hero.inv = 999; const b = r.boss; b.state = 'move'; r.damage(b, 1e6, false); }); await expect(page.locator('.say')).toContainText('turno', { timeout: 12000 }); await page.click('[data-skip]');
   await expect.poll(() => val(page, 'g.room.run.silver ?? 0'), { timeout: 9000 }).toBe(2); await page.evaluate(() => { const r = (window as any).__vh.room, u = r.uses.find((u: any) => u.kind === 'exit'); r.hero.x = u.x; r.hero.z = u.z + 0.6; }); await page.locator('.use').tap(); await expect(page.locator('.card')).toContainText('El Capataz ha caído'); await expect(page.locator('.card')).toContainText('plata ahogada'); await page.click('#modal [data-x]');
   await expect(page.locator('.vil')).toBeVisible(); await expect.poll(() => val(page, '[g.p.silver, g.p.flags.mineKills, g.p.flags.bossKills, g.p.flags.danger, g.p.flags.dangerMines]')).toEqual([5, 1, 2, 2, 1]);
+});
+/** Partida con el Capataz vencido: el Palacio acaba de abrirse. */
+const corte = (o: object = {}) => mina({ zone: 'palace', boss: 'king', ...o });
+const PAL = { gate: 1, mineKills: 1, metLope: 1 };
+test('Palacio: su puerta se abre una vez, se entra por el mapa y la sala se guarda', async ({ page }) => {
+  await abiertas(page, PAL); await expect(page.locator('.say')).toContainText('montañas'); await page.click('[data-skip]'); await expect(page.locator('.say')).toHaveCount(0);
+  for (const [width, height] of [[320, 568], [844, 390], [1024, 600]]) { await page.setViewportSize({ width, height }); await page.locator('.vil [data-p=map]').tap(); await page.locator('[data-go]').scrollIntoViewIfNeeded(); await expect(page.locator('[data-go]')).toBeInViewport(); await page.click('#modal [data-x]'); }
+  await page.setViewportSize({ width: 390, height: 844 }); await page.locator('.vil [data-p=map]').tap(); await expect(page.locator('.det h3')).toHaveText('Palacio del Rey'); await page.locator('[data-go]').tap(); await expect(page.locator('.card')).toContainText('losas'); await page.click('#modal .pick'); await expect.poll(() => val(page, '!g.busy && g.room.place')).toBe('palace');
+  expect(await val(page, '[g.p.run.boss, g.p.run.foes, !!g.room.tax, !!g.room.tide]')).toEqual(['king', 1, true, false]); await page.reload(); await page.click('[data-e=play]'); await expect.poll(() => val(page, '!g.busy && g.room.place')).toBe('palace');
+});
+test('Palacio: las losas cobran, el Heraldo protege y el Ladrón devuelve el favor', async ({ page }) => {
+  await abiertas(page, { ...PAL, gate2: 1 }); await expect(page.locator('.vil')).toBeVisible(); await page.evaluate(o => void (window as any).__vh.go(o), corte({ coins: 20, boons: ['whirl'] })); await expect.poll(() => val(page, '!g.busy && !!g.room.tax')).toBe(true);
+  await page.evaluate(() => { const r = (window as any).__vh.room; r.enemies = []; r.hero.atkCd = 1e6; r.hero.inv = 1e6; const g = r.spawn('guard', 3, -6), h = r.spawn('herald', -3, -6); for (const e of [g, h]) { e.state = 'move'; e.cd = 1e6; } r.tax.open(); r.hero.x = r.tax.slabs[4].x; r.hero.z = r.tax.slabs[4].z; });
+  await expect(page.locator('#toasts')).toContainText('van a cobrar'); await expect.poll(() => val<number>(page, 'g.room.run.coins'), { timeout: 9000 }).toBeLessThan(20);
+  expect(await page.evaluate(() => { const r = (window as any).__vh.room, g = r.enemies.find((e: any) => e.kind === 'guard'), b = g.hp; r.damage(g, 20, false); return g.hp - b; })).toBe(0); await expect(page.locator('#toasts')).toContainText('Heraldo');
+  await page.evaluate(() => { const r = (window as any).__vh.room, t = r.spawn('thief', 0, 0); t.state = 'move'; t.cd = 1e6; r.steal(t); }); await expect(page.locator('#toasts')).toContainText('te quita'); expect(await val(page, 'g.room.run.boons')).toEqual([]);
+  await page.evaluate(() => { const r = (window as any).__vh.room; r.enemies.find((e: any) => e.kind === 'herald').hp = 0.1; r.damage(r.enemies.find((e: any) => e.kind === 'herald'), 50, false); r.damage(r.enemies.find((e: any) => e.kind === 'thief'), 1e6 - 1, false); }); await expect.poll(() => val(page, 'g.room.run.boons')).toEqual(['whirl']);
+});
+async function reyCae(page: Page) {
+  await page.evaluate(o => void (window as any).__vh.go(o), corte({ depth: 5, type: 'boss', next: [], coins: 9 })); await expect.poll(() => page.evaluate(() => (window as any).__vh.room.boss?.kind)).toBe('king'); await page.waitForTimeout(900); if (await page.locator('[data-skip]').count()) await page.click('[data-skip]');
+  await expect.poll(() => val(page, '!g.busy')).toBe(true); await page.evaluate(() => { const r = (window as any).__vh.room; r.hero.inv = 1e6; r.boss.state = 'move'; r.damage(r.boss, 1e6, false); });
+}
+async function aCasa(page: Page) { await page.evaluate(() => { const r = (window as any).__vh.room, u = r.uses.find((u: any) => u.kind === 'exit'); r.hero.x = u.x; r.hero.z = u.z + 0.6; }); await page.locator('.use').tap(); await expect(page.locator('.card')).toContainText('El Rey ha caído', { timeout: 9000 }); await page.click('#modal [data-x]'); await expect(page.locator('.vil')).toBeVisible(); }
+test('el Rey: primer final con tu nombre y créditos; con las tres páginas, también el segundo', async ({ page }) => {
+  test.setTimeout(90000); await abiertas(page, { ...PAL, gate2: 1, kingSeen: 1 }); await expect(page.locator('.vil')).toBeVisible(); await page.evaluate(() => { const g = (window as any).__vh; g.p.hero.name = 'Nora'; localStorage.setItem('valdehondo.partida', JSON.stringify(g.p)); }); await page.reload(); await page.click('[data-e=play]'); await expect(page.locator('.vil')).toBeVisible();
+  await reyCae(page); await expect(page.locator('.say')).toContainText('cenar', { timeout: 12000 }); for (let k = 0; k < 30 && !(await page.locator('.say').innerText()).includes('Me llamo Nora'); k++) { await page.locator('.say').click(); await page.waitForTimeout(140); } await expect(page.locator('.say')).toContainText('Me llamo Nora'); await page.click('[data-skip]');
+  await expect(page.locator('.card')).toContainText('La tercera hoja'); await expect(page.locator('#modal .pick').nth(1)).toContainText('0 de 3'); await expect(page.locator('#modal .pick').nth(1)).toBeDisabled(); await page.locator('#modal .pick').first().tap(); await page.click('[data-skip]'); await expect(page.locator('.card')).toContainText('KayKit'); await page.click('#modal [data-x]'); await aCasa(page);
+  expect(await val(page, '[g.p.flags.ending, g.p.flags.kingKills, g.p.flags.dangerPalace, g.room.uses.some(u => u.ref === "brother")]')).toEqual([1, 1, 1, true]);
+  await page.evaluate(() => Object.assign((window as any).__vh.p.flags, { pageCrypt: 1, pageMines: 1, pagePalace: 1 })); await reyCae(page); await expect(page.locator('.card')).toContainText('La tercera hoja', { timeout: 12000 }); await page.locator('#modal .pick').nth(1).tap(); await page.click('[data-skip]'); await expect(page.locator('.card')).toContainText('Heredar la corona'); await page.click('#modal [data-x]'); await aCasa(page);
+  await page.reload(); expect(await page.evaluate(() => { const f = (window as any).__vh.p.flags; return [f.ending, f.endBreak, f.endCrown]; })).toEqual([2, 1, 1]);
 });
 test('idioma: se guarda desde el título, y en Pausa cambia todo a la vez', async ({ page }) => {
   await start(page); await page.click('[data-p=pause]'); await page.click('[data-g]'); await expect(page.locator('[data-e=rate]')).toHaveText('Give my opinion'); await expect(page.locator('.vil')).toContainText('Map'); await expect(page.locator('[data-v=bank]')).toHaveText('0'); await page.click('[data-g]'); await expect(page.locator('[data-e=rate]')).toHaveText('Dar mi opinión');

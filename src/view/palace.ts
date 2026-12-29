@@ -7,6 +7,8 @@ import { glow } from './fx';
 
 /** Tinte de cada sala del Palacio, sobre las mismas luces que la mazmorra. */
 export const PALACE = { bg: 0x150d22, sky: 0xc0a8f0, tint: 0xf0e6f6, floor: 0xd6cae6, torch: 0xffd27a };
+/** Lo que hay que subir para asomar sobre las baldosas. */
+const LIFT = 0.05;
 const paint = (g: T.BufferGeometry, hex: number) => { const p = g.index ? g.toNonIndexed() : g; p.deleteAttribute('uv'); const c = new T.Color(hex), n = p.getAttribute('position').count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) c.toArray(a, i * 3); p.setAttribute('color', new T.BufferAttribute(a, 3)); return p; };
 const box = (w: number, h: number, d: number, x: number, y: number, z: number, hex: number) => paint(new T.BoxGeometry(w, h, d).translate(x, y, z), hex);
 const own = (parts: T.BufferGeometry[]) => { const m = new T.Mesh(mergeGeometries(parts), new T.MeshLambertMaterial({ vertexColors: true })); parts.forEach(p => p.dispose()); m.userData.own = true; m.receiveShadow = true; return m; };
@@ -14,14 +16,14 @@ const own = (parts: T.BufferGeometry[]) => { const m = new T.Mesh(mergeGeometrie
 /** Alfombra, trono y losas del tributo. Devuelve lo que se mueve en cada fotograma. */
 export function court(room: Room, group: T.Group): (t: number, dt: number) => void {
   const { hd, tax } = room, boss = room.type === 'boss';
-  if (!tax) { group.add(own([box(3.2, 0.03, hd * 2 - 2, 0, 0.03, 0, 0x7a2440), box(0.14, 0.035, hd * 2 - 2, -1.5, 0.032, 0, 0xd9a640), box(0.14, 0.035, hd * 2 - 2, 1.5, 0.032, 0, 0xd9a640)])); return () => {}; }
+  if (!tax) { const rug = own([box(3.2, 0.03, hd * 2 - 2, 0, 0.03, 0, 0x7a2440), box(0.14, 0.035, hd * 2 - 2, -1.5, 0.032, 0, 0xd9a640), box(0.14, 0.035, hd * 2 - 2, 1.5, 0.032, 0, 0xd9a640)]); rug.position.y = LIFT; group.add(rug); return () => {}; }
   if (boss) group.add(own([box(6, 0.3, 2.4, 0, 0.15, -hd + 0.6, 0x8a7a9c), box(2.2, 0.7, 1.4, 0, 0.6, -hd + 0.3, 0x4a2f5e), box(2.2, 3.6, 0.4, 0, 2, -hd - 0.1, 0x5a3a70), box(0.35, 1.3, 1.4, -1.1, 0.95, -hd + 0.3, 0xd9a640), box(0.35, 1.3, 1.4, 1.1, 0.95, -hd + 0.3, 0xd9a640), box(2.5, 0.35, 0.5, 0, 3.9, -hd - 0.1, 0xd9a640), paint(new T.ConeGeometry(0.3, 0.9, 5).translate(0, 4.5, -hd - 0.1), 0xffd45e)]));
   const frame: T.BufferGeometry[] = [], lights = new Map<object, { g: T.Mesh; m: T.MeshBasicMaterial; k: number }>();
   for (const s of tax.slabs) {
     const { x, z } = s, w = s.hw * 2 - 0.2, d = s.hd * 2 - 0.2; frame.push(box(w, 0.03, d, x, 0.035, z, 0x5c4a78)); for (const q of [-1, 1]) frame.push(box(w, 0.045, 0.12, x, 0.045, z + q * (d / 2 - 0.06), 0xb8892f), box(0.12, 0.045, d, x + q * (w / 2 - 0.06), 0.045, z, 0xb8892f)); frame.push(paint(new T.TorusGeometry(0.5, 0.06, 4, 18).rotateX(-Math.PI / 2).translate(x, 0.06, z), 0xb8892f));
-    const m = new T.MeshBasicMaterial({ color: 0xffc83c, transparent: true, opacity: 0, depthWrite: false, fog: false }), g = new T.Mesh(new T.PlaneGeometry(w, d).rotateX(-Math.PI / 2), m); g.position.set(x, 0.075, z); g.renderOrder = 1; g.userData.own = true; g.visible = false; group.add(g); lights.set(s, { g, m, k: 0 }); 
+    const m = new T.MeshBasicMaterial({ color: 0xffc83c, transparent: true, opacity: 0, depthWrite: false, fog: false }), g = new T.Mesh(new T.PlaneGeometry(w, d).rotateX(-Math.PI / 2), m); g.position.set(x, 0.08 + LIFT, z); g.renderOrder = 1; g.userData.own = true; g.visible = false; group.add(g); lights.set(s, { g, m, k: 0 }); 
   }
-  group.add(own(frame));
+  const plates = own(frame); plates.position.y = LIFT; group.add(plates);
   // Hilo del Heraldo y escudo de quien nombra: enseñan a quién hay que callar.
   const wire = new T.MeshBasicMaterial({ color: 0xffe08a, transparent: true, opacity: 0.75, blending: T.AdditiveBlending, depthWrite: false, fog: false }), shellMat = new T.MeshBasicMaterial({ color: 0xffe08a, transparent: true, opacity: 0.3, wireframe: true, blending: T.AdditiveBlending, depthWrite: false, fog: false });
   const links = [0, 1, 2].map(() => { const line = new T.Mesh(new T.BoxGeometry(0.09, 0.09, 1), wire), shell = new T.Mesh(new T.IcosahedronGeometry(1, 1), shellMat); line.visible = shell.visible = false; line.userData.own = shell.userData.own = true; group.add(line, shell); return { line, shell }; });

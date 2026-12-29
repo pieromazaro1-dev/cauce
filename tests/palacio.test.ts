@@ -1,12 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { ENEMIES, LEGENDS, BASES, TIPS, type EnemyKind } from '../src/core/data';
-import { makeItem, newProfile, readProfile, stats, type Item, type Profile } from '../src/core/profile';
+import { learn, makeItem, newProfile, readProfile, stats, type Item, type Profile } from '../src/core/profile';
 import { QUESTS, bounty, claim, claimBounty } from '../src/core/quests';
 import { Room, type Enemy } from '../src/core/room';
 import { Rng } from '../src/core/rng';
 import { COURT, PAGES, ZONES, advance, danger, doors, pages, raise, startRun, type RoomType, type RunState, type ZoneId } from '../src/core/run';
 import { ENDINGS, pending } from '../src/core/story';
 import { BOSS_SLABS, FEE, SLABS, TICK, Toll } from '../src/core/toll';
+import { talentsOf } from '../src/core/talents';
 import { villageRules } from '../src/core/village';
 import { fresh, playRun } from './bot';
 
@@ -55,7 +56,7 @@ describe('el Rey', () => {
   it('tiene tres fases y llama a sus Heraldos', () => { const { r, b } = fight(); expect(b.kind).toBe('king'); hit(r, b, b.max * 0.4); expect(b.phase).toBe(1); until(r, () => r.enemies.some(e => e.kind === 'herald'), 14); expect(r.enemies.some(e => e.kind === 'herald')).toBe(true); for (const e of r.enemies) if (e !== b) hit(r, e, 1e6); hit(r, b, b.max * 0.35); expect(b.phase).toBe(2); expect(r.tax!.auto).toBe(true); });
   it('enciende las losas', () => { const { r } = fight(); r.hero.inv = 999; expect(until(r, () => r.tax!.phase === 'warn', 30)).toBe(true); });
   it('cuanto más cargas, más llueve', () => { const rain = (coins: number) => { const { r, b } = fight({ coins }); r.zones = []; for (let s = 0; s < 400; s++) { (r as any).tideCd = 99; (r as any).decree(b, 0, 4, 1, 1); if (b.move === 'rain') return r.zones.length; r.zones = []; } return 0; }; expect(rain(60)).toBeGreaterThan(rain(0)); });
-  it('el jugador artificial termina el Palacio sin atascos', () => { let won = 0; for (let s = 0; s < 12; s++) { const p = fresh(); p.level = 16; p.points = 24; for (const g of Object.values(p.gear)) g.plus = 5; const o = playRun(p, s * 7 + 1, 0.92, r => { for (const e of r.enemies) if (!Number.isFinite(e.hp + e.x + e.z)) throw Error(e.kind); }, 'palace'); expect(o.path).not.toContain('ATASCO'); won += +o.won; } expect(won).toBeGreaterThan(0); });
+  it('el jugador artificial termina el Palacio sin atascos', () => { let won = 0; for (let s = 0; s < 12; s++) { const p = fresh(); p.level = 16; p.points = 24; p.potions = 3; p.meal = true; p.build = { forge: 1, tavern: 1, church: 1 }; for (const t of talentsOf('warrior')) learn(p, t); for (const g of Object.values(p.gear)) g.plus = 5; const o = playRun(p, s * 7 + 1, 0.92, r => { for (const e of r.enemies) if (!Number.isFinite(e.hp + e.x + e.z)) throw Error(e.kind); }, 'palace'); expect(o.path).not.toContain('ATASCO'); won += +o.won; } expect(won).toBeGreaterThan(0); });
 });
 describe('páginas y finales', () => {
   it('hay una página por zona en su sala secreta y no se repite', () => { for (const z of ['crypt', 'mines', 'palace'] as ZoneId[]) { const p = fresh(), run = { ...startRun(p, 4, 100, 0, z), depth: 2, type: 'secret' as RoomType }, r = new Room(p, run, 'secret'), k = r.picks.find(q => q.kind === 'page')!; expect(k).toBeDefined(); Object.assign(r.hero, { x: k.x, z: k.z }); until(r, () => pages(p) === 1, 3); expect(p.flags[PAGES[z]]).toBe(1); expect(new Room(p, { ...run }, 'secret').picks.some(q => q.kind === 'page')).toBe(false); } });
