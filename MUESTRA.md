@@ -1,6 +1,8 @@
 # Valdehondo · muestra v1
 
-**Jugar:** https://pieromazaro1-dev.github.io/cauce/ (PC o móvil, sin instalar nada)
+**Jugar:** https://pieromazaro1-dev.github.io/cauce/v1/ (PC o móvil, sin instalar nada)
+
+Contenido del repositorio, archivo por archivo: [`ARBOL.md`](ARBOL.md).
 
 Vídeo: [`muestra/gameplay.mp4`](muestra/gameplay.mp4). Capturas en [`muestra/`](muestra/). Lo juega un piloto automático que solo pulsa teclas en una partida nueva, sin vida infinita ni daño alterado.
 
