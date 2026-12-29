@@ -6,7 +6,7 @@
   "version": "0.8.0",
   "fecha": "2026-12-29",
   "estado": "muestra, no versión final",
-  "linkJugable": "https://pieromazaro1-dev.github.io/cauce/rpg6/",
+  "linkJugable": "https://pieromazaro1-dev.github.io/cauce/",
   "primeraMuestra": "https://pieromazaro1-dev.github.io/cauce/v1/",
   "puntoDeEntrada": {
     "codigo": "src/main.ts",

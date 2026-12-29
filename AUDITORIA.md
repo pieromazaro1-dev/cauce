@@ -1,6 +1,6 @@
 # Auditoría · `fase-rpg-6`
 
-Fecha: 2026-12-29, versión 0.8.0, clases y equipo. Sale de `fase-rpg-5`. Publicada como prueba, con copia de la partida: https://pieromazaro1-dev.github.io/cauce/rpg6/
+Fecha: 2026-12-29, versión 0.8.0, clases y equipo. Sale de `fase-rpg-5`. Es el juego principal desde el 2026-12-29: https://pieromazaro1-dev.github.io/cauce/
 
 ## Clases y equipo (0.8.0)
 | Pedido | Estado | Archivo | Cómo probarlo en 1 paso | Captura |
@@ -253,7 +253,7 @@ Equipo: Windows 11, NVIDIA GTX 750 Ti, Chrome 159, WebKit 27.2. En la 0.6.0 dos 
 ### Corregidos en 0.8.0
 | Gravedad | Bug | Arreglo |
 |---|---|---|
-| **Grave** | Con Mago o Cazador, volver a la aldea tras reunir 6 de hierro congelaba el juego: la recompensa de Brasa buscaba sin fin un arma de Guerrero. **Sigue en la 0.6.1 publicada como juego principal y en la prueba 0.7.0** | La recompensa se crea para tu clase; prueba en `tests/clases.test.ts` |
+| **Grave** | Con Mago o Cazador, volver a la aldea tras reunir 6 de hierro congelaba el juego: la recompensa de Brasa buscaba sin fin un arma de Guerrero. Estaba en la 0.6.1 y sigue solo en las carpetas de prueba antiguas, como `/rpg5/` | La recompensa se crea para tu clase; prueba en `tests/clases.test.ts` |
 
 ### Corregidos en 0.7.0
 | Gravedad | Bug | Arreglo |

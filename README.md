@@ -2,12 +2,12 @@
 RPG roguelite 3D para navegador: baja a una cripta de seis salas, carga monedas que pesan y decide cuándo volver.
 Con lo que traigas a casa mejoras tu equipo y reconstruyes la aldea.
 
-**▶ Jugar esta rama: https://pieromazaro1-dev.github.io/cauce/rpg6/** (PC o móvil, sin instalar)
+**▶ Jugar: https://pieromazaro1-dev.github.io/cauce/** (PC o móvil, sin instalar)
 
 ![Aldea de Valdehondo](docs/capturas/10-mapa.png)
 
 > **Estado: muestra, no versión final.** Tres clases, dos sexos, tres zonas y dos finales. Qué está hecho y qué no: [`AUDITORIA.md`](AUDITORIA.md).
-> Rama `fase-rpg-6`, versión 0.8.0. Usa una copia de tu partida; la original sigue en https://pieromazaro1-dev.github.io/cauce/, versión 0.6.1.
+> Rama `fase-rpg-6`, versión 0.8.0. Es el juego principal, con la partida de siempre. La carpeta de prueba `/rpg6/` tiene la misma versión y usa una copia.
 > La primera muestra sigue en https://pieromazaro1-dev.github.io/cauce/v1/ con su propio guardado.
 
 ## Cómo se juega

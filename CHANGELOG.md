@@ -12,7 +12,7 @@
 - Mochila de 18 huecos.
 - Las Minas y el Palacio son más duros, porque tu personaje es más fuerte.
 - Corregido, grave: con Mago o Cazador, reunir 6 de hierro congelaba el juego al volver a la aldea.
-- La versión de prueba usa una copia de la partida.
+- Publicada como juego principal con la partida de siempre. La carpeta de prueba `/rpg6/` usa una copia.
 
 ## 0.7.0 — 2026-12-29 · Fase RPG 5
 - Tercera zona: el Palacio del Rey. Se abre al vencer al Capataz; si ya lo venciste, está abierto.
