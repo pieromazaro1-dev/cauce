@@ -127,3 +127,67 @@ Extra: [15 jefe](docs/capturas/15-jefe-atajo-de-prueba.png), [16 regreso](docs/c
 | Código | 763 kB; 208 kB comprimido | |
 
 Equipo: Windows 11, NVIDIA GTX 750 Ti, Chrome 159, WebKit 27.2. **Sin medir:** teléfonos reales, batería y calor. La tarjeta gráfica no se frenó: un móvil modesto puede ir peor.
+
+## 6. Bugs conocidos
+| Gravedad | Bug | Estado |
+|---|---|---|
+| **Grave** | `/cauce/` y `/cauce/v1/` guardan con el mismo nombre. Abrir la muestra con una partida de la versión nueva que lleve arma de mago o cazador la **borra** | Comprobado: nivel 7 y 99 monedas pasaron a nivel 1 y 0. Con espada no se borró |
+| **Grave** | Si el guardado está dañado o no se reconoce, se sustituye por uno nuevo sin aviso ni copia | Mismo origen que el anterior |
+| Medio | El idioma elegido en el título se olvida al recargar; el elegido en Pausa sí se guarda | Comprobado |
+| Medio | Un botón pulsado durante un golpe se pierde pasados 140 ms | Visto en el código |
+| Medio | Armas desiguales: victorias con espada 17 %, hacha 35 %, mandoble 57 % | Medido antes en `ANALISIS_TOP.md` de `fase-1-valdehondo`; no repetido hoy |
+| Medio | El favor Avaricia supera claramente al resto | Igual |
+| Leve | Al cambiar idioma en Pausa, el marcador del fondo queda vacío hasta cerrar | Comprobado |
+| Leve | En vertical, el rótulo de Tomo se encima con el precio de la taberna | [Captura 13](docs/capturas/13-movil-vertical.png) |
+| Leve | El héroe puede quedar pisando el borde del río | [Captura 21](docs/capturas/21-rio-y-playa.png) |
+
+Ninguno se corrigió: el encargo pide no construir y estos arreglos cambian el juego. Esperan aprobación.
+
+### Placeholders
+- Iconos de salas y favores: emojis; cambian según el teléfono.
+- Iconos de equipo: símbolos.
+- Vecinos rescatados: la misma figura con otro color.
+- Jefe: esqueleto agrandado, teñido y cargado de monedas.
+
+### Se ve, pero no funciona
+- Minas Ahogadas y Palacio del Rey: puertas cerradas sin contenido.
+- El castillo del fondo es decorado.
+
+### Funciona, pero se ve mal
+- Caminos con borde en zigzag en el suelo de la aldea.
+- Los obstáculos y andamios tapan al héroe en algunos puntos.
+- Los objetos de un mismo tipo comparten icono; se distinguen solo por nombre y color.
+
+### Riesgos
+- Carga de 32 s en red lenta: parte de los jugadores se irá antes.
+- Sin prueba en teléfonos reales ni con personas.
+- Poco contenido: 4 enemigos, 1 jefe, 4 formas de sala.
+- Desde la 4.ª expedición el jugador artificial «normal» gana el 98 %: la dificultad se agota.
+- El guardado vive solo en el navegador: borrar sus datos borra la partida.
+- El nombre «Valdehondo» no se ha buscado en registros de marcas.
+- El juego publicado no incluye el aviso de licencia de Three.js ([LICENCIAS.md](LICENCIAS.md)).
+
+## 7. Guardado
+| Pregunta | Respuesta |
+|---|---|
+| Dónde | `localStorage` del navegador, solo en ese dispositivo |
+| Nombres | `valdehondo.partida` (partida) y `valdehondo.ajustes` (idioma, sonido, música, temblor) |
+| Formato | JSON. Esquema: `Profile` en `src/core/profile.ts` |
+| Versión | `v: 1` |
+| Contenido | Nivel, atributos, talentos, equipo, mochila, monedas, hierro, pociones, edificios, nombres rescatados, conversaciones vistas y expedición en curso |
+| Cuándo guarda | Al entrar en cada sala, al volver y al cambiar algo en la aldea. Cerrar a mitad de sala la reinicia |
+| **¿Valdrá al actualizar?** | De esta muestra a `fase-4-definitiva`: preparado para ello, con prueba propia en esa rama; no repetida hoy. **Al revés, no:** puede borrarse |
+| Copia o nube | No existe |
+
+## 8. Privacidad
+| Dato | ¿Sí o no? |
+|---|---|
+| Datos personales | No |
+| Analítica | No |
+| Cuentas | No |
+| Anuncios | No |
+| Compras | No |
+| Cookies | No; comprobado: 0 |
+| Conexión a terceros | No; solo se conecta a `pieromazaro1-dev.github.io` |
+
+El juego se sirve desde GitHub Pages: GitHub puede registrar la dirección IP de cada visita, como cualquier alojamiento.
