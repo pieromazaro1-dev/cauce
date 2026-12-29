@@ -71,14 +71,23 @@ export class Stage {
   pose(weapon: string) { this.hold(weapon); this.hero.play('Cheer', { once: true, again: true, speed: 1.1 }); }
   turn(a: number) { if (this.studio) this.studio.spin += a; }
   renderStudio(dt: number) {
-    const s = this.studio!, w = innerWidth, h = innerHeight, wide = w > h, H = this.hero; if (!H.busy) H.play('Idle'); H.update(dt); H.root.rotation.y = s.spin + Math.sin((this.time += dt) * 0.7) * 0.12;
+    const s = this.studio!, w = innerWidth, h = innerHeight, wide = w > h, H = this.hero; if (!H.busy) H.stand(); H.update(dt); H.root.rotation.y = s.spin + Math.sin((this.time += dt) * 0.7) * 0.12;
     // Se deja libre la zona que ocupa el panel: abajo en vertical, a la derecha en horizontal.
     s.cam.aspect = w / h; s.cam.position.set(0, 1.75, wide ? 7.6 : 12); s.cam.lookAt(0, wide ? 1.3 : 1.35, 0); s.cam.setViewOffset(w, h, wide ? w * 0.22 : 0, wide ? 0 : h * 0.27, w, h); this.renderer.render(s.scene, s.cam);
   }
 
+  private shots = new Map<string, { face: string; body: string }>();
+  /** Retrato del héroe tal como va vestido: la cara para el marcador y de cuerpo entero para las ventanas. */
+  shot(p: Profile): { face: string; body: string } {
+    const h = p.hero ?? look, key = [JSON.stringify(h), p.gear.weapon.base, p.gear.armor.base].join(), hit = this.shots.get(key); if (hit) return hit;
+    const a = new Actor(h), s = new T.Scene(), c = document.createElement('canvas'), x = c.getContext('2d')!; this.wear(a, p); a.stand(baseOf(p.gear.weapon.base).weapon!.model.startsWith('sword_2')); a.root.scale.setScalar(1); a.root.rotation.y = 0.35; a.update(0.4); s.add(a.root);
+    const key1 = new T.DirectionalLight(0xfff0dd, 2.6); key1.position.set(2, 3, 4); s.add(new T.HemisphereLight(0xffffff, 0x665577, 2), key1); s.background = new T.Color(0x35517c); this.renderer.setPixelRatio(1);
+    const take = (w: number, hh: number, fov: number, y: number, dx = 0) => { const cam = new T.PerspectiveCamera(fov, w / hh, 0.1, 30); cam.position.set(dx, y + 0.15, 5.2); cam.lookAt(dx, y, 0); c.width = w; c.height = hh; this.renderer.setSize(w, hh, false); this.renderer.render(s, cam); x.drawImage(this.renderer.domElement, 0, 0, w, hh); return c.toDataURL('image/webp', 0.88); };
+    const out = { face: take(144, 144, 26, 1.75), body: take(264, 336, 34, 1.2, -0.16) }; a.dispose(); this.resize(); if (this.shots.size > 30) this.shots.clear(); this.shots.set(key, out); return out;
+  }
   /** Retratos sacados de las propias figuras 3D: siempre coinciden con el juego. */
   portraits(have: Record<string, string>): Record<string, string> {
-    const all = [['hero', 0x35517c, 'Knight'], ['brasa', 0x8a3f26, 'Rogue'], ['tomo', 0x8a6420, 'Barbarian'], ['agata', 0x2f6b45, 'Mage'], ['debt', 0x3c2a63, 'Rogue_Hooded'], ['ferran', 0x4a4a58, 'Skeleton_Minion'], ['boss', 0x7a4412, 'Skeleton_Warrior']] as const, todo = all.filter(([w, , c]) => !have[w] && loaded(c)); if (!todo.length) return have;
+    const all = [['brasa', 0x8a3f26, 'Rogue'], ['tomo', 0x8a6420, 'Barbarian'], ['agata', 0x2f6b45, 'Mage'], ['debt', 0x3c2a63, 'Rogue_Hooded'], ['ferran', 0x4a4a58, 'Skeleton_Minion'], ['boss', 0x7a4412, 'Skeleton_Warrior']] as const, todo = all.filter(([w, , c]) => !have[w] && loaded(c)); if (!todo.length) return have;
     const out: Record<string, string> = { ...have }, s = new T.Scene(), cam = new T.PerspectiveCamera(26, 1, 0.1, 30), c = document.createElement('canvas'); c.width = c.height = 144;
     const key = new T.DirectionalLight(0xfff0dd, 2.6); key.position.set(2, 3, 4); s.add(new T.HemisphereLight(0xffffff, 0x665577, 2), key); this.renderer.setPixelRatio(1); this.renderer.setSize(144, 144, false);
     for (const [who, bg] of todo) {
@@ -103,8 +112,12 @@ export class Stage {
   /** El arma, el escudo y la armadura equipados se ven en el personaje. */
   gear(p: Profile, force = false) {
     const g = p.gear, key = [g.weapon.uid, g.weapon.plus, g.armor.uid].join(); if (key === this.gearKey && !force) return; this.gearKey = key;
-    const w = baseOf(g.weapon.base).weapon!; this.hero.hold('r', w.model); this.hero.hold('l', w.shield);
-    this.hero.mat.color.set({ mail: 0xffffff, plate: 0xffe2b0, leather: 0xd8f0c8, leadheart: 0xb9a8d8 }[g.armor.base] ?? 0xffffff);
+    this.wear(this.hero, p);
+  }
+  /** Una sola forma de vestir al héroe: mundo, HUD y ventanas salen iguales. */
+  private wear(a: Actor, p: Profile) {
+    const g = p.gear, w = baseOf(g.weapon.base).weapon!; a.hold('r', w.model); a.hold('l', w.shield);
+    a.tint({ mail: 0xffffff, plate: 0xffe2b0, leather: 0xd8f0c8, leadheart: 0xb9a8d8 }[g.armor.base] ?? 0xffffff);
   }
 
   event(e: Ev) {
@@ -154,7 +167,7 @@ export class Stage {
     if (h.state === 'dodge') { if (this.heroState !== 'dodge') H.play('Dodge_Forward', { once: true, dur: 0.42, fade: 0.04, again: true }); }
     else if (h.state === 'skill') { /* la animación la pone el aviso de cada habilidad */ }
     else if (h.state === 'dead') H.play('Death_A', { once: true });
-    else if (h.state === 'free') { if (h.moving > 0.05) H.play(room.burden === 2 ? 'Walking_A' : 'Running_A', { speed: room.burden === 2 ? 1.5 : 0.75 + h.moving * 0.4 }); else if (!H.busy || H.playing.startsWith('Dodge')) H.play(baseOf(this.weapon).weapon!.model.startsWith('sword_2') ? '2H_Melee_Idle' : 'Idle'); }
+    else if (h.state === 'free') { if (h.moving > 0.05) H.move(room.burden === 2, h.moving); else if (!H.busy || H.playing.startsWith('Dodge')) H.stand(baseOf(this.weapon).weapon!.model.startsWith('sword_2')); }
     this.heroState = h.state; H.root.visible = !(h.inv > 0 && h.state === 'free' && room.type !== 'village' && Math.sin(this.time * 45) > 0.55); H.update(dt); this.coinPile(room);
 
     let bar = 0, blob = 0; const m = new T.Matrix4(), q = this.cam.quaternion, v = new T.Vector3(), sc = new T.Vector3(), c = new T.Color(), flat = new T.Quaternion();
