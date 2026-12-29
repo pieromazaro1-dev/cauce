@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { BASES, LEGENDS, baseOf } from '../src/core/data';
 import { defaultHero, type ClassId } from '../src/core/hero';
-import { BAG, canWear, equip, makeItem, newProfile, readProfile, scrap, setHero, sortBag, spare, stats, store, value, type Item, type Profile } from '../src/core/profile';
+import { BAG, equip, fits, makeItem, newProfile, readProfile, scrap, setHero, sortBag, spare, stats, store, value, type Item, type Profile } from '../src/core/profile';
 import { Rng } from '../src/core/rng';
 import { Room } from '../src/core/room';
 import { DANGER, MAX_DANGER, danger, raise, startRun } from '../src/core/run';
@@ -24,9 +24,9 @@ describe('botín', () => {
   it('cada clase tiene cuatro armas y una más de las Minas y otra del Palacio, y tres armaduras propias, y solo encuentra lo que puede llevar', () => {
     for (const c of CLS) {
       const mine = (slot: string) => BASES.filter(b => b.cls === c && b.slot === slot).length; expect([mine('weapon'), mine('armor')]).toEqual([6, 3]);
-      const p = fresh(c), r = new Rng(3), seen = new Set<string>(); for (let k = 0; k < 900; k++) { const i = makeItem(p, r, 0.2); expect(canWear(p, i)).toBe(true); seen.add(i.base); }
+      const p = fresh(c), r = new Rng(3), seen = new Set<string>(); for (let k = 0; k < 1500; k++) { const i = makeItem(p, r, 0.2); expect(fits(p, i)).toBe(true); seen.add(i.base); }
       const all = [...BASES, ...LEGENDS].filter(b => !b.cls || b.cls === c); expect(seen.size).toBe(all.filter(b => !b.zone).length);
-      for (let k = 0; k < 900; k++) { const i = makeItem(p, r, 0.2, 0, 'mines'); expect(canWear(p, i)).toBe(true); seen.add(i.base); } for (let k = 0; k < 900; k++) seen.add(makeItem(p, r, 0.2, 0, 'palace').base); expect(seen.size).toBe(all.length);
+      for (let k = 0; k < 1500; k++) { const i = makeItem(p, r, 0.2, 0, 'mines'); expect(fits(p, i)).toBe(true); seen.add(i.base); } for (let k = 0; k < 1500; k++) seen.add(makeItem(p, r, 0.2, 0, 'palace').base); expect(seen.size).toBe(all.length);
     }
   });
   it('al cambiar de clase la armadura propia se guarda, y vuelve al regresar', () => {

@@ -59,4 +59,22 @@ export const TALENTS = Object.fromEntries([
     ['shrapnel', ['Metralla', 'Shrapnel'], ['Tormenta de saetas pega un 25 % más y aturde.', 'Bolt storm hits 25% harder and staggers.']],
   ]),
 ]) as Record<TalentId, T>;
+/** Dos rutas por clase. Se pueden mezclar; con cuatro talentos de la misma se domina y da un extra. */
+export interface Route { id: string; name: Tx; desc: Tx; mastery: Tx; stat: Partial<Record<'dmg' | 'armor' | 'skill' | 'crit', number>>; talents: TalentId[] }
+export const MASTERY = 4;
+export const ROUTES: Record<ClassId, [Route, Route]> = {
+  warrior: [
+    { id: 'wall', name: ['Muralla', 'Rampart'], desc: ['Aguantar, curarte y romper escudos.', 'Endure, heal and break shields.'], mastery: ['+12 de defensa', '+12 defence'], stat: { armor: 12 }, talents: ['vigil', 'stampede', 'breaker', 'bastion', 'lightfoot', 'oath'] },
+    { id: 'fury', name: ['Furia', 'Fury'], desc: ['Golpear más y más fuerte.', 'Strike more, and harder.'], mastery: ['+10 % de daño', '+10% damage'], stat: { dmg: 10 }, talents: ['ram', 'aftershock', 'momentum', 'grudge', 'lastbreath', 'fault'] },
+  ],
+  mage: [
+    { id: 'frost', name: ['Escarcha', 'Frost'], desc: ['Congelar y mantener la distancia.', 'Freeze and keep your distance.'], mastery: ['Habilidades un 12 % más rápidas', 'Skills 12% faster'], stat: { skill: 12 }, talents: ['frostwake', 'deepfrost', 'farsight', 'winter', 'drift', 'zero'] },
+    { id: 'blaze', name: ['Estallido', 'Blaze'], desc: ['Más explosiones y más seguidas.', 'More blasts, more often.'], mastery: ['+10 % de daño', '+10% damage'], stat: { dmg: 10 }, talents: ['well', 'twin', 'overload', 'twostep', 'phoenix', 'constellation'] },
+  ],
+  hunter: [
+    { id: 'bolts', name: ['Saetas', 'Bolts'], desc: ['Disparar más, desde más lejos.', 'Shoot more, from further away.'], mastery: ['+10 % de daño', '+10% damage'], stat: { dmg: 10 }, talents: ['rollshot', 'dense', 'longshot', 'nimble', 'instinct', 'deluge'] },
+    { id: 'stalk', name: ['Acecho', 'Stalking'], desc: ['Trampas, velocidad y primer golpe.', 'Traps, speed and the first strike.'], mastery: ['+8 % de crítico', '+8% critical'], stat: { crit: 8 }, talents: ['fleet', 'twintrap', 'weakspot', 'venom', 'forager', 'shrapnel'] },
+  ],
+};
+export const routeOf = (t: TalentId) => ROUTES[TALENTS[t].cls].find(r => r.talents.includes(t))!;
 export const talentsOf = (cls: ClassId) => (Object.keys(TALENTS) as TalentId[]).filter(t => TALENTS[t].cls === cls);

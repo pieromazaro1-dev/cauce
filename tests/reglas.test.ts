@@ -7,7 +7,7 @@ import { pending, talk } from '../src/core/story';
 import { fresh, playRun } from './bot';
 import { LEGENDS, baseOf } from '../src/core/data';
 import { CLASSES, SKILLS, cleanName, defaultHero, readHero, type ClassId, type SkillId } from '../src/core/hero';
-import { canWear, hasTalent, learn, respec, setHero, setSkill } from '../src/core/profile';
+import { BAG, fits, hasTalent, learn, respec, setHero, setSkill } from '../src/core/profile';
 import { TALENTS, TIERS, talentsOf, type TalentId } from '../src/core/talents';
 import { advance } from '../src/core/run';
 import { taken } from '../src/core/profile';
@@ -52,7 +52,7 @@ describe('pulido', () => {
   it('la esquiva corta un ataque', () => { const { r } = room(); r.enemies = []; r.spawn('guard', r.hero.x, r.hero.z - 1.6).state = 'move'; r.step(1 / 60, { x: 0, z: 0 }); expect(r.hero.state).toBe('attack'); r.step(1 / 60, { x: 1, z: 0, dodge: true }); expect(r.hero.state).toBe('dodge'); });
   it('ir cargado atrae una sola élite; ir ligero, ninguna', () => { for (const [coins, n] of [[0, 0], [20, 1]] as const) { const p = newProfile(), run = startRun(p, 9, 100); run.depth = 2; run.coins = coins; const r = new Room(p, run, 'combat'); for (let k = 0; k < 3; k++) { for (const e of r.enemies) if (e.state !== 'dead') r.damage(e, 9999, false); r.enemies.forEach(e => { e.t = 9; }); r.step(1 / 60, { x: 0, z: 0 }); } expect(r.events.filter(e => e.t === 'lured')).toHaveLength(n); } });
   it('equipar en la cripta no toca la mochila de casa y se puede deshacer', () => { const p = newProfile(), run = startRun(p, 1, 100), i = makeItem(p, new Rng(3), 0), before = structuredClone(p.gear); run.items.push(i); equip(p, i.uid, run.items); expect(Object.values(p.gear)).toContain(i); expect(p.bag).toHaveLength(0); expect(run.home).toEqual(before); });
-  it('con la mochila llena se funde lo peor, nunca lo mejor', () => { const p = newProfile(), rng = new Rng(2); const good = makeItem(p, rng, 0, 3); store(p, [good, ...Array.from({ length: 14 }, () => ({ ...makeItem(p, rng, 0), rarity: 0, affixes: [] }))]); expect(p.bag).toHaveLength(12); expect(p.bag).toContain(good); expect(p.iron).toBeGreaterThan(0); });
+  it('con la mochila llena se funde lo peor, nunca lo mejor', () => { const p = newProfile(), rng = new Rng(2); const good = makeItem(p, rng, 0, 3); store(p, [good, ...Array.from({ length: BAG + 2 }, () => ({ ...makeItem(p, rng, 0), rarity: 0, affixes: [] }))]); expect(p.bag).toHaveLength(BAG); expect(p.bag).toContain(good); expect(p.iron).toBeGreaterThan(0); });
   it('en el prólogo no se puede morir', () => { const p = newProfile(), r = new Room(p, prologue(p, 100), 'combat'); for (let k = 0; k < 40; k++) { r.hero.inv = 0; r.zones.push({ id: 900 + k, shape: 'circle', x: r.hero.x, z: r.hero.z, r: 1, len: 0, ang: 0, t: 0, dur: 0.01, dmg: 60, from: -1 }); r.step(1 / 30, { x: 0, z: 0 }); } expect(r.hero.hp).toBeGreaterThan(0); });
 });
 const CLS = Object.keys(CLASSES) as ClassId[];
@@ -65,8 +65,8 @@ describe('clases', () => {
       r.hero.atkCd = 99; wait(r, 1.5); expect(es.some(e => e.hp < 5000), s).toBe(true); }
   });
   it('una columna para los disparos', () => { const { r } = arena('hunter'); r.obstacles = [{ x: 0, z: -2.5, r: 0.8 }]; const e = r.spawn('mage', 0, -5); for (let k = 0; k < 90; k++) { e.x = 0; e.z = -5; e.state = 'rest'; e.t = 0; r.step(1 / 60, { x: 0, z: 0 }); } expect(e.hp).toBe(e.max); });
-  it('la tercera habilidad espera al nivel 4 y repetir intercambia', () => { const p = fresh('mage'); setSkill(p, 0, 'blink'); expect(p.skills).toEqual(['meteor', 'nova']); p.level = 4; setSkill(p, 0, 'blink'); expect(p.skills).toEqual(['blink', 'nova']); setSkill(p, 0, 'nova'); expect(p.skills).toEqual(['nova', 'blink']); setSkill(p, 0, 'spin'); expect(p.skills).toEqual(['nova', 'blink']); });
-  it('el botín sirve siempre a tu clase', () => { for (const cls of CLS) { const p = fresh(cls), rng = new Rng(4); for (let k = 0; k < 200; k++) expect(canWear(p, makeItem(p, rng, 0, k % 4))).toBe(true); expect(LEGENDS.some(b => b.cls === cls)).toBe(true); } });
+  it('la tercera habilidad espera al nivel 4 y repetir intercambia', () => { const p = fresh('mage'); setSkill(p, 0, 'blink'); expect(p.skills).toEqual(['meteor', 'nova', 'blink']); p.level = 4; setSkill(p, 0, 'blink'); expect(p.skills).toEqual(['blink', 'nova', 'meteor']); setSkill(p, 0, 'nova'); expect(p.skills).toEqual(['nova', 'blink', 'meteor']); setSkill(p, 0, 'spin'); expect(p.skills).toEqual(['nova', 'blink', 'meteor']); });
+  it('el botín sirve siempre a tu clase', () => { for (const cls of CLS) { const p = fresh(cls), rng = new Rng(4); for (let k = 0; k < 200; k++) expect(fits(p, makeItem(p, rng, 0, k % 4))).toBe(true); expect(LEGENDS.some(b => b.cls === cls)).toBe(true); } });
   it('cambiar de clase guarda el arma mejorada y la recupera', () => { const p = fresh('warrior'); p.gear.weapon.plus = 3; const uid = p.gear.weapon.uid; setHero(p, defaultHero('mage', 'f')); expect(baseOf(p.gear.weapon.base).cls).toBe('mage'); equip(p, uid); expect(p.gear.weapon.base).toBe('staff'); setHero(p, defaultHero('warrior')); expect(p.gear.weapon.uid).toBe(uid); });
   it('datos de personaje dañados o maliciosos no pasan', () => { expect(readHero({ cls: 'dios', sex: 'm' })).toBeNull(); expect(readHero({ cls: 'mage', sex: 'f', name: '<img src=x>', skin: 99, hair: 'x' })).toMatchObject({ name: 'img srcx', skin: 0, hair: 0 }); expect(cleanName('Ñandú O’Neil')).toBe('Ñandú O’Neil'); });
 });
@@ -106,15 +106,16 @@ describe('hoja del héroe', () => {
     for (const cls of CLS) { const p = fresh(cls), before = JSON.stringify(p); p.points = 3; const d = { str: 1, agi: 2 }, promised = sheet(withPoints(p, d)); expect(JSON.stringify({ ...p, points: 0 })).toBe(before); confirm(p, d); expect(sheet(p)).toEqual(promised); expect(p.points).toBe(0); confirm(p, { end: 5 }); expect(p.attrs.end).toBe(0); expect(p.points).toBe(0); }
   });
   it('comparar un objeto anuncia lo mismo que ponérselo', () => {
-    for (const cls of CLS) { const p = fresh(cls), rng = new Rng(8); for (let k = 0; k < 40; k++) { const i = makeItem(p, rng, 0.2), q = structuredClone(p), promised = sheet(withItem(p, i)); q.bag.push(structuredClone(i)); equip(q, i.uid); expect(sheet(q)).toEqual(promised); } }
+    for (const cls of CLS) { const p = fresh(cls), rng = new Rng(8); p.level = 20; for (let k = 0; k < 40; k++) { const i = makeItem(p, rng, 0.2), q = structuredClone(p), promised = sheet(withItem(p, i)); q.bag.push(structuredClone(i)); equip(q, i.uid); expect(sheet(q)).toEqual(promised); } }
   });
   it('la defensa evita daño de verdad', () => { expect(taken(0)).toBe(1); expect(taken(20)).toBeLessThan(taken(10)); });
 });
 
 describe('partidas de versiones anteriores', () => {
-  const old = (level: number, cls?: ClassId) => { const p = newProfile() as any; p.level = level; p.xp = 31; p.points = 2; p.attrs = { str: 3, end: 2, cun: 1 }; p.bank = 88; p.iron = 9; p.potions = 2; p.names = ['marta']; p.build.forge = 1; p.runs = 5; p.flags = { intro: 1, bossKills: 2 }; p.bag = [{ uid: 40, base: 'plate', rarity: 2, plus: 1, affixes: [['hp', 12]] }]; if (cls) { setHero(p, { ...defaultHero(cls, 'f'), name: 'Nadia', skin: 4 }); p.talents = talentsOf(cls).filter((_, k) => k % 2 === 0).filter(t => TALENTS[t].level <= level); } else { delete p.hero; delete p.skills; } return p; };
+  /** Como se guardaba antes de la 0.8.0: sin casco, botas, retales ni esencia, y con dos habilidades. */
+  const old = (level: number, cls?: ClassId) => { const p = newProfile() as any; p.level = level; p.xp = 31; p.points = 2; p.attrs = { str: 3, end: 2, cun: 1 }; p.bank = 88; p.iron = 9; p.potions = 2; p.names = ['marta']; p.build.forge = 1; p.runs = 5; p.flags = { intro: 1, bossKills: 2 }; p.bag = [{ uid: 40, base: 'plate', rarity: 2, plus: 1, affixes: [['hp', 12]] }]; if (cls) { setHero(p, { ...defaultHero(cls, 'f'), name: 'Nadia', skin: 4 }); p.talents = talentsOf(cls).filter((_, k) => k % 2 === 0).filter(t => TALENTS[t].level <= level); } else { delete p.hero; delete p.skills; } delete p.gear.helm; delete p.gear.boots; delete p.cloth; delete p.essence; p.skills?.pop(); return p; };
   it('sin clase, de nivel 7 y de nivel 20 con todo: nada se pierde y Agilidad empieza en 0', () => {
-    for (const p of [old(7), old(7, 'mage'), ...CLS.map(c => old(20, c))]) { const raw = JSON.stringify(p), q = readProfile(raw) as any; expect(canRead(raw)).toBe(true); for (const k of Object.keys(p)) if (k !== 'attrs') expect(q[k]).toEqual(p[k]); expect(q.attrs).toEqual({ str: 3, end: 2, agi: 0, cun: 1 }); expect(Object.values(sheet(q)).every(Number.isFinite)).toBe(true); }
+    for (const p of [old(7), old(7, 'mage'), ...CLS.map(c => old(20, c))]) { const raw = JSON.stringify(p), q = readProfile(raw) as any; expect(canRead(raw)).toBe(true); for (const k of Object.keys(p)) if (!['attrs', 'gear', 'skills', 'nextUid'].includes(k)) expect(q[k]).toEqual(p[k]); expect(q.gear).toMatchObject(p.gear); expect([q.gear.helm.base, q.gear.boots.base]).toEqual(['hood', 'wraps']); if (p.skills) expect(q.skills.slice(0, 2)).toEqual(p.skills); expect(q.skills).toHaveLength(3); const ids = [...Object.values(q.gear), ...q.bag].map((i: any) => i.uid); expect(new Set(ids).size).toBe(ids.length); expect(q.attrs).toEqual({ str: 3, end: 2, agi: 0, cun: 1 }); expect(Object.values(sheet(q)).every(Number.isFinite)).toBe(true); }
   });
-  it('sus números no cambian al abrirla', () => { const q = readProfile(JSON.stringify(old(20, 'warrior'))); expect(sheet(q)).toEqual({ hp: 130, dmg: 15.3, def: 14, speed: 100, crit: 13, carry: 36 }); });
+  it('ningún número baja al abrirla', () => { const q = sheet(readProfile(JSON.stringify(old(20, 'warrior')))), was = { hp: 130, dmg: 15.3, def: 14, speed: 100, crit: 13, carry: 36 }; for (const [k, v] of Object.entries(was)) expect(q[k as keyof typeof was]).toBeGreaterThanOrEqual(v); });
 });

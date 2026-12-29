@@ -20,12 +20,24 @@ export const SKILLS: Record<SkillId, { name: Tx; desc: Tx; cd: number }> = {
   trap: { cd: 10, name: ['Trampa', 'Trap'], desc: ['El primero que la pisa la hace estallar y todos quedan aturdidos.', 'The first to step on it sets it off and staggers everyone near.'] },
   leap: { cd: 6, name: ['Salto atrás', 'Leap back'], desc: ['Te alejas de un salto disparando tres saetas.', 'Leap away while firing three bolts.'] },
 };
-/** La tercera habilidad se aprende a este nivel; siempre se llevan dos. */
+/** La tercera habilidad se aprende a este nivel. Desde entonces se llevan las tres. */
 export const THIRD_SKILL = 4;
 export const CLASSES: Record<ClassId, { name: Record<Sex, Tx>; desc: Tx; weapon: string; gift: string; hp: number; speed: number; skills: [SkillId, SkillId, SkillId] }> = {
   warrior: { name: { m: ['Guerrero', 'Warrior'], f: ['Guerrera', 'Warrior'] }, desc: ['De cerca. Aguanta y rompe escudos.', 'Close range. Tough, and breaks shields.'], weapon: 'sword', gift: 'axe', hp: 0, speed: 0, skills: ['spin', 'charge', 'ward'] },
   mage: { name: { m: ['Mago', 'Mage'], f: ['Maga', 'Mage'] }, desc: ['A distancia. Explosiones y hielo; poca vida.', 'Ranged. Blasts and frost; low health.'], weapon: 'staff', gift: 'wand', hp: -15, speed: 0, skills: ['meteor', 'nova', 'blink'] },
   hunter: { name: { m: ['Cazador', 'Hunter'], f: ['Cazadora', 'Hunter'] }, desc: ['A distancia. Rápido, con saetas y trampas.', 'Ranged. Quick, with bolts and traps.'], weapon: 'handbow', gift: 'knives', hp: -8, speed: 6, skills: ['volley', 'trap', 'leap'] },
+};
+/** Ataque básico y pasiva: vienen con la clase desde el primer minuto. */
+export type PassiveId = 'grit' | 'surge' | 'quarry';
+export const BASIC: Record<ClassId, { name: Tx; desc: Tx }> = {
+  warrior: { name: ['Tajo', 'Slash'], desc: ['Golpea de cerca a todo lo que tienes delante. El tercer golpe seguido aturde.', 'Hits everything in front of you. Every third blow staggers.'] },
+  mage: { name: ['Descarga', 'Bolt'], desc: ['Dispara energía a distancia. Según el arma estalla, atraviesa o se divide.', 'Fires energy from afar. Depending on the weapon it bursts, pierces or splits.'] },
+  hunter: { name: ['Disparo', 'Shot'], desc: ['Tira a distancia sin dejar de moverte. Según el arma atraviesa o lanza varios.', 'Shoots from afar while you move. Depending on the weapon it pierces or fires several.'] },
+};
+export const PASSIVES: Record<ClassId, { id: PassiveId; name: Tx; desc: Tx }> = {
+  warrior: { id: 'grit', name: ['Temple', 'Grit'], desc: ['Recibes un 5 % menos de daño por cada enemigo cercano, hasta un 20 %.', 'Take 5% less damage per nearby enemy, up to 20%.'] },
+  mage: { id: 'surge', name: ['Resonancia', 'Resonance'], desc: ['Tras usar una habilidad, tu siguiente ataque básico pega un 50 % más.', 'After using a skill, your next basic attack hits 50% harder.'] },
+  hunter: { id: 'quarry', name: ['Rastro', 'On the scent'], desc: ['Al vencer a un enemigo corres un 15 % más durante 3 segundos.', 'Beating an enemy makes you run 15% faster for 3 seconds.'] },
 };
 export const defaultHero = (cls: ClassId = 'warrior', sex: Sex = 'm'): Hero => ({ cls, sex, name: '', style: 0, skin: 1, hair: sex === 'm' ? 3 : 2, cloth: { warrior: 0, mage: 3, hunter: 2 }[cls], hat: false });
 /** El nombre se muestra en pantalla: solo letras, números y separadores sencillos. */

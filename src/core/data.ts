@@ -1,14 +1,18 @@
 import type { ClassId } from './hero';
 /** Texto en [español, inglés]. Ningún texto va dentro de imágenes. */
 export type Tx = readonly [string, string];
-export type Slot = 'weapon' | 'armor' | 'amulet' | 'pack';
-export const SLOTS: Slot[] = ['weapon', 'armor', 'amulet', 'pack'];
+export type Slot = 'weapon' | 'helm' | 'armor' | 'boots' | 'amulet' | 'pack';
+export const SLOTS: Slot[] = ['weapon', 'helm', 'armor', 'boots', 'amulet', 'pack'];
+export const SLOT_NAME: Record<Slot, Tx> = { weapon: ['Arma', 'Weapon'], helm: ['Casco', 'Helmet'], armor: ['Armadura', 'Armour'], boots: ['Botas', 'Boots'], amulet: ['Accesorio', 'Accessory'], pack: ['Mochila', 'Pack'] };
+export type SetId = 'siege' | 'wolves' | 'stars' | 'frost' | 'dusk' | 'hunt';
 export type StatId = 'dmg' | 'crit' | 'hp' | 'speed' | 'coins' | 'leech' | 'dodge' | 'skill' | 'armor' | 'carry';
 
 export interface WeaponStyle { /** Sus golpes pasan por encima de los escudos. */ breaks?: boolean; dmg: number; range: number; arc: number; dur: number; hitAt: number; cd: number; stagger: boolean; model: string; shield?: string; shot?: Shot }
 /** Armas a distancia: cuántos proyectiles salen y qué hacen al dar. */
 export interface Shot { look: 'orb' | 'spark' | 'bolt' | 'knife'; speed: number; n: number; spread: number; pierce: number; splash: number }
 export interface Base { id: string; slot: Slot; name: Tx; stat?: Partial<Record<StatId, number>>; weapon?: WeaponStyle; legend?: Tx; icon: string; cls?: ClassId;
+  /** Conjunto al que pertenece. */
+  set?: SetId;
   /** Objeto normal del que toma la figura. */
   from?: string;
   /** Solo se encuentra en esta zona. */
@@ -36,15 +40,15 @@ export const BASES: Base[] = [
   { id: 'greataxe', cls: 'warrior', slot: 'weapon', icon: '⚒', name: ['Hacha de verdugo', 'Headsman axe'], weapon: { dmg: 27, range: 2.4, arc: 1.5, dur: 0.9, hitAt: 0.42, cd: 0.18, stagger: true, model: 'axe_2handed' } },
   { id: 'bonestaff', cls: 'mage', slot: 'weapon', icon: '⚚', name: ['Báculo de hueso', 'Bone staff'], weapon: { dmg: 13.6, range: 7.4, arc: 0, dur: 0.6, hitAt: 0.26, cd: 0.12, stagger: false, model: 'Skeleton_Staff', shot: { look: 'spark', speed: 13, n: 1, spread: 0, pierce: 2, splash: 0 } } },
   { id: 'twins', cls: 'hunter', slot: 'weapon', icon: '➶', name: ['Ballestas gemelas', 'Twin crossbows'], weapon: { dmg: 5.4, range: 5.2, arc: 0, dur: 0.46, hitAt: 0.16, cd: 0.1, stagger: false, model: 'crossbow_1handed', shield: 'crossbow_1handed', shot: { look: 'bolt', speed: 17, n: 2, spread: 0.22, pierce: 0, splash: 0 } } },
-  { id: 'siege', cls: 'warrior', slot: 'armor', icon: '⛨', name: ['Coraza de asedio', 'Siege plate'], stat: { armor: 20, hp: 8, speed: -7 } },
-  { id: 'wolf', cls: 'warrior', slot: 'armor', icon: '⛨', name: ['Piel de lobo', 'Wolf pelt'], stat: { armor: 7, dmg: 8, hp: 6 } },
+  { id: 'siege', set: 'siege', cls: 'warrior', slot: 'armor', icon: '⛨', name: ['Coraza de asedio', 'Siege plate'], stat: { armor: 20, hp: 8, speed: -7 } },
+  { id: 'wolf', set: 'wolves', cls: 'warrior', slot: 'armor', icon: '⛨', name: ['Piel de lobo', 'Wolf pelt'], stat: { armor: 7, dmg: 8, hp: 6 } },
   { id: 'gilded', cls: 'warrior', slot: 'armor', icon: '⛨', name: ['Arnés dorado', 'Gilded harness'], stat: { armor: 10, skill: 10, crit: 3 } },
-  { id: 'stargown', cls: 'mage', slot: 'armor', icon: '⛨', name: ['Toga estelar', 'Star gown'], stat: { armor: 3, skill: 14, hp: 6 } },
-  { id: 'frostmantle', cls: 'mage', slot: 'armor', icon: '⛨', name: ['Manto de escarcha', 'Frost mantle'], stat: { armor: 13, hp: 8 } },
+  { id: 'stargown', set: 'stars', cls: 'mage', slot: 'armor', icon: '⛨', name: ['Toga estelar', 'Star gown'], stat: { armor: 3, skill: 14, hp: 6 } },
+  { id: 'frostmantle', set: 'frost', cls: 'mage', slot: 'armor', icon: '⛨', name: ['Manto de escarcha', 'Frost mantle'], stat: { armor: 13, hp: 8 } },
   { id: 'emberrobe', cls: 'mage', slot: 'armor', icon: '⛨', name: ['Túnica de brasas', 'Ember robe'], stat: { armor: 4, dmg: 10 } },
-  { id: 'shade', cls: 'hunter', slot: 'armor', icon: '⛨', name: ['Capa de sombra', 'Shade cloak'], stat: { armor: 5, dodge: 14, speed: 4 } },
+  { id: 'shade', set: 'dusk', cls: 'hunter', slot: 'armor', icon: '⛨', name: ['Capa de sombra', 'Shade cloak'], stat: { armor: 5, dodge: 14, speed: 4 } },
   { id: 'scales', cls: 'hunter', slot: 'armor', icon: '⛨', name: ['Coselete de escamas', 'Scale vest'], stat: { armor: 13, hp: 8 } },
-  { id: 'scout', cls: 'hunter', slot: 'armor', icon: '⛨', name: ['Arreos de batidor', 'Scout rig'], stat: { armor: 5, crit: 8, carry: 4 } },
+  { id: 'scout', set: 'hunt', cls: 'hunter', slot: 'armor', icon: '⛨', name: ['Arreos de batidor', 'Scout rig'], stat: { armor: 5, crit: 8, carry: 4 } },
   { id: 'pierced', slot: 'amulet', icon: '◈', name: ['Moneda agujereada', 'Pierced coin'], stat: { coins: 18 } },
   { id: 'claw', slot: 'amulet', icon: '◈', name: ['Garra de cuervo', 'Raven claw'], stat: { leech: 2 } },
   { id: 'feather', slot: 'amulet', icon: '◈', name: ['Pluma de lechuza', 'Owl feather'], stat: { dodge: 10, speed: 3 } },
@@ -56,6 +60,31 @@ export const BASES: Base[] = [
   { id: 'halberd', zone: 'palace', cls: 'warrior', slot: 'weapon', icon: '⚔', name: ['Alabarda de corte', 'Court halberd'], weapon: { dmg: 21, range: 3.1, arc: 2.2, dur: 0.76, hitAt: 0.34, cd: 0.14, stagger: true, model: '~halberd' } },
   { id: 'scepter', zone: 'palace', cls: 'mage', slot: 'weapon', icon: '⚚', name: ['Cetro sin dueño', 'Unowned scepter'], weapon: { dmg: 6.7, range: 6.8, arc: 0, dur: 0.54, hitAt: 0.22, cd: 0.1, stagger: false, model: '~scepter', shot: { look: 'spark', speed: 14, n: 2, spread: 0.24, pierce: 1, splash: 0 } }, stat: { crit: 6 } },
   { id: 'fangs', zone: 'palace', cls: 'hunter', slot: 'weapon', icon: '†', name: ['Colmillos de corte', 'Court fangs'], weapon: { dmg: 5.9, range: 5.6, arc: 0, dur: 0.48, hitAt: 0.18, cd: 0.1, stagger: false, model: '~fang', shield: '~fang', shot: { look: 'knife', speed: 16, n: 2, spread: 0.16, pierce: 1, splash: 0 } }, stat: { speed: 4 } },
+  // Fase 6: cascos, botas y piezas de conjunto.
+  { id: 'hood', slot: 'helm', icon: '♛', name: ['Capucha de lana', 'Wool hood'], stat: { armor: 2 } },
+  { id: 'cask', slot: 'helm', icon: '♛', name: ['Casco de guardia', 'Guard helmet'], stat: { armor: 7, speed: -1 } },
+  { id: 'band', slot: 'helm', icon: '♛', name: ['Cinta de viajero', 'Traveller band'], stat: { crit: 4, speed: 2 } },
+  { id: 'wraps', slot: 'boots', icon: '♞', name: ['Botas gastadas', 'Worn boots'], stat: { speed: 1 } },
+  { id: 'greaves', slot: 'boots', icon: '♞', name: ['Grebas de guardia', 'Guard greaves'], stat: { armor: 6 } },
+  { id: 'striders', slot: 'boots', icon: '♞', name: ['Botas de viajero', 'Traveller boots'], stat: { speed: 5 } },
+  { id: 'siegehelm', cls: 'warrior', set: 'siege', slot: 'helm', icon: '♛', name: ['Yelmo de asedio', 'Siege helm'], stat: { armor: 8, hp: 6 } },
+  { id: 'siegeboots', cls: 'warrior', set: 'siege', slot: 'boots', icon: '♞', name: ['Escarpes de asedio', 'Siege sabatons'], stat: { armor: 7 } },
+  { id: 'siegeseal', cls: 'warrior', set: 'siege', slot: 'amulet', icon: '◈', name: ['Sello de asedio', 'Siege seal'], stat: { armor: 5, hp: 8 } },
+  { id: 'wolfhelm', cls: 'warrior', set: 'wolves', slot: 'helm', icon: '♛', name: ['Cabeza de lobo', 'Wolf head'], stat: { dmg: 4, armor: 3 } },
+  { id: 'wolfboots', cls: 'warrior', set: 'wolves', slot: 'boots', icon: '♞', name: ['Botas de piel', 'Fur boots'], stat: { speed: 4, armor: 2 } },
+  { id: 'wolffang', cls: 'warrior', set: 'wolves', slot: 'amulet', icon: '◈', name: ['Colmillo de manada', 'Pack fang'], stat: { dmg: 5 } },
+  { id: 'starhelm', cls: 'mage', set: 'stars', slot: 'helm', icon: '♛', name: ['Diadema estelar', 'Star circlet'], stat: { skill: 6 } },
+  { id: 'starboots', cls: 'mage', set: 'stars', slot: 'boots', icon: '♞', name: ['Zapatos de noche', 'Night slippers'], stat: { speed: 3, skill: 3 } },
+  { id: 'starcharm', cls: 'mage', set: 'stars', slot: 'amulet', icon: '◈', name: ['Astrolabio', 'Astrolabe'], stat: { skill: 8, crit: 3 } },
+  { id: 'frosthelm', cls: 'mage', set: 'frost', slot: 'helm', icon: '♛', name: ['Corona de escarcha', 'Frost crown'], stat: { armor: 5, hp: 6 } },
+  { id: 'frostboots', cls: 'mage', set: 'frost', slot: 'boots', icon: '♞', name: ['Botas de nieve', 'Snow boots'], stat: { armor: 4, dodge: 5 } },
+  { id: 'frostcharm', cls: 'mage', set: 'frost', slot: 'amulet', icon: '◈', name: ['Copo eterno', 'Everlasting flake'], stat: { hp: 14 } },
+  { id: 'duskhelm', cls: 'hunter', set: 'dusk', slot: 'helm', icon: '♛', name: ['Embozo de sombra', 'Shade cowl'], stat: { dodge: 6, armor: 2 } },
+  { id: 'duskboots', cls: 'hunter', set: 'dusk', slot: 'boots', icon: '♞', name: ['Pasos callados', 'Quiet steps'], stat: { speed: 5 } },
+  { id: 'duskcharm', cls: 'hunter', set: 'dusk', slot: 'amulet', icon: '◈', name: ['Luna menguante', 'Waning moon'], stat: { dodge: 8 } },
+  { id: 'hunthelm', cls: 'hunter', set: 'hunt', slot: 'helm', icon: '♛', name: ['Gorro de batidor', 'Scout cap'], stat: { crit: 5 } },
+  { id: 'huntboots', cls: 'hunter', set: 'hunt', slot: 'boots', icon: '♞', name: ['Botas de monte', 'Trail boots'], stat: { speed: 3, carry: 3 } },
+  { id: 'huntcharm', cls: 'hunter', set: 'hunt', slot: 'amulet', icon: '◈', name: ['Brújula de cuerno', 'Horn compass'], stat: { crit: 5, carry: 3 } },
 ];
 const like = (id: string) => BASES.find(b => b.id === id)!;
 /** Legendarias: cambian una regla, no solo un número. */
@@ -78,7 +107,18 @@ export const LEGENDS: Base[] = [
   { ...like('satchel'), from: 'satchel', zone: 'palace', id: 'paidoff', name: ['Deuda saldada', 'Paid in Full'], legend: ['Cada 10 monedas que llevas, un 4 % más de daño. Hasta un 20 %.', 'Every 10 coins you carry add 4% damage. Up to 20%.'] },
   { ...like('claw'), from: 'claw', zone: 'palace', id: 'kingsbane', name: ['Azote de reyes', 'Kingsbane'], legend: ['Pegas un 20 % más a jefes y élites.', 'Hit bosses and elites 20% harder.'] },
   { ...like('pierced'), from: 'pierced', zone: 'palace', id: 'ownname', name: ['Nombre propio', 'A Name of One\'s Own'], legend: ['Empiezas cada expedición con un favor.', 'You start every run with a favour.'] },
+  { ...like('cask'), from: 'cask', id: 'highbrow', name: ['Frente alta', 'Head Held High'], legend: ['Con más del 80 % de vida pegas un 15 % más.', 'Above 80% health you hit 15% harder.'] },
+  { ...like('striders'), from: 'striders', id: 'longroad', name: ['Camino largo', 'The Long Road'], legend: ['Tras esquivar corres un 25 % más durante 2 segundos.', 'After a dodge you run 25% faster for 2 seconds.'] },
 ];
+/** Conjuntos: cuatro piezas (casco, armadura, botas y accesorio). Con dos ya dan algo; con las cuatro cambian cómo se juega. */
+export const SETS: Record<SetId, { name: Tx; stat: Partial<Record<StatId, number>>; two: Tx; four: Tx }> = {
+  siege: { name: ['Asedio', 'Siege'], stat: { armor: 10 }, two: ['+10 de defensa', '+10 defence'], four: ['Quien te golpea recibe el 80 % de tu daño.', 'Whoever hits you takes 80% of your damage.'] },
+  wolves: { name: ['Manada', 'The Pack'], stat: { dmg: 8 }, two: ['+8 % de daño', '+8% damage'], four: ['Vencer a un enemigo te da un 15 % más de daño y velocidad durante 3 segundos.', 'Beating an enemy gives you 15% more damage and speed for 3 seconds.'] },
+  stars: { name: ['Firmamento', 'Firmament'], stat: { skill: 10 }, two: ['Habilidades un 10 % más rápidas', 'Skills 10% faster'], four: ['Cada habilidad hace caer una estrella sobre el enemigo más cercano.', 'Every skill drops a star on the nearest enemy.'] },
+  frost: { name: ['Ventisca', 'Blizzard'], stat: { hp: 20 }, two: ['+20 de vida', '+20 health'], four: ['Pegas un 30 % más a los enemigos congelados o aturdidos.', 'Hit frozen or staggered enemies 30% harder.'] },
+  dusk: { name: ['Crepúsculo', 'Dusk'], stat: { dodge: 10 }, two: ['Esquiva un 10 % más rápida', 'Dodge 10% faster'], four: ['Durante 2 segundos tras esquivar, pegas un 30 % más.', 'For 2 seconds after a dodge, you hit 30% harder.'] },
+  hunt: { name: ['Batida', 'The Hunt'], stat: { crit: 6 }, two: ['+6 % de crítico', '+6% critical'], four: ['Cada crítico adelanta tus habilidades 0,4 segundos.', 'Every critical recharges your skills by 0.4 seconds.'] },
+};
 export const baseOf = (id: string) => [...BASES, ...LEGENDS].find(b => b.id === id)!;
 export const RARITY: { name: Tx; color: string; mark: string }[] = [
   { name: ['Común', 'Common'], color: '#d8d2c4', mark: '●' }, { name: ['Rara', 'Rare'], color: '#6fb7ff', mark: '◆' },

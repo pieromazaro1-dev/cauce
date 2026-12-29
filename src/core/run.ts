@@ -19,6 +19,8 @@ export interface RunState {
   foes?: number; boss?: BossKind;
   /** Zona de la expedición y plata encontrada. Faltan antes de la 0.6.0: entonces es la Cripta. */
   zone?: ZoneId; silver?: number;
+  /** Retales y esencia encontrados. Faltan antes de la 0.8.0. */
+  cloth?: number; essence?: number;
 }
 export const MAX_DANGER = 10;
 /** Cada victoria en el peligro más alto abre el siguiente. Una partida anterior a la 0.4.0 empieza cerca de la dificultad que ya tenía. */
@@ -29,12 +31,12 @@ export const raise = (p: Profile, s: RunState) => { const z = s.zone ?? 'crypt',
 /** Lo que suma cada nivel: vida y daño del enemigo, y suerte en el botín. */
 /** Desde el 6 el peligro ya trae reglas nuevas: vida y daño suben más despacio para que siga siendo jugable. */
 export const steep = (d: number) => d <= 5 ? d : 5 + (d - 5) * 0.35;
-export const DANGER = { hp: 0.8, dmg: 0.5, luck: 0.015 };
+export const DANGER = { hp: 0.9, dmg: 0.55, luck: 0.015 };
 /** `base` es lo que ya pesa la zona por estar más lejos: se suma al peligro para la vida y el daño, no para las reglas. */
 export const ZONES: Record<ZoneId, { name: Tx; flag: string; base: number; luck: number; open: (p: Profile) => boolean }> = {
   crypt: { name: ['Cripta del Borde', 'Border Crypt'], flag: 'danger', base: 0, luck: 0, open: () => true },
-  mines: { name: ['Minas Ahogadas', 'Drowned Mines'], flag: 'dangerMines', base: 1.7, luck: 0.03, open: p => !!p.flags.bossKills },
-  palace: { name: ['Palacio del Rey', 'The King\'s Palace'], flag: 'dangerPalace', base: 2.85, luck: 0.05, open: p => !!p.flags.mineKills },
+  mines: { name: ['Minas Ahogadas', 'Drowned Mines'], flag: 'dangerMines', base: 2.1, luck: 0.03, open: p => !!p.flags.bossKills },
+  palace: { name: ['Palacio del Rey', 'The King\'s Palace'], flag: 'dangerPalace', base: 3.7, luck: 0.05, open: p => !!p.flags.mineKills },
 };
 /** Reglas que se suman al alcanzar cada nivel: el peligro cambia cómo se juega, no solo los números. */
 export const RULES: { at: number; name: Tx; text: Tx }[] = [

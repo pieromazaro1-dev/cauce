@@ -37,7 +37,7 @@ export function playRun(p: Profile, seed: number, skill: number, check?: (r: Roo
         else if (d > w.range * 0.8 || h.atkCd < -0.35) { tx = foe.x; tz = foe.z; }
         else if (d < 3.2) { const a = Math.atan2(h.x - foe.x, h.z - foe.z) + (Math.abs(h.x) > r.hw - 1.5 || Math.abs(h.z) > r.hd - 1.5 ? 1.2 : 0); tx = h.x + Math.sin(a) * 2; tz = h.z + Math.cos(a) * 2; }
         const good = (s: SkillId) => ({ spin: near(3) > 1, charge: d > 2 && d < 5, ward: near(2.5) > 1, meteor: d < 8, nova: near(3.4) > 0, blink: near(2) > 1, volley: d < 5, trap: d < 4, leap: d < 2 })[s];
-        i.skill = good(p.skills[0]); i.skill2 = good(p.skills[1]); i.ult = near(6) > 2 || !!r.boss && d < 6 || h.hp < r.st.maxHp * 0.3; if (h.hp < r.st.maxHp * 0.35) i.potion = true;
+        i.skill = good(p.skills[0]); i.skill2 = good(p.skills[1]); i.skill3 = good(p.skills[2]); i.ult = near(6) > 2 || !!r.boss && d < 6 || h.hp < r.st.maxHp * 0.3; if (h.hp < r.st.maxHp * 0.35) i.potion = true;
       }
       else if (r.cleared) {
         const loot = r.picks[0], u = r.uses.find(u => !u.used && (u.kind === 'chest' || u.kind === 'gold' && (run.keys > 0 || r.type === 'secret'))) ?? r.uses.find(u => u.kind === 'door') ?? r.uses.find(u => u.kind === 'exit');
@@ -50,7 +50,7 @@ export function playRun(p: Profile, seed: number, skill: number, check?: (r: Roo
         if (e.t === 'clear' && r.type !== 'boss') { const b = r.offerBoons()[0]; if (b) run.boons.push(b); r.refresh(); }
         if (e.t === 'dead') return { won: false, time, run, path };
         if (e.t === 'use' && e.u.kind === 'door') { run.hp = r.hero.hp; advance(p, run, e.u.to!); left = true; }
-        if (e.t === 'use' && e.u.kind === 'exit' && r.type === 'boss') { p.bank += run.coins; p.iron += run.iron; p.silver += run.silver ?? 0; store(p, run.items); return { won: true, time, run, path }; }
+        if (e.t === 'use' && e.u.kind === 'exit' && r.type === 'boss') { p.bank += run.coins; p.iron += run.iron; p.silver += run.silver ?? 0; p.cloth += run.cloth ?? 0; p.essence += run.essence ?? 0; store(p, run.items); return { won: true, time, run, path }; }
       }
       while (p.points) { p.points--; const n = Object.values(p.attrs).reduce((x, y) => x + y, 0); p.attrs[plan.attrs ? plan.attrs[n % plan.attrs.length] : p.points % 2 ? 'str' : 'end']++; r.refresh(); }
     }

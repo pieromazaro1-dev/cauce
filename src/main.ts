@@ -119,7 +119,7 @@ class Game {
     if (id === 'potion') { p.potions = Math.min(4, p.potions + 1); toast(L('+1 poción', '+1 potion')); } if (id === 'quest') toast(L('Nuevo encargo: encuentra a Ferrán', 'New quest: find Ferrán'));
     if (id === 'lope') { p.flags.metLope = 1; this.room.drop('silver', 0, -0.6); this.room.drop('silver', 0, -0.6); this.room.drop('key', 0, -0.6); }
     if (id === 'clerk') { p.flags.metClerk = 1; p.potions = Math.min(4, p.potions + 1); this.room.drop('silver', 0, -0.6); this.room.drop('silver', 0, -0.6); this.room.drop('key', 0, -0.6); }
-    if (id === 'giftRing') { const i = makeItem(p, new Rng(5), 0, 2); i.base = 'ring'; i.rarity = 2; i.affixes = [['leech', 2], ['coins', 15]]; store(p, [i]); toast(itemIcon(i)); }
+    if (id === 'giftRing') { const i = makeItem(p, new Rng(5), 0, 2); i.base = 'ring'; i.rarity = 2; i.need = 1; i.affixes = [['leech', 2], ['coins', 15]]; store(p, [i]); toast(itemIcon(i)); }
     if (id.startsWith('ferran')) { p.flags.metFerran = 1; if (id === 'ferranName') { for (let k = 0; k < 10; k++) this.room.drop('coin', 0, -0.6); this.room.drop('key', 0, -0.6); this.room.drop('iron', 0, -0.6); } else { this.room.hero.hp = Math.min(this.room.st.maxHp, this.room.hero.hp + this.room.st.maxHp * 0.4); play('potion'); } if (r) r.spared = false; }
   };
   private async speak(who: Who) { await converse(talk(this.p, who, Math.random()), this.fx); saveProfile(this.p); }
