@@ -97,18 +97,39 @@ export const BOONS: Record<BoonId, { name: Tx; desc: Tx; icon: string }> = {
   whirl: { icon: '🌀', name: ['Torbellino', 'Whirlwind'], desc: ['Tus habilidades pegan más, llegan más lejos y se recargan antes.', 'Your skills hit harder, reach further and recharge sooner.'] },
 };
 
-export type EnemyKind = 'minion' | 'guard' | 'stalker' | 'mage' | 'boss' | 'debt';
+export type EnemyKind = 'minion' | 'guard' | 'stalker' | 'mage' | 'boss' | 'debt' | 'archer' | 'ringer' | 'digger' | 'mimic' | 'colossus' | 'bell';
+export const isBoss = (k: EnemyKind) => k === 'boss' || k === 'bell';
 export interface EnemyDef { name: Tx; hp: number; dmg: number; speed: number; r: number; xp: number; coins: [number, number]; reach: number; wind: number; rest: number }
+/** Consejos del bestiario: se leen tras el primer encuentro. */
+export const TIPS: Partial<Record<EnemyKind, Tx>> = {
+  minion: ['Va en grupo. Un barrido vale por tres golpes.', 'Comes in groups. One sweep is worth three hits.'],
+  guard: ['Su escudo para los golpes de frente. Rodéalo o espera a que ataque.', 'His shield stops frontal blows. Go around or wait for his swing.'],
+  stalker: ['Salta sobre ti. Esquiva cuando veas el círculo.', 'Leaps at you. Dodge when you see the circle.'],
+  mage: ['Quema el suelo y llama a otros. Ve a por él.', 'Burns the ground and calls others. Go for him.'],
+  archer: ['Dispara en línea recta. Ponte tras una columna.', 'Shoots in a straight line. Hide behind a pillar.'],
+  ringer: ['Mientras suena su campana, los demás reciben menos daño. Primero él.', 'While his bell rings, the others take less damage. Him first.'],
+  digger: ['Levanta a los caídos. Cualquier golpe lo interrumpe.', 'Raises the fallen. Any hit interrupts him.'],
+  mimic: ['Un cofre que se mueve no es un cofre.', 'A chest that twitches is no chest.'],
+  colossus: ['Lento y enorme. Tras su golpe queda expuesto.', 'Slow and huge. After his blow he is exposed.'],
+  boss: ['Rompe su armadura de monedas. La vuelve a fundir al final.', 'Break his coin armour. He casts it again near the end.'],
+  bell: ['Sus anillos dejan hueco: muévete hacia donde ya sonó. Si llama a un Campanero, ve a por él.', 'Her rings leave a gap: step where it already tolled. If she calls a Ringer, go for him.'],
+};
 export const ENEMIES: Record<EnemyKind, EnemyDef> = {
   minion: { name: ['Peón', 'Thrall'], hp: 42, dmg: 18, speed: 2.7, r: 0.5, xp: 6, coins: [1, 3], reach: 1.7, wind: 0.6, rest: 0.9 },
   guard: { name: ['Guardia', 'Guard'], hp: 92, dmg: 30, speed: 1.9, r: 0.65, xp: 14, coins: [3, 5], reach: 2.1, wind: 0.8, rest: 1.3 },
   stalker: { name: ['Acechador', 'Stalker'], hp: 52, dmg: 23, speed: 3.5, r: 0.5, xp: 10, coins: [2, 4], reach: 5.5, wind: 0.7, rest: 1.6 },
   mage: { name: ['Hechicero', 'Sorcerer'], hp: 54, dmg: 24, speed: 2.0, r: 0.5, xp: 14, coins: [3, 6], reach: 8, wind: 1.0, rest: 1.7 },
   boss: { name: ['El Tesorero', 'The Treasurer'], hp: 1160, dmg: 32, speed: 2.0, r: 1.25, xp: 140, coins: [30, 30], reach: 4, wind: 0.95, rest: 1.1 },
+  archer: { name: ['Arquero', 'Archer'], hp: 46, dmg: 22, speed: 2.1, r: 0.5, xp: 11, coins: [2, 4], reach: 9, wind: 0.95, rest: 1.4 },
+  ringer: { name: ['Campanero', 'Ringer'], hp: 60, dmg: 16, speed: 1.9, r: 0.5, xp: 15, coins: [3, 5], reach: 2.4, wind: 1.0, rest: 1.4 },
+  digger: { name: ['Enterrador', 'Gravedigger'], hp: 70, dmg: 22, speed: 2.0, r: 0.55, xp: 15, coins: [3, 6], reach: 1.9, wind: 0.75, rest: 1.2 },
+  mimic: { name: ['Mímico', 'Mimic'], hp: 130, dmg: 26, speed: 3.0, r: 0.6, xp: 25, coins: [8, 12], reach: 3.8, wind: 0.65, rest: 1.1 },
+  colossus: { name: ['Coloso', 'Colossus'], hp: 210, dmg: 40, speed: 1.3, r: 0.95, xp: 28, coins: [6, 9], reach: 2.9, wind: 1.25, rest: 1.9 },
+  bell: { name: ['La Campanera', 'The Bell Warden'], hp: 1130, dmg: 25, speed: 1.5, r: 1.2, xp: 150, coins: [35, 35], reach: 12, wind: 1.0, rest: 1.1 },
   debt: { name: ['El Cobrador', 'The Debt Collector'], hp: 1e9, dmg: 0, speed: 2.5, r: 0.5, xp: 0, coins: [0, 0], reach: 0, wind: 0, rest: 0 },
 };
-export type Trait = 'swift' | 'armored' | 'explosive';
-export const TRAITS: Record<Trait, Tx> = { swift: ['Veloz', 'Swift'], armored: ['Blindado', 'Armoured'], explosive: ['Explosivo', 'Explosive'] };
+export type Trait = 'swift' | 'armored' | 'explosive' | 'frost' | 'twin';
+export const TRAITS: Record<Trait, Tx> = { swift: ['Veloz', 'Swift'], armored: ['Blindado', 'Armoured'], explosive: ['Explosivo', 'Explosive'], frost: ['Gélido', 'Frozen'], twin: ['Gemelo', 'Twin'] };
 
 /** Nombres que susurran las monedas. */
 export const NAMES = ['Gaspar', 'Leonor', 'Tobías', 'Candela', 'Hugo', 'Aurelia', 'Simón', 'Violeta', 'Nicanor', 'Berta', 'Matías', 'Olalla', 'Jacinto', 'Remedios', 'Fermín'];

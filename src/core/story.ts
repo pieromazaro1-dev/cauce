@@ -1,11 +1,11 @@
 import type { Tx } from './data';
 import type { Profile } from './profile';
 
-export type Who = 'hero' | 'brasa' | 'tomo' | 'agata' | 'debt' | 'ferran' | 'boss' | 'voice';
+export type Who = 'hero' | 'brasa' | 'tomo' | 'agata' | 'debt' | 'ferran' | 'boss' | 'bell' | 'voice';
 export const WHO: Record<Who, { name: Tx; color: string }> = {
   hero: { name: ['Tú', 'You'], color: '#9fd0ff' }, brasa: { name: ['Brasa, herrera', 'Brasa, smith'], color: '#ff9d5c' }, tomo: { name: ['Tomo, tabernero', 'Tomo, innkeeper'], color: '#ffd166' },
   agata: { name: ['Ágata, boticaria', 'Agata, apothecary'], color: '#9be88f' }, debt: { name: ['El Cobrador', 'The Debt Collector'], color: '#c9a0ff' }, ferran: { name: ['Peón que recuerda', 'Thrall who remembers'], color: '#e8e2cf' },
-  boss: { name: ['El Tesorero', 'The Treasurer'], color: '#ffb52e' }, voice: { name: ['', ''], color: '#e8e2cf' },
+  boss: { name: ['El Tesorero', 'The Treasurer'], color: '#ffb52e' }, bell: { name: ['La Campanera', 'The Bell Warden'], color: '#7fd8d0' }, voice: { name: ['', ''], color: '#e8e2cf' },
 };
 export interface Line { who: Who; t: Tx; opts?: { t: Tx; fx?: string; then?: Line[] }[]; fx?: string }
 interface Talk { id: string; who: Who; when: (p: Profile) => boolean; lines: Line[] }
@@ -97,6 +97,25 @@ export const BOSS_IN: Line[] = [
   L('boss', '¡{Ladrón|Ladrona}! Cuatrocientas doce mil noventa y una. Las cuento cada noche. ¡Y hoy FALTAN!', 'Thief! Four hundred and twelve thousand and ninety-one. I count them every night. And tonight some are MISSING!'),
   L('hero', 'No son monedas.', 'They aren\'t coins.'),
   L('boss', 'Todo es monedas, contable. Tú me lo enseñaste.', 'Everything is coins, bookkeeper. You taught me that.'),
+];
+/** El Tesorero recuerda las veces que cayó. */
+export const BOSS_AGAIN: Line[] = [
+  L('boss', '¿Otra vez tú? Tuve que empezar a contar desde el uno. ¡Desde el UNO!', 'You again? I had to start counting from one. From ONE!'),
+  L('boss', 'Fundí mi armadura con más cuidado. Esta vez cierra bien.', 'I cast my armour with more care. This time it closes properly.'),
+  L('boss', 'He anotado cada golpe que me diste. Con intereses.', 'I wrote down every blow you gave me. With interest.'),
+];
+export const BELL_IN: Line[] = [
+  L('bell', 'Una campanada por cada nombre cobrado. ¿Oyes cuántas faltan todavía?', 'One toll for every name collected. Do you hear how many are left?'),
+  L('hero', 'He venido a que dejes de tocar.', 'I came to make you stop ringing.'),
+  L('bell', 'Entonces la siguiente será la tuya.', 'Then the next one will be yours.'),
+];
+export const BELL_AGAIN: Line[] = [
+  L('bell', 'Cosí la grieta de mi campana. Suena peor. Me gusta más.', 'I stitched the crack in my bell. It sounds worse. I like it better.'),
+  L('bell', 'Te guardé una campanada. Llevo días esperando darla.', 'I saved you a toll. I have waited days to give it.'),
+];
+export const BELL_OUT: Line[] = [
+  L('bell', 'Qué… silencio.', 'Such… silence.'),
+  L('voice', 'La campana se raja. Por dentro está llena de nombres grabados a mano. El último quedó a medias.', 'The bell cracks. Inside it is covered in names carved by hand. The last one was left unfinished.'),
 ];
 export const BOSS_OUT: Line[] = [
   L('boss', 'Cuatrocientas... doce mil... ¿por dónde iba?', 'Four hundred... and twelve thousand... where was I?'),

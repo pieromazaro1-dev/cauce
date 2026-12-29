@@ -1,4 +1,4 @@
-import { ATTRS, BASES, LEGENDS, LOST, STATS, baseOf, type AttrId, type BoonId, type Slot, type StatId, type Tx } from './data';
+import { ATTRS, BASES, LEGENDS, LOST, STATS, baseOf, type AttrId, type BoonId, type Slot, type StatId, type Tx, type EnemyKind } from './data';
 import { TALENTS, type TalentId } from './talents';
 import { CLASSES, THIRD_SKILL, readHero, type Hero, type SkillId } from './hero';
 import { Rng } from './rng';
@@ -11,7 +11,10 @@ export type Building = 'forge' | 'tavern' | 'church';
 export interface Profile {
   v: 1; level: number; xp: number; points: number; attrs: Record<AttrId, number>; talents: TalentId[];
   gear: Record<Slot, Item>; bag: Item[]; bank: number; iron: number; potions: number; meal: boolean; names: string[];
-  build: Record<Building, number>; seen: string[]; flags: Record<string, number>; runs: number; deaths: number; best: number; nextUid: number; run: RunState | null;
+  build: Record<Building, number>; seen: string[]; flags: Record<string, number>; runs: number; deaths: number;
+  /** Enemigos vencidos, para el bestiario. */
+  slain: Partial<Record<EnemyKind, number>>;
+  best: number; nextUid: number; run: RunState | null;
   /** Falta hasta que se crea el personaje. */
   hero: Hero | null; skills: SkillId[];
 }
@@ -22,7 +25,7 @@ export function newProfile(): Profile {
   return {
     v: 1, level: 1, xp: 0, points: 0, attrs: { str: 0, end: 0, agi: 0, cun: 0 }, talents: [],
     gear: { weapon: starter(1, 'sword'), armor: starter(2, 'mail'), amulet: starter(3, 'tooth'), pack: starter(4, 'sack') },
-    bag: [], bank: 0, iron: 0, potions: 1, meal: false, names: [], build: { forge: 0, tavern: 0, church: 0 }, seen: [], flags: {}, runs: 0, deaths: 0, best: 0, nextUid: 5, run: null, hero: null, skills: ['spin', 'charge'],
+    bag: [], bank: 0, iron: 0, potions: 1, meal: false, names: [], build: { forge: 0, tavern: 0, church: 0 }, seen: [], flags: {}, slain: {}, runs: 0, deaths: 0, best: 0, nextUid: 5, run: null, hero: null, skills: ['spin', 'charge'],
   };
 }
 /** Dice si una partida guardada se puede abrir con esta versión. */
