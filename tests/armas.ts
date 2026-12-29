@@ -13,7 +13,7 @@ const run = (cls: ClassId, weapon: string, first?: BoonId, talent?: TalentId) =>
   Room.prototype.offerBoons = orig; return { won: pct(won), time: Math.round(time / N), ults: (ults / N).toFixed(1) };
 };
 for (const cls of ['warrior', 'mage', 'hunter'] as ClassId[]) {
-  if (only && only !== cls) continue; const arms = BASES.filter(b => b.cls === cls).map(b => b.id);
+  if (only && only !== cls) continue; const arms = BASES.filter(b => b.cls === cls && b.slot === 'weapon').map(b => b.id);
   if (what === 'armas') console.log(cls.padEnd(8), arms.map(w => { const r = run(cls, w); return `${w} ${r.won}% ${r.time}s ×${r.ults}`; }).join(' | '));
   else if (what === 'talentos') console.log(cls.padEnd(8), `sin ${run(cls, arms[0]).won}% |`, talentsOf(cls).map(t => `${TALENTS[t].level}:${t} ${run(cls, arms[0], undefined, t).won}%`).join(' | '));
   else console.log(cls.padEnd(8), (Object.keys(BOONS) as BoonId[]).map(b => `${b} ${run(cls, arms[0], b).won}%`).join(' | '));
