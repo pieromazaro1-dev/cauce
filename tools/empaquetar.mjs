@@ -1,4 +1,4 @@
-// Reúne los modelos CC0 de KayKit en pocos archivos ligeros: node tools/empaquetar.mjs
+// Reúne las figuras 3D CC0 de KayKit en pocos archivos ligeros: node tools/empaquetar.mjs
 import { Document, NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import { dedup, mergeDocuments, prune, quantize, resample, unpartition } from '@gltf-transform/functions';

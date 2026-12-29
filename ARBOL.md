@@ -6,7 +6,7 @@
 | **El juego (código)** | `index.html`, que carga **`src/main.ts`** |
 | **El juego publicado** | `docs/index.html`, ya compilado |
 
-Recorrido: `index.html` → `src/main.ts` → reglas (`src/core/`), imagen 3D (`src/view/`) e interfaz (`src/ui/`). Los modelos se piden a `./modelos/`, que sale de `public/modelos/`.
+Recorrido: `index.html` → `src/main.ts` → reglas (`src/core/`), imagen 3D (`src/view/`) e interfaz (`src/ui/`). Las figuras 3D se piden a `./modelos/`, que sale de `public/modelos/`.
 
 ## Carpetas
 | Carpeta | Contiene |
@@ -16,7 +16,7 @@ Recorrido: `index.html` → `src/main.ts` → reglas (`src/core/`), imagen 3D (`
 | `src/view/` | Todo lo que se dibuja en 3D |
 | `src/ui/` | Menús, controles, sonido y guardado |
 | `public/` | Archivos que se copian tal cual al juego |
-| `public/modelos/` | Modelos 3D y animaciones (KayKit, CC0) |
+| `public/modelos/` | Figuras 3D y animaciones (KayKit, CC0) |
 | `docs/` | Juego compilado que sirve la web. Se genera, no se edita |
 | `docs/assets/` | Código y estilos compilados |
 | `docs/modelos/` | Copia de `public/modelos/` |
@@ -50,7 +50,7 @@ cauce/
 │   ├── assets/
 │   │   ├── index-C2gviVd8.css   Estilos compilados
 │   │   └── index-Lfub5a0h.js    Juego compilado
-│   └── modelos/                 Copia idéntica de public/modelos/
+│   └── docs/modelos/            Copia idéntica de public/modelos/
 │       ├── Barbarian.glb
 │       ├── Knight.glb
 │       ├── LICENCIAS.txt
@@ -78,10 +78,10 @@ cauce/
 │   ├── 7-favores.png            Elección de favores
 │   └── gameplay.mp4             Vídeo de 44 segundos
 ├── public/
-│   └── modelos/
+│   └── public/modelos/
 │       ├── Barbarian.glb        Tomo, tabernero
 │       ├── Knight.glb           Héroe jugable
-│       ├── LICENCIAS.txt        Licencia de los modelos
+│       ├── LICENCIAS.txt        Licencia de los figuras 3D
 │       ├── Mage.glb             Ágata, vecina (no jugable)
 │       ├── Rogue.glb            Brasa, herrera (no jugable)
 │       ├── Rogue_Hooded.glb     El Cobrador
@@ -110,7 +110,7 @@ cauce/
 │   │   ├── ui.css               Estilos
 │   │   └── ui.ts                Menús, paneles e indicadores
 │   └── view/
-│       ├── assets.ts            Carga de modelos y animaciones
+│       ├── assets.ts            Carga de figuras 3D y animaciones
 │       ├── fx.ts                Efectos visuales
 │       ├── places.ts            Construye aldea y salas
 │       └── stage.ts             Cámara, luces y personajes
@@ -122,7 +122,7 @@ cauce/
     ├── capturas.mjs             Hace capturas de cada escena
     ├── empaquetar.mjs           Genera public/modelos/ desde los originales
     ├── inspeccionar.mjs         Muestra datos de un modelo
-    ├── medidas.mjs              Medidas y huesos de los modelos
+    ├── medidas.mjs              Medidas y huesos de los figuras 3D
     └── mosaico.sh               Une capturas en una imagen
 ```
 

@@ -54,7 +54,7 @@ export class Stage {
   }
   start() { this.hero = CAST.hero!(); this.scene.add(this.hero.root); this.hero.bones.get('chest')!.add(this.pile); }
 
-  /** Retratos sacados de los propios modelos: siempre coinciden con el juego. */
+  /** Retratos sacados de las propias figuras 3D: siempre coinciden con el juego. */
   portraits(): Record<string, string> {
     const out: Record<string, string> = {}, s = new T.Scene(), cam = new T.PerspectiveCamera(26, 1, 0.1, 30), c = document.createElement('canvas'); c.width = c.height = 144;
     const key = new T.DirectionalLight(0xfff0dd, 2.6); key.position.set(2, 3, 4); s.add(new T.HemisphereLight(0xffffff, 0x665577, 2), key); this.renderer.setPixelRatio(1); this.renderer.setSize(144, 144, false);

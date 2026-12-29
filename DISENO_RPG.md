@@ -126,7 +126,7 @@ Aldea en el centro y tres anillos: **Criptas del Borde → Minas Ahogadas → Pa
 
 Comprobado en los repositorios CC0 de KayKit: caballero, pícara, maga y bárbaro; 4 esqueletos (peón, guerrero, pícaro y mago); armas y escudos; cofres, monedas, llaves, muros, trampas y estandartes; herrería, taberna, iglesia, mercado, mina, andamios y casas; piezas de río y costa.
 
-**Falta:** modelos propios para jefes y enemigos que no sean esqueletos. Al principio, los jefes serán versiones grandes y modificadas. Habrá que buscar más modelos para las zonas 2 y 3.
+**Falta:** figuras 3D propias para jefes y enemigos que no sean esqueletos. Al principio, los jefes serán versiones grandes y modificadas. Habrá que buscar más figuras 3D para las zonas 2 y 3.
 
 ## 12. Plan
 

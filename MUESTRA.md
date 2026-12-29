@@ -22,7 +22,7 @@ Vídeo: [`muestra/gameplay.mp4`](muestra/gameplay.mp4). Capturas en [`muestra/`]
 
 ## Provisional
 - Iconos de favores, salas y equipo: emojis y símbolos.
-- Vecinos rescatados: mismos modelos con otro color.
+- Vecinos rescatados: mismas figuras con otro color.
 - Sonido y música: generados por código.
 - Minas y Palacio: puertas cerradas, sin contenido detrás.
 

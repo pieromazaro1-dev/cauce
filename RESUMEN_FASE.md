@@ -24,7 +24,7 @@ Dificultad según un jugador artificial (40 partidas por perfil; victorias en la
 - El rendimiento se midió en este PC con tarjeta gráfica dedicada, no en un móvil real.
 - La prueba de expedición completa usa ayudas (vida infinita y golpes letales): comprueba el recorrido, no la dificultad.
 - El equipo encontrado se puede usar al volver a la aldea, no durante la expedición.
-- Vecinos y personajes comparten modelos con distinto color. Iconos de favores y salas: emojis provisionales.
+- Vecinos y personajes comparten figuras con distinto color. Iconos de favores y salas: emojis provisionales.
 - Zonas 2 y 3 cerradas. Sin monetización ni versión Android todavía.
 
 ## Probar

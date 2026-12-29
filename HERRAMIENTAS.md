@@ -6,7 +6,7 @@ Todo vive dentro del proyecto (`node_modules`), con versión exacta. Nada es glo
 |---|---|---|---|---|
 | three | 0.188.0 | MIT | Motor 3D (única que va dentro del juego) | 2026-12-29 |
 | @types/three | 0.188.0 | MIT | Ayuda de tipos para three; no va en el juego | 2026-12-29 |
-| @gltf-transform/core, functions, extensions | 4.5.1 | MIT | Aligerar los modelos 3D | 2026-12-29 |
+| @gltf-transform/core, functions, extensions | 4.5.1 | MIT | Aligerar las figuras 3D | 2026-12-29 |
 | typescript | 7.1.2 | Apache-2.0 | Comprobar tipos | 2026-12-29 |
 | vite | 8.4.6 | MIT | Servidor y empaquetado | 2026-12-29 |
 | vitest | 5.1.2 | MIT | Pruebas de reglas | 2026-12-29 |
@@ -16,7 +16,7 @@ Phaser se quitó de esta rama; sigue en `fase-1-prototipo`. `@types/three` no es
 
 **Quitar una:** `npm uninstall nombre`. **Quitar todas:** borrar `node_modules`.
 
-## Modelos 3D
+## Figuras 3D
 
 De Kay Lousberg (KayKit), licencia **CC0 1.0**: uso comercial permitido, sin obligación de citar.
 

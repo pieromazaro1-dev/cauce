@@ -13,7 +13,7 @@ const templates = new Map<CharId, Template>(), kits = new Map<Kit, GLTF>(), piec
 export const clips = new Map<string, T.AnimationClip>();
 const realName = (o: T.Object3D) => (o.userData.name as string) ?? o.name;
 
-/** Los modelos vienen comprimidos; aquí se pasan a números normales para poder fusionarlos. */
+/** Las figuras 3D vienen comprimidas; aquí se pasan a números normales para poder fusionarlas. */
 function plain(g: T.BufferGeometry, keep: string[]) {
   const out = new T.BufferGeometry();
   for (const k of keep) {

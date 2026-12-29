@@ -127,16 +127,16 @@ No he instalado nada nuevo.
 
 Se mantienen TypeScript, Vite, Vitest y Playwright. **Phaser sale:** es para 2D.
 
-### Necesito tu aprobación (recursos de terceros, solo modelos)
+### Necesito tu aprobación (recursos de terceros, solo figuras 3D)
 
 | Recurso | Para qué rol | Fuente oficial | Calificación | Última actualización | Licencia | Permisos que pide | Alternativa gratuita descartada y por qué |
 |---|---|---|---|---|---|---|---|
-| KayKit Adventurers | Artista 3D, animador | [GitHub](https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0) | 84★ | 2023-09-16 | CC0 | Ninguno: modelos y texturas | Quaternius: buen catálogo, formatos y licencias menos uniformes [E][13] |
+| KayKit Adventurers | Artista 3D, animador | [GitHub](https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0) | 84★ | 2023-09-16 | CC0 | Ninguno: figuras 3D y texturas | Quaternius: buen catálogo, formatos y licencias menos uniformes [E][13] |
 | KayKit Skeletons | Artista 3D | [GitHub](https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Skeletons-1.0) | 33★ | 2024-02-02 | CC0 | Ninguno | Igual |
 | KayKit Dungeon Remastered | Niveles | [GitHub](https://github.com/KayKit-Game-Assets/KayKit-Dungeon-Remastered-1.0) | 44★ | 2023-09-29 | CC0 | Ninguno | Kenney: CC0, otro estilo |
 | KayKit Medieval Hexagon | Aldea y biomas | [GitHub](https://github.com/KayKit-Game-Assets/KayKit-Medieval-Hexagon-Pack-1.0) | 37★ | 2024-04-26 | CC0 | Ninguno | Modelar yo: peor resultado |
 
-Los repositorios no se actualizan desde 2023-2024. En modelos importa poco: no son programas.
+Los repositorios no se actualizan desde 2023-2024. En figuras 3D importa poco: no son programas.
 
 ### Debes instalarla tú
 Nada por ahora. Android Studio y Google Play, más adelante, como ya acordamos.
@@ -154,11 +154,11 @@ Nada por ahora. Android Studio y Google Play, más adelante, como ya acordamos.
 | 5. UX | Archero 2 | Un dedo, ataque automático | Controles y accesibilidad |
 | 6. Dirección de arte | Monument Valley 3 | Paleta y luz propias | Guía de estilo |
 | 7. Artista 2D | Necesidad en 3D | Solo iconos | Iconos y retratos |
-| 8. Artista 3D | KayKit, Quaternius y Kenney | **Ahora sí aplica:** KayKit | Modelos adaptados |
+| 8. Artista 3D | KayKit, Quaternius y Kenney | **Ahora sí aplica:** KayKit | Figuras adaptados |
 | 9. Artista UI | Capturas de los 10 juegos | Poco texto, botones grandes | HUD y menús |
 | 10. Animador | 76 animaciones de KayKit | Usar unas 10 por personaje | Mezclas y tiempos de golpe |
 | 11. VFX | Megabonk | Golpes que se sienten | Impactos, monedas y polvo |
-| 12. Artista técnico | Límites en Android | Agrupar piezas; sombras simples en gama baja | Modelos ligeros y calidad por niveles |
+| 12. Artista técnico | Límites en Android | Agrupar piezas; sombras simples en gama baja | Figuras ligeros y calidad por niveles |
 | 13. Jugabilidad | Motores 3D web | Three.js | Movimiento, combate e IA |
 | 14. Programador UI | Portales | HTML sobre el 3D | Pantallas y estados |
 | 15. Backend | Necesidad de cuentas | No aplica en v1 | Nada |
