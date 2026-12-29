@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { Room } from '../src/core/room';
 import { doors, prologue, startRun, type RoomType } from '../src/core/run';
-import { construct, equip, gainXp, makeItem, newProfile, readProfile, spend, stats, store, talentOpen, upgrade, xpNeed } from '../src/core/profile';
+import { canRead, construct, equip, gainXp, makeItem, newProfile, readProfile, spend, stats, store, talentOpen, upgrade, xpNeed } from '../src/core/profile';
 import { Rng } from '../src/core/rng';
 import { pending, talk } from '../src/core/story';
 import { fresh, playRun } from './bot';
@@ -23,6 +23,7 @@ describe('progresión', () => {
   it('elegir un talento cierra el otro de su escalón', () => { const p = newProfile(); p.level = 3; expect(talentOpen(p, 'ram')).toBe(true); learn(p, 'ram'); learn(p, 'vigil'); learn(p, 'grudge'); learn(p, 'frostwake'); expect(p.talents).toEqual(['ram']); });
   it('la forja cobra, mejora y respeta el tope', () => { const p = newProfile(); expect(upgrade(p, p.gear.weapon)).toBe(false); p.bank = 999; p.iron = 99; for (let k = 0; k < 9; k++) upgrade(p, p.gear.weapon); expect(p.gear.weapon.plus).toBe(3); construct(p, 'forge'); for (let k = 0; k < 9; k++) upgrade(p, p.gear.weapon); expect(p.gear.weapon.plus).toBe(6); });
   it('equipar intercambia sin perder objetos', () => { const p = newProfile(), i = makeItem(p, new Rng(1), 0); p.bag.push(i); const ids = [...Object.values(p.gear), ...p.bag].map(x => x.uid).sort(); equip(p, i.uid); expect([...Object.values(p.gear), ...p.bag].map(x => x.uid).sort()).toEqual(ids); expect(Object.values(p.gear)).toContain(i); });
+  it('distingue una partida que puede abrir de una ajena o dañada', () => { const p = newProfile(); expect(canRead(JSON.stringify(p))).toBe(true); for (const raw of [null, '', '{', '{"v":2}']) expect(canRead(raw)).toBe(false); p.gear.weapon.base = 'arma-de-otra-version'; expect(canRead(JSON.stringify(p))).toBe(false); });
   it('una partida dañada no rompe el juego', () => { for (const raw of [null, '', '{', '{"v":1}', '{"v":1,"gear":{"weapon":{"base":"x"}}}']) expect(readProfile(raw).level).toBe(1); const p = newProfile(); p.bank = 7; expect(readProfile(JSON.stringify(p))).toEqual(p); });
 });
 describe('combate', () => {

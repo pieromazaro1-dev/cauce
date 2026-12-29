@@ -1,6 +1,6 @@
 import type { Tx } from '../core/data';
-import { newProfile, readProfile, type Profile } from '../core/profile';
-const KEY = 'valdehondo.partida', SET = 'valdehondo.ajustes';
+import { canRead, newProfile, readProfile, type Profile } from '../core/profile';
+const KEY = 'valdehondo.partida', COPY = 'valdehondo.partida.copia', SET = 'valdehondo.ajustes';
 const read = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
 const write = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* navegación privada: se juega sin guardar */ } };
 export const settings: { lang: 0 | 1; sound: boolean; music: boolean; shake: boolean; lefty: boolean; big: boolean; test: boolean } = { lang: navigator.language.startsWith('es') ? 0 : 1, sound: true, music: true, shake: true, lefty: false, big: false, test: false, ...(() => { try { return JSON.parse(read(SET) ?? '{}'); } catch { return {}; } })() };
@@ -9,7 +9,13 @@ if (new URLSearchParams(location.search).has('prueba')) settings.test = true;
 /** Botones a la izquierda o más grandes: cada mano es distinta. */
 export const applyControls = () => { document.body.classList.toggle('lefty', settings.lefty); document.body.classList.toggle('big', settings.big); };
 export const saveSettings = () => write(SET, JSON.stringify(settings));
-export const loadProfile = (): Profile => readProfile(read(KEY));
+/** Una partida que no se puede abrir se aparta en una copia: nunca se pisa sin avisar. */
+export const lost = { save: false };
+export const loadProfile = (): Profile => {
+  const raw = read(KEY);
+  if (raw && !canRead(raw)) { write(COPY, raw); lost.save = true; }
+  return readProfile(raw);
+};
 export const saveProfile = (p: Profile) => write(KEY, JSON.stringify(p));
 export const wipe = () => { const p = newProfile(); saveProfile(p); return p; };
 /** Los textos con {él|ella} se ajustan al personaje. */

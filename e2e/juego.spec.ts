@@ -94,3 +94,10 @@ test('reconstruir, forjar, inglés y botones cómodos', async ({ page }) => {
   await page.evaluate(() => (window as any).__vh.go({ seed: 5, depth: 1, type: 'treasure', hp: 77, coins: 2, iron: 2, items: [], boons: [], keys: 1, names: [], secretAt: 9, secretDone: false, spared: false, kills: 3, next: ['story'] }));
   for (const [w, h] of [[360, 640], [844, 390], [1280, 720]]) { await page.setViewportSize({ width: w, height: h }); await page.waitForTimeout(150); const bad = await page.evaluate(() => [...document.querySelectorAll('#hud button:not([hidden])')].map(b => { const r = b.getBoundingClientRect(); return r.width < 48 || r.height < 48 || r.left < 0 || r.right > innerWidth || r.bottom > innerHeight ? b.className + Math.round(r.width) : ''; }).filter(Boolean)); expect(bad, `${w}x${h}`).toEqual([]); }
 });
+test('una partida que no se puede abrir se guarda en una copia y se avisa', async ({ page }) => {
+  await page.goto('/'); await page.evaluate(() => localStorage.setItem('valdehondo.partida', '{"v":9}')); await page.reload(); await expect(page.locator('.card h2')).toHaveText('No se pudo abrir tu partida'); await page.click('#modal [data-k="-1"]');
+  await expect(page.locator('[data-e=play]')).toBeVisible(); expect(await page.evaluate(() => localStorage.getItem('valdehondo.partida.copia'))).toBe('{"v":9}');
+});
+test('las licencias de terceros se abren desde Pausa', async ({ page }) => {
+  const r = await page.request.get('/LICENCIAS-TERCEROS.txt'); expect(await r.text()).toContain('three.js authors');
+});

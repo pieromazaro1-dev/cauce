@@ -10,7 +10,7 @@ import { BOSS_IN, BOSS_OUT, FERRAN, INTRO, WHO, pending, talk, type Who } from '
 import { hush, play, setMood, unlock } from './ui/audio';
 import { frameTime, note, saveFlow, summary, wipeDiary } from './ui/diary';
 import { bindInput, readInput } from './ui/input';
-import { applyControls, loadProfile, saveProfile, settings, tx, voice, wipe } from './ui/store';
+import { applyControls, loadProfile, lost, saveProfile, settings, tx, voice, wipe } from './ui/store';
 import { $, Hud, L, banner, choose, converse, createPanel, diary, faces, gearPanel, heroPanel, itemIcon, number, paused, pickBoon, questPanel, report, setFaces, settingsPanel, survey, title, toast, type Press } from './ui/ui';
 import { need } from './view/assets';
 import { villageRules } from './view/places';
@@ -38,6 +38,7 @@ class Game {
   }
   private async menu() {
     this.hud.hide(); this.busy = true;
+    if (lost.save) { lost.save = false; await choose(L('No se pudo abrir tu partida', 'Your save could not be opened'), L('Está dañada o es de otra versión. Guardamos una copia en este navegador y empiezas una nueva.', 'It is damaged or from another version. We kept a copy in this browser and you start a new one.'), [], L('Entendido', 'Got it')); }
     for (;;) {
       const r = await title(this.p); unlock();
       if (r === 'lang') { settings.lang = settings.lang ? 0 : 1; document.documentElement.lang = settings.lang ? 'en' : 'es'; continue; }
