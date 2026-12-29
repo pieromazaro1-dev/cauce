@@ -160,3 +160,13 @@ test('el peligro se elige al bajar y nada se corta en Equipo', async ({ page }) 
     await page.evaluate(() => { const g = (window as any).__vh; g.p.seen.push('brasa1', 'brasaForge'); g.p.runs = 1; void g.using({ kind: 'npc', ref: 'brasa' }); }); await page.click('[data-skip]'); await page.click('[data-i="90"]'); expect(await cut(), `forja ${width}x${height}`).toEqual([]); const x = (await page.locator('#modal [data-x]').boundingBox())!; expect(x.x + x.width).toBeLessThanOrEqual(width); await page.click('#modal [data-x]'); await expect.poll(() => val(page, 'g.busy')).toBe(false); }
   await page.evaluate(() => { void (window as any).__vh.descend(); }); await expect(page.locator('#modal .pick')).toHaveCount(4); await page.click('#modal .pick[data-k="1"]'); await expect.poll(() => val(page, 'g.room.run?.danger')).toBe(2);
 });
+test('salir corriendo tras vencer al jefe no bloquea el juego', async ({ page }) => {
+  await start(page); await page.evaluate(() => { const g = (window as any).__vh; g.p.runs = 1; void g.go({ seed: 5, depth: 5, type: 'boss', hp: 100, coins: 20, iron: 1, items: [], boons: [], keys: 0, names: [], secretAt: 9, secretDone: true, spared: false, kills: 0, next: [] }); }); await expect.poll(() => val(page, '!g.busy && g.room.type')).toBe('boss');
+  await page.click('[data-skip]');
+  // Mata al jefe y pulsa la salida en cuanto aparece, antes de la charla final.
+  await page.evaluate(() => new Promise<void>(ok => { const g = (window as any).__vh, r = g.room, t = setInterval(() => { r.hero.hp = r.st.maxHp; for (const e of r.enemies) if (e.state !== 'spawn' && e.state !== 'dead') { e.gold = 0; r.damage(e, 99999, false); } const u = r.uses.find((u: any) => u.kind === 'exit'); if (u && r.cleared) { r.hero.x = u.x; r.hero.z = u.z + 1.3; g.press('use'); if (g.busy) { clearInterval(t); ok(); } } }, 16); }));
+  // Leer el informe con calma: antes, la charla lo pisaba a los 1,9 s y ya nada respondía.
+  await page.waitForTimeout(2600);
+  for (let k = 0; k < 60 && !(await val(page, 'g.room.type === "village" && !g.busy')); k++) { await modals(page); await page.waitForTimeout(150); }
+  expect(await val(page, '[g.room.type, g.busy, g.p.flags.bossKills, g.p.flags.danger, g.p.bank >= 20]')).toEqual(['village', false, 1, 1, true]);
+});
