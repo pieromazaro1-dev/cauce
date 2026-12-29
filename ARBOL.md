@@ -2,7 +2,7 @@
 
 | Rama | Commit de partida | Fecha |
 |---|---|---|
-| `fase-rpg-4` | `6832b97` | 2026-12-29 |
+| `fase-rpg-5` | `6a33a58` | 2026-12-29 |
 
 Un archivo no puede contener el código de su propio commit: se anota el inmediatamente anterior.
 
@@ -25,9 +25,9 @@ Un archivo no puede contener el código de su propio commit: se anota el inmedia
 | Equipo | `src/core/data.ts`, `src/core/profile.ts` |
 | Inventario | `src/core/profile.ts` (`bag`), pantalla en `src/ui/ui.ts` |
 | Mapa | `src/ui/map.ts` (pantalla por anillos), `src/view/places.ts` (aldea) |
-| Niveles | `src/core/run.ts`, `src/core/room.ts`, `src/core/water.ts`: zonas 1 y 2. Zona 3: **NO IMPLEMENTADO** |
+| Niveles | `src/core/run.ts`, `src/core/room.ts`, `src/core/water.ts`, `src/core/toll.ts`: las tres zonas |
 | Enemigos | `src/core/data.ts`, `src/core/room.ts` |
-| Jefes | `src/core/room.ts`: Tesorero, Campanera y Capataz. Jefe de la zona 3: **NO IMPLEMENTADO** |
+| Jefes | `src/core/room.ts`: Tesorero, Campanera, Capataz y Rey |
 | Guardado | `src/ui/store.ts`; esquema en `src/core/profile.ts` |
 | Sonido y música | `src/ui/audio.ts` |
 | UI | `src/ui/ui.ts`, `src/ui/ui.css` |
@@ -55,7 +55,7 @@ Un archivo no puede contener el código de su propio commit: se anota el inmedia
 | `e2e/` | Pruebas en navegador |
 | `tools/` | Utilidades de desarrollo |
 
-## Árbol completo (183 archivos)
+## Árbol completo (194 archivos)
 ```text
 cauce/
 ├── .github/
@@ -63,8 +63,8 @@ cauce/
 │       └── ci.yml                           Build y tests en cada subida
 ├── docs/
 │   ├── assets/
-│   │   ├── index-aBtrlbLu.js
-│   │   └── index-JykgIMwv.css
+│   │   ├── index-BC-WfXPi.js
+│   │   └── index-DoxAAdkf.css
 │   ├── capturas/
 │   │   ├── 01-creacion-personaje.png
 │   │   ├── 02-guerrero-masculino.png
@@ -106,7 +106,14 @@ cauce/
 │   │   ├── 35-minas-agua-movil.png
 │   │   ├── 36-enemigos-minas-apaisado.png
 │   │   ├── 37-capataz-apaisado.png
-│   │   └── 38-verja-apaisado.png
+│   │   ├── 38-verja-apaisado.png
+│   │   ├── 39-losas-movil.png
+│   │   ├── 40-palacio-enemigos-movil.png
+│   │   ├── 41-rey-movil.png
+│   │   ├── 42-eleccion-final-movil.png
+│   │   ├── 43-aldea-tras-final.png
+│   │   ├── 44-encargos-movil.png
+│   │   └── 45-mapa-tres-zonas-movil.png
 │   ├── docs/modelos/
 │   │   ├── aldea.glb
 │   │   ├── animaciones.glb
@@ -201,6 +208,7 @@ cauce/
 │   │   ├── sheet.ts                         Los seis números del héroe y sus comparaciones
 │   │   ├── story.ts                         Diálogos
 │   │   ├── talents.ts                       Definitivas y talentos
+│   │   ├── toll.ts                          Losas del tributo del Palacio
 │   │   ├── village.ts                       Posiciones y colisiones de la aldea
 │   │   └── water.ts                         Agua que sube y formas de sala de las Minas
 │   ├── ui/
@@ -216,6 +224,7 @@ cauce/
 │   │   ├── foes.ts                          Figuras de enemigos y jefes
 │   │   ├── fx.ts                            Partículas, brillos, avisos
 │   │   ├── mine.ts                          Aspecto de las Minas
+│   │   ├── palace.ts                        Aspecto del Palacio y aldea tras el final
 │   │   ├── places.ts                        Aldea y salas
 │   │   ├── relics.ts                        Iconos de objetos, amuletos y mochilas
 │   │   ├── stage.ts                         Cámara, luces, personajes
@@ -228,7 +237,9 @@ cauce/
 │   ├── enemigos.test.ts                     Reglas de enemigos, jefes y peligro
 │   ├── equilibrio.ts                        Mide la dificultad
 │   ├── equipo.test.ts                       Reglas de equipo, mochila y peligro
+│   ├── extremo.ts                           Mide el peligro alto con equipo +8
 │   ├── minas.test.ts                        Reglas de las Minas
+│   ├── palacio.test.ts                      Reglas del Palacio, finales y encargos
 │   └── reglas.test.ts                       45 pruebas de reglas
 ├── tools/
 │   ├── capturas.mjs                         Capturas de cada escena
