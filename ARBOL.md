@@ -2,7 +2,7 @@
 
 | Rama | Commit de partida | Fecha |
 |---|---|---|
-| `muestra-v1` | `19c1a70` | 2026-12-29 |
+| `muestra-v1` | `deb1435` | 2026-12-29 |
 
 Un archivo no puede contener el código de su propio commit: se anota el inmediatamente anterior.
 
@@ -15,12 +15,13 @@ Un archivo no puede contener el código de su propio commit: se anota el inmedia
 ## Dónde está cada sistema
 | Sistema | Ruta |
 |---|---|
-| Personaje (héroe único) | `src/view/stage.ts`; números en `src/core/profile.ts` |
-| Clases | **NO IMPLEMENTADO** |
-| Género | **NO IMPLEMENTADO** |
-| Personalización | **NO IMPLEMENTADO** |
-| Habilidades | `src/core/room.ts`: solo el giro. Las otras 2, definitiva y pasiva de clase: **NO IMPLEMENTADO** |
-| Talentos y favores | `src/core/data.ts` |
+| Personaje | `src/core/hero.ts`, `src/view/assets.ts`, `src/view/stage.ts` |
+| Clases | `src/core/hero.ts` (`CLASSES`) |
+| Género | `src/core/hero.ts` (`Sex`, `STYLES`) |
+| Personalización | `src/core/hero.ts`; pantalla `createPanel()` en `src/ui/ui.ts` |
+| Habilidades | `src/core/hero.ts` (`SKILLS`); efecto en `src/core/room.ts` |
+| Definitivas y talentos | `src/core/talents.ts`; efecto en `src/core/room.ts`. Pasiva fija de clase: **NO IMPLEMENTADO** |
+| Favores | `src/core/data.ts` |
 | Equipo | `src/core/data.ts`, `src/core/profile.ts` |
 | Inventario | `src/core/profile.ts` (`bag`), pantalla en `src/ui/ui.ts` |
 | Mapa | `src/view/places.ts`: solo la aldea. Anillos y pantalla de mapa: **NO IMPLEMENTADO** |
@@ -32,7 +33,7 @@ Un archivo no puede contener el código de su propio commit: se anota el inmedia
 | UI | `src/ui/ui.ts`, `src/ui/ui.css` |
 | Monetización | **NO IMPLEMENTADO** |
 | Localización ES/EN | `src/ui/store.ts` (`tx`); textos junto a cada dato, en `story.ts`, `ui.ts` y `main.ts` |
-| Analítica | **NO IMPLEMENTADO** |
+| Analítica | **NO IMPLEMENTADO**. Diario de prueba solo local: `src/ui/diary.ts` |
 
 ## Qué contiene cada carpeta
 | Carpeta | Contiene |
@@ -47,13 +48,14 @@ Un archivo no puede contener el código de su propio commit: se anota el inmedia
 | `docs/` | Juego compilado y documentos |
 | `docs/assets/` | Código y estilos compilados |
 | `docs/modelos/` | Copia de `public/modelos/` |
+| `docs/v1/` | Primera muestra, compilada |
 | `docs/capturas/` | Capturas de la auditoría |
 | `muestra/` | Capturas y vídeo de la primera entrega |
 | `tests/` | Pruebas de reglas y jugador artificial |
 | `e2e/` | Pruebas en navegador |
 | `tools/` | Utilidades de desarrollo |
 
-## Árbol completo (106 archivos)
+## Árbol completo (149 archivos)
 ```text
 cauce/
 ├── .github/
@@ -61,10 +63,16 @@ cauce/
 │       └── ci.yml                           Build y tests en cada subida
 ├── docs/
 │   ├── assets/
-│   │   ├── index-C2gviVd8.css
-│   │   └── index-Lfub5a0h.js
+│   │   ├── index-Bs4UPntd.js
+│   │   └── index-rB4kGMG5.css
 │   ├── capturas/
+│   │   ├── 01-creacion-personaje.png
 │   │   ├── 02-guerrero-masculino.png
+│   │   ├── 03-guerrero-femenino.png
+│   │   ├── 04-mago-masculino.png
+│   │   ├── 05-mago-femenino.png
+│   │   ├── 06-cazador-masculino.png
+│   │   ├── 07-cazador-femenino.png
 │   │   ├── 08-habilidades.png
 │   │   ├── 09-equipo.png
 │   │   ├── 10-mapa.png
@@ -94,13 +102,36 @@ cauce/
 │   │   ├── Skeleton_Minion.glb
 │   │   ├── Skeleton_Rogue.glb
 │   │   └── Skeleton_Warrior.glb
+│   ├── v1/
+│   │   ├── assets/
+│   │   │   ├── index-DAeYZjho.css
+│   │   │   └── index-fJn7fZwd.js
+│   │   ├── docs/v1/modelos/
+│   │   │   ├── aldea.glb
+│   │   │   ├── animaciones.glb
+│   │   │   ├── armas.glb
+│   │   │   ├── Barbarian.glb
+│   │   │   ├── Knight.glb
+│   │   │   ├── LICENCIAS.txt
+│   │   │   ├── Mage.glb
+│   │   │   ├── mazmorra.glb
+│   │   │   ├── Rogue_Hooded.glb
+│   │   │   ├── Rogue.glb
+│   │   │   ├── Skeleton_Mage.glb
+│   │   │   ├── Skeleton_Minion.glb
+│   │   │   ├── Skeleton_Rogue.glb
+│   │   │   └── Skeleton_Warrior.glb
+│   │   ├── index.html
+│   │   └── LICENCIAS-TERCEROS.txt
 │   ├── .nojekyll                            GitHub sirve los archivos tal cual
 │   ├── ARQUITECTURA.md                      Cómo funciona y qué tocar
 │   ├── DATOS.md                             Números del juego
-│   └── index.html                           ★ ENTRADA del juego compilado
+│   ├── index.html                           ★ ENTRADA del juego compilado
+│   └── LICENCIAS-TERCEROS.txt
 ├── e2e/
 │   ├── juego.spec.ts                        Recorridos en navegador
-│   └── rendimiento.perf.ts                  Fluidez con 12 enemigos
+│   ├── rendimiento.perf.ts                  Fluidez con 12 enemigos
+│   └── safari.webkit.ts                     Recorrido en motor de Safari
 ├── muestra/
 │   ├── 1-titulo.png
 │   ├── 2-aldea.png
@@ -109,34 +140,47 @@ cauce/
 │   ├── 5-equipo.png
 │   ├── 6-combate.png
 │   ├── 7-favores.png
-│   └── gameplay.mp4                         Vídeo de 44 s
+│   ├── clases.mp4                           Vídeo de las clases
+│   ├── combate-a.png
+│   ├── combate-b.png
+│   ├── combate-c.png
+│   ├── comparacion-modelos.png
+│   ├── definitivas-y-talentos.png
+│   ├── gameplay.mp4                         Vídeo de 44 s
+│   ├── personaje-a.png
+│   ├── personaje-b.png
+│   └── personaje-c.png
 ├── public/
-│   └── public/modelos/
-│       ├── aldea.glb                        Piezas de la aldea
-│       ├── animaciones.glb                  Animaciones
-│       ├── armas.glb                        Armas
-│       ├── Barbarian.glb                    Tomo, vecino
-│       ├── Knight.glb                       Héroe
-│       ├── LICENCIAS.txt                    Licencia CC0
-│       ├── Mage.glb                         Ágata, vecina
-│       ├── mazmorra.glb                     Piezas de la cripta
-│       ├── Rogue_Hooded.glb                 El Cobrador
-│       ├── Rogue.glb                        Brasa, vecina
-│       ├── Skeleton_Mage.glb                Hechicero
-│       ├── Skeleton_Minion.glb              Peón
-│       ├── Skeleton_Rogue.glb               Acechador
-│       └── Skeleton_Warrior.glb             Guardia y jefe
+│   ├── public/modelos/
+│   │   ├── aldea.glb                        Piezas de la aldea
+│   │   ├── animaciones.glb                  Animaciones
+│   │   ├── armas.glb                        Armas
+│   │   ├── Barbarian.glb                    Tomo, vecino
+│   │   ├── Knight.glb                       Héroe
+│   │   ├── LICENCIAS.txt                    Licencia CC0
+│   │   ├── Mage.glb                         Ágata, vecina
+│   │   ├── mazmorra.glb                     Piezas de la cripta
+│   │   ├── Rogue_Hooded.glb                 El Cobrador
+│   │   ├── Rogue.glb                        Brasa, vecina
+│   │   ├── Skeleton_Mage.glb                Hechicero
+│   │   ├── Skeleton_Minion.glb              Peón
+│   │   ├── Skeleton_Rogue.glb               Acechador
+│   │   └── Skeleton_Warrior.glb             Guardia y jefe
+│   └── LICENCIAS-TERCEROS.txt               Avisos de licencia
 ├── src/
 │   ├── core/
 │   │   ├── data.ts                          Equipo, enemigos, favores, talentos
+│   │   ├── hero.ts                          Clases, aspecto y habilidades
 │   │   ├── profile.ts                       Partida, nivel, botín, forja
 │   │   ├── quests.ts                        Encargos
 │   │   ├── rng.ts                           Azar repetible
 │   │   ├── room.ts                          Combate y reglas de sala
 │   │   ├── run.ts                           Expedición y puertas
-│   │   └── story.ts                         Diálogos
+│   │   ├── story.ts                         Diálogos
+│   │   └── talents.ts                       Definitivas y talentos
 │   ├── ui/
 │   │   ├── audio.ts                         Sonido y música
+│   │   ├── diary.ts                         Diario de prueba local
 │   │   ├── input.ts                         Joystick y teclado
 │   │   ├── store.ts                         Guardado y ajustes
 │   │   ├── ui.css                           Estilos
@@ -148,9 +192,10 @@ cauce/
 │   │   └── stage.ts                         Cámara, luces, personajes
 │   └── main.ts                              ★ ENTRADA del código
 ├── tests/
+│   ├── armas.ts                             Compara armas y favores
 │   ├── bot.ts                               Jugador artificial
 │   ├── equilibrio.ts                        Mide la dificultad
-│   └── reglas.test.ts                       16 pruebas de reglas
+│   └── reglas.test.ts                       39 pruebas de reglas
 ├── tools/
 │   ├── capturas.mjs                         Capturas de cada escena
 │   ├── empaquetar.mjs                       Genera las figuras ligeras
@@ -159,10 +204,12 @@ cauce/
 │   └── mosaico.sh                           Une capturas
 ├── .gitattributes                           Reglas de Git para finales de línea
 ├── .gitignore                               Lo que no se sube
+├── ANALISIS_TOP.md                          Comparación con otros juegos
 ├── ARBOL.md                                 Este documento
 ├── AUDITORIA.md                             Estado real, pruebas, bugs y privacidad
 ├── CHANGELOG.md                             Cambios por versión
 ├── DISENO_RPG.md                            Diseño previsto
+├── ESTUDIO_DEFINITIVA_TALENTOS.md           Estudio de definitivas y talentos
 ├── HERRAMIENTAS.md                          Herramientas instaladas
 ├── IDEAS_FUTURAS.md                         Ideas guardadas
 ├── index.html                               ★ ENTRADA
@@ -174,6 +221,7 @@ cauce/
 ├── package-lock.json                        Versiones exactas
 ├── package.json                             Comandos y dependencias
 ├── playwright.config.ts                     Ajustes de las e2e
+├── PRUEBA_MOVIL.md                          Guion de prueba con personas
 ├── README.md                                Portada
 ├── RESUMEN_FASE.md                          Resumen de la entrega 1
 ├── tsconfig.json                            Ajustes de TypeScript

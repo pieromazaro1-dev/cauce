@@ -1,12 +1,13 @@
 {
   "nombre": "Valdehondo",
   "rama": "muestra-v1",
-  "commit": "19c1a70",
+  "commit": "deb1435",
   "notaCommit": "Commit de partida: un archivo no puede contener el suyo propio",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "fecha": "2026-12-29",
   "estado": "muestra, no versión final",
-  "linkJugable": "https://pieromazaro1-dev.github.io/cauce/v1/",
+  "linkJugable": "https://pieromazaro1-dev.github.io/cauce/",
+  "primeraMuestra": "https://pieromazaro1-dev.github.io/cauce/v1/",
   "puntoDeEntrada": {
     "codigo": "src/main.ts",
     "pagina": "index.html",
@@ -26,23 +27,24 @@
   "resultados": {
     "build": "pasó",
     "typecheck": "pasó",
-    "tests": "pasó (16/16)",
-    "e2e": "pasó (5/5)",
+    "tests": "pasó (39/39)",
+    "e2e": "pasó (16/16), con una prueba inestable: definitiva, 1 fallo de 10",
     "ci": "pasó"
   },
   "consola": {
     "estado": "limpia",
-    "alcance": "expedición corta completa, jefe, ajustes y arranque del link público en Chrome y WebKit"
+    "alcance": "creación, prólogo, expedición corta, jefe y ajustes"
   },
   "rendimiento": {
     "fpsMedianaAldea": 60,
     "fpsMedianaCombate12Enemigos": 60,
-    "p95CombateMs": 33.6,
-    "cargaSegundos4GNormal": 8.1,
-    "cargaSegundos4GLenta": 32.1,
-    "buildMB": 6.48,
-    "descargaMB": 5.92,
-    "assetsMB": 5.7,
+    "p95CombateMs": 33.4,
+    "fiabilidadFluidez": "baja: otro juego usaba la tarjeta gráfica",
+    "cargaSegundos4GNormal": 5.1,
+    "cargaSegundos4GLenta": 12.7,
+    "buildMB": 4.71,
+    "descargaInicialMB": 2.6,
+    "assetsMB": 3.85,
     "equipo": "Windows 11, GTX 750 Ti, Chrome 159; procesador frenado 4 veces",
     "sinMedir": [
       "teléfonos reales",
@@ -52,26 +54,29 @@
   },
   "sistemas": {
     "guerrero": {
-      "estado": "parcial",
-      "archivo": "src/view/stage.ts",
-      "captura": "docs/capturas/02-guerrero-masculino.png",
-      "nota": "héroe único, no elegible"
+      "estado": "hecho",
+      "archivo": "src/core/hero.ts",
+      "captura": "docs/capturas/02-guerrero-masculino.png"
     },
     "mago": {
-      "estado": "no hecho",
-      "archivo": null
+      "estado": "hecho",
+      "archivo": "src/core/hero.ts",
+      "captura": "docs/capturas/04-mago-masculino.png"
     },
     "cazador": {
-      "estado": "no hecho",
-      "archivo": null
+      "estado": "hecho",
+      "archivo": "src/core/hero.ts",
+      "captura": "docs/capturas/06-cazador-masculino.png"
     },
     "genero": {
-      "estado": "no hecho",
-      "archivo": null
+      "estado": "hecho",
+      "archivo": "src/core/hero.ts",
+      "captura": "docs/capturas/03-guerrero-femenino.png"
     },
     "personalizacion": {
-      "estado": "no hecho",
-      "archivo": null
+      "estado": "hecho",
+      "archivo": "src/core/hero.ts",
+      "captura": "docs/capturas/01-creacion-personaje.png"
     },
     "ataqueBasico": {
       "estado": "hecho",
@@ -79,26 +84,26 @@
       "captura": "docs/capturas/11-combate.png"
     },
     "habilidades": {
-      "estado": "parcial",
-      "archivo": "src/core/room.ts",
-      "captura": "docs/capturas/08-habilidades.png",
-      "nota": "1 de 3"
+      "estado": "hecho",
+      "archivo": "src/core/hero.ts",
+      "captura": "docs/capturas/08-habilidades.png"
     },
     "definitiva": {
-      "estado": "no hecho",
-      "archivo": null
+      "estado": "hecho",
+      "archivo": "src/core/talents.ts",
+      "captura": "muestra/definitivas-y-talentos.png"
     },
     "pasiva": {
       "estado": "parcial",
-      "archivo": "src/core/data.ts",
-      "captura": "muestra/4-heroe.png",
-      "nota": "4 talentos generales"
+      "archivo": "src/core/talents.ts",
+      "captura": "muestra/definitivas-y-talentos.png",
+      "nota": "12 talentos por clase; sin pasiva fija"
     },
     "equipo": {
       "estado": "parcial",
       "archivo": "src/core/data.ts",
       "captura": "docs/capturas/09-equipo.png",
-      "nota": "iconos de símbolos; sin variedad por clase"
+      "nota": "iconos de símbolos; solo las armas cambian por clase"
     },
     "comparar": {
       "estado": "hecho",
@@ -123,8 +128,8 @@
     "rio": {
       "estado": "parcial",
       "archivo": "src/view/places.ts",
-      "captura": "docs/capturas/20-rio-y-montanas.png",
-      "nota": "el mar casi no se ve"
+      "captura": "docs/capturas/21-rio-y-playa.png",
+      "nota": "el mar solo asoma"
     },
     "nivelesZona1": {
       "estado": "hecho",
@@ -183,8 +188,7 @@
     "guardado": {
       "estado": "hecho",
       "archivo": "src/ui/store.ts",
-      "captura": "docs/capturas/17-guardado.png",
-      "nota": "con bug grave"
+      "captura": "docs/capturas/17-guardado.png"
     },
     "sonido": {
       "estado": "parcial",
@@ -207,7 +211,7 @@
       "estado": "parcial",
       "archivo": "src/ui/ui.css",
       "captura": "docs/capturas/18-ajustes.png",
-      "nota": "faltan texto grande, zurdos y daltonismo"
+      "nota": "faltan texto grande y daltonismo"
     },
     "monetizacion": {
       "estado": "no hecho",
@@ -220,7 +224,13 @@
   },
   "capturas": {
     "hechas": [
+      "docs/capturas/01-creacion-personaje.png",
       "docs/capturas/02-guerrero-masculino.png",
+      "docs/capturas/03-guerrero-femenino.png",
+      "docs/capturas/04-mago-masculino.png",
+      "docs/capturas/05-mago-femenino.png",
+      "docs/capturas/06-cazador-masculino.png",
+      "docs/capturas/07-cazador-femenino.png",
       "docs/capturas/08-habilidades.png",
       "docs/capturas/09-equipo.png",
       "docs/capturas/10-mapa.png",
@@ -233,17 +243,9 @@
       "docs/capturas/17-guardado.png",
       "docs/capturas/18-ajustes.png",
       "docs/capturas/19-ingles.png",
-      "docs/capturas/20-rio-y-montanas.png",
       "docs/capturas/21-rio-y-playa.png"
     ],
-    "pendientes": [
-      "01-creacion-personaje.png",
-      "03-guerrero-femenino.png",
-      "04-mago-masculino.png",
-      "05-mago-femenino.png",
-      "06-cazador-masculino.png",
-      "07-cazador-femenino.png"
-    ]
+    "pendientes": []
   },
   "balance": "docs/DATOS.md",
   "guardado": {
@@ -259,18 +261,13 @@
   },
   "licenciaProyecto": "pendiente de decisión",
   "licenciasDudosas": [
-    "Falta el aviso MIT de Three.js en el juego publicado",
     "Nombre «Valdehondo» sin buscar en registros de marcas",
     "Emojis en material de tienda"
   ],
   "bugs": [
     {
-      "gravedad": "grave",
-      "texto": "Abrir /v1/ puede borrar una partida de mago o cazador de /cauce/"
-    },
-    {
-      "gravedad": "grave",
-      "texto": "Un guardado no reconocido se sustituye sin aviso ni copia"
+      "gravedad": "medio",
+      "texto": "Una pulsación puede perderse en un tirón de más de 140 ms (causa probable, no demostrada)"
     },
     {
       "gravedad": "medio",
@@ -278,19 +275,15 @@
     },
     {
       "gravedad": "medio",
-      "texto": "Un botón pulsado durante un golpe se pierde"
-    },
-    {
-      "gravedad": "medio",
-      "texto": "Armas desiguales"
-    },
-    {
-      "gravedad": "medio",
-      "texto": "El favor Avaricia domina"
+      "texto": "Demasiado fácil desde la 3.ª o 4.ª expedición"
     },
     {
       "gravedad": "leve",
-      "texto": "Marcador vacío al cambiar idioma en Pausa"
+      "texto": "Marcador vacío y dos botones en español al cambiar idioma en Pausa"
+    },
+    {
+      "gravedad": "leve",
+      "texto": "Barra del jefe encimada en horizontal"
     },
     {
       "gravedad": "leve",
@@ -302,11 +295,11 @@
     }
   ],
   "pendientes": [
-    "Corregir los dos bugs graves",
     "Decidir la licencia del proyecto",
     "Probar en teléfonos reales",
-    "Unir clases, sexos, creación, definitivas y talentos desde fase-4-definitiva",
-    "Zonas 2 y 3"
+    "Subir la dificultad de las expediciones avanzadas",
+    "Zonas 2 y 3",
+    "Mapa con anillos"
   ],
   "herramientasPorAprobar": [],
   "instalarTu": [
