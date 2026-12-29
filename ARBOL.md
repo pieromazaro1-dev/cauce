@@ -2,7 +2,7 @@
 
 | Rama | Commit de partida | Fecha |
 |---|---|---|
-| `fase-rpg-3` | `5b998be` | 2026-12-29 |
+| `fase-rpg-4` | `80f33a4` | 2026-12-29 |
 
 Un archivo no puede contener el código de su propio commit: se anota el inmediatamente anterior.
 
@@ -55,7 +55,7 @@ Un archivo no puede contener el código de su propio commit: se anota el inmedia
 | `e2e/` | Pruebas en navegador |
 | `tools/` | Utilidades de desarrollo |
 
-## Árbol completo (169 archivos)
+## Árbol completo (181 archivos)
 ```text
 cauce/
 ├── .github/
@@ -63,8 +63,8 @@ cauce/
 │       └── ci.yml                           Build y tests en cada subida
 ├── docs/
 │   ├── assets/
-│   │   ├── index-C5bljdG_.js
-│   │   └── index-meRauvYS.css
+│   │   ├── index-JykgIMwv.css
+│   │   └── index-viQgngRl.js
 │   ├── capturas/
 │   │   ├── 01-creacion-personaje.png
 │   │   ├── 02-guerrero-masculino.png
@@ -101,7 +101,12 @@ cauce/
 │   │   ├── 30-campanera-movil.png
 │   │   ├── 31-jefe-apaisado.png
 │   │   ├── 32-bestiario-movil.png
-│   │   └── 33-peligro-reglas-movil.png
+│   │   ├── 33-peligro-reglas-movil.png
+│   │   ├── 34-mapa-movil.png
+│   │   ├── 35-minas-agua-movil.png
+│   │   ├── 36-enemigos-minas-apaisado.png
+│   │   ├── 37-capataz-apaisado.png
+│   │   └── 38-verja-apaisado.png
 │   ├── docs/modelos/
 │   │   ├── aldea.glb
 │   │   ├── animaciones.glb
@@ -111,6 +116,7 @@ cauce/
 │   │   ├── LICENCIAS.txt
 │   │   ├── Mage.glb
 │   │   ├── mazmorra.glb
+│   │   ├── minas.glb
 │   │   ├── Rogue_Hooded.glb
 │   │   ├── Rogue.glb
 │   │   ├── Skeleton_Mage.glb
@@ -175,6 +181,7 @@ cauce/
 │   │   ├── LICENCIAS.txt                    Licencia CC0
 │   │   ├── Mage.glb                         Ágata, vecina
 │   │   ├── mazmorra.glb                     Piezas de la cripta
+│   │   ├── minas.glb                        Piezas de las Minas
 │   │   ├── Rogue_Hooded.glb                 El Cobrador
 │   │   ├── Rogue.glb                        Brasa, vecina
 │   │   ├── Skeleton_Mage.glb                Hechicero
@@ -193,11 +200,13 @@ cauce/
 │   │   ├── run.ts                           Expedición y puertas
 │   │   ├── sheet.ts                         Los seis números del héroe y sus comparaciones
 │   │   ├── story.ts                         Diálogos
-│   │   └── talents.ts                       Definitivas y talentos
+│   │   ├── talents.ts                       Definitivas y talentos
+│   │   └── water.ts                         Agua que sube y formas de sala de las Minas
 │   ├── ui/
 │   │   ├── audio.ts                         Sonido y música
 │   │   ├── diary.ts                         Diario de prueba local
 │   │   ├── input.ts                         Joystick y teclado
+│   │   ├── map.ts                           Mapa por anillos
 │   │   ├── store.ts                         Guardado y ajustes
 │   │   ├── ui.css                           Estilos
 │   │   └── ui.ts                            Menús y marcador
@@ -205,9 +214,11 @@ cauce/
 │   │   ├── assets.ts                        Carga de figuras
 │   │   ├── foes.ts                          Figuras de enemigos y jefes
 │   │   ├── fx.ts                            Partículas, brillos, avisos
+│   │   ├── mine.ts                          Aspecto de las Minas
 │   │   ├── places.ts                        Aldea y salas
 │   │   ├── relics.ts                        Iconos de objetos, amuletos y mochilas
-│   │   └── stage.ts                         Cámara, luces, personajes
+│   │   ├── stage.ts                         Cámara, luces, personajes
+│   │   └── tools.ts                         Piezas propias hechas por código
 │   └── main.ts                              ★ ENTRADA del código
 ├── tests/
 │   ├── armas.ts                             Compara armas y favores
@@ -215,6 +226,7 @@ cauce/
 │   ├── enemigos.test.ts                     Reglas de enemigos, jefes y peligro
 │   ├── equilibrio.ts                        Mide la dificultad
 │   ├── equipo.test.ts                       Reglas de equipo, mochila y peligro
+│   ├── minas.test.ts                        Reglas de las Minas
 │   └── reglas.test.ts                       45 pruebas de reglas
 ├── tools/
 │   ├── capturas.mjs                         Capturas de cada escena
