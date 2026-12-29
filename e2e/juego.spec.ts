@@ -170,3 +170,24 @@ test('salir corriendo tras vencer al jefe no bloquea el juego', async ({ page })
   for (let k = 0; k < 60 && !(await val(page, 'g.room.type === "village" && !g.busy')); k++) { await modals(page); await page.waitForTimeout(150); }
   expect(await val(page, '[g.room.type, g.busy, g.p.flags.bossKills, g.p.flags.danger, g.p.bank >= 20]')).toEqual(['village', false, 1, 1, true]);
 });
+const cripta = (o: object) => ({ seed: 5, depth: 3, type: 'combat', hp: 100, coins: 20, iron: 1, items: [], boons: [], keys: 0, names: [], secretAt: 9, secretDone: true, spared: false, kills: 0, next: ['combat'], danger: 0, foes: 4, ...o });
+const bajar = async (page: Page, o: object) => { await page.evaluate(run => { const g = (window as any).__vh; g.p.runs = 3; void g.go(run); }, cripta(o)); await expect.poll(() => val(page, 'g.room.run?.type')).toBe((o as any).type); };
+test('el cofre falso ataca, y vencerlo deja seguir y cuenta en el bestiario', async ({ page }) => {
+  await start(page); await bajar(page, { type: 'treasure' }); await expect.poll(() => val(page, '!g.busy')).toBe(true);
+  await page.evaluate(() => { const r = (window as any).__vh.room, u = r.uses.find((u: any) => u.kind === 'chest'); u.ref = 'mimic'; r.hero.x = u.x; r.hero.z = u.z + 1.3; }); await page.locator('.use').tap(); await expect(page.locator('#banner')).toContainText('Mímico'); expect(await val(page, 'g.room.cleared')).toBe(false);
+  await page.evaluate(() => { const r = (window as any).__vh.room; r.damage(r.enemies.find((e: any) => e.kind === 'mimic'), 99999, false); }); await expect.poll(() => val(page, 'g.room.cleared')).toBe(true); expect(await val(page, 'g.p.slain.mimic')).toBe(1);
+});
+test('la Campanera se presenta, cambia de fase y vencerla abre su final', async ({ page }) => {
+  await start(page); await bajar(page, { type: 'boss', depth: 5, boss: 'bell', danger: 1 }); await expect(page.locator('.say')).toContainText('Campanera'); await page.click('[data-skip]'); await expect(page.locator('.boss h3')).toHaveText('La Campanera');
+  await page.waitForTimeout(1800); await page.evaluate(() => { const g = (window as any).__vh, r = g.room, b = r.boss; r.hero.inv = 999; r.damage(b, b.max * 0.5, false); }); await expect(page.locator('#banner')).toContainText('Segunda fase');
+  await page.evaluate(() => { const r = (window as any).__vh.room; r.damage(r.boss, 1e6, false); }); await expect(page.locator('.say')).toContainText('silencio'); await page.click('[data-skip]'); expect(await val(page, '[g.p.slain.bell, g.p.flags.bossKills]')).toEqual([1, 1]);
+});
+test('la barra del jefe no tapa la vida, la carga ni la pausa en ningún tamaño', async ({ page }) => {
+  await start(page); await bajar(page, { type: 'boss', depth: 5 }); await page.click('[data-skip]'); await expect(page.locator('.boss')).toBeVisible();
+  for (const [width, height] of [[390, 844], [844, 390], [667, 375], [320, 568]]) { await page.setViewportSize({ width, height }); await page.waitForTimeout(150);
+    const bad = await page.evaluate(() => { const b = document.querySelector('.boss .meter')!.getBoundingClientRect(); return [...document.querySelectorAll('.top .meter, .top .sq')].filter(e => { const r = e.getBoundingClientRect(); return r.right > b.left && r.left < b.right && r.bottom > b.top && r.top < b.bottom; }).map(e => e.className); }); expect(bad, `${width}x${height}`).toEqual([]); }
+});
+test('el bestiario enseña lo visto y calla lo que falta', async ({ page }) => {
+  await start(page); await page.evaluate(() => { const g = (window as any).__vh; g.p.slain = { minion: 12, archer: 2 }; }); await page.click('[data-p=quests]'); await page.click('[data-t=b]');
+  await expect(page.locator('.beast')).toHaveCount(11); await expect(page.locator('.beast.off')).toHaveCount(9); await expect(page.locator('.beast').first()).toContainText('× 12'); expect(await page.locator('.beast img').evaluateAll(l => l.every(i => (i as HTMLImageElement).naturalWidth === 144))).toBe(true); await page.click('#modal [data-x]'); await expect.poll(() => val(page, 'g.busy')).toBe(false);
+});
