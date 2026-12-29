@@ -1,4 +1,4 @@
-# Arquitectura · `fase-rpg-2`
+# Arquitectura · `fase-rpg-3`
 
 ## Cómo fluye el juego
 ```text
@@ -59,7 +59,10 @@ La sala no conoce los gráficos: deja **eventos** (`hit`, `hurt`, `die`, `pick`�
 | Oleadas y obstáculos | `build()` en `src/core/room.ts` | |
 | Enemigos: números | `ENEMIES`, `TRAITS` en `src/core/data.ts` | |
 | Enemigos: conducta | `attack()` y `stepEnemy()` en `src/core/room.ts` | |
-| Enemigos: aspecto | `LOOK` en `src/view/stage.ts` | |
+| Enemigos: aspecto | `LOOK` y `foeActor()` en `src/view/foes.ts` | Las piezas propias se comparten: no liberarlas |
+| Enemigo nuevo | `EnemyKind`, `ENEMIES` y `TIPS` en `data.ts`; `NEWS` en `run.ts` si entra poco a poco | Medir con `npm run equilibrio` y dar un aviso claro |
+| Jefes | `turn()`, `attack()` y `toll()` en `src/core/room.ts` | Usar `isBoss()`, nunca comparar con `'boss'` |
+| Reglas de peligro | `RULES` en `src/core/run.ts`; efecto en `build()`, `step()` y `kill()` de `room.ts` | Cambia los dos |
 | Precios | `BUILD` en `profile.ts`; mercader y altar en `using()` de `src/main.ts` | El precio del mercader está escrito dos veces |
 | Historia | `src/core/story.ts`, `quests.ts` | Siempre pareja `[español, inglés]` |
 | Balance | Cambiar números y ejecutar `npm run equilibrio` y `npm run equilibrio:armas` | Comparar con la tabla de [DATOS.md](DATOS.md) |
@@ -68,6 +71,6 @@ La sala no conoce los gráficos: deja **eventos** (`hit`, `hurt`, `die`, `pick`�
 1. Tras cada cambio: `npm run build`, `npm test`, `npm run e2e`.
 2. Un campo nuevo en `Profile` necesita valor inicial en `newProfile()`; `readProfile()` lo completa en partidas antiguas.
 3. `docs/` mezcla el juego compilado con estos documentos. **No borrar la carpeta entera.** Para republicar: vaciar solo `docs/assets/` y `docs/modelos/`, y copiar encima el contenido de `dist/`. `docs/v1/` es la primera muestra: no tocar.
-4. La web se sirve desde la rama `fase-4-definitiva`, con la 0.4.0 compilada en `docs/`, igual que aquí. El código fuente de la 0.4.0 está en `fase-rpg-2`; el de aquella rama es 0.2.0. Subir aquí no cambia el juego en línea.
+4. La web se sirve desde la rama `fase-4-definitiva`, con la 0.4.0 compilada en `docs/`. El código fuente de la 0.4.0 está en `fase-rpg-2`. En esta rama, `docs/` lleva la 0.5.0, publicada solo en `/rpg3/`; el código de `fase-4-definitiva` es 0.2.0. Subir aquí no cambia el juego en línea.
 5. No cambiar el nombre `valdehondo.partida` ni escribir en él desde otra versión: así se perdían partidas.
-6. En las carpetas `/rpg1/` y `/rpg2/` el juego usa `valdehondo.rpg1.partida` y `valdehondo.rpg2.partida`. En la raíz, el mismo código usa `valdehondo.partida`.
+6. En las carpetas `/rpg1/`, `/rpg2/` y `/rpg3/` el juego usa `valdehondo.rpgN.partida`, con su número. En la raíz, el mismo código usa `valdehondo.partida`.

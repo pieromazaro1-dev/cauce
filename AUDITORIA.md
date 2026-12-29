@@ -1,6 +1,21 @@
-# Auditoría · `fase-rpg-2`
+# Auditoría · `fase-rpg-3`
 
-Fecha: 2026-12-29, versión 0.4.0, fase RPG 2 de 5. Sale de `fase-rpg-1`. Publicada como juego principal: https://pieromazaro1-dev.github.io/cauce/
+Fecha: 2026-12-29, versión 0.5.0, fase RPG 3 de 5. Sale de `fase-rpg-2`. Publicada como prueba, con copia de la partida: https://pieromazaro1-dev.github.io/cauce/rpg3/
+
+## Fase RPG 3
+| Pedido | Estado | Archivo | Cómo probarlo en 1 paso | Captura |
+|---|---|---|---|---|
+| 5 enemigos nuevos | Hecho. Son esqueletos del mismo paquete con piezas y color propios | `src/core/room.ts`, `src/view/foes.ts` | Baja varias veces: entra uno nuevo por expedición | [29](docs/capturas/29-enemigos-nuevos.png) |
+| 2 rasgos de élite | Hecho: Gélido y Gemelo. Se distinguen por el brillo | `src/core/room.ts` | Entra en una sala de élite | Sin captura propia |
+| Tesorero con 3 fases y memoria | Hecho | `turn()` en `src/core/room.ts` | Llega a la sala 6 | [31](docs/capturas/31-jefe-apaisado.png) |
+| Segundo jefe | Hecho: la Campanera | `toll()` en `src/core/room.ts` | Vence al Tesorero y baja en peligro 1 | [30](docs/capturas/30-campanera-movil.png) |
+| Peligro con reglas nuevas | Hecho en 2, 4, 6 y 8 | `RULES` en `src/core/run.ts` | Lee cada nivel al bajar | [33](docs/capturas/33-peligro-reglas-movil.png) |
+| Bestiario | Hecho. Empieza en cero: antes no se contaba | `questPanel()` en `src/ui/ui.ts` | Encargos → Bestiario | [32](docs/capturas/32-bestiario-movil.png) |
+| Barra del jefe en horizontal | Hecho, probada en 4 tamaños simulados | `src/ui/ui.css` | Gira el móvil ante el jefe | [31](docs/capturas/31-jefe-apaisado.png) |
+| Equilibrio | En la 4.ª expedición el jugador artificial normal gana 66, 73 y 82 % según clase; meta, 60 a 80 %. Sin medir con personas | `src/core/run.ts` | `npm run equilibrio` | — |
+| La partida sigue valiendo | Hecho: solo se añaden datos | `tests/enemigos.test.ts` | Abre el enlace con tu partida | [17](docs/capturas/17-guardado.png) |
+
+Las capturas 29 a 33 usan salas y partidas preparadas, no ganadas jugando. La 29 reúne a los cinco nuevos y a un Guardia para comparar; en el juego salen como mucho dos tipos nuevos por sala.
 
 ## Fase RPG 2
 | Pedido | Estado | Archivo | Cómo probarlo en 1 paso | Captura |
@@ -94,7 +109,7 @@ No hay nada que rotar.
 | Puertas | Parcial: 1 abierta y 2 cerradas sin nada detrás | `src/view/places.ts` | Camina al norte | [10](docs/capturas/10-mapa.png) |
 | Río de montaña al mar | Parcial: baja entre montañas hasta el mar, que solo asoma en el borde de la imagen | `river()` en `src/view/places.ts` | Sigue el río al sur | [10](docs/capturas/10-mapa.png), [21](docs/capturas/21-rio-y-playa.png) |
 | Niveles, zona 1 (Cripta) | Hecho: 6 salas | `src/core/run.ts` | Entra por la puerta morada | [12](docs/capturas/12-zona-o-nivel.png) |
-| Jefe, zona 1 (El Tesorero) | Hecho | `src/core/room.ts` | Llega a la sala 6 | [15, abierta con atajo de prueba](docs/capturas/15-jefe-atajo-de-prueba.png) |
+| Jefes, zona 1 (El Tesorero y la Campanera) | Hecho | `src/core/room.ts` | Llega a la sala 6 | [15, abierta con atajo de prueba](docs/capturas/15-jefe-atajo-de-prueba.png) |
 | Zona 2 (Minas): niveles y jefe | No hecho | — | — | Pendiente |
 | Zona 3 (Palacio): niveles y jefe | No hecho | — | — | Pendiente |
 
@@ -146,10 +161,10 @@ Extra: [15 jefe](docs/capturas/15-jefe-atajo-de-prueba.png), [16 regreso](docs/c
 ## 4. Pruebas reales
 | Comando | Resultado | Detalle |
 |---|---|---|
-| `npm run build` | Pasó | Sale idéntico al juego publicado |
+| `npm run build` | Pasó | |
 | `npm run types` | Pasó | Sin errores |
-| `npm test` | Pasó | 64 de 64, con partidas de 0.2.0 y 0.3.0 |
-| `npm run e2e` | Pasó | 26 de 26. Una falló a ratos y destapó el bloqueo tras el jefe; corregido, pasó 14 de 14 repeticiones |
+| `npm test` | Pasó | 82 de 82, con partidas de 0.2.0, 0.3.0 y 0.4.0 |
+| `npm run e2e` | Pasó | 30 de 30. Una prueba nueva destapó que la barra del jefe pisaba la de carga a 667×375; corregido |
 | `npm run equilibrio` | Terminó | Tabla en [docs/DATOS.md](docs/DATOS.md) |
 | CI de GitHub (`.github/workflows/ci.yml`) | Pasó | Build y tests en cada subida; las e2e no corren ahí |
 
@@ -159,14 +174,14 @@ Extra: [15 jefe](docs/capturas/15-jefe-atajo-de-prueba.png), [16 regreso](docs/c
 | Medida | Valor | Cómo |
 |---|---|---|
 | Fluidez en la aldea | 60 fps de mediana (16,7 ms); 95 % por debajo de 16,8 ms | Procesador frenado 4 veces |
-| Fluidez con 12 enemigos | 60 fps de mediana (16,7 ms); 95 % por debajo de 33,5 ms: hay tirones | Procesador frenado 4 veces |
+| Fluidez con 12 enemigos, los nuevos incluidos | 60 fps de mediana (16,7 ms); 95 % por debajo de 33,5 ms: hay tirones | Procesador frenado 4 veces |
 | Carga, 4G normal (9 Mb/s) | 4,6 s | Simulada, procesador frenado 4 veces |
 | Carga, 4G lenta (1,6 Mb/s) | 12,5 s | Igual |
 | Descarga hasta poder jugar | 2,1 a 2,6 MB | El resto llega mientras juegas |
-| Tamaño del build | 4,73 MB | |
+| Tamaño del build | 4,75 MB | |
 | Abrir la forja por primera vez, 13 iconos | Abre en unos 0,2 s y pinta los iconos en 1 s, con el juego en pausa | PC sin frenar, dos páginas a la vez |
 | Assets 3D | 3,85 MB en 13 archivos | |
-| Código | 866 kB | |
+| Código | 883 kB | |
 
 Equipo: Windows 11, NVIDIA GTX 750 Ti, Chrome 159, WebKit 27.2. Fluidez: 1 medición con el código final, dentro del límite. **Sin medir:** teléfonos reales, batería y calor.
 
@@ -175,10 +190,15 @@ Equipo: Windows 11, NVIDIA GTX 750 Ti, Chrome 159, WebKit 27.2. Fluidez: 1 medic
 |---|---|---|
 | Medio | El idioma elegido en el título se olvida al recargar; el elegido en Pausa sí se guarda | Comprobado en la primera muestra; mismo código |
 | Leve | Al cambiar idioma en Pausa, el marcador queda vacío y dos botones siguen en español hasta cerrar | [Captura 19](docs/capturas/19-ingles.png) |
-| Leve | En horizontal, la barra del jefe pisa la de carga | [Captura 15](docs/capturas/15-jefe-atajo-de-prueba.png) |
 | Leve | En vertical, el rótulo de Tomo se encima con el precio de la taberna | [Captura 13](docs/capturas/13-movil-vertical.png) |
-| Leve | En el motor de Safari, a veces aparece «Couldn't load texture» en la consola alrededor de una recarga | Visto en 1 de 9 secuencias de recarga y en 0 de 2 cargas sin recargar. Al final no faltaba ninguna textura. Causa sin confirmar |
 | Leve | El héroe puede quedar pisando el borde del río | [Captura 21](docs/capturas/21-rio-y-playa.png) |
+
+### Corregidos en 0.5.0
+| Gravedad | Bug | Arreglo |
+|---|---|---|
+| Leve | En horizontal, la barra del jefe pisaba la de carga | Nueva posición; prueba en 4 tamaños |
+| Leve | El hacha de verdugo se sujetaba con una mano en reposo | Usa la postura de dos manos |
+| Ninguna | Safari escribía «Couldn't load texture» al recargar | No es un fallo del juego: 17 de 17 avisos, en 15 recargas, salieron de la página que se cerraba al cancelar sus descargas |
 
 ### Corregidos en 0.4.0
 | Gravedad | Bug | Arreglo |
@@ -202,7 +222,7 @@ Equipo: Windows 11, NVIDIA GTX 750 Ti, Chrome 159, WebKit 27.2. Fluidez: 1 medic
 ### Placeholders
 - Iconos de salas y favores: emojis; cambian según el teléfono.
 - Vecinos rescatados: la misma figura con otro color.
-- Jefe: esqueleto agrandado, teñido y cargado de monedas.
+- Jefes: esqueletos agrandados y teñidos, uno con monedas y otro con campanas.
 
 ### Se ve, pero no funciona
 - Minas Ahogadas y Palacio del Rey: puertas cerradas sin contenido.
@@ -214,7 +234,7 @@ Equipo: Windows 11, NVIDIA GTX 750 Ti, Chrome 159, WebKit 27.2. Fluidez: 1 medic
 
 ### Riesgos
 - Sin prueba en teléfonos reales ni con personas.
-- Poco contenido: 4 enemigos, 1 jefe, 1 zona, 4 formas de sala.
+- Poco contenido: 9 enemigos, 2 jefes, 1 zona, 4 formas de sala.
 - El peligro se ajustó con un jugador artificial: puede resultar duro o fácil a personas.
 - El guardado vive solo en el navegador: borrar sus datos borra la partida.
 - El nombre «Valdehondo» no se ha buscado en registros de marcas.
@@ -223,7 +243,7 @@ Equipo: Windows 11, NVIDIA GTX 750 Ti, Chrome 159, WebKit 27.2. Fluidez: 1 medic
 | Pregunta | Respuesta |
 |---|---|
 | Dónde | `localStorage` del navegador, solo en ese dispositivo |
-| Nombres | `valdehondo.partida`, `valdehondo.ajustes`, `valdehondo.diario` y, si hizo falta, `valdehondo.partida.copia`. La primera muestra usa `valdehondo.v1.partida`; las carpetas de prueba `/rpg1/` y `/rpg2/`, `valdehondo.rpg1.partida` y `valdehondo.rpg2.partida`; lo avanzado allí no pasa a la partida principal |
+| Nombres | `valdehondo.partida`, `valdehondo.ajustes`, `valdehondo.diario` y, si hizo falta, `valdehondo.partida.copia`. La primera muestra usa `valdehondo.v1.partida`; las carpetas de prueba `/rpg1/`, `/rpg2/` y `/rpg3/`, `valdehondo.rpgN.partida`; lo avanzado allí no pasa a la partida principal |
 | Formato | JSON. Esquema: `Profile` en `src/core/profile.ts` |
 | Versión | `v: 1` |
 | Contenido | Personaje, habilidades, nivel, atributos, talentos, equipo, mochila, monedas, hierro, pociones, edificios, nombres rescatados, conversaciones vistas y expedición en curso |

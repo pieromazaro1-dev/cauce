@@ -1,12 +1,12 @@
 {
   "nombre": "Valdehondo",
-  "rama": "fase-rpg-2",
-  "commit": "05195ec",
+  "rama": "fase-rpg-3",
+  "commit": "549f045",
   "notaCommit": "Commit de partida: un archivo no puede contener el suyo propio",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "fecha": "2026-12-29",
   "estado": "muestra, no versión final",
-  "linkJugable": "https://pieromazaro1-dev.github.io/cauce/",
+  "linkJugable": "https://pieromazaro1-dev.github.io/cauce/rpg3/",
   "primeraMuestra": "https://pieromazaro1-dev.github.io/cauce/v1/",
   "puntoDeEntrada": {
     "codigo": "src/main.ts",
@@ -27,9 +27,9 @@
   "resultados": {
     "build": "pasó",
     "typecheck": "pasó",
-    "tests": "pasó (64/64)",
-    "e2e": "pasó (26/26)",
-    "ci": "pasó"
+    "tests": "pasó (82/82)",
+    "e2e": "pasó (30/30)",
+    "ci": "pendiente"
   },
   "consola": {
     "estado": "limpia",
@@ -42,7 +42,7 @@
     "fiabilidadFluidez": "1 de 1 mediciones dentro del límite",
     "cargaSegundos4GNormal": 4.6,
     "cargaSegundos4GLenta": 12.5,
-    "buildMB": 4.73,
+    "buildMB": 4.75,
     "descargaInicialMB": 2.6,
     "assetsMB": 3.85,
     "equipo": "Windows 11, GTX 750 Ti, Chrome 159; procesador frenado 4 veces",
@@ -53,6 +53,26 @@
     ]
   },
   "sistemas": {
+    "enemigosNuevos": {
+      "estado": "hecho",
+      "archivo": "src/core/room.ts",
+      "captura": "docs/capturas/29-enemigos-nuevos.png"
+    },
+    "segundoJefe": {
+      "estado": "hecho",
+      "archivo": "src/core/room.ts",
+      "captura": "docs/capturas/30-campanera-movil.png"
+    },
+    "bestiario": {
+      "estado": "hecho",
+      "archivo": "src/ui/ui.ts",
+      "captura": "docs/capturas/32-bestiario-movil.png"
+    },
+    "peligroConReglas": {
+      "estado": "hecho",
+      "archivo": "src/core/run.ts",
+      "captura": "docs/capturas/33-peligro-reglas-movil.png"
+    },
     "nivelYExperiencia": {
       "estado": "hecho",
       "archivo": "src/core/profile.ts",
@@ -289,7 +309,12 @@
       "docs/capturas/26-peligro-movil.png",
       "docs/capturas/27-cripta-apaisado.png",
       "docs/capturas/27-cripta-movil.png",
-      "docs/capturas/28-armaduras.png"
+      "docs/capturas/28-armaduras.png",
+      "docs/capturas/29-enemigos-nuevos.png",
+      "docs/capturas/30-campanera-movil.png",
+      "docs/capturas/31-jefe-apaisado.png",
+      "docs/capturas/32-bestiario-movil.png",
+      "docs/capturas/33-peligro-reglas-movil.png"
     ],
     "pendientes": []
   },
@@ -321,19 +346,11 @@
     },
     {
       "gravedad": "leve",
-      "texto": "Barra del jefe encimada en horizontal"
-    },
-    {
-      "gravedad": "leve",
       "texto": "Rótulos encimados en vertical"
     },
     {
       "gravedad": "leve",
       "texto": "El héroe pisa el borde del río"
-    },
-    {
-      "gravedad": "leve",
-      "texto": "Safari: aviso intermitente de textura alrededor de una recarga"
     }
   ],
   "pendientes": [

@@ -1,4 +1,4 @@
-# Datos del juego · `fase-rpg-2`
+# Datos del juego · `fase-rpg-3`
 
 **Todo está escrito en el código (hardcodeado)**; no hay archivos de datos aparte. Cada sección dice dónde.
 
@@ -215,10 +215,19 @@ Archivo: `ENEMIES` en `src/core/data.ts`; conducta en `src/core/room.ts`.
 | Acechador | 52 | 23 | 3,5 | 0,7 s | 10 | 2 a 4 |
 | Hechicero | 54 | 24 | 2 | 1 s | 14 | 3 a 6 |
 | El Tesorero (**jefe**) | 1160 | 32 | 2 | 0,95 s | 140 | 30 |
+| Arquero | 46 | 22 | 2,1 | 0,95 s | 11 | 2 a 4 |
+| Campanero | 60 | 16 | 1,9 | 1 s | 15 | 3 a 5 |
+| Enterrador | 70 | 22 | 2 | 0,75 s | 15 | 3 a 6 |
+| Mímico | 130 | 26 | 3 | 0,65 s | 25 | 8 a 12 |
+| Coloso | 210 | 40 | 1,3 | 1,25 s | 28 | 6 a 9 |
+| La Campanera (**jefe**) | 1130 | 25 | 1,5 | 1 s | 150 | 35 |
 
 - Por sala avanzada: vida +17 % y daño +8 % de la base. El peligro suma aparte (ver «Peligro»).
+- **Arquero**: línea recta que las columnas cortan. **Campanero**: a menos de 5,5 pasos los demás reciben un 55 % menos. **Enterrador**: levanta hasta 2 caídos con media vida, sin botín; un golpe lo interrumpe. **Mímico**: cofre falso desde el segundo enemigo nuevo, en el 45 % de las salas de tesoro; el cofre da un respingo. **Coloso**: tras su golpe recibe un 40 % más durante 1,9 s.
+- Los nuevos entran de uno en uno: uno más por expedición desde la segunda, y como mucho dos tipos por sala.
+- Los dos jefes cambian de fase a dos tercios y a un tercio de vida. El Tesorero vuelve a fundir 60 de armadura en la última. La Campanera sale al bajar en peligro 1 o más, en victorias alternas; tiene 2.090 de vida en la sala 6 en peligro 0.
 - En la sala 6 el Tesorero tiene 2.146 de vida la primera vez. Su armadura de monedas (130) reduce el daño al 30 % hasta romperse.
-- Élite: vida ×2,2, daño ×1,25, experiencia ×2,5, monedas ×2,2. Tipos: Veloz (×1,35), Blindado (recibe 35 % menos), Explosivo (estalla con 22 de daño).
+- Élite: vida ×2,2, daño ×1,25, experiencia ×2,5, monedas ×2,2. Tipos: Veloz (×1,35), Blindado (recibe 35 % menos), Explosivo (estalla con 22 de daño), Gélido (su golpe frena un 35 % durante 1,6 s) y Gemelo (al caer deja dos copias con el 30 % de vida).
 - El Cobrador no pelea: persigue a quien va cargado.
 
 ### Zonas 2 y 3 · Minas Ahogadas y Palacio del Rey
@@ -271,36 +280,45 @@ Al caer se pierde lo cargado en esa expedición; lo de la aldea queda a salvo.
 Rareza en las fórmulas: común 0, rara 1, épica 2, legendaria 3.
 
 ## Peligro
-Archivo: `DANGER`, `danger()` y `raise()` en `src/core/run.ts`.
+Archivo: `DANGER`, `RULES`, `danger()` y `raise()` en `src/core/run.ts`.
 
 | Dato | Valor |
 |---|---|
 | Niveles | 0 a 10. La primera expedición es peligro 0, igual que en 0.3.0 |
 | Cómo sube | Al vencer al jefe en tu peligro más alto se abre el siguiente |
 | Qué puedes elegir al bajar | El más alto, los dos anteriores y el 0 |
-| Cada nivel | Vida del enemigo +90 % y daño +44 % de la base; suerte del botín +1,5 puntos |
+| Cada nivel | Vida del enemigo +80 % y daño +50 % de la base; suerte del botín +1,5 puntos |
 | Partidas anteriores a 0.4.0 | 0 sin victorias, 1 con una a tres, 2 con cuatro o más |
+
+| Desde | Regla | Efecto |
+| --- | --- | --- |
+| 2 | Sin descanso | La siguiente oleada llega antes. |
+| 4 | Multitud | Un enemigo más por oleada. |
+| 6 | Suelo maldito | Los caídos estallan. Apártate. |
+| 8 | Doble élite | Una élite en cada combate; dos en su sala. |
+
+En peligro alto se midió aparte el perfil experto con nivel 20, equipo bueno +6 y talentos, 60 partidas: en peligro 8 gana entre 78 y 92 % según clase, y en peligro 10 entre 45 y 67 %.
 
 ## Dificultad medida
 `npm run equilibrio`, 2026-12-29: 100 partidas por casilla, 6 expediciones seguidas, siempre en el peligro más alto. Es un **jugador artificial**, no personas.
 
 | Clase | Perfil | 1.ª | 2.ª | 3.ª | 4.ª | 5.ª | 6.ª |
 |---|---|---|---|---|---|---|---|
-| Guerrero | Novato | 2 % | 21 % | 64 % | 56 % | 53 % | 43 % |
-| Guerrero | Normal | 16 % | 68 % | 73 % | 78 % | 51 % | 56 % |
-| Guerrero | Experto | 84 % | 94 % | 89 % | 88 % | 77 % | 68 % |
-| Mago | Novato | 1 % | 6 % | 58 % | 52 % | 50 % | 40 % |
-| Mago | Normal | 29 % | 63 % | 81 % | 74 % | 57 % | 60 % |
-| Mago | Experto | 92 % | 95 % | 95 % | 98 % | 93 % | 86 % |
-| Cazador | Novato | 1 % | 11 % | 46 % | 53 % | 40 % | 37 % |
-| Cazador | Normal | 32 % | 73 % | 77 % | 68 % | 43 % | 61 % |
-| Cazador | Experto | 96 % | 99 % | 100 % | 96 % | 95 % | 91 % |
+| Guerrero | Novato | 2 % | 20 % | 60 % | 60 % | 41 % | 42 % |
+| Guerrero | Normal | 21 % | 77 % | 83 % | 82 % | 66 % | 53 % |
+| Guerrero | Experto | 81 % | 97 % | 90 % | 100 % | 81 % | 83 % |
+| Mago | Novato | 0 % | 8 % | 40 % | 58 % | 35 % | 37 % |
+| Mago | Normal | 22 % | 66 % | 81 % | 73 % | 54 % | 58 % |
+| Mago | Experto | 84 % | 99 % | 97 % | 90 % | 88 % | 78 % |
+| Cazador | Novato | 0 % | 17 % | 48 % | 52 % | 19 % | 25 % |
+| Cazador | Normal | 26 % | 72 % | 67 % | 66 % | 41 % | 47 % |
+| Cazador | Experto | 94 % | 100 % | 97 % | 94 % | 91 % | 73 % |
 
-Porcentaje de victorias sobre el jefe. Meta de la fase: perfil normal entre 60 y 80 % en la 4.ª. Antes era 100 %. **Corrección:** las tablas de 0.2.0 y 0.3.0 no contaban que cada victoria endurecía al enemigo; medido bien, la 4.ª también daba 100 %.
+Porcentaje de victorias sobre el jefe. Meta: perfil normal entre 60 y 80 % en la 4.ª. Con 100 partidas una casilla puede bailar unos 4 puntos; el guerrero queda 2 por encima.
 
 ### Armas comunes, nivel 5, 300 partidas
 | Clase | Arma 1 | Arma 2 | Arma 3 | Arma 4 |
 |---|---|---|---|---|
-| Guerrero | Espada y escudo 43 % | Mandoble 41 % | Hacha de leñador 42 % | Hacha de verdugo 41 % |
-| Mago | Bastón de fresno 49 % | Varita inquieta 49 % | Grimorio 50 % | Báculo de hueso 43 % |
-| Cazador | Ballesta de mano 47 % | Ballesta pesada 55 % | Cuchillos 55 % | Ballestas gemelas 61 % |
+| Guerrero | Espada y escudo 40 % | Mandoble 44 % | Hacha de leñador 41 % | Hacha de verdugo 42 % |
+| Mago | Bastón de fresno 49 % | Varita inquieta 51 % | Grimorio 49 % | Báculo de hueso 41 % |
+| Cazador | Ballesta de mano 48 % | Ballesta pesada 57 % | Cuchillos 56 % | Ballestas gemelas 58 % |

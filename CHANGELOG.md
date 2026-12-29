@@ -1,5 +1,17 @@
 # Cambios
 
+## 0.5.0 — 2026-12-29 · Fase RPG 3
+- Cinco enemigos nuevos: Arquero, Campanero, Enterrador, Mímico y Coloso. Se presentan de uno en uno.
+- Dos rasgos de élite: Gélido y Gemelo.
+- El Tesorero tiene tres fases y recuerda que ya lo venciste.
+- Segundo jefe de la Cripta: la Campanera. Se alterna con el Tesorero desde el peligro 1.
+- El peligro añade reglas en los niveles 2, 4, 6 y 8. La vida del enemigo sube menos que antes y el daño, algo más.
+- Bestiario: retrato, consejo y cuántos has vencido.
+- Corregido: en horizontal, la barra del jefe ya no pisa la de carga.
+- Corregido: el hacha de verdugo se sujeta con las dos manos también en reposo.
+- Aclarado: el aviso de textura de Safari al recargar lo escribe la página que se está cerrando; no afecta al juego.
+- La versión de prueba usa una copia de la partida.
+
 ## 0.4.0 — 2026-12-29 · Fase RPG 2
 - Cada objeto tiene su propia imagen, sacada de su figura 3D.
 - Nueve armaduras de clase que se ven puestas; las tres comunes también cambian el cuerpo.
