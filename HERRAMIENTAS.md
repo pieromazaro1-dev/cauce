@@ -7,11 +7,14 @@ Todo vive dentro del proyecto (`node_modules`), con versión exacta. Nada es glo
 | three | 0.188.0 | MIT | Motor 3D (única que va dentro del juego) | 2026-12-29 |
 | @types/three | 0.188.0 | MIT | Ayuda de tipos para three; no va en el juego | 2026-12-29 |
 | @gltf-transform/core, functions, extensions | 4.5.1 | MIT | Aligerar las figuras 3D | 2026-12-29 |
+| meshoptimizer | 1.3.0 | MIT | Comprimir la geometría de las figuras; su descompresor, incluido en Three.js, sí va en el juego | 2026-12-29 |
 | typescript | 7.1.2 | Apache-2.0 | Comprobar tipos | 2026-12-29 |
 | vite | 8.4.6 | MIT | Servidor y empaquetado | 2026-12-29 |
 | vitest | 5.1.2 | MIT | Pruebas de reglas | 2026-12-29 |
 | @playwright/test | 1.66.1 | Apache-2.0 | Pruebas en el Chrome ya instalado, sin sonido | 2026-12-29 |
 | actions/checkout, actions/setup-node | v7 (fijadas por código exacto) | MIT | Oficiales de GitHub: build y tests en cada subida; no se instalan en el PC | 2026-12-29 |
+
+`sharp` 0.35.6 se instaló y se quitó el mismo día: las texturas ya pesaban unos 15 KB cada una y no aportaba nada.
 
 Phaser se quitó de esta rama; sigue en `fase-1-prototipo`. `@types/three` no estaba en la tabla aprobada: se instaló por la regla de librerías muy conocidas del gestor oficial.
 
@@ -28,4 +31,8 @@ De Kay Lousberg (KayKit), licencia **CC0 1.0**: uso comercial permitido, sin obl
 | Dungeon Remastered 1.0 | github.com/KayKit-Game-Assets | b0ca9bd |
 | Medieval Hexagon Pack 1.0 | github.com/KayKit-Game-Assets | 84fa4e9 |
 
-Los originales (~440 MB) están en `modelos-originales/`, fuera del repositorio. `node tools/empaquetar.mjs` genera los ~5,5 MB de `public/modelos/`. Sonido y música se generan por código, sin archivos de terceros.
+Los originales (~440 MB) están en `modelos-originales/`, fuera del repositorio. `node tools/empaquetar.mjs` genera los ~3,7 MB de `public/modelos/`. Sonido y música se generan por código, sin archivos de terceros.
+
+**Descartado:** personajes de Quaternius (CC0). Se compararon solo sus imágenes; no se descargó ni instaló nada. En el paso 2 no se añadió ninguna herramienta.
+
+**WebKit 27.2** (compilación 2413 de Playwright, descarga oficial, 2026-12-29): motor de Safari solo para pruebas; no va en el juego ni en el repositorio. Quitar: borrar `%LOCALAPPDATA%\ms-playwright\webkit-2413`.

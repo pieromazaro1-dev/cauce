@@ -1,9 +1,11 @@
 import { Room, type Input } from '../src/core/room';
 import { advance, startRun } from '../src/core/run';
-import { newProfile, stats, store, type Profile } from '../src/core/profile';
+import { newProfile, setHero, stats, store, type Profile } from '../src/core/profile';
+import { baseOf } from '../src/core/data';
+import { defaultHero, type ClassId, type SkillId } from '../src/core/hero';
 import { Rng } from '../src/core/rng';
 
-/** Jugador artificial: esquiva avisos con cierto acierto, se acerca, pega y elige puertas. */
+/** Jugador artificial: esquiva avisos con cierto acierto, se acerca o guarda distancia según su arma, y elige puertas. */
 export function playRun(p: Profile, seed: number, skill: number, check?: (r: Room) => void) {
   const rng = new Rng(seed ^ 0x55), run = startRun(p, seed, stats(p).maxHp), dt = 1 / 30;
   let time = 0; const path: string[] = [];
@@ -12,12 +14,19 @@ export function playRun(p: Profile, seed: number, skill: number, check?: (r: Roo
     const reacted = new Map<number, boolean>(); let left = false;
     for (let k = 0; k < 30 * 200 && !left; k++) {
       const h = r.hero, i: Input = { x: 0, z: 0 };
-      const threat = r.zones.find(z => z.dmg > 0 && z.dur - z.t < 0.42 && (z.shape === 'line' ? Math.hypot(z.x - h.x, z.z - h.z) < 9 : Math.hypot(z.x - h.x, z.z - h.z) < z.r + 0.6));
+      const threat = r.zones.find(z => z.dmg > 0 && !z.friendly && z.dur - z.t < 0.42 && (z.shape === 'line' ? Math.hypot(z.x - h.x, z.z - h.z) < 9 : Math.hypot(z.x - h.x, z.z - h.z) < z.r + 0.6));
       if (threat && !reacted.has(threat.id)) reacted.set(threat.id, rng.next() < skill);
       const foe = r.enemies.filter(e => e.state !== 'dead' && e.kind !== 'debt').sort((a, b) => Math.hypot(a.x - h.x, a.z - h.z) - Math.hypot(b.x - h.x, b.z - h.z))[0];
       let tx = h.x, tz = h.z;
       if (threat && reacted.get(threat.id)) { const s = threat.shape === 'line' ? threat.ang + Math.PI / 2 : Math.atan2(h.x - threat.x, h.z - threat.z); tx += Math.sin(s) * 3; tz += Math.cos(s) * 3; i.dodge = true; }
-      else if (foe) { if (Math.hypot(foe.x - h.x, foe.z - h.z) > 1.8) { tx = foe.x; tz = foe.z; } i.skill = r.enemies.filter(e => Math.hypot(e.x - h.x, e.z - h.z) < 3).length > 1; if (h.hp < r.st.maxHp * 0.35) i.potion = true; }
+      else if (foe) {
+        const d = Math.hypot(foe.x - h.x, foe.z - h.z), w = baseOf(p.gear.weapon.base).weapon!, live = r.enemies.filter(e => e.state !== 'dead' && e.kind !== 'debt'), near = (n: number) => live.filter(e => Math.hypot(e.x - h.x, e.z - h.z) < n).length;
+        if (!w.shot) { if (d > 1.8) { tx = foe.x; tz = foe.z; } }
+        else if (d > w.range * 0.8 || h.atkCd < -0.35) { tx = foe.x; tz = foe.z; }
+        else if (d < 3.2) { const a = Math.atan2(h.x - foe.x, h.z - foe.z) + (Math.abs(h.x) > r.hw - 1.5 || Math.abs(h.z) > r.hd - 1.5 ? 1.2 : 0); tx = h.x + Math.sin(a) * 2; tz = h.z + Math.cos(a) * 2; }
+        const good = (s: SkillId) => ({ spin: near(3) > 1, charge: d > 2 && d < 5, ward: near(2.5) > 1, meteor: d < 8, nova: near(3.4) > 0, blink: near(2) > 1, volley: d < 5, trap: d < 4, leap: d < 2 })[s];
+        i.skill = good(p.skills[0]); i.skill2 = good(p.skills[1]); i.ult = near(6) > 2 || !!r.boss && d < 6 || h.hp < r.st.maxHp * 0.3; if (h.hp < r.st.maxHp * 0.35) i.potion = true;
+      }
       else if (r.cleared) {
         const loot = r.picks[0], u = r.uses.find(u => !u.used && (u.kind === 'chest' || u.kind === 'gold' && (run.keys > 0 || r.type === 'secret'))) ?? r.uses.find(u => u.kind === 'door') ?? r.uses.find(u => u.kind === 'exit');
         if (loot && k % 600 < 300) { tx = loot.x; tz = loot.z; } else if (u) { tx = u.x; tz = u.z; i.use = true; }
@@ -36,4 +45,4 @@ export function playRun(p: Profile, seed: number, skill: number, check?: (r: Roo
     if (!left) return { won: false, time, run, path: [...path, 'ATASCO'] };
   }
 }
-export const fresh = newProfile;
+export const fresh = (cls: ClassId = 'warrior') => { const p = newProfile(); setHero(p, defaultHero(cls)); return p; };

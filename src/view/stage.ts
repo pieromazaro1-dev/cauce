@@ -3,18 +3,20 @@ import { ENEMIES, RARITY, baseOf, type EnemyKind } from '../core/data';
 import type { Profile } from '../core/profile';
 import type { Enemy, Ev, Pickup, Room } from '../core/room';
 import type { Who } from '../core/story';
-import { Actor, piece, prop, type CharId } from './assets';
+import { defaultHero, type Hero } from '../core/hero';
+import { Actor, loaded, piece, prop, type CharId } from './assets';
 import { Arcs, Particles, ZoneMark, beam, glow, glowTex } from './fx';
 import { dungeon, mark, village, type Place } from './places';
 
 const CAST: Partial<Record<Who, () => Actor>> = {
-  hero: () => new Actor('Knight'), brasa: () => { const a = new Actor('Rogue', { tint: 0xffc9a0 }); a.hold('r', 'axe_1handed'); return a; }, tomo: () => { const a = new Actor('Barbarian', { tint: 0xfff0d0 }); a.hold('r', 'mug_full'); return a; },
+  brasa: () => { const a = new Actor('Rogue', { tint: 0xffc9a0 }); a.hold('r', 'axe_1handed'); return a; }, tomo: () => { const a = new Actor('Barbarian', { tint: 0xfff0d0 }); a.hold('r', 'mug_full'); return a; },
   agata: () => { const a = new Actor('Mage', { tint: 0xd0ffd0 }); a.hold('l', 'spellbook_open'); return a; }, debt: () => { const a = new Actor('Rogue_Hooded', { tint: 0x9a7ad0 }); a.hold('r', 'Skeleton_Staff'); return a; },
   ferran: () => { const a = new Actor('Skeleton_Minion', { tint: 0xfff0cc, eyes: 0xffd166 }); a.hold('r', 'staff'); return a; }, boss: () => bossActor(),
 };
 function bossActor() { const a = new Actor('Skeleton_Warrior', { tint: 0xffcf60, eyes: 0xff5030, scale: 1.95 }); a.hold('r', 'axe_2handed', 'armas', 1.1); for (const [bone, x, y, z, s] of [['chest', 0.55, 0.55, 0, 0.42], ['chest', -0.55, 0.55, 0, 0.42], ['chest', 0, 0.2, -0.5, 0.8]] as const) { const c = prop('mazmorra', s > 0.5 ? 'coin_stack_large' : 'coin_stack_medium', s); c.position.set(x, y, z); a.bones.get(bone)!.add(c); } return a; }
+let look: Hero = defaultHero();
 export function castNpc(ref: string): Actor {
-  if (!ref.startsWith('lost:')) return CAST[ref as Who]!();
+  if (ref === 'hero') return new Actor(look); if (!ref.startsWith('lost:')) return CAST[ref as Who]!();
   const k = ['marta', 'elias', 'rosaura', 'bruno', 'ines'].indexOf(ref.slice(5)), id = (['Mage', 'Rogue', 'Mage', 'Barbarian', 'Rogue'] as CharId[])[k] ?? 'Rogue';
   return new Actor(id, { tint: [0xffc4d8, 0xc4dcff, 0xe4c8ff, 0xffe0b0, 0xc8fff0][k], scale: 0.92 });
 }
@@ -33,6 +35,7 @@ export class Stage {
   private place?: Place; private room?: Room;
   private hemi = new T.HemisphereLight(); private sun = new T.DirectionalLight(); private lamp = new T.PointLight(0xffffff, 0, 13, 1.6); private torches = [0, 1].map(() => new T.PointLight(0xffffff, 0, 13, 1.6));
   private foes = new Map<number, Foe>(); private npcs = new Map<number, Actor>(); private zones = new Map<number, ZoneMark>(); private loot = new Map<number, T.Object3D>();
+  private flying = new Map<number, T.Object3D>(); private shell?: T.Mesh;
   private coins: T.InstancedMesh; private bars: T.InstancedMesh; private blobs: T.InstancedMesh;
   private pile = new T.Group(); private gearKey = ''; private pileKey = -1;
   private focus = new T.Vector3(); private shake = 0; private time = 0; private dist = 22; private heroState = '';
@@ -52,13 +55,33 @@ export class Stage {
   resize() {
     const w = innerWidth, h = innerHeight; this.renderer.setPixelRatio(this.ratio); this.renderer.setSize(w, h, false); this.cam.aspect = w / h; this.dist = (w < h ? 25 : 19.5) * (this.room?.type === 'village' ? 1.1 : 1); this.cam.updateProjectionMatrix();
   }
-  start() { this.hero = CAST.hero!(); this.scene.add(this.hero.root); this.hero.bones.get('chest')!.add(this.pile); }
+  start(h: Hero | null) { this.dress(h ?? look); }
+  /** Cambia el personaje entero: clase, sexo, peinado y colores. */
+  dress(h: Hero) { look = { ...h }; const old = this.hero; this.hero = new Actor(look); if (old) { this.hero.root.position.copy(old.root.position); this.hero.root.rotation.copy(old.root.rotation); this.hero.root.visible = old.root.visible; old.dispose(); } (this.studio?.scene ?? this.scene).add(this.hero.root); this.hero.bones.get('chest')!.add(this.pile); this.gearKey = ''; }
+  private studio?: { scene: T.Scene; cam: T.PerspectiveCamera; spin: number };
+  get inStudio() { return !!this.studio; }
+  /** Escaparate de la creación: el héroe de frente, con la interfaz debajo o al lado. */
+  openStudio() {
+    if (this.studio) return; const s = new T.Scene(); s.background = new T.Color(0x1d1830); s.fog = new T.Fog(0x1d1830, 13, 22); const key = new T.DirectionalLight(0xfff0dd, 2.4); key.position.set(3, 5, 6); const back = new T.PointLight(0xffa04a, 30, 12); back.position.set(-2.4, 3, -1.6); s.add(new T.HemisphereLight(0xdfe6ff, 0x4a3a5c, 1.7), key, back);
+    for (const x of [-12, -8, -4, 0, 4, 8, 12]) for (const z of [-2, 2]) { const f = prop('mazmorra', 'floor_tile_large'); f.position.set(x, 0, z); s.add(f); } for (const x of [-12, -8, -4, 0, 4, 8, 12]) { const w = prop('mazmorra', x ? 'wall' : 'wall_pillar'); w.position.set(x, 0, -3.4); s.add(w); } for (const x of [-2.3, 2.3]) { const p = prop('mazmorra', 'torch_mounted'); p.position.set(x, 2, -2.85); s.add(p); const g = glow(0xff9a3c, 2.2, 0.7); g.position.set(x, 2.6, -2.5); s.add(g); }
+    this.studio = { scene: s, cam: new T.PerspectiveCamera(30, 1, 0.1, 40), spin: 0.3 }; s.add(this.hero.root); this.hero.root.position.set(0, 0.02, 0); this.hero.root.visible = true; this.pile.visible = false;
+  }
+  closeStudio() { if (!this.studio) return; this.studio = undefined; this.pile.visible = true; this.scene.add(this.hero.root); this.gearKey = ''; }
+  hold(weapon: string) { const w = baseOf(weapon).weapon!; this.hero.hold('r', w.model); this.hero.hold('l', w.shield); }
+  pose(weapon: string) { this.hold(weapon); this.hero.play('Cheer', { once: true, again: true, speed: 1.1 }); }
+  turn(a: number) { if (this.studio) this.studio.spin += a; }
+  renderStudio(dt: number) {
+    const s = this.studio!, w = innerWidth, h = innerHeight, wide = w > h, H = this.hero; if (!H.busy) H.play('Idle'); H.update(dt); H.root.rotation.y = s.spin + Math.sin((this.time += dt) * 0.7) * 0.12;
+    // Se deja libre la zona que ocupa el panel: abajo en vertical, a la derecha en horizontal.
+    s.cam.aspect = w / h; s.cam.position.set(0, 1.75, wide ? 7.6 : 12); s.cam.lookAt(0, wide ? 1.3 : 1.35, 0); s.cam.setViewOffset(w, h, wide ? w * 0.22 : 0, wide ? 0 : h * 0.27, w, h); this.renderer.render(s.scene, s.cam);
+  }
 
   /** Retratos sacados de las propias figuras 3D: siempre coinciden con el juego. */
-  portraits(): Record<string, string> {
-    const out: Record<string, string> = {}, s = new T.Scene(), cam = new T.PerspectiveCamera(26, 1, 0.1, 30), c = document.createElement('canvas'); c.width = c.height = 144;
+  portraits(have: Record<string, string>): Record<string, string> {
+    const all = [['hero', 0x35517c, 'Knight'], ['brasa', 0x8a3f26, 'Rogue'], ['tomo', 0x8a6420, 'Barbarian'], ['agata', 0x2f6b45, 'Mage'], ['debt', 0x3c2a63, 'Rogue_Hooded'], ['ferran', 0x4a4a58, 'Skeleton_Minion'], ['boss', 0x7a4412, 'Skeleton_Warrior']] as const, todo = all.filter(([w, , c]) => !have[w] && loaded(c)); if (!todo.length) return have;
+    const out: Record<string, string> = { ...have }, s = new T.Scene(), cam = new T.PerspectiveCamera(26, 1, 0.1, 30), c = document.createElement('canvas'); c.width = c.height = 144;
     const key = new T.DirectionalLight(0xfff0dd, 2.6); key.position.set(2, 3, 4); s.add(new T.HemisphereLight(0xffffff, 0x665577, 2), key); this.renderer.setPixelRatio(1); this.renderer.setSize(144, 144, false);
-    for (const [who, bg] of [['hero', 0x35517c], ['brasa', 0x8a3f26], ['tomo', 0x8a6420], ['agata', 0x2f6b45], ['debt', 0x3c2a63], ['ferran', 0x4a4a58], ['boss', 0x7a4412], ['lost:marta', 0x84506a], ['lost:elias', 0x3d5c86], ['lost:rosaura', 0x5d4684], ['lost:bruno', 0x85602e], ['lost:ines', 0x2f7568]] as const) {
+    for (const [who, bg] of todo) {
       const a = castNpc(who); a.root.scale.setScalar(1); a.root.rotation.y = 0.35; a.update(0.4); s.background = new T.Color(bg); s.add(a.root); const y = 1.75; cam.position.set(0, y + 0.15, 5.2); cam.lookAt(0, y, 0);
       this.renderer.render(s, cam); c.getContext('2d')!.drawImage(this.renderer.domElement, 0, 0, 144, 144); out[who] = c.toDataURL('image/webp', 0.85); a.dispose();
     }
@@ -73,8 +96,8 @@ export class Stage {
     this.hero.play('Idle', { again: true }); this.heroState = ''; this.focus.set(room.hero.x, 0, room.hero.z); this.gear(p, true);
   }
   private leave() {
-    for (const f of this.foes.values()) f.a.dispose(); for (const n of this.npcs.values()) n.dispose(); for (const z of this.zones.values()) z.dispose(); for (const l of this.loot.values()) l.removeFromParent();
-    this.foes.clear(); this.npcs.clear(); this.zones.clear(); this.loot.clear();
+    for (const f of this.foes.values()) f.a.dispose(); for (const n of this.npcs.values()) n.dispose(); for (const z of this.zones.values()) z.dispose(); for (const l of this.loot.values()) l.removeFromParent(); for (const m of this.flying.values()) m.removeFromParent();
+    this.flying.clear();    this.foes.clear(); this.npcs.clear(); this.zones.clear(); this.loot.clear();
     if (this.place) { this.place.group.removeFromParent(); this.place.group.traverse(o => { const m = o as T.Mesh; if (m.userData.own) m.geometry.dispose(); }); }
   }
   /** El arma, el escudo y la armadura equipados se ven en el personaje. */
@@ -93,12 +116,21 @@ export class Stage {
       case 'guarded': this.bits.burst(h.x, 1.2, h.z, 0x9fd8ff, 20, 5); break;
       case 'die': this.bits.burst(e.x, 1, e.z, e.kind === 'boss' ? 0xffc030 : 0xb8f0ff, e.kind === 'boss' ? 60 : 16, e.kind === 'boss' ? 8 : 3.5, { life: 0.8 }); if (e.kind === 'boss') this.jolt(1); break;
       case 'swing': this.swing(); break;
-      case 'skill': this.arcs.add(h.x, h.z, 0, e.r, 6.283, 0x9fd8ff, 0.35, 0.2); this.jolt(0.2); break;
+      case 'cast': { const [n, dur] = ({ spin: ['2H_Melee_Attack_Spin', 0.62], charge: ['1H_Melee_Attack_Stab', 0.5], ward: ['Block', 0.4], meteor: ['Spellcast_Raise', 0.7], nova: ['Spellcast_Raise', 0.6], blink: ['Dodge_Forward', 0.3], volley: ['2H_Ranged_Shoot', 0.5], trap: ['PickUp', 0.45], leap: ['Dodge_Backward', 0.4] } as const)[e.id]; this.hero.play(n, { once: true, dur, fade: 0.05, again: true }); if (e.id === 'charge') this.bits.burst(h.x, 0.4, h.z, 0xffd9a0, 16, 3); break; }
+      case 'skill': { const c = { spin: 0x9fd8ff, charge: 0xffd9a0, ward: 0xffd166, meteor: 0xff7a30, nova: 0x8fe4ff, blink: 0xc07aff, volley: 0xbfffa0, trap: 0xbfffa0, leap: 0xbfffa0 }[e.id]; if (e.r) this.arcs.add(e.x, e.z, 0, e.r, 6.283, c, e.id === 'nova' ? 0.55 : 0.35, 0.2); if (e.id === 'meteor' || e.id === 'nova' || e.id === 'blink') this.bits.burst(e.x, 0.8, e.z, c, 34, e.r * 2.2, { life: 0.6 }); if (e.id === 'blink') this.bits.burst(h.x, 1, h.z, c, 18, 3); if (e.r) this.jolt(e.id === 'meteor' ? 0.45 : 0.2); break; }
+      case 'burst': { const c = SHOT[e.look === 'trap' ? 'bolt' : e.look]; this.arcs.add(e.x, e.z, 0, e.r, 6.283, c, 0.26, 0.15); this.bits.burst(e.x, 0.9, e.z, c, e.look === 'trap' ? 30 : 12, e.r * 2); if (e.look === 'trap') this.jolt(0.35); break; }
+      case 'fizzle': this.bits.burst(e.x, 1.1, e.z, SHOT[e.look], 4, 2, { life: 0.25 }); break;
+      case 'ward': this.arcs.add(e.x, e.z, 0, 1.7, 6.283, 0xffd166, 0.25, 0.3); this.bits.burst(e.x, 1.2, e.z, 0xffd166, 14, 5); break;
+      case 'ult': { const c = { quake: 0xffb52e, stars: 0xc9a6ff, storm: 0xbfffa0 }[e.id]; this.hero.play(e.id === 'quake' ? '2H_Melee_Attack_Chop' : e.id === 'stars' ? 'Spellcast_Raise' : '2H_Ranged_Shoot', { once: true, dur: 0.7, fade: 0.05, again: true }); this.arcs.add(h.x, h.z, 0, 3, 6.283, c, 0.6, 1.4, 0.3); this.bits.burst(h.x, 0.6, h.z, c, 70, 5, { up: 11, life: 1 }); this.jolt(0.6); break; }
+      case 'wave': this.arcs.add(e.x, e.z, 0, e.r, 6.283, 0xffb52e, 0.5, 0.25, 0.25); this.arcs.add(e.x, e.z, 0, e.r * 0.7, 6.283, 0xfff0c0, 0.35, 0.4, 0.4); for (let k = 0; k < 10; k++) this.bits.burst(e.x + Math.sin(k * 0.628) * e.r * 0.8, 0.2, e.z + Math.cos(k * 0.628) * e.r * 0.8, 0xffc070, 4, 1.6, { up: 7 }); this.jolt(0.55); break;
+      case 'ready': this.bits.burst(h.x, 0.4, h.z, 0xffb52e, 24, 2, { up: 6 }); break;
+      case 'phoenix': this.arcs.add(h.x, h.z, 0, 3, 6.283, 0xff7a30, 0.7, 0.8, 0.4); this.bits.burst(h.x, 0.6, h.z, 0xff7a30, 70, 5, { up: 9, life: 1 }); this.jolt(0.5); break;
       case 'dodge': this.bits.burst(h.x, 0.3, h.z, 0xcfc4e8, 8, 2, { grav: 1, up: 0.8 }); break;
       case 'boom': this.arcs.add(e.x, e.z, 0, e.r, 6.283, 0xffa040, 0.4, 0.3); this.bits.burst(e.x, 1, e.z, 0xffa040, 24, 7); this.jolt(0.35); break;
       case 'land': this.arcs.add(e.x, e.z, 0, e.r, 6.283, 0xff7a50, 0.25, 0.12, 0.15); this.bits.burst(e.x, 0.3, e.z, 0xffb080, 8, 3); if (e.r > 2.5) this.jolt(0.4); break;
       case 'pick': this.bits.burst(h.x, 1.3, h.z, e.kind === 'heart' ? 0x70ff90 : e.kind === 'iron' ? 0xc0d0e8 : 0xffd050, e.kind === 'coin' ? 3 : 14, 2, { up: 4 }); break;
       case 'level': this.arcs.add(h.x, h.z, 0, 2.4, 6.283, 0xffe080, 0.9, 1, 0.3); this.bits.burst(h.x, 0.4, h.z, 0xffe080, 50, 3, { up: 9, life: 1.1 }); break;
+      case 'lured': { const f = this.room!.enemies.find(o => o.id === e.id); if (f) { this.arcs.add(f.x, f.z, 0, 2.2, 6.283, 0xffb52e, 0.8, 0.8, 0.2); this.bits.burst(f.x, 0.5, f.z, 0xffb52e, 30, 4, { up: 6 }); } break; }
       case 'potion': this.bits.burst(h.x, 0.6, h.z, 0x70ff90, 26, 2, { up: 6, life: 0.8 }); break;
       case 'goldbreak': { const b = this.room!.boss; if (b) this.bits.burst(b.x, 2, b.z, 0xffc030, 60, 8, { up: 7, life: 1 }); this.jolt(0.8); break; }
       case 'open': { const m = this.place!.marks.get(e.u.id); if (m) m.traverse(o => { if ((o as T.Sprite).isSprite) o.visible = false; }); this.bits.burst(e.u.x, 1, e.u.z, 0xffd050, 30, 3.5, { up: 6 }); break; }
@@ -108,6 +140,7 @@ export class Stage {
   }
   private swing() {
     const h = this.room!.hero, w = baseOf(this.weapon!).weapon!, two = w.model.startsWith('sword_2');
+    if (w.shot) { this.hero.play(w.model === 'crossbow_2handed' ? '2H_Ranged_Shoot' : w.model === 'crossbow_1handed' ? '1H_Ranged_Shoot' : w.model === 'dagger' ? 'Throw' : 'Spellcast_Shoot', { once: true, dur: w.dur * 1.1, fade: 0.05, again: true }); return; }
     const n = two ? ['2H_Melee_Attack_Slice', '2H_Melee_Attack_Slice', '2H_Melee_Attack_Chop'] : ['1H_Melee_Attack_Slice_Diagonal', '1H_Melee_Attack_Slice_Horizontal', '1H_Melee_Attack_Chop'];
     this.hero.play(n[h.combo], { once: true, dur: w.dur * 1.15, fade: 0.05, again: true });
     setTimeout(() => this.arcs.add(h.x, h.z, h.face, w.range + 0.35, w.arc, two ? 0xffd9a0 : 0xe8f4ff, 0.18), w.hitAt * 700);
@@ -119,9 +152,9 @@ export class Stage {
     this.time += dt; const h = room.hero, H = this.hero, pl = this.place!;
     H.root.position.set(h.x, 0, h.z); H.root.rotation.y = h.face;
     if (h.state === 'dodge') { if (this.heroState !== 'dodge') H.play('Dodge_Forward', { once: true, dur: 0.42, fade: 0.04, again: true }); }
-    else if (h.state === 'skill') { if (this.heroState !== 'skill') H.play('2H_Melee_Attack_Spin', { once: true, dur: 0.62, fade: 0.05, again: true }); }
+    else if (h.state === 'skill') { /* la animación la pone el aviso de cada habilidad */ }
     else if (h.state === 'dead') H.play('Death_A', { once: true });
-    else if (h.state === 'free') { if (h.moving > 0.05) H.play(room.burden === 2 ? 'Walking_A' : 'Running_A', { speed: room.burden === 2 ? 1.5 : 0.75 + h.moving * 0.4 }); else if (!H.busy || H.playing.startsWith('Dodge')) H.play(this.weapon === 'greatsword' || this.weapon === 'widow' ? '2H_Melee_Idle' : 'Idle'); }
+    else if (h.state === 'free') { if (h.moving > 0.05) H.play(room.burden === 2 ? 'Walking_A' : 'Running_A', { speed: room.burden === 2 ? 1.5 : 0.75 + h.moving * 0.4 }); else if (!H.busy || H.playing.startsWith('Dodge')) H.play(baseOf(this.weapon).weapon!.model.startsWith('sword_2') ? '2H_Melee_Idle' : 'Idle'); }
     this.heroState = h.state; H.root.visible = !(h.inv > 0 && h.state === 'free' && room.type !== 'village' && Math.sin(this.time * 45) > 0.55); H.update(dt); this.coinPile(room);
 
     let bar = 0, blob = 0; const m = new T.Matrix4(), q = this.cam.quaternion, v = new T.Vector3(), sc = new T.Vector3(), c = new T.Color(), flat = new T.Quaternion();
@@ -141,14 +174,28 @@ export class Stage {
     for (const u of room.uses) { const n = this.npcs.get(u.id); if (n) { const d = Math.hypot(h.x - u.x, h.z - u.z), a = d < 5 ? Math.atan2(h.x - u.x, h.z - u.z) : 0; n.root.rotation.y += Math.atan2(Math.sin(a - n.root.rotation.y), Math.cos(a - n.root.rotation.y)) * Math.min(1, dt * 5); n.update(dt); shadow(u.x, u.z, 1.9); } if (!pl.marks.has(u.id) && (u.kind === 'door' || u.kind === 'exit')) mark(u, pl.group, pl.marks); }
     this.bars.count = bar; this.bars.instanceMatrix.needsUpdate = true; if (this.bars.instanceColor) this.bars.instanceColor.needsUpdate = true; this.blobs.count = blob; this.blobs.instanceMatrix.needsUpdate = true;
 
-    for (const z of room.zones) { let k = this.zones.get(z.id); if (!k) { k = new ZoneMark(z.shape, z.r, z.len, z.ang, z.x, z.z); this.zones.set(z.id, k); this.scene.add(k.mesh); } k.set(z.t / z.dur); }
+    for (const z of room.zones) { let k = this.zones.get(z.id); if (!k) { k = new ZoneMark(z.shape, z.r, z.len, z.ang, z.x, z.z, z.friendly); this.zones.set(z.id, k); this.scene.add(k.mesh); } k.set(z.t / z.dur); }
     for (const [id, k] of this.zones) if (!room.zones.some(z => z.id === id)) { k.dispose(); this.zones.delete(id); }
+    this.missiles(room);
     let n = 0; const e = new T.Euler(); const live = new Set<number>();
     for (const p of room.picks) { if (p.kind === 'coin') { if (n < 160) this.coins.setMatrixAt(n++, m.compose(v.set(p.x, p.y + 0.18, p.z), new T.Quaternion().setFromEuler(e.set(1.1, this.time * 3 + p.id, 0)), sc.setScalar(1.35))); } else { live.add(p.id); let o = this.loot.get(p.id); if (!o) { o = this.addLoot(p); this.loot.set(p.id, o); this.scene.add(o); } o.position.set(p.x, p.y, p.z); o.children[0].rotation.y = this.time * 2; o.children[0].position.y = 0.5 + Math.sin(this.time * 3 + p.id) * 0.12; } }
     this.coins.count = n; this.coins.instanceMatrix.needsUpdate = true; for (const [id, o] of this.loot) if (!live.has(id)) { o.removeFromParent(); this.loot.delete(id); }
 
     const near = [...pl.lights].sort((a, b) => Math.hypot(a[0] - h.x, a[2] - h.z) - Math.hypot(b[0] - h.x, b[2] - h.z)); this.torches.forEach((l, k) => { const s = near[k]; if (s) { l.position.set(s[0] * 0.88, s[1], s[2] * 0.94); l.color.set(s[3]); l.intensity = 34 + Math.sin(this.time * 9 + k * 4) * 3; } else l.intensity = 0; });
     this.lamp.position.set(h.x, 3.4, h.z + 0.6); pl.tick?.(this.time, dt); this.bits.update(dt); this.arcs.update(dt); this.camera(room, dt);
+  }
+  /** Saetas, orbes, trampas y el muro del guerrero. */
+  private missiles(room: Room) {
+    const live = new Set<number>(), put = (id: number, make: () => T.Object3D) => { live.add(id); let o = this.flying.get(id); if (!o) { this.flying.set(id, o = make()); this.scene.add(o); } return o; };
+    for (const s of room.shots) {
+      const o = put(s.id, () => { const g = new T.Group(), c = SHOT[s.look]; if (s.look === 'bolt' || s.look === 'knife') { const m = prop('armas', s.look === 'bolt' ? 'arrow' : 'dagger', s.look === 'bolt' ? 0.9 : 0.75), b = new T.Box3().setFromObject(m), size = b.getSize(new T.Vector3()); m.position.sub(b.getCenter(new T.Vector3())); const inner = new T.Group(); inner.add(m); if (size.y > size.z) inner.rotation.x = Math.PI / 2; g.add(inner); const t = glow(c, 0.7, 0.4); g.add(t); } else { g.add(new T.Mesh(ORB, new T.MeshBasicMaterial({ color: c, fog: false })), glow(c, s.look === 'orb' ? 2.4 : 1.4, 0.8)); g.children[0].scale.setScalar(s.look === 'orb' ? 0.24 : 0.13); } return g; });
+      o.position.set(s.x, 1.15, s.z); o.rotation.y = Math.atan2(s.vx, s.vz); if (s.look !== 'bolt' && s.look !== 'knife' && Math.random() < 0.5) this.bits.burst(s.x, 1.1, s.z, SHOT[s.look], 1, 0.6, { life: 0.3, grav: 0, up: 0.3 });
+    }
+    for (const z of room.zones) if (z.friendly) { const k = z.t / z.dur, o = put(z.id, () => { const g = new T.Group(), c = z.r < 2.2 ? 0xc9a6ff : 0xff8a40; g.add(new T.Mesh(ORB, new T.MeshBasicMaterial({ color: 0xfff4dc, fog: false })), glow(c, 3.2, 0.9)); g.children[0].scale.setScalar(z.r < 2.2 ? 0.26 : 0.42); return g; }); o.position.set(z.x + (1 - k) * 2.4, 0.3 + (1 - k) * 9, z.z - (1 - k) * 1.5); if (Math.random() < 0.6) this.bits.burst(o.position.x, o.position.y, o.position.z, z.r < 2.2 ? 0xc9a6ff : 0xff8a40, 1, 0.5, { life: 0.35, grav: 0, up: 0.2 }); }
+    for (const t of room.traps) { const o = put(t.id, () => { const g = new T.Group(), m = new T.Mesh(new T.TorusGeometry(0.5, 0.07, 5, 10).rotateX(-Math.PI / 2), new T.MeshLambertMaterial({ color: 0x9aa4b0, flatShading: true })); g.add(m); for (let k = 0; k < 8; k++) { const s = new T.Mesh(new T.ConeGeometry(0.07, 0.3, 4), m.material); s.position.set(Math.sin(k * 0.785) * 0.42, 0.16, Math.cos(k * 0.785) * 0.42); g.add(s); } const l = glow(0xbfffa0, 1.8, 0.4); l.position.y = 0.2; g.add(l); return g; }); o.position.set(t.x, 0.06, t.z); }
+    for (const [id, o] of this.flying) if (!live.has(id)) { o.removeFromParent(); this.flying.delete(id); }
+    const h = room.hero; if (h.ward > 0 && !this.shell) { this.shell = new T.Mesh(new T.IcosahedronGeometry(1.45, 1), new T.MeshBasicMaterial({ color: 0xffd166, transparent: true, opacity: 0.22, blending: T.AdditiveBlending, depthWrite: false, fog: false, wireframe: true })); this.scene.add(this.shell); }
+    if (this.shell) { this.shell.visible = h.ward > 0.6 || h.ward > 0 && Math.sin(this.time * 30) > 0; this.shell.position.set(h.x, 1.1, h.z); this.shell.rotation.y = this.time; }
   }
   private camera(room: Room, dt: number) {
     const h = room.hero, w = this.dist * Math.tan(this.cam.fov * Math.PI / 360) * this.cam.aspect, lim = Math.max(0, room.hw + 1.2 - w), k = 1 - Math.exp(-dt * 6); let tx = Math.max(-lim, Math.min(lim, h.x)), tz = Math.max(-room.hd + 5, Math.min(room.hd - 3.5, h.z - 0.6));
@@ -175,7 +222,7 @@ export class Stage {
   private addLoot(p: Pickup) {
     const g = new T.Group(), inner = new T.Group(); g.add(inner); let color = 0xffd050;
     if (p.kind === 'key') inner.add(prop('mazmorra', 'key', 1.3)); else if (p.kind === 'name') { inner.add(prop('mazmorra', 'coin', 3)); inner.children[0].rotation.x = 1.4; color = 0xfff0b0; }
-    else if (p.kind === 'item') { const b = baseOf(p.item!.base); color = new T.Color(RARITY[p.item!.rarity].color).getHex(); inner.add(b.weapon ? prop('armas', b.weapon.model, 0.7) : b.slot === 'armor' ? prop('armas', 'shield_round_color', 0.9) : b.slot === 'pack' ? prop('aldea', 'sack', 5) : prop('mazmorra', 'coin', 2)); }
+    else if (p.kind === 'item') { const b = baseOf(p.item!.base); color = new T.Color(RARITY[p.item!.rarity].color).getHex(); inner.add(b.weapon ? prop('armas', b.weapon.model, 0.7) : b.slot === 'armor' ? prop('armas', 'shield_round_color', 0.9) : b.slot === 'pack' ? prop('mazmorra', 'box_small', 0.6) : prop('mazmorra', 'coin', 2)); }
     else { color = p.kind === 'heart' ? 0x60ff80 : 0xb8cce8; inner.add(new T.Mesh(new T.IcosahedronGeometry(p.kind === 'heart' ? 0.26 : 0.24, 0), new T.MeshLambertMaterial({ color, emissive: color, emissiveIntensity: 0.25, flatShading: true }))); }
     const s = glow(color, p.kind === 'item' || p.kind === 'name' ? 2.6 : 1.5, 0.55); s.position.y = 0.5; g.add(s); if (p.kind === 'item' || p.kind === 'name') g.add(beam(color, 0.9, 3 + (p.item?.rarity ?? 2), 0.7)); return g;
   }
@@ -192,4 +239,4 @@ export class Stage {
     this.slowT += dt; this.slowN++; if (this.slowT > 2.5) { const fps = this.slowN / this.slowT; this.slowT = this.slowN = 0; if (fps < 48 && document.visibilityState === 'visible') { if (this.ratio > 1) { this.ratio = Math.max(1, this.ratio - 0.35); this.resize(); } else if (this.sun.castShadow) this.sun.castShadow = false; } }
   }
 }
-const PV = new T.Vector3();
+const PV = new T.Vector3(), ORB = new T.IcosahedronGeometry(1, 1), SHOT = { orb: 0xb58cff, spark: 0x7fd8ff, bolt: 0xf0ffc8, knife: 0xdfe8f4 };

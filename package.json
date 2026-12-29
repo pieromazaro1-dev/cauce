@@ -1,7 +1,7 @@
 {
   "name": "valdehondo",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -10,6 +10,7 @@
     "types": "tsc --noEmit",
     "test": "vitest run --dir tests",
     "e2e": "playwright test",
+    "equilibrio:armas": "vite build --ssr tests/armas.ts --outDir node_modules/.eqa --logLevel error && node node_modules/.eqa/armas.js",
     "equilibrio": "vite build --ssr tests/equilibrio.ts --outDir node_modules/.eq --logLevel error && node node_modules/.eq/equilibrio.js"
   },
   "devDependencies": {
@@ -18,6 +19,7 @@
     "@gltf-transform/functions": "4.5.1",
     "@playwright/test": "1.66.1",
     "@types/three": "0.188.0",
+    "meshoptimizer": "1.3.0",
     "typescript": "7.1.2",
     "vite": "8.4.6",
     "vitest": "5.1.2"
