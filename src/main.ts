@@ -10,7 +10,7 @@ import { BELL_AGAIN, BELL_IN, BELL_OUT, BOSS_AGAIN, BOSS_IN, BOSS_OUT, FERRAN, I
 import { hush, play, setMood, unlock } from './ui/audio';
 import { frameTime, note, saveFlow, summary, wipeDiary } from './ui/diary';
 import { bindInput, readInput } from './ui/input';
-import { applyControls, loadProfile, lost, saveProfile, settings, tx, voice, wipe } from './ui/store';
+import { applyControls, loadProfile, lost, saveProfile, saveSettings, settings, tx, voice, wipe } from './ui/store';
 import { $, Hud, L, banner, choose, converse, createPanel, diary, faces, gearPanel, heroPanel, itemIcon, number, paused, pickBoon, questPanel, report, setFaces, setIcons, setPortrait, settingsPanel, survey, title, toast, type Press } from './ui/ui';
 import { need } from './view/assets';
 import { villageRules } from './view/places';
@@ -41,7 +41,7 @@ class Game {
     if (lost.save) { lost.save = false; await choose(L('No se pudo abrir tu partida', 'Your save could not be opened'), L('Está dañada o es de otra versión. Guardamos una copia en este navegador y empiezas una nueva.', 'It is damaged or from another version. We kept a copy in this browser and you start a new one.'), [], L('Entendido', 'Got it')); }
     for (;;) {
       const r = await title(this.p); unlock();
-      if (r === 'lang') { settings.lang = settings.lang ? 0 : 1; document.documentElement.lang = settings.lang ? 'en' : 'es'; continue; }
+      if (r === 'lang') { settings.lang = settings.lang ? 0 : 1; saveSettings(); document.documentElement.lang = settings.lang ? 'en' : 'es'; continue; }
       if (r === 'new') { if (await choose(L('¿Empezar de nuevo?', 'Start over?'), L('Se borrará tu partida: nivel, equipo y aldea.', 'Your save will be erased: level, gear and village.'), [{ icon: '🗑', title: L('Borrar y empezar', 'Erase and start'), text: '' }], L('Volver', 'Back')) !== 0) continue; this.p = wipe(); }
       break;
     }
@@ -142,7 +142,7 @@ class Game {
     if (this.busy || paused()) return;
     if (k === 'dodge' || k === 'skill' || k === 'skill2' || k === 'ult' || k === 'drop' || k === 'use' || k === 'potion') { this.want[k] = true; return; }
     if (k === 'gear') { await gearPanel(this.p, false, () => this.changed(), this.room.run?.items, this.room.run?.boons); return; } if (k === 'hero') { if (await heroPanel(this.p, () => { this.changed(); this.hud.build(!this.room.run, this.p); }, !this.room.run, t => note('talento', { id: t }), this.room.run?.boons) === 'edit') { await this.create(); this.showVillage(); this.hud.build(true, this.p); this.busy = false; } return; } if (k === 'quests') return questPanel(this.p, k => this.stage.mug(k));
-    const r = await settingsPanel([...(this.room.run && !this.room.run.prologue ? [{ id: 'quit', label: L('Salir al título (se guarda la sala)', 'Quit to title (room is saved)') }] : []), { id: 'rate', label: L('Dar mi opinión', 'Give my opinion') }, { id: 'data', label: L('Datos de prueba', 'Test data') }], () => { this.stage.shaking = settings.shake; this.hud.build(!this.room.run, this.p); this.relabel(); }); if (r === 'rate') return this.ask(); if (r === 'data') { saveFlow(); return diary(summary(), wipeDiary); } if (r === 'quit') { note('salir', { sala: this.room.type }); this.p = loadProfile(); setMood('none'); this.showVillage(); await this.menu(); }
+    const r = await settingsPanel(() => [...(this.room.run && !this.room.run.prologue ? [{ id: 'quit', label: L('Salir al título (se guarda la sala)', 'Quit to title (room is saved)') }] : []), { id: 'rate', label: L('Dar mi opinión', 'Give my opinion') }, { id: 'data', label: L('Datos de prueba', 'Test data') }], () => { this.stage.shaking = settings.shake; this.hud.build(!this.room.run, this.p); this.hud.update(this.p, this.room, this.useText(this.room)); this.relabel(); }); if (r === 'rate') return this.ask(); if (r === 'data') { saveFlow(); return diary(summary(), wipeDiary); } if (r === 'quit') { note('salir', { sala: this.room.type }); this.p = loadProfile(); setMood('none'); this.showVillage(); await this.menu(); }
   }
 
   private async ask() { const a = await survey(); if (!a) return; note('opinion', a); saveFlow(); toast(L('¡Gracias! Copia o comparte el resumen con quien te invitó.', 'Thank you! Copy or share the summary with whoever invited you.')); await diary(summary(), wipeDiary); }
@@ -163,11 +163,14 @@ class Game {
     return { chest: L('Abrir', 'Open'), gold: L('Abrir 🗝', 'Open 🗝'), cursed: L('Abrir cofre maldito: ¡pesa!', 'Open cursed chest: heavy!'), altar: L('Acercarse a la llama', 'Approach the flame'), merchant: L('Comerciar', 'Trade'), crack: L('Empujar el muro', 'Push the wall'), ferran: L('Escuchar', 'Listen'), exit: L('Volver a casa', 'Go home'), door: '', npc: L('Hablar', 'Talk'), crypt: L('Entrar en la cripta', 'Enter the crypt'), closed: L('Mirar', 'Look'), site: L('Reconstruir', 'Rebuild') }[u.kind];
   }
   private drawLabels(r: Room) {
-    const box = $('#labels'); box.hidden = paused() || this.busy;
+    const box = $('#labels'), put: [number, number, number][] = []; box.hidden = paused() || this.busy;
     for (const u of r.uses) {
       let e = this.labels.get(u.id);
       if (!e) { const npc = u.kind === 'npc' && !u.ref!.startsWith('lost:'), t = u.kind === 'door' ? `<b>${ROOMS[u.to!][0]}</b> ${tx(u.to === 'boss' ? ENEMIES[r.run?.boss ?? 'boss'].name : ROOMS[u.to!][1])}` : u.kind === 'exit' ? `<b>🏠</b> ${L('A casa', 'Home')}` : npc ? tx(WHO[u.ref as Who].name) : u.kind === 'npc' ? LOST.find(l => l.id === u.ref!.slice(5))!.name : u.kind === 'site' ? `<b>🔨</b> ${BUILD[u.ref as Building].cost}` : u.kind === 'crypt' ? L('Cripta del Borde', 'Border Crypt') : u.kind === 'closed' ? '🔒' : u.kind === 'cursed' ? L('Maldito', 'Cursed') : u.kind === 'gold' ? '🗝' : ''; e = document.createElement('div'); e.className = 'lbl' + (npc && pending(this.p, u.ref as Who) ? ' new' : ''); e.innerHTML = t; box.append(e); this.labels.set(u.id, e); if (!t) e.hidden = true; }
-      if (e.hidden && !u.used) continue; const y = u.kind === 'npc' ? 2.9 : u.kind === 'door' || u.kind === 'crypt' ? 4.1 : 2.3; this.stage.project(u.x, y, u.z, this.pt); if (!e.dataset.w && e.offsetWidth) e.dataset.w = String(e.offsetWidth / 2 + 6); const hw = e.dataset.w ?? 0, off = u.used || this.pt.x < -60 || this.pt.x > innerWidth + 60 || this.pt.y < 90 || this.pt.y > innerHeight + 20; e.style.visibility = off ? 'hidden' : 'visible'; if (!off) e.style.transform = `translate(${Math.max(+hw, Math.min(innerWidth - +hw, this.pt.x)).toFixed(1)}px,${this.pt.y.toFixed(1)}px) translate(-50%,-100%)`;
+      if (e.hidden && !u.used) continue; const y = u.kind === 'npc' ? 2.9 : u.kind === 'door' || u.kind === 'crypt' ? 4.1 : 2.3; this.stage.project(u.x, y, u.z, this.pt); if (!e.dataset.w && e.offsetWidth) e.dataset.w = String(e.offsetWidth / 2 + 6); const hw = e.dataset.w ?? 0, off = u.used || this.pt.x < -60 || this.pt.x > innerWidth + 60 || this.pt.y < 90 || this.pt.y > innerHeight + 20; e.style.visibility = off ? 'hidden' : 'visible'; if (off) continue;
+      // Dos rótulos juntos no se tapan: el segundo sube un renglón.
+      const x = Math.max(+hw, Math.min(innerWidth - +hw, this.pt.x)); let top = this.pt.y; for (let k = 0; k < 4; k++) { const hit = put.find(o => Math.abs(o[0] - x) < o[2] + +hw && Math.abs(o[1] - top) < 28); if (!hit) break; top = hit[1] - 28; } put.push([x, top, +hw]);
+      e.style.transform = `translate(${x.toFixed(1)}px,${top.toFixed(1)}px) translate(-50%,-100%)`;
     }
   }
   private pop(x: number, y: number, z: number, t: string, c = '') { this.stage.project(x, y, z, this.pt); number(this.pt.x, this.pt.y, t, c); }

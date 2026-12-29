@@ -137,11 +137,11 @@ export const questPanel = (p: Profile, mug: (k: EnemyKind) => string, tab: 'q' |
     on(b, '[data-x]', () => done()); on(b, '[data-t]', x => { tab = x.dataset.t as 'q' | 'b'; draw(); });
   }; draw(); return b;
 });
-export function settingsPanel(extra: { label: string; id: string }[], changed: () => void): Promise<string> {
+export function settingsPanel(extra: () => { label: string; id: string }[], changed: () => void): Promise<string> {
   return dialog('', done => {
     const box = el('<div class="card"></div>'); const draw = () => {
       const t = (k: 'sound' | 'music' | 'shake' | 'lefty' | 'big', n: string) => `<button data-s="${k}" aria-pressed="${settings[k]}">${n}: ${settings[k] ? L('sí', 'on') : 'no'}</button>`;
-      box.innerHTML = `<h2>${L('Pausa', 'Paused')}</h2><button class="go" data-e="">${L('Seguir jugando', 'Resume')}</button>${extra.map(e => `<button data-e="${e.id}">${e.label}</button>`).join('')}<div class="row">${t('sound', L('Sonido', 'Sound'))}${t('music', L('Música', 'Music'))}</div><div class="row">${t('shake', L('Temblor', 'Shake'))}<button data-g>Español / English</button></div><div class="row">${t('lefty', L('Zurdo', 'Left-handed'))}${t('big', L('Botones grandes', 'Big buttons'))}</div><a class="lic" href="./LICENCIAS-TERCEROS.txt" target="_blank" rel="noopener">${L('Licencias', 'Licences')}</a>`;
+      box.innerHTML = `<h2>${L('Pausa', 'Paused')}</h2><button class="go" data-e="">${L('Seguir jugando', 'Resume')}</button>${extra().map(e => `<button data-e="${e.id}">${e.label}</button>`).join('')}<div class="row">${t('sound', L('Sonido', 'Sound'))}${t('music', L('Música', 'Music'))}</div><div class="row">${t('shake', L('Temblor', 'Shake'))}<button data-g>Español / English</button></div><div class="row">${t('lefty', L('Zurdo', 'Left-handed'))}${t('big', L('Botones grandes', 'Big buttons'))}</div><a class="lic" href="./LICENCIAS-TERCEROS.txt" target="_blank" rel="noopener">${L('Licencias', 'Licences')}</a>`;
       on(box, '[data-e]', b => done(b.dataset.e!)); on(box, '[data-s]', b => { const k = b.dataset.s as 'sound'; settings[k] = !settings[k]; applyControls(); saveSettings(); changed(); draw(); }); on(box, '[data-g]', () => { settings.lang = settings.lang ? 0 : 1; document.documentElement.lang = settings.lang ? 'en' : 'es'; saveSettings(); changed(); draw(); });
     }; draw(); return box;
   });
