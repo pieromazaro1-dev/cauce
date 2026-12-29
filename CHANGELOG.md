@@ -8,7 +8,7 @@
 - El retrato muestra el arma y la ropa que llevas.
 - Corregido: una pulsación ya no se pierde en un tirón.
 - Corregido: la armadura ya no tiñe la piel ni el pelo.
-- La versión de prueba usa una copia de la partida.
+- Publicada como juego principal con la partida de siempre. La carpeta de prueba `/rpg1/` usa una copia.
 
 ## 0.2.0 — 2026-12-29
 - Tres clases, Guerrero, Mago y Cazador, en masculino y femenino.

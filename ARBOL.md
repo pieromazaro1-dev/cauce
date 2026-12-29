@@ -2,7 +2,7 @@
 
 | Rama | Commit de partida | Fecha |
 |---|---|---|
-| `fase-rpg-1` | `23e36e0` | 2026-12-29 |
+| `fase-rpg-1` | `77ee37c` | 2026-12-29 |
 
 Un archivo no puede contener el código de su propio commit: se anota el inmediatamente anterior.
 
@@ -55,7 +55,7 @@ Un archivo no puede contener el código de su propio commit: se anota el inmedia
 | `e2e/` | Pruebas en navegador |
 | `tools/` | Utilidades de desarrollo |
 
-## Árbol completo (151 archivos)
+## Árbol completo (153 archivos)
 ```text
 cauce/
 ├── .github/
@@ -64,6 +64,8 @@ cauce/
 ├── docs/
 │   ├── assets/
 │   │   ├── index-Bs4UPntd.js
+│   │   ├── index-Cbk97pJ2.css
+│   │   ├── index-Dku2pLHF.js
 │   │   └── index-rB4kGMG5.css
 │   ├── capturas/
 │   │   ├── 01-creacion-personaje.png

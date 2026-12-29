@@ -1,6 +1,6 @@
 # Auditoría · `fase-rpg-1`
 
-Fecha: 2026-12-29, versión 0.3.0, fase RPG 1 de 5. Sale de `muestra-v1`. Jugar: https://pieromazaro1-dev.github.io/cauce/rpg1/
+Fecha: 2026-12-29, versión 0.3.0, fase RPG 1 de 5. Sale de `muestra-v1`. Publicada como juego principal: https://pieromazaro1-dev.github.io/cauce/
 
 ## Fase RPG 1
 | Pedido | Estado | Archivo | Cómo probarlo en 1 paso | Captura |
@@ -133,7 +133,7 @@ Extra: [15 jefe](docs/capturas/15-jefe-atajo-de-prueba.png), [16 regreso](docs/c
 ## 4. Pruebas reales
 | Comando | Resultado | Detalle |
 |---|---|---|
-| `npm run build` | Pasó | Es lo publicado en `/cauce/rpg1/` |
+| `npm run build` | Pasó | Sale idéntico al juego publicado |
 | `npm run types` | Pasó | Sin errores |
 | `npm test` | Pasó | 45 de 45, con partidas sin clase, de nivel 7 y de nivel 20 |
 | `npm run e2e` | Pasó | 22 de 22. La de la definitiva, antes inestable, pasó además 5 de 5 repeticiones |
@@ -205,7 +205,7 @@ Equipo: Windows 11, NVIDIA GTX 750 Ti, Chrome 159, WebKit 27.2. Fluidez: 3 de 3 
 | Pregunta | Respuesta |
 |---|---|
 | Dónde | `localStorage` del navegador, solo en ese dispositivo |
-| Nombres | `valdehondo.partida`, `valdehondo.ajustes`, `valdehondo.diario` y, si hizo falta, `valdehondo.partida.copia`. La primera muestra usa `valdehondo.v1.partida`; la versión de prueba, `valdehondo.rpg1.partida`, copia de la tuya hecha la primera vez |
+| Nombres | `valdehondo.partida`, `valdehondo.ajustes`, `valdehondo.diario` y, si hizo falta, `valdehondo.partida.copia`. La primera muestra usa `valdehondo.v1.partida`; la carpeta de prueba `/rpg1/`, `valdehondo.rpg1.partida`; lo avanzado allí no pasa a la partida principal |
 | Formato | JSON. Esquema: `Profile` en `src/core/profile.ts` |
 | Versión | `v: 1` |
 | Contenido | Personaje, habilidades, nivel, atributos, talentos, equipo, mochila, monedas, hierro, pociones, edificios, nombres rescatados, conversaciones vistas y expedición en curso |

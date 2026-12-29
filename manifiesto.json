@@ -6,13 +6,12 @@
   "version": "0.3.0",
   "fecha": "2026-12-29",
   "estado": "muestra, no versión final",
-  "linkJugable": "https://pieromazaro1-dev.github.io/cauce/rpg1/",
-  "versionAnterior": "https://pieromazaro1-dev.github.io/cauce/",
+  "linkJugable": "https://pieromazaro1-dev.github.io/cauce/",
   "primeraMuestra": "https://pieromazaro1-dev.github.io/cauce/v1/",
   "puntoDeEntrada": {
     "codigo": "src/main.ts",
     "pagina": "index.html",
-    "compilado": "docs/rpg1/index.html en fase-4-definitiva"
+    "compilado": "docs/index.html"
   },
   "node": "26.15.1",
   "comandos": {
@@ -274,8 +273,7 @@
   "balance": "docs/DATOS.md",
   "guardado": {
     "lugar": "localStorage",
-    "clave": "valdehondo.rpg1.partida",
-    "original": "valdehondo.partida",
+    "clave": "valdehondo.partida",
     "version": 1
   },
   "privacidad": {
