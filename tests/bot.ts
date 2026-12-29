@@ -1,0 +1,39 @@
+import { Room, type Input } from '../src/core/room';
+import { advance, startRun } from '../src/core/run';
+import { newProfile, stats, store, type Profile } from '../src/core/profile';
+import { Rng } from '../src/core/rng';
+
+/** Jugador artificial: esquiva avisos con cierto acierto, se acerca, pega y elige puertas. */
+export function playRun(p: Profile, seed: number, skill: number, check?: (r: Room) => void) {
+  const rng = new Rng(seed ^ 0x55), run = startRun(p, seed, stats(p).maxHp), dt = 1 / 30;
+  let time = 0; const path: string[] = [];
+  for (;;) {
+    const r = new Room(p, run, run.type); path.push(run.type);
+    const reacted = new Map<number, boolean>(); let left = false;
+    for (let k = 0; k < 30 * 200 && !left; k++) {
+      const h = r.hero, i: Input = { x: 0, z: 0 };
+      const threat = r.zones.find(z => z.dmg > 0 && z.dur - z.t < 0.42 && (z.shape === 'line' ? Math.hypot(z.x - h.x, z.z - h.z) < 9 : Math.hypot(z.x - h.x, z.z - h.z) < z.r + 0.6));
+      if (threat && !reacted.has(threat.id)) reacted.set(threat.id, rng.next() < skill);
+      const foe = r.enemies.filter(e => e.state !== 'dead' && e.kind !== 'debt').sort((a, b) => Math.hypot(a.x - h.x, a.z - h.z) - Math.hypot(b.x - h.x, b.z - h.z))[0];
+      let tx = h.x, tz = h.z;
+      if (threat && reacted.get(threat.id)) { const s = threat.shape === 'line' ? threat.ang + Math.PI / 2 : Math.atan2(h.x - threat.x, h.z - threat.z); tx += Math.sin(s) * 3; tz += Math.cos(s) * 3; i.dodge = true; }
+      else if (foe) { if (Math.hypot(foe.x - h.x, foe.z - h.z) > 1.8) { tx = foe.x; tz = foe.z; } i.skill = r.enemies.filter(e => Math.hypot(e.x - h.x, e.z - h.z) < 3).length > 1; if (h.hp < r.st.maxHp * 0.35) i.potion = true; }
+      else if (r.cleared) {
+        const loot = r.picks[0], u = r.uses.find(u => !u.used && (u.kind === 'chest' || u.kind === 'gold' && (run.keys > 0 || r.type === 'secret'))) ?? r.uses.find(u => u.kind === 'door') ?? r.uses.find(u => u.kind === 'exit');
+        if (loot && k % 600 < 300) { tx = loot.x; tz = loot.z; } else if (u) { tx = u.x; tz = u.z; i.use = true; }
+      }
+      const d = Math.hypot(tx - h.x, tz - h.z); if (d > 0.05) { i.x = (tx - h.x) / d; i.z = (tz - h.z) / d; }
+      if (foe && k % 90 > 75) [i.x, i.z] = [i.z, -i.x];
+      r.step(dt, i); time += dt; check?.(r);
+      for (const e of r.events.splice(0)) {
+        if (e.t === 'clear' && r.type !== 'boss') { const b = r.offerBoons()[0]; if (b) run.boons.push(b); r.refresh(); }
+        if (e.t === 'dead') return { won: false, time, run, path };
+        if (e.t === 'use' && e.u.kind === 'door') { run.hp = r.hero.hp; advance(p, run, e.u.to!); left = true; }
+        if (e.t === 'use' && e.u.kind === 'exit' && r.type === 'boss') { p.bank += run.coins; p.iron += run.iron; store(p, run.items); return { won: true, time, run, path }; }
+      }
+      while (p.points) { p.points--; p.attrs[p.points % 2 ? 'str' : 'end']++; r.refresh(); }
+    }
+    if (!left) return { won: false, time, run, path: [...path, 'ATASCO'] };
+  }
+}
+export const fresh = newProfile;

@@ -4,3 +4,7 @@ dist/
 *.keystore
 *.jks
 *.log
+test-results/
+playwright-report/
+capturas/
+modelos-originales/

@@ -1,0 +1,28 @@
+{
+  "name": "cauce",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "dev:movil": "vite preview --host --port 4180",
+    "build": "tsc --noEmit && vite build",
+    "types": "tsc --noEmit",
+    "test": "vitest run --dir tests",
+    "e2e": "playwright test",
+    "equilibrio": "vite build --ssr tests/equilibrio.ts --outDir node_modules/.eq --logLevel error && node node_modules/.eq/equilibrio.js"
+  },
+  "devDependencies": {
+    "@gltf-transform/core": "4.5.1",
+    "@gltf-transform/extensions": "4.5.1",
+    "@gltf-transform/functions": "4.5.1",
+    "@playwright/test": "1.66.1",
+    "@types/three": "0.188.0",
+    "typescript": "7.1.2",
+    "vite": "8.4.6",
+    "vitest": "5.1.2"
+  },
+  "dependencies": {
+    "three": "0.188.0"
+  }
+}
