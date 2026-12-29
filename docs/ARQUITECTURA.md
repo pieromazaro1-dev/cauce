@@ -4,18 +4,19 @@
 ```text
 index.html → src/main.ts (Game)
   boot()   carga figuras 3D → crea Stage → muestra título
-  menu()   jugar / continuar / idioma
+  menu()   jugar / continuar / idioma → create() si no hay personaje → prólogo
   frame()  cada fotograma:
            entrada → Room.step() → eventos → Stage.sync() → render → marcador
 ```
 
 | Parte | Cómo funciona | Archivo |
 |---|---|---|
-| Entrada | Joystick táctil flotante o teclado. Los botones quedan pedidos 140 ms y luego se olvidan | `src/ui/input.ts`, `press()` y `key()` en `src/main.ts` |
-| Pantallas | No hay motor de escenas. `showVillage()` crea la aldea, `go()` crea una sala. Las ventanas son HTML y pausan el juego | `src/main.ts`, `src/ui/ui.ts` |
+| Entrada | Joystick táctil flotante o teclado. La sala recuerda 0,16 s una pulsación hecha durante un golpe | `src/ui/input.ts`, `press()` y `key()` en `src/main.ts` |
+| Pantallas | No hay motor de escenas. `showPrologue()`, `showVillage()` y `go()` crean cada lugar. Las ventanas son HTML y pausan el juego | `src/main.ts`, `src/ui/ui.ts` |
 | Estado | `Profile` = lo permanente. `RunState` = la expedición en curso, dentro de `Profile.run`. `Room` = la sala viva, no se guarda | `src/core/profile.ts`, `run.ts`, `room.ts` |
+| Diario de prueba | Hasta 400 anotaciones en el dispositivo; no se envían | `src/ui/diary.ts` |
 | Guardado | Texto JSON en el navegador. Se escribe al entrar en cada sala, al volver y al cambiar algo en la aldea | `src/ui/store.ts` |
-| Carga de assets | 13 archivos `.glb` a la vez, antes del título. Las piezas se fusionan para dibujar menos | `src/view/assets.ts` |
+| Carga de assets | 13 archivos `.glb` comprimidos (meshopt) por grupos: primero lo imprescindible, el resto mientras juegas | `src/view/assets.ts` |
 | Render | Three.js con una cámara fija inclinada, sol con sombra, una luz junto al héroe y dos antorchas | `src/view/stage.ts` |
 | Mundo | Aldea y salas se construyen por código | `src/view/places.ts` |
 
@@ -35,12 +36,14 @@ La sala no conoce los gráficos: deja **eventos** (`hit`, `hurt`, `die`, `pick`�
 ## Qué archivo tocar
 | Para cambiar | Archivo | Cuidado con |
 |---|---|---|
-| Aspecto del héroe | `CAST.hero` y `gear()` en `src/view/stage.ts` | Usa el esqueleto KayKit y sus animaciones |
+| Clases, sexos, pelo, piel, ropa | `src/core/hero.ts` | Los índices se guardan en la partida: añade al final, no reordenes |
+| Montaje del personaje | `src/view/assets.ts`, `dress()` en `src/view/stage.ts` | Usa el esqueleto KayKit |
+| Pantalla de creación | `createPanel()` en `src/ui/ui.ts` | |
 | Atributos, nivel y vida | `stats()`, `xpNeed()` en `src/core/profile.ts` | Cambia toda la dificultad |
-| Habilidad (giro) | `stepHero()` en `src/core/room.ts`: espera 6 s, daño ×1,9, alcance 3,1 | Está escrita en el código, no en una tabla. El marcador repite el 6 en `src/ui/ui.ts` |
-| Animación del giro | `sync()` y `event()` en `src/view/stage.ts` | |
-| Talentos y favores: texto | `TALENTS`, `BOONS` en `src/core/data.ts` | El efecto está en `room.ts` y `profile.ts`. Cambia los dos |
-| Equipo | `BASES`, `LEGENDS`, `RARITY`, `STATS` en `src/core/data.ts` | No borres un `id`: las partidas que lo tengan se reinician |
+| Habilidades: texto y espera | `SKILLS` en `src/core/hero.ts` | El daño está en `stepSkill()` de `src/core/room.ts` |
+| Definitivas | `ULTS` en `src/core/talents.ts`; efecto en `startUlt()` y `stepUlt()` de `room.ts` | Se carga con `charge()` |
+| Talentos y favores: texto | `TALENTS` en `src/core/talents.ts`, `BOONS` en `src/core/data.ts` | El efecto está en `room.ts` y `profile.ts`. Cambia los dos |
+| Equipo | `BASES`, `LEGENDS`, `RARITY`, `STATS` en `src/core/data.ts` | No borres un `id`: las partidas que lo lleven puesto no se podrán abrir |
 | Botín y mejora | `makeItem()`, `upgradeCost()` en `src/core/profile.ts` | |
 | Aldea | `SPOTS`, `PEOPLE`, `river()`, `village()` en `src/view/places.ts` | Colisiones aparte, en `villageRules()` |
 | Orden de salas | `doors()` y `LAST` en `src/core/run.ts` | Los precios y textos dicen «seis salas» |
@@ -50,10 +53,11 @@ La sala no conoce los gráficos: deja **eventos** (`hit`, `hurt`, `die`, `pick`�
 | Enemigos: aspecto | `LOOK` en `src/view/stage.ts` | |
 | Precios | `BUILD` en `profile.ts`; mercader y altar en `using()` de `src/main.ts` | El precio del mercader está escrito dos veces |
 | Historia | `src/core/story.ts`, `quests.ts` | Siempre pareja `[español, inglés]` |
-| Balance | Cambiar números y ejecutar `npm run equilibrio` | Comparar con la tabla de [DATOS.md](DATOS.md) |
+| Balance | Cambiar números y ejecutar `npm run equilibrio` y `npm run equilibrio:armas` | Comparar con la tabla de [DATOS.md](DATOS.md) |
 
 ## Reglas para no romper nada
 1. Tras cada cambio: `npm run build`, `npm test`, `npm run e2e`.
 2. Un campo nuevo en `Profile` necesita valor inicial en `newProfile()`; `readProfile()` lo completa en partidas antiguas.
-3. `docs/` mezcla el juego compilado con estos documentos. **No borrar la carpeta entera.** Para republicar: vaciar solo `docs/assets/` y `docs/modelos/`, y copiar encima el contenido de `dist/`.
-4. La web se sirve desde la rama `fase-4-definitiva`; `/v1/` es una copia de `docs/` de esta rama. Subir aquí no cambia el juego en línea.
+3. `docs/` mezcla el juego compilado con estos documentos. **No borrar la carpeta entera.** Para republicar: vaciar solo `docs/assets/` y `docs/modelos/`, y copiar encima el contenido de `dist/`. `docs/v1/` es la primera muestra: no tocar.
+4. La web se sirve desde la rama `fase-4-definitiva`, con el mismo juego compilado que esta. Subir aquí no cambia el juego en línea.
+5. No cambiar el nombre `valdehondo.partida` ni escribir en él desde otra versión: así se perdían partidas.

@@ -3,15 +3,21 @@
 **Todo está escrito en el código (hardcodeado)**; no hay archivos de datos aparte. Cada sección dice dónde.
 
 ## Clases
-Solo hay un héroe. Mago y Cazador: **NO IMPLEMENTADO** en esta rama. Archivo: `stats()` en `src/core/profile.ts`.
+Archivo: `CLASSES` en `src/core/hero.ts`; cálculo en `stats()` de `src/core/profile.ts`. El sexo no cambia ningún número.
 
-| Dato | Valor inicial |
+| Clase | Vida inicial | Velocidad | Arma inicial | Regalo del prólogo |
+| --- | --- | --- | --- | --- |
+| Guerrero | 110 | 5,30 | Espada y escudo | Hacha de leñador |
+| Mago | 95 | 5,30 | Bastón de fresno | Varita inquieta |
+| Cazador | 102 | 5,62 | Ballesta de mano | Cuchillos |
+
+La vida incluye +10 de la cota inicial. Lo común a las tres:
+
+| Dato | Valor |
 |---|---|
-| Vida | 100 (+10 de la cota inicial = 110) |
-| Velocidad | 5,3 |
-| Crítico | 5 % (+6 % del diente inicial = 11 %); golpe ×1,8; tope 75 % |
+| Crítico | 5 % (+6 % del diente inicial); golpe ×1,8; tope 75 % |
 | Carga cómoda | 24 (+6 del saco inicial = 30) |
-| Armadura | 14 con el equipo inicial. Daño recibido = golpe × 100 / (100 + armadura × 2,2) |
+| Daño recibido | Golpe × 100 / (100 + armadura × 2,2) |
 | Nivel máximo | 20. Experiencia por nivel: 40 + 26 × nivel (5.700 en total) |
 | Por nivel | 1 punto de atributo y 30 % de vida recuperada |
 
@@ -22,49 +28,110 @@ Solo hay un héroe. Mago y Cazador: **NO IMPLEMENTADO** en esta rama. Archivo: `
 | Astucia | +2 % de crítico y mejor botín |
 
 ## Habilidades
-Archivo: `src/core/room.ts`. No hay maná: ninguna habilidad cuesta recursos.
+Texto y espera: `src/core/hero.ts`. Daño: `stepSkill()` y `stepUlt()` en `src/core/room.ts`. No hay maná: ninguna cuesta recursos. Se llevan 2 de 3; la tercera se aprende a nivel 4.
 
-| Acción | Daño | Espera | Coste |
-|---|---|---|---|
-| Ataque básico | Daño del arma ±8 %; el tercer golpe aturde | Según arma | Ninguno |
-| Giro | ×1,9 alrededor, alcance 3,1; rompe el escudo | 6 s | Ninguno |
-| Esquiva | Ninguno; 0,32 s sin recibir daño | 0,95 s | Ninguno |
-| Poción | Cura 45 % de la vida | Ninguna | 1 poción |
-| Habilidades 2 y 3, definitiva | NO IMPLEMENTADO | — | — |
+El daño de habilidad no depende del arma base, pero sí de su rareza, mejoras y tus extras. Valores con arma común sin mejorar, ±8 %.
 
-Peso: desde 50 % de carga, velocidad ×0,88; desde 100 %, ×0,74 y esquiva más corta. Tras 10 s con carga pesada aparece el Cobrador, que quita el 40 % de las monedas si te toca.
+| Clase | Habilidad | Daño | Espera | Efecto |
+| --- | --- | --- | --- | --- |
+| Guerrero | Giro | 25,6 | 7 s | Golpea y aturde a todo lo que te rodea. |
+| Guerrero | Embestida | 19,2 | 9 s | Cruzas la sala arrollando enemigos, sin recibir daño. |
+| Guerrero | Muro | Devuelve parte | 12 s | 3 segundos con un 70 % menos de daño, que devuelves. |
+| Mago | Meteoro | 35,2 | 7 s | Cae sobre el enemigo cercano y revienta a su alrededor. |
+| Mago | Escarcha | 12,8 | 10 s | Congela a los enemigos cercanos casi 2 segundos. |
+| Mago | Paso arcano | 25,6 | 7 s | Apareces más lejos y donde estabas hay una explosión. |
+| Cazador | Andanada | 8 por saeta (7) | 8 s | Siete saetas en abanico. |
+| Cazador | Trampa | 25,6 | 10 s | El primero que la pisa la hace estallar y todos quedan aturdidos. |
+| Cazador | Salto atrás | 11,2 por saeta (3) | 6 s | Te alejas de un salto disparando tres saetas. |
 
-### Talentos (uno por nivel de desbloqueo)
-| Nivel | Talento | Efecto |
-| --- | --- | --- |
-| 3 | Embate | Esquivar a través de enemigos los golpea y aturde. |
-| 3 | Vigilia | Bloqueas el primer golpe de cada sala. |
-| 6 | Pies ligeros | La carga media ya no te frena. |
-| 6 | Rencor | Tras recibir daño, tu siguiente golpe es crítico. |
+| Acción común | Efecto | Espera |
+|---|---|---|
+| Ataque básico | Daño del arma ±8 % | Según arma |
+| Esquiva | 0,32 s sin recibir daño | 0,95 s |
+| Poción | Cura 45 % de la vida | Ninguna |
+
+### Definitivas
+Se cargan peleando, de 0 a 100. El progreso pasa de sala a sala.
+
+| Clase | Definitiva | Daño | Efecto |
+| --- | --- | --- | --- |
+| Guerrero | Terremoto | 25,6 por onda | Tres ondas cada vez más anchas que rompen escudos y aturden. |
+| Mago | Lluvia de estrellas | 10,6 por estrella | Nueve estrellas caen sobre tus enemigos mientras te mueves. |
+| Cazador | Tormenta de saetas | 6,4 por saeta, unas 8 por segundo | Tres segundos disparando a todos sin dejar de correr. |
+
+Peso: desde 50 % de carga, velocidad ×0,88 y puede acudir una élite; desde 100 %, ×0,74 y esquiva más corta. Tras 10 s con carga pesada aparece el Cobrador, que quita el 40 % de las monedas si te toca.
+
+### Talentos
+36 en total: 12 por clase, uno de cada pareja. Reinicio gratis. Archivo: `src/core/talents.ts`.
+
+| Clase | Nivel | Talento | Efecto |
+| --- | --- | --- | --- |
+| Guerrero | 3 | Vigilia | El primer golpe de cada sala te hace menos de la mitad de daño. |
+| Guerrero | 3 | Embate | Esquivar a través de enemigos los golpea y aturde. |
+| Guerrero | 6 | Réplica | Giro golpea una segunda vez. |
+| Guerrero | 6 | Estampida | Cada enemigo que arrolla Embestida te cura 4. |
+| Guerrero | 9 | Inercia | El tercer golpe seguido pega un 60 % más. |
+| Guerrero | 9 | Rompescudos | Tus golpes ignoran los escudos y pegan un 10 % más. |
+| Guerrero | 12 | Rencor | Tras recibir daño, tu siguiente golpe es crítico. |
+| Guerrero | 12 | Bastión | Muro dura 2 segundos más. |
+| Guerrero | 15 | Último aliento | Con menos del 30 % de vida, pegas un 30 % más y recibes un 20 % menos. |
+| Guerrero | 15 | Pies ligeros | La carga media ya no te frena. |
+| Guerrero | 18 | Falla | Terremoto lanza dos ondas más. |
+| Guerrero | 18 | Juramento | Terremoto te cura un 10 % de la vida y activa Muro un momento. |
+| Mago | 3 | Estela helada | Al esquivar, congelas a quien pasa cerca. |
+| Mago | 3 | Pozo | Cada enemigo vencido adelanta 1 segundo tus habilidades. |
+| Mago | 6 | Meteoro gemelo | Cae un segundo meteoro, a media fuerza. |
+| Mago | 6 | Hielo profundo | Lo que toca Escarcha recibe un 40 % más de daño durante 3 segundos. |
+| Mago | 9 | Sobrecarga | Uno de cada cinco disparos pega el doble. |
+| Mago | 9 | Vista lejana | +25 % de daño a enemigos lejanos. |
+| Mago | 12 | Invierno | Escarcha llega más lejos y se recarga antes. |
+| Mago | 12 | Doble umbral | Paso arcano también explota donde apareces. |
+| Mago | 15 | Fénix | Una vez por expedición, renaces con un cuarto de la vida. |
+| Mago | 15 | Levitar | La carga media no te frena y corres un 8 % más. |
+| Mago | 18 | Constelación | Caen tres estrellas más. |
+| Mago | 18 | Cero absoluto | Cada estrella congela un segundo. |
+| Cazador | 3 | Rodar y tirar | Al terminar de esquivar disparas una saeta. |
+| Cazador | 3 | Zancada | Corres un 12 % más rápido. |
+| Cazador | 6 | Andanada densa | Andanada lanza diez saetas en vez de siete. |
+| Cazador | 6 | Cepo doble | Trampa deja otra a tu espalda. |
+| Cazador | 9 | Punto débil | El primer golpe a un enemigo ileso es crítico. |
+| Cazador | 9 | Tiro largo | +25 % de daño a enemigos lejanos. |
+| Cazador | 12 | Cepo venenoso | Quien cae en la trampa recibe un 40 % más de daño durante 3 segundos. |
+| Cazador | 12 | Ágil | Salto atrás se recarga un 30 % antes. |
+| Cazador | 15 | Buen olfato | Los enemigos sueltan el doble de corazones. |
+| Cazador | 15 | Instinto | Con menos de media vida, esquivas mucho más a menudo. |
+| Cazador | 18 | Diluvio | Tormenta de saetas dura segundo y medio más. |
+| Cazador | 18 | Metralla | Tormenta de saetas pega un 25 % más y aturde. |
 
 ### Favores (duran una expedición; se elige 1 de 3)
 | Favor | Efecto |
 | --- | --- |
-| Moneda ardiente | Las monedas que sueltas queman a los enemigos. |
+| Moneda ardiente | Tus golpes queman: +25 % de daño. Las monedas que sueltas, también. |
 | Bolsa rota | +20 de carga, pero al esquivar se te caen 2 monedas. |
 | Eco | Uno de cada tres golpes se repite. |
-| Verdugo | Rematar te cura 4 de vida. |
-| Avaricia | Cuanto más cargas, más dañas: hasta +60 %. |
-| Pies de sombra | Tu esquiva ignora el peso y se recarga antes. |
-| Zarzal | Quien te golpea recibe 20 de daño. |
-| Chispa | Los críticos saltan a otro enemigo cercano. |
-| Buena estrella | +12 % de crítico y más objetos. |
-| Torbellino | Tu habilidad alcanza más lejos y atrae monedas. |
+| Verdugo | Rematar te cura 5 de vida. |
+| Avaricia | Cuanto más cargas, más dañas: hasta +25 %. |
+| Pies de sombra | Tu esquiva ignora el peso, se recarga antes y el golpe siguiente es crítico. |
+| Zarzal | Quien te golpea recibe 35 de daño, y tú un 12 % menos. |
+| Chispa | +20 % de crítico, y los críticos saltan a otro enemigo. |
+| Buena estrella | +15 % de crítico, críticos más fuertes y más objetos. |
+| Torbellino | Tus habilidades pegan más, llegan más lejos y se recargan antes. |
 
 ## Equipo
 Archivo: `BASES`, `LEGENDS`, `RARITY` y `STATS` en `src/core/data.ts`; botín en `makeItem()` de `profile.ts`.
 
 ### Armas
-| Arma | Daño | Alcance | Duración del golpe | Pausa | Aturde siempre | Extra |
-| --- | --- | --- | --- | --- | --- | --- |
-| Espada y escudo | 11 | 2 | 0,42 s | 0,1 s | No | +6 armadura |
-| Mandoble | 23 | 2,7 | 0,78 s | 0,16 s | Sí | — |
-| Hacha de leñador | 16 | 2,1 | 0,56 s | 0,1 s | No | +10% crítico |
+| Clase | Arma | Daño | Alcance | Duración del golpe | Pausa | Aturde siempre | Extra |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Guerrero | Espada y escudo | 13 | 2 | 0,42 s | 0,1 s | No | +6 armadura |
+| Guerrero | Mandoble | 22 | 2,7 | 0,78 s | 0,16 s | Sí | — |
+| Guerrero | Hacha de leñador | 17 | 2,1 | 0,56 s | 0,1 s | No | +10% crítico |
+| Mago | Bastón de fresno | 15 | 7 | 0,66 s | 0,14 s | No | +6% habilidad más rápida |
+| Mago | Varita inquieta | 8,2 | 6,2 | 0,38 s | 0,08 s | No | +8% crítico |
+| Mago | Grimorio | 5,4 × 3 | 5,4 | 0,64 s | 0,14 s | No | +12 vida |
+| Cazador | Ballesta de mano | 8,9 | 6,6 | 0,44 s | 0,1 s | No | +6% esquiva más rápida |
+| Cazador | Ballesta pesada | 15,5 | 7,8 | 0,95 s | 0,2 s | Sí | — |
+| Cazador | Cuchillos | 4,2 × 3 | 4,6 | 0,5 s | 0,1 s | No | +8% crítico, +3% velocidad |
 
 ### Resto del equipo
 | Objeto | Hueco | Estadísticas |
@@ -80,12 +147,14 @@ Archivo: `BASES`, `LEGENDS`, `RARITY` y `STATS` en `src/core/data.ts`; botín en
 | Zurrón ligero | Mochila | +3 carga, +4% velocidad |
 
 ### Legendarias
-| Objeto | Hueco | Base | Efecto |
-| --- | --- | --- | --- |
-| El Recaudador | Arma | Daño 11, +6 armadura | Cada enemigo rematado suelta una moneda más. |
-| La Viuda | Arma | Daño 23 | Con carga media o pesada, rematar provoca una explosión. |
-| Corazón de plomo | Armadura | +16 armadura, -4% velocidad | Con carga pesada recibes un 35 % menos de daño. |
-| Sin Nombre | Amuleto | +18 vida | Una vez por expedición, un golpe mortal te quita las monedas y no la vida. |
+| Objeto | Clase | Hueco | Base | Efecto |
+| --- | --- | --- | --- | --- |
+| El Recaudador | Guerrero | Arma | Daño 13, +6 armadura | Cada enemigo rematado suelta una moneda más. |
+| La Viuda | Guerrero | Arma | Daño 22 | Con carga media o pesada, rematar provoca una explosión. |
+| Cometa | Mago | Arma | Daño 15, +6% habilidad más rápida | Tus orbes estallan en un área mucho mayor. |
+| Veredicto | Cazador | Arma | Daño 15.5 | La saeta los atraviesa a todos y pega más a cada uno. |
+| Corazón de plomo | Todas | Armadura | +16 armadura, -4% velocidad | Con carga pesada recibes un 35 % menos de daño. |
+| Sin Nombre | Todas | Amuleto | +18 vida | Una vez por expedición, un golpe mortal te quita las monedas y no la vida. |
 
 ### Rareza
 | Rareza | Probabilidad sin suerte | Extras al azar | Daño de arma | Estadística base |
@@ -117,14 +186,14 @@ Archivo: `ENEMIES` en `src/core/data.ts`; conducta en `src/core/room.ts`.
 ### Zona 1 · Cripta del Borde
 | Enemigo | Vida | Daño | Velocidad | Aviso antes del golpe | Experiencia | Monedas |
 | --- | --- | --- | --- | --- | --- | --- |
-| Peón | 32 | 14 | 2,7 | 0,6 s | 6 | 1 a 3 |
-| Guardia | 70 | 24 | 1,9 | 0,8 s | 14 | 3 a 5 |
-| Acechador | 40 | 19 | 3,5 | 0,7 s | 10 | 2 a 4 |
-| Hechicero | 42 | 20 | 2 | 1 s | 14 | 3 a 6 |
-| El Tesorero (**jefe**) | 820 | 26 | 2 | 0,95 s | 140 | 30 |
+| Peón | 42 | 18 | 2,7 | 0,6 s | 6 | 1 a 3 |
+| Guardia | 92 | 30 | 1,9 | 0,8 s | 14 | 3 a 5 |
+| Acechador | 52 | 23 | 3,5 | 0,7 s | 10 | 2 a 4 |
+| Hechicero | 54 | 24 | 2 | 1 s | 14 | 3 a 6 |
+| El Tesorero (**jefe**) | 1160 | 32 | 2 | 0,95 s | 140 | 30 |
 
 - Por sala avanzada: vida +17 % y daño +8 % de la base. Por cada victoria sobre el jefe: vida +25 % de la base.
-- En la sala 6 el Tesorero tiene 1.517 de vida la primera vez. Su armadura de monedas (130) reduce el daño al 30 % hasta romperse.
+- En la sala 6 el Tesorero tiene 2.146 de vida la primera vez. Su armadura de monedas (130) reduce el daño al 30 % hasta romperse.
 - Élite: vida ×2,2, daño ×1,25, experiencia ×2,5, monedas ×2,2. Tipos: Veloz (×1,35), Blindado (recibe 35 % menos), Explosivo (estalla con 22 de daño).
 - El Cobrador no pelea: persigue a quien va cargado.
 
@@ -136,6 +205,7 @@ Archivo: `doors()` en `src/core/run.ts`; oleadas en `build()` de `room.ts`.
 
 | Sala | Qué puede ser | Requisito | Recompensa |
 |---|---|---|---|
+| Prólogo | Combate guiado; no se puede perder | Crear el personaje | Un arma rara de tu clase |
 | 1 | Combate | Entrar en la cripta | Favor y botín |
 | 2 | Combate o tesoro | Vencer la sala 1 | Favor, o cofres |
 | 3 | Élite, o combate / tesoro | Superar la sala 2 | Favor; la élite da objeto raro o mejor y quizá llave |
@@ -177,12 +247,18 @@ Al caer se pierde lo cargado en esa expedición; lo de la aldea queda a salvo.
 Rareza en las fórmulas: común 0, rara 1, épica 2, legendaria 3.
 
 ## Dificultad medida
-`npm run equilibrio`, 2026-12-29: 40 partidas por perfil, 6 expediciones seguidas. Es un **jugador artificial**, no personas.
+`npm run equilibrio`, 2026-12-29: 40 partidas por clase y perfil, 6 expediciones seguidas. Es un **jugador artificial**, no personas.
 
-| Perfil | 1.ª | 2.ª | 3.ª | 4.ª | 5.ª | 6.ª |
-|---|---|---|---|---|---|---|
-| Novato | 0 % | 8 % | 10 % | 43 % | 50 % | 70 % |
-| Normal | 15 % | 35 % | 65 % | 98 % | 98 % | 100 % |
-| Experto | 50 % | 95 % | 100 % | 100 % | 100 % | 100 % |
+| Clase | Perfil | 1.ª | 2.ª | 3.ª | 4.ª | 5.ª | 6.ª |
+|---|---|---|---|---|---|---|---|
+| Guerrero | Novato | 0 % | 15 % | 78 % | 98 % | 100 % | 100 % |
+| Guerrero | Normal | 20 % | 78 % | 98 % | 100 % | 100 % | 100 % |
+| Guerrero | Experto | 88 % | 100 % | 100 % | 100 % | 100 % | 100 % |
+| Mago | Novato | 3 % | 13 % | 57 % | 90 % | 100 % | 100 % |
+| Mago | Normal | 20 % | 78 % | 98 % | 100 % | 100 % | 100 % |
+| Mago | Experto | 93 % | 100 % | 100 % | 100 % | 100 % | 100 % |
+| Cazador | Novato | 0 % | 10 % | 45 % | 83 % | 100 % | 100 % |
+| Cazador | Normal | 40 % | 90 % | 100 % | 100 % | 100 % | 100 % |
+| Cazador | Experto | 98 % | 100 % | 100 % | 100 % | 100 % | 100 % |
 
-Porcentaje de victorias sobre el jefe. Una expedición dura entre 2 y 4 minutos.
+Porcentaje de victorias sobre el jefe. Una expedición dura entre 1,5 y 3 minutos. **Conclusión:** la primera cuesta; desde la 3.ª o 4.ª es demasiado fácil.
