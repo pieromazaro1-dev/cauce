@@ -1,6 +1,19 @@
-# Auditoría · `fase-rpg-1`
+# Auditoría · `fase-rpg-2`
 
-Fecha: 2026-12-29, versión 0.3.0, fase RPG 1 de 5. Sale de `muestra-v1`. Publicada como juego principal: https://pieromazaro1-dev.github.io/cauce/
+Fecha: 2026-12-29, versión 0.4.0, fase RPG 2 de 5. Sale de `fase-rpg-1`. Jugar: https://pieromazaro1-dev.github.io/cauce/rpg2/
+
+## Fase RPG 2
+| Pedido | Estado | Archivo | Cómo probarlo en 1 paso | Captura |
+|---|---|---|---|---|
+| Imagen propia por objeto | Hecho: 12 armas, 12 armaduras, 6 amuletos y 3 mochilas. Una legendaria comparte figura con su objeto base, salvo cuatro armaduras | `src/view/relics.ts` | Botón Equipo | [24](docs/capturas/24-forja-movil.png) |
+| Armaduras por clase, visibles | Hecho: 3 por clase, más las 3 comunes | `outfit()` en `src/view/assets.ts` | Equipa una armadura | [28](docs/capturas/28-armaduras.png), [27](docs/capturas/27-cripta-movil.png) |
+| Arma nueva por clase | Hecho: Hacha de verdugo, Báculo de hueso, Ballestas gemelas | `src/core/data.ts` | Gana expediciones | [28](docs/capturas/28-armaduras.png) |
+| 3 amuletos y 6 legendarias | Hecho: cada legendaria cambia una regla y tiene prueba | `src/core/data.ts`, `room.ts` | Toca una legendaria | [25](docs/capturas/25-legendaria-movil.png) |
+| Mochila | Hecho: ordenar, bloquear, fundir lo que sobra y aviso ▲. El aviso es una estimación | `src/ui/ui.ts`, `src/core/sheet.ts` | Habla con Brasa | [24](docs/capturas/24-forja-movil.png) |
+| Dificultad creciente | Hecho: peligro 0 a 10. En la 4.ª expedición el jugador artificial normal gana 68, 74 y 78 % según clase; antes, 100 %. Sin medir con personas | `src/core/run.ts` | Vence al jefe y vuelve a bajar | [26](docs/capturas/26-peligro-movil.png) |
+| La partida sigue valiendo | Hecho: ningún objeto cambia de nombre interno; las expediciones a medias se pueden terminar | `tests/equipo.test.ts` | Abre el enlace con tu partida | [17](docs/capturas/17-guardado.png) |
+
+Las capturas 24 a 27 usan una partida preparada con botín, no ganada jugando. La 28 es una hoja de revisión hecha con las figuras del juego.
 
 ## Fase RPG 1
 | Pedido | Estado | Archivo | Cómo probarlo en 1 paso | Captura |
@@ -69,8 +82,8 @@ No hay nada que rotar.
 ### Equipo
 | Sistema | Estado | Archivo | Cómo probarlo en 1 paso | Captura |
 |---|---|---|---|---|
-| Equipo con imagen | Parcial: símbolos por tipo, no dibujos. El arma sí se ve en el héroe | `src/core/data.ts` | Botón Equipo | [09](docs/capturas/09-equipo.png) |
-| Variedad por clase | Parcial: 3 armas y 1 legendaria o más por clase; armadura, amuleto y mochila comunes | `src/core/data.ts` | Mira el arma de cada clase | [02](docs/capturas/02-guerrero-masculino.png), [04](docs/capturas/04-mago-masculino.png), [06](docs/capturas/06-cazador-masculino.png) |
+| Equipo con imagen | Hecho: imagen de su figura 3D. Arma y armadura se ven en el héroe; amuleto y mochila, no | `src/view/relics.ts` | Botón Equipo | [24](docs/capturas/24-forja-movil.png) |
+| Variedad por clase | Hecho: 4 armas, 3 armaduras y 2 legendarias o más por clase; amuleto y mochila comunes | `src/core/data.ts` | Mira el arma de cada clase | [02](docs/capturas/02-guerrero-masculino.png), [04](docs/capturas/04-mago-masculino.png), [06](docs/capturas/06-cazador-masculino.png) |
 | Comparar | Hecho | `src/ui/ui.ts` | Toca un objeto de la mochila | [09](docs/capturas/09-equipo.png) |
 | Equipar | Hecho, también en la cripta | `src/core/profile.ts` | Pulsa Equipar | [09](docs/capturas/09-equipo.png) |
 
@@ -128,15 +141,15 @@ Hechas sobre el juego compilado. Las de partida las consigue un piloto que solo 
 | [13-movil-vertical](docs/capturas/13-movil-vertical.png) | Hecha, tamaño móvil simulado |
 | [14-movil-horizontal](docs/capturas/14-movil-horizontal.png) | Hecha, tamaño móvil simulado |
 
-Extra: [15 jefe](docs/capturas/15-jefe-atajo-de-prueba.png), [16 regreso](docs/capturas/16-regreso.png), [17 guardado](docs/capturas/17-guardado.png), [18 ajustes](docs/capturas/18-ajustes.png), [19 inglés](docs/capturas/19-ingles.png), [21 río y mar](docs/capturas/21-rio-y-playa.png). Extra de esta fase: [22 antes y después](docs/capturas/22-heroe-antes-despues.png), [23 siluetas](docs/capturas/23-siluetas.png). Las [definitivas](muestra/definitivas-y-talentos.png) y los [combates por clase](muestra/combate-b.png) son de la entrega anterior, con las siluetas antiguas; las definitivas se tomaron con la barra llena por atajo.
+Extra: [15 jefe](docs/capturas/15-jefe-atajo-de-prueba.png), [16 regreso](docs/capturas/16-regreso.png), [17 guardado](docs/capturas/17-guardado.png), [18 ajustes](docs/capturas/18-ajustes.png), [19 inglés](docs/capturas/19-ingles.png), [21 río y mar](docs/capturas/21-rio-y-playa.png). Extra de esta fase: [22 antes y después](docs/capturas/22-heroe-antes-despues.png), [23 siluetas](docs/capturas/23-siluetas.png). Fase 2, en vertical y apaisado: 24 forja, 25 legendaria, 26 peligro, 27 cripta; y [28 armaduras](docs/capturas/28-armaduras.png). Las capturas 01 a 21 son anteriores a esta fase: en la 09, los iconos eran símbolos. Las [definitivas](muestra/definitivas-y-talentos.png) y los [combates por clase](muestra/combate-b.png) son de la entrega anterior, con las siluetas antiguas; las definitivas se tomaron con la barra llena por atajo.
 
 ## 4. Pruebas reales
 | Comando | Resultado | Detalle |
 |---|---|---|
-| `npm run build` | Pasó | Sale idéntico al juego publicado |
+| `npm run build` | Pasó | Sale idéntico a lo publicado en `/cauce/rpg2/` |
 | `npm run types` | Pasó | Sin errores |
-| `npm test` | Pasó | 45 de 45, con partidas sin clase, de nivel 7 y de nivel 20 |
-| `npm run e2e` | Pasó | 22 de 22. La de la definitiva, antes inestable, pasó además 5 de 5 repeticiones |
+| `npm test` | Pasó | 64 de 64, con partidas de 0.2.0 y 0.3.0 |
+| `npm run e2e` | Pasó | 26 de 26. Una falló a ratos y destapó el bloqueo tras el jefe; corregido, pasó 14 de 14 repeticiones |
 | `npm run equilibrio` | Terminó | Tabla en [docs/DATOS.md](docs/DATOS.md) |
 | CI de GitHub (`.github/workflows/ci.yml`) | Pasó | Build y tests en cada subida; las e2e no corren ahí |
 
@@ -146,25 +159,31 @@ Extra: [15 jefe](docs/capturas/15-jefe-atajo-de-prueba.png), [16 regreso](docs/c
 | Medida | Valor | Cómo |
 |---|---|---|
 | Fluidez en la aldea | 60 fps de mediana (16,7 ms); 95 % por debajo de 16,8 ms | Procesador frenado 4 veces |
-| Fluidez con 12 enemigos | 60 fps de mediana (16,7 ms); 95 % por debajo de 33,4 ms: hay tirones | Procesador frenado 4 veces |
-| Carga, 4G normal (9 Mb/s) | 4,3 s | Simulada, procesador frenado 4 veces |
-| Carga, 4G lenta (1,6 Mb/s) | 12,3 s | Igual |
+| Fluidez con 12 enemigos | 60 fps de mediana (16,7 ms); 95 % por debajo de 33,5 ms: hay tirones | Procesador frenado 4 veces |
+| Carga, 4G normal (9 Mb/s) | 4,6 s | Simulada, procesador frenado 4 veces |
+| Carga, 4G lenta (1,6 Mb/s) | 12,5 s | Igual |
 | Descarga hasta poder jugar | 2,1 a 2,6 MB | El resto llega mientras juegas |
-| Tamaño del build | 4,72 MB | |
+| Tamaño del build | 4,73 MB | |
+| Abrir la forja por primera vez, 13 iconos | Abre en unos 0,2 s y pinta los iconos en 1 s, con el juego en pausa | PC sin frenar, dos páginas a la vez |
 | Assets 3D | 3,85 MB en 13 archivos | |
-| Código | 851 kB | |
+| Código | 866 kB | |
 
-Equipo: Windows 11, NVIDIA GTX 750 Ti, Chrome 159, WebKit 27.2. Fluidez: 3 de 3 mediciones dentro del límite, con otro juego abierto en el PC. **Sin medir:** teléfonos reales, batería y calor.
+Equipo: Windows 11, NVIDIA GTX 750 Ti, Chrome 159, WebKit 27.2. Fluidez: 1 medición con el código final, dentro del límite. **Sin medir:** teléfonos reales, batería y calor.
 
 ## 6. Bugs conocidos
 | Gravedad | Bug | Estado |
 |---|---|---|
 | Medio | El idioma elegido en el título se olvida al recargar; el elegido en Pausa sí se guarda | Comprobado en la primera muestra; mismo código |
-| Medio | Demasiado fácil: el jugador artificial «normal» gana el 98 % o más desde la 3.ª expedición | [docs/DATOS.md](docs/DATOS.md) |
 | Leve | Al cambiar idioma en Pausa, el marcador queda vacío y dos botones siguen en español hasta cerrar | [Captura 19](docs/capturas/19-ingles.png) |
 | Leve | En horizontal, la barra del jefe pisa la de carga | [Captura 15](docs/capturas/15-jefe-atajo-de-prueba.png) |
 | Leve | En vertical, el rótulo de Tomo se encima con el precio de la taberna | [Captura 13](docs/capturas/13-movil-vertical.png) |
 | Leve | El héroe puede quedar pisando el borde del río | [Captura 21](docs/capturas/21-rio-y-playa.png) |
+
+### Corregidos en 0.4.0
+| Gravedad | Bug | Arreglo |
+|---|---|---|
+| **Grave** | Tras la primera victoria sobre el jefe, entrar en la luz azul antes de 1,9 s podía dejar el juego sin responder; había que recargar. **La 0.3.0 publicada lo tiene** | Las ventanas hacen cola. La prueba nueva falla con el código anterior y pasa con este |
+| Medio | Demasiado fácil desde la 3.ª o 4.ª expedición | Niveles de peligro |
 
 ### Corregidos en 0.3.0
 | Gravedad | Bug | Arreglo |
@@ -181,7 +200,6 @@ Equipo: Windows 11, NVIDIA GTX 750 Ti, Chrome 159, WebKit 27.2. Fluidez: 3 de 3 
 
 ### Placeholders
 - Iconos de salas y favores: emojis; cambian según el teléfono.
-- Iconos de equipo: símbolos.
 - Vecinos rescatados: la misma figura con otro color.
 - Jefe: esqueleto agrandado, teñido y cargado de monedas.
 
@@ -192,12 +210,11 @@ Equipo: Windows 11, NVIDIA GTX 750 Ti, Chrome 159, WebKit 27.2. Fluidez: 3 de 3 
 ### Funciona, pero se ve mal
 - Caminos con borde en zigzag en el suelo de la aldea.
 - Los obstáculos y andamios tapan al héroe en algunos puntos.
-- Los objetos de un mismo tipo comparten icono; se distinguen solo por nombre y color.
 
 ### Riesgos
 - Sin prueba en teléfonos reales ni con personas.
 - Poco contenido: 4 enemigos, 1 jefe, 1 zona, 4 formas de sala.
-- La dificultad se agota desde la 3.ª o 4.ª expedición.
+- El peligro se ajustó con un jugador artificial: puede resultar duro o fácil a personas.
 - El guardado vive solo en el navegador: borrar sus datos borra la partida.
 - El nombre «Valdehondo» no se ha buscado en registros de marcas.
 
@@ -205,7 +222,7 @@ Equipo: Windows 11, NVIDIA GTX 750 Ti, Chrome 159, WebKit 27.2. Fluidez: 3 de 3 
 | Pregunta | Respuesta |
 |---|---|
 | Dónde | `localStorage` del navegador, solo en ese dispositivo |
-| Nombres | `valdehondo.partida`, `valdehondo.ajustes`, `valdehondo.diario` y, si hizo falta, `valdehondo.partida.copia`. La primera muestra usa `valdehondo.v1.partida`; la carpeta de prueba `/rpg1/`, `valdehondo.rpg1.partida`; lo avanzado allí no pasa a la partida principal |
+| Nombres | `valdehondo.partida`, `valdehondo.ajustes`, `valdehondo.diario` y, si hizo falta, `valdehondo.partida.copia`. La primera muestra usa `valdehondo.v1.partida`; las carpetas de prueba `/rpg1/` y `/rpg2/`, `valdehondo.rpg1.partida` y `valdehondo.rpg2.partida`; lo avanzado allí no pasa a la partida principal |
 | Formato | JSON. Esquema: `Profile` en `src/core/profile.ts` |
 | Versión | `v: 1` |
 | Contenido | Personaje, habilidades, nivel, atributos, talentos, equipo, mochila, monedas, hierro, pociones, edificios, nombres rescatados, conversaciones vistas y expedición en curso |

@@ -1,4 +1,4 @@
-# Datos del juego · `fase-rpg-1`
+# Datos del juego · `fase-rpg-2`
 
 **Todo está escrito en el código (hardcodeado)**; no hay archivos de datos aparte. Cada sección dice dónde.
 
@@ -135,19 +135,34 @@ Archivo: `BASES`, `LEGENDS`, `RARITY` y `STATS` en `src/core/data.ts`; botín en
 | Cazador | Ballesta de mano | 8,9 | 6,6 | 0,44 s | 0,1 s | No | +6% esquiva más rápida |
 | Cazador | Ballesta pesada | 15,5 | 7,8 | 0,95 s | 0,2 s | Sí | — |
 | Cazador | Cuchillos | 4,2 × 3 | 4,6 | 0,5 s | 0,1 s | No | +8% crítico, +3% velocidad |
+| Guerrero | Hacha de verdugo | 27 | 2,4 | 0,9 s | 0,18 s | Sí | — |
+| Mago | Báculo de hueso | 13,6 | 7,4 | 0,6 s | 0,12 s | No | — |
+| Cazador | Ballestas gemelas | 5,4 × 2 | 5,2 | 0,46 s | 0,1 s | No | — |
 
 ### Resto del equipo
-| Objeto | Hueco | Estadísticas |
-| --- | --- | --- |
-| Cota remendada | Armadura | +8 defensa, +10 vida |
-| Coraza de guardia | Armadura | +16 defensa, -4% velocidad |
-| Cuero de viajero | Armadura | +4 defensa, +6% velocidad, +8% esquiva más rápida |
-| Diente de plata | Amuleto | +6% crítico |
-| Campanilla muda | Amuleto | +12% habilidad más rápida |
-| Anillo prestado | Amuleto | +18 vida |
-| Saco de grano | Mochila | +6 carga |
-| Armazón de buhonero | Mochila | +14 carga, -3% velocidad |
-| Zurrón ligero | Mochila | +3 carga, +4% velocidad |
+| Objeto | Hueco | Clase | Estadísticas |
+| --- | --- | --- | --- |
+| Cota remendada | Armadura | Todas | +8 defensa, +10 vida |
+| Coraza de guardia | Armadura | Todas | +16 defensa, -4% velocidad |
+| Cuero de viajero | Armadura | Todas | +4 defensa, +6% velocidad, +8% esquiva más rápida |
+| Diente de plata | Amuleto | Todas | +6% crítico |
+| Campanilla muda | Amuleto | Todas | +12% habilidad más rápida |
+| Anillo prestado | Amuleto | Todas | +18 vida |
+| Saco de grano | Mochila | Todas | +6 carga |
+| Armazón de buhonero | Mochila | Todas | +14 carga, -3% velocidad |
+| Zurrón ligero | Mochila | Todas | +3 carga, +4% velocidad |
+| Coraza de asedio | Armadura | Guerrero | +20 defensa, +8 vida, -7% velocidad |
+| Piel de lobo | Armadura | Guerrero | +7 defensa, +8% daño, +6 vida |
+| Arnés dorado | Armadura | Guerrero | +10 defensa, +10% habilidad más rápida, +3% crítico |
+| Toga estelar | Armadura | Mago | +3 defensa, +14% habilidad más rápida, +6 vida |
+| Manto de escarcha | Armadura | Mago | +13 defensa, +8 vida |
+| Túnica de brasas | Armadura | Mago | +4 defensa, +10% daño |
+| Capa de sombra | Armadura | Cazador | +5 defensa, +14% esquiva más rápida, +4% velocidad |
+| Coselete de escamas | Armadura | Cazador | +13 defensa, +8 vida |
+| Arreos de batidor | Armadura | Cazador | +5 defensa, +8% crítico, +4 carga |
+| Moneda agujereada | Amuleto | Todas | +18% monedas extra |
+| Garra de cuervo | Amuleto | Todas | +2 vida al rematar |
+| Pluma de lechuza | Amuleto | Todas | +10% esquiva más rápida, +3% velocidad |
 
 ### Legendarias
 | Objeto | Clase | Hueco | Base | Efecto |
@@ -158,6 +173,12 @@ Archivo: `BASES`, `LEGENDS`, `RARITY` y `STATS` en `src/core/data.ts`; botín en
 | Veredicto | Cazador | Arma | Daño 15.5 | La saeta los atraviesa a todos y pega más a cada uno. |
 | Corazón de plomo | Todas | Armadura | +16 defensa, -4% velocidad | Con carga pesada recibes un 35 % menos de daño. |
 | Sin Nombre | Todas | Amuleto | +18 vida | Una vez por expedición, un golpe mortal te quita las monedas y no la vida. |
+| Última palabra | Guerrero | Arma | Daño 27 | Pegas un 50 % más a quien tiene menos de media vida. |
+| Juramento | Guerrero | Armadura | +10 defensa, +10% habilidad más rápida, +3% crítico | Usar una habilidad te cura 5 de vida. |
+| Último invierno | Mago | Armadura | +13 defensa, +8 vida | Al recibir un golpe, congelas a los cercanos. Una vez cada 6 segundos. |
+| Manto sin luna | Cazador | Armadura | +5 defensa, +14% esquiva más rápida, +4% velocidad | Tras esquivar, tu siguiente golpe es crítico. |
+| Zurrón sin fondo | Todas | Mochila | +3 carga, +4% velocidad | La carga media no te frena. |
+| Campana partida | Todas | Amuleto | +12% habilidad más rápida | Entras en cada sala con 15 más de carga de definitiva. |
 
 ### Rareza
 | Rareza | Probabilidad sin suerte | Extras al azar | Daño de arma | Estadística base |
@@ -195,7 +216,7 @@ Archivo: `ENEMIES` en `src/core/data.ts`; conducta en `src/core/room.ts`.
 | Hechicero | 54 | 24 | 2 | 1 s | 14 | 3 a 6 |
 | El Tesorero (**jefe**) | 1160 | 32 | 2 | 0,95 s | 140 | 30 |
 
-- Por sala avanzada: vida +17 % y daño +8 % de la base. Por cada victoria sobre el jefe: vida +25 % de la base.
+- Por sala avanzada: vida +17 % y daño +8 % de la base. El peligro suma aparte (ver «Peligro»).
 - En la sala 6 el Tesorero tiene 2.146 de vida la primera vez. Su armadura de monedas (130) reduce el daño al 30 % hasta romperse.
 - Élite: vida ×2,2, daño ×1,25, experiencia ×2,5, monedas ×2,2. Tipos: Veloz (×1,35), Blindado (recibe 35 % menos), Explosivo (estalla con 22 de daño).
 - El Cobrador no pelea: persigue a quien va cargado.
@@ -249,32 +270,37 @@ Al caer se pierde lo cargado en esa expedición; lo de la aldea queda a salvo.
 
 Rareza en las fórmulas: común 0, rara 1, épica 2, legendaria 3.
 
+## Peligro
+Archivo: `DANGER`, `danger()` y `raise()` en `src/core/run.ts`.
+
+| Dato | Valor |
+|---|---|
+| Niveles | 0 a 10. La primera expedición es peligro 0, igual que en 0.3.0 |
+| Cómo sube | Al vencer al jefe en tu peligro más alto se abre el siguiente |
+| Qué puedes elegir al bajar | El más alto, los dos anteriores y el 0 |
+| Cada nivel | Vida del enemigo +90 % y daño +44 % de la base; suerte del botín +1,5 puntos |
+| Partidas anteriores a 0.4.0 | 0 sin victorias, 1 con una a tres, 2 con cuatro o más |
+
 ## Dificultad medida
-`npm run equilibrio`, 2026-12-29: 40 partidas por clase y perfil, 6 expediciones seguidas. Es un **jugador artificial**, no personas.
+`npm run equilibrio`, 2026-12-29: 100 partidas por casilla, 6 expediciones seguidas, siempre en el peligro más alto. Es un **jugador artificial**, no personas.
 
 | Clase | Perfil | 1.ª | 2.ª | 3.ª | 4.ª | 5.ª | 6.ª |
 |---|---|---|---|---|---|---|---|
-| Guerrero | Novato | 0 % | 15 % | 78 % | 98 % | 100 % | 100 % |
-| Guerrero | Normal | 20 % | 78 % | 98 % | 100 % | 100 % | 100 % |
-| Guerrero | Experto | 88 % | 100 % | 100 % | 100 % | 100 % | 100 % |
-| Mago | Novato | 3 % | 13 % | 57 % | 90 % | 100 % | 100 % |
-| Mago | Normal | 20 % | 78 % | 98 % | 100 % | 100 % | 100 % |
-| Mago | Experto | 93 % | 100 % | 100 % | 100 % | 100 % | 100 % |
-| Cazador | Novato | 0 % | 10 % | 45 % | 83 % | 100 % | 100 % |
-| Cazador | Normal | 40 % | 90 % | 100 % | 100 % | 100 % | 100 % |
-| Cazador | Experto | 98 % | 100 % | 100 % | 100 % | 100 % | 100 % |
+| Guerrero | Novato | 2 % | 21 % | 64 % | 56 % | 53 % | 43 % |
+| Guerrero | Normal | 16 % | 68 % | 73 % | 78 % | 51 % | 56 % |
+| Guerrero | Experto | 84 % | 94 % | 89 % | 88 % | 77 % | 68 % |
+| Mago | Novato | 1 % | 6 % | 58 % | 52 % | 50 % | 40 % |
+| Mago | Normal | 29 % | 63 % | 81 % | 74 % | 57 % | 60 % |
+| Mago | Experto | 92 % | 95 % | 95 % | 98 % | 93 % | 86 % |
+| Cazador | Novato | 1 % | 11 % | 46 % | 53 % | 40 % | 37 % |
+| Cazador | Normal | 32 % | 73 % | 77 % | 68 % | 43 % | 61 % |
+| Cazador | Experto | 96 % | 99 % | 100 % | 96 % | 95 % | 91 % |
 
-Estos porcentajes son sin Agilidad, igual que en 0.2.0. Con más partidas, perfil novato, 240 por casilla:
+Porcentaje de victorias sobre el jefe. Meta de la fase: perfil normal entre 60 y 80 % en la 4.ª. Antes era 100 %. **Corrección:** las tablas de 0.2.0 y 0.3.0 no contaban que cada victoria endurecía al enemigo; medido bien, la 4.ª también daba 100 %.
 
-| Clase | Reparto | 1.ª | 2.ª | 3.ª | 4.ª | 5.ª | 6.ª |
-|---|---|---|---|---|---|---|---|
-| Guerrero | Fuerza y Aguante | 2 % | 26 % | 82 % | 97 % | 100 % | 100 % |
-| Guerrero | Con Agilidad | 3 % | 28 % | 77 % | 97 % | 100 % | 100 % |
-| Mago | Fuerza y Aguante | 1 % | 9 % | 59 % | 92 % | 100 % | 100 % |
-| Mago | Con Agilidad | 0 % | 8 % | 50 % | 81 % | 97 % | 100 % |
-| Cazador | Fuerza y Aguante | 1 % | 14 % | 58 % | 90 % | 98 % | 100 % |
-| Cazador | Con Agilidad | 0 % | 10 % | 54 % | 83 % | 98 % | 100 % |
-
-Agilidad no hace el juego más fácil: sube 2 puntos como mucho.
-
-Porcentaje de victorias sobre el jefe. Una expedición dura entre 1,5 y 3 minutos. **Conclusión:** la primera cuesta; desde la 3.ª o 4.ª es demasiado fácil.
+### Armas comunes, nivel 5, 300 partidas
+| Clase | Arma 1 | Arma 2 | Arma 3 | Arma 4 |
+|---|---|---|---|---|
+| Guerrero | Espada y escudo 43 % | Mandoble 41 % | Hacha de leñador 42 % | Hacha de verdugo 41 % |
+| Mago | Bastón de fresno 49 % | Varita inquieta 49 % | Grimorio 50 % | Báculo de hueso 43 % |
+| Cazador | Ballesta de mano 47 % | Ballesta pesada 55 % | Cuchillos 55 % | Ballestas gemelas 61 % |

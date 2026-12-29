@@ -1,5 +1,15 @@
 # Cambios
 
+## 0.4.0 — 2026-12-29 · Fase RPG 2
+- Cada objeto tiene su propia imagen, sacada de su figura 3D.
+- Nueve armaduras de clase que se ven puestas; las tres comunes también cambian el cuerpo.
+- Un arma nueva por clase, tres amuletos y seis legendarias.
+- Mochila: ordenar, bloquear, aviso de «mejor que lo puesto» y fundir lo que sobra de una vez.
+- Peligro de 0 a 10: se elige al bajar y se abre al vencer al jefe.
+- Corregido: salir enseguida tras la primera victoria sobre el jefe podía bloquear el juego.
+- Corregido: el simulador de dificultad no contaba el aumento por victoria.
+- La versión de prueba usa una copia de la partida.
+
 ## 0.3.0 — 2026-12-29 · Fase RPG 1
 - Pantalla de héroe nueva: retrato, seis números y pestañas.
 - Antes y después al repartir puntos y al elegir equipo; se confirma antes de gastar.

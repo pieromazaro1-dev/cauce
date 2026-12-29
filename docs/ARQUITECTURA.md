@@ -1,4 +1,4 @@
-# Arquitectura · `fase-rpg-1`
+# Arquitectura · `fase-rpg-2`
 
 ## Cómo fluye el juego
 ```text
@@ -48,6 +48,11 @@ La sala no conoce los gráficos: deja **eventos** (`hit`, `hurt`, `die`, `pick`�
 | Definitivas | `ULTS` en `src/core/talents.ts`; efecto en `startUlt()` y `stepUlt()` de `room.ts` | Se carga con `charge()` |
 | Talentos y favores: texto | `TALENTS` en `src/core/talents.ts`, `BOONS` en `src/core/data.ts` | El efecto está en `room.ts` y `profile.ts`. Cambia los dos |
 | Equipo | `BASES`, `LEGENDS`, `RARITY`, `STATS` en `src/core/data.ts` | No borres un `id`: las partidas que lo lleven puesto no se podrán abrir |
+| Armadura visible | `outfit()` en `src/view/assets.ts` | Cada `id` de armadura tiene su caso; sin él solo cambia el color |
+| Iconos de objetos | `src/view/relics.ts` | Se pintan una vez y de uno en uno. Una legendaria usa la figura de `from` |
+| Peligro | `DANGER` en `src/core/run.ts` | Medir con `npm run equilibrio` antes y después |
+| Aviso de «mejor» | `might()` en `src/core/sheet.ts` | Es una estimación |
+| Ventanas | `dialog()` en `src/ui/ui.ts` | Una a la vez: las demás hacen cola |
 | Botín y mejora | `makeItem()`, `upgradeCost()` en `src/core/profile.ts` | |
 | Aldea | `SPOTS`, `PEOPLE`, `river()`, `village()` en `src/view/places.ts` | Colisiones aparte, en `villageRules()` |
 | Orden de salas | `doors()` y `LAST` en `src/core/run.ts` | Los precios y textos dicen «seis salas» |
@@ -63,6 +68,6 @@ La sala no conoce los gráficos: deja **eventos** (`hit`, `hurt`, `die`, `pick`�
 1. Tras cada cambio: `npm run build`, `npm test`, `npm run e2e`.
 2. Un campo nuevo en `Profile` necesita valor inicial en `newProfile()`; `readProfile()` lo completa en partidas antiguas.
 3. `docs/` mezcla el juego compilado con estos documentos. **No borrar la carpeta entera.** Para republicar: vaciar solo `docs/assets/` y `docs/modelos/`, y copiar encima el contenido de `dist/`. `docs/v1/` es la primera muestra: no tocar.
-4. La web se sirve desde la rama `fase-4-definitiva`, con la 0.3.0 compilada en `docs/`, igual que aquí. El código fuente de la 0.3.0 está en `fase-rpg-1`; el de aquella rama es 0.2.0. Subir aquí no cambia el juego en línea.
+4. La web se sirve desde la rama `fase-4-definitiva`, con la 0.3.0 compilada en `docs/` y esta versión en `docs/rpg2/`. Aquí, `docs/` conserva la 0.3.0 compilada. El código fuente de la 0.3.0 está en `fase-rpg-1`; el de aquella rama es 0.2.0. Subir aquí no cambia el juego en línea.
 5. No cambiar el nombre `valdehondo.partida` ni escribir en él desde otra versión: así se perdían partidas.
-6. En la carpeta `/rpg1/` el juego usa `valdehondo.rpg1.partida`. En la raíz, el mismo código usa `valdehondo.partida`.
+6. En las carpetas `/rpg1/` y `/rpg2/` el juego usa `valdehondo.rpg1.partida` y `valdehondo.rpg2.partida`. En la raíz, el mismo código usa `valdehondo.partida`.

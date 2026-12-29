@@ -2,7 +2,7 @@
 
 | Rama | Commit de partida | Fecha |
 |---|---|---|
-| `fase-rpg-1` | `77ee37c` | 2026-12-29 |
+| `fase-rpg-2` | `50352ec` | 2026-12-29 |
 
 Un archivo no puede contener el código de su propio commit: se anota el inmediatamente anterior.
 
@@ -55,7 +55,7 @@ Un archivo no puede contener el código de su propio commit: se anota el inmedia
 | `e2e/` | Pruebas en navegador |
 | `tools/` | Utilidades de desarrollo |
 
-## Árbol completo (153 archivos)
+## Árbol completo (162 archivos)
 ```text
 cauce/
 ├── .github/
@@ -63,10 +63,8 @@ cauce/
 │       └── ci.yml                           Build y tests en cada subida
 ├── docs/
 │   ├── assets/
-│   │   ├── index-Bs4UPntd.js
 │   │   ├── index-Cbk97pJ2.css
-│   │   ├── index-Dku2pLHF.js
-│   │   └── index-rB4kGMG5.css
+│   │   └── index-Dku2pLHF.js
 │   ├── capturas/
 │   │   ├── 01-creacion-personaje.png
 │   │   ├── 02-guerrero-masculino.png
@@ -89,7 +87,16 @@ cauce/
 │   │   ├── 19-ingles.png
 │   │   ├── 21-rio-y-playa.png
 │   │   ├── 22-heroe-antes-despues.png
-│   │   └── 23-siluetas.png
+│   │   ├── 23-siluetas.png
+│   │   ├── 24-forja-apaisado.png
+│   │   ├── 24-forja-movil.png
+│   │   ├── 25-legendaria-apaisado.png
+│   │   ├── 25-legendaria-movil.png
+│   │   ├── 26-peligro-apaisado.png
+│   │   ├── 26-peligro-movil.png
+│   │   ├── 27-cripta-apaisado.png
+│   │   ├── 27-cripta-movil.png
+│   │   └── 28-armaduras.png
 │   ├── docs/modelos/
 │   │   ├── aldea.glb
 │   │   ├── animaciones.glb
@@ -193,12 +200,14 @@ cauce/
 │   │   ├── assets.ts                        Carga de figuras
 │   │   ├── fx.ts                            Partículas, brillos, avisos
 │   │   ├── places.ts                        Aldea y salas
+│   │   ├── relics.ts                        Iconos de objetos, amuletos y mochilas
 │   │   └── stage.ts                         Cámara, luces, personajes
 │   └── main.ts                              ★ ENTRADA del código
 ├── tests/
 │   ├── armas.ts                             Compara armas y favores
 │   ├── bot.ts                               Jugador artificial
 │   ├── equilibrio.ts                        Mide la dificultad
+│   ├── equipo.test.ts                       Reglas de equipo, mochila y peligro
 │   └── reglas.test.ts                       45 pruebas de reglas
 ├── tools/
 │   ├── capturas.mjs                         Capturas de cada escena

@@ -1,17 +1,18 @@
 {
   "nombre": "Valdehondo",
-  "rama": "fase-rpg-1",
-  "commit": "176f0ea",
+  "rama": "fase-rpg-2",
+  "commit": "50352ec",
   "notaCommit": "Commit de partida: un archivo no puede contener el suyo propio",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "fecha": "2026-12-29",
   "estado": "muestra, no versión final",
-  "linkJugable": "https://pieromazaro1-dev.github.io/cauce/",
+  "linkJugable": "https://pieromazaro1-dev.github.io/cauce/rpg2/",
+  "versionAnterior": "https://pieromazaro1-dev.github.io/cauce/",
   "primeraMuestra": "https://pieromazaro1-dev.github.io/cauce/v1/",
   "puntoDeEntrada": {
     "codigo": "src/main.ts",
     "pagina": "index.html",
-    "compilado": "docs/index.html"
+    "compilado": "docs/rpg2/index.html en fase-4-definitiva"
   },
   "node": "26.15.1",
   "comandos": {
@@ -27,8 +28,8 @@
   "resultados": {
     "build": "pasó",
     "typecheck": "pasó",
-    "tests": "pasó (45/45)",
-    "e2e": "pasó (22/22)",
+    "tests": "pasó (64/64)",
+    "e2e": "pasó (26/26)",
     "ci": "pasó"
   },
   "consola": {
@@ -38,11 +39,11 @@
   "rendimiento": {
     "fpsMedianaAldea": 60,
     "fpsMedianaCombate12Enemigos": 60,
-    "p95CombateMs": 33.4,
-    "fiabilidadFluidez": "3 de 3 mediciones dentro del límite",
-    "cargaSegundos4GNormal": 4.3,
-    "cargaSegundos4GLenta": 12.3,
-    "buildMB": 4.72,
+    "p95CombateMs": 33.5,
+    "fiabilidadFluidez": "1 de 1 mediciones dentro del límite",
+    "cargaSegundos4GNormal": 4.6,
+    "cargaSegundos4GLenta": 12.5,
+    "buildMB": 4.73,
     "descargaInicialMB": 2.6,
     "assetsMB": 3.85,
     "equipo": "Windows 11, GTX 750 Ti, Chrome 159; procesador frenado 4 veces",
@@ -121,10 +122,24 @@
       "nota": "12 talentos por clase; sin pasiva fija"
     },
     "equipo": {
-      "estado": "parcial",
-      "archivo": "src/core/data.ts",
-      "captura": "docs/capturas/09-equipo.png",
-      "nota": "iconos de símbolos; solo las armas cambian por clase"
+      "estado": "hecho",
+      "archivo": "src/view/relics.ts",
+      "captura": "docs/capturas/24-forja-movil.png"
+    },
+    "armadurasVisibles": {
+      "estado": "hecho",
+      "archivo": "src/view/assets.ts",
+      "captura": "docs/capturas/28-armaduras.png"
+    },
+    "mochila": {
+      "estado": "hecho",
+      "archivo": "src/ui/ui.ts",
+      "captura": "docs/capturas/24-forja-movil.png"
+    },
+    "peligro": {
+      "estado": "hecho",
+      "archivo": "src/core/run.ts",
+      "captura": "docs/capturas/26-peligro-movil.png"
     },
     "comparar": {
       "estado": "hecho",
@@ -266,14 +281,24 @@
       "docs/capturas/19-ingles.png",
       "docs/capturas/21-rio-y-playa.png",
       "docs/capturas/22-heroe-antes-despues.png",
-      "docs/capturas/23-siluetas.png"
+      "docs/capturas/23-siluetas.png",
+      "docs/capturas/24-forja-apaisado.png",
+      "docs/capturas/24-forja-movil.png",
+      "docs/capturas/25-legendaria-apaisado.png",
+      "docs/capturas/25-legendaria-movil.png",
+      "docs/capturas/26-peligro-apaisado.png",
+      "docs/capturas/26-peligro-movil.png",
+      "docs/capturas/27-cripta-apaisado.png",
+      "docs/capturas/27-cripta-movil.png",
+      "docs/capturas/28-armaduras.png"
     ],
     "pendientes": []
   },
   "balance": "docs/DATOS.md",
   "guardado": {
     "lugar": "localStorage",
-    "clave": "valdehondo.partida",
+    "clave": "valdehondo.rpg2.partida",
+    "original": "valdehondo.partida",
     "version": 1
   },
   "privacidad": {
@@ -291,10 +316,6 @@
     {
       "gravedad": "medio",
       "texto": "El idioma elegido en el título no se guarda"
-    },
-    {
-      "gravedad": "medio",
-      "texto": "Demasiado fácil desde la 3.ª o 4.ª expedición"
     },
     {
       "gravedad": "leve",
@@ -316,7 +337,7 @@
   "pendientes": [
     "Decidir la licencia del proyecto",
     "Probar en teléfonos reales",
-    "Subir la dificultad de las expediciones avanzadas",
+    "Probar la dificultad con personas",
     "Zonas 2 y 3",
     "Mapa con anillos"
   ],
