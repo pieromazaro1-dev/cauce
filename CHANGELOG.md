@@ -10,7 +10,7 @@
 - Corregido: en horizontal, la barra del jefe ya no pisa la de carga.
 - Corregido: el hacha de verdugo se sujeta con las dos manos también en reposo.
 - Aclarado: el aviso de textura de Safari al recargar lo escribe la página que se está cerrando; no afecta al juego.
-- La versión de prueba usa una copia de la partida.
+- Publicada como juego principal con la partida de siempre. La carpeta de prueba `/rpg3/` usa una copia.
 
 ## 0.4.0 — 2026-12-29 · Fase RPG 2
 - Cada objeto tiene su propia imagen, sacada de su figura 3D.

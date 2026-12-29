@@ -1,6 +1,6 @@
 # Auditoría · `fase-rpg-3`
 
-Fecha: 2026-12-29, versión 0.5.0, fase RPG 3 de 5. Sale de `fase-rpg-2`. Publicada como prueba, con copia de la partida: https://pieromazaro1-dev.github.io/cauce/rpg3/
+Fecha: 2026-12-29, versión 0.5.0, fase RPG 3 de 5. Sale de `fase-rpg-2`. Publicada como juego principal: https://pieromazaro1-dev.github.io/cauce/
 
 ## Fase RPG 3
 | Pedido | Estado | Archivo | Cómo probarlo en 1 paso | Captura |
