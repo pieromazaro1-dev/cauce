@@ -2,7 +2,7 @@
 
 | Rama | Commit de partida | Fecha |
 |---|---|---|
-| `fase-rpg-5` | `73751eb` | 2026-12-29 |
+| `fase-rpg-6` | `2aca672` | 2026-12-29 |
 
 Un archivo no puede contener el código de su propio commit: se anota el inmediatamente anterior.
 
@@ -20,7 +20,9 @@ Un archivo no puede contener el código de su propio commit: se anota el inmedia
 | Género | `src/core/hero.ts` (`Sex`, `STYLES`) |
 | Personalización | `src/core/hero.ts`; pantalla `createPanel()` en `src/ui/ui.ts` |
 | Habilidades | `src/core/hero.ts` (`SKILLS`); efecto en `src/core/room.ts` |
-| Definitivas y talentos | `src/core/talents.ts`; efecto en `src/core/room.ts`. Pasiva fija de clase: **NO IMPLEMENTADO** |
+| Definitivas y talentos | `src/core/talents.ts`; efecto en `src/core/room.ts`. Pasivas: `PASSIVES` en `src/core/hero.ts` |
+| Tienda y creación | `stock()` y `craft()` en `src/core/profile.ts`; `shopPanel()` en `src/ui/ui.ts` |
+| Cascos, botas y conjuntos | `src/view/wear.ts`; `SETS` en `src/core/data.ts` |
 | Favores | `src/core/data.ts` |
 | Equipo | `src/core/data.ts`, `src/core/profile.ts` |
 | Inventario | `src/core/profile.ts` (`bag`), pantalla en `src/ui/ui.ts` |
@@ -55,7 +57,7 @@ Un archivo no puede contener el código de su propio commit: se anota el inmedia
 | `e2e/` | Pruebas en navegador |
 | `tools/` | Utilidades de desarrollo |
 
-## Árbol completo (194 archivos)
+## Árbol completo (205 archivos)
 ```text
 cauce/
 ├── .github/
@@ -63,8 +65,8 @@ cauce/
 │       └── ci.yml                           Build y tests en cada subida
 ├── docs/
 │   ├── assets/
-│   │   ├── index-BC-WfXPi.js
-│   │   └── index-DoxAAdkf.css
+│   │   ├── index-Mz6hRaLI.js
+│   │   └── index-ZY8mqw1X.css
 │   ├── capturas/
 │   │   ├── 01-creacion-personaje.png
 │   │   ├── 02-guerrero-masculino.png
@@ -113,7 +115,16 @@ cauce/
 │   │   ├── 42-eleccion-final-movil.png
 │   │   ├── 43-aldea-tras-final.png
 │   │   ├── 44-encargos-movil.png
-│   │   └── 45-mapa-tres-zonas-movil.png
+│   │   ├── 45-mapa-tres-zonas-movil.png
+│   │   ├── 46-puesto-olmo-movil.png
+│   │   ├── 47-tienda-comprar-movil.png
+│   │   ├── 48-crear-equipo-movil.png
+│   │   ├── 49-equipo-conjunto-movil.png
+│   │   ├── 50-habilidades-movil.png
+│   │   ├── 51-rutas-talentos-movil.png
+│   │   ├── 52-tres-habilidades-apaisado.png
+│   │   ├── 53-tres-habilidades-320.png
+│   │   └── 54-seis-conjuntos.png
 │   ├── docs/modelos/
 │   │   ├── aldea.glb
 │   │   ├── animaciones.glb
@@ -228,12 +239,14 @@ cauce/
 │   │   ├── places.ts                        Aldea y salas
 │   │   ├── relics.ts                        Iconos de objetos, amuletos y mochilas
 │   │   ├── stage.ts                         Cámara, luces, personajes
-│   │   └── tools.ts                         Piezas propias hechas por código
+│   │   ├── tools.ts                         Piezas propias hechas por código
+│   │   └── wear.ts                          Cascos y botas hechos por código
 │   └── main.ts                              ★ ENTRADA del código
 ├── tests/
 │   ├── aldea.test.ts                        Recorre la aldea: río, puente y alcance
 │   ├── armas.ts                             Compara armas y favores
 │   ├── bot.ts                               Jugador artificial
+│   ├── clases.test.ts                       Reglas de clases, conjuntos, tienda y creación
 │   ├── enemigos.test.ts                     Reglas de enemigos, jefes y peligro
 │   ├── equilibrio.ts                        Mide la dificultad
 │   ├── equipo.test.ts                       Reglas de equipo, mochila y peligro
