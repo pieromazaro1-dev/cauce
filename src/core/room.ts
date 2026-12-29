@@ -19,7 +19,7 @@ export type Ev =
   | { t: 'hit'; x: number; z: number; n: number; crit: boolean; id: number } | { t: 'block'; x: number; z: number }
   | { t: 'hurt'; n: number } | { t: 'guarded' } | { t: 'die'; id: number; x: number; z: number; kind: EnemyKind } | { t: 'swing'; combo: number } | { t: 'skill'; r: number } | { t: 'dodge' }
   | { t: 'pick'; kind: PickKind; name?: string; item?: Item } | { t: 'boom'; x: number; z: number; r: number } | { t: 'land'; x: number; z: number; r: number }
-  | { t: 'clear' } | { t: 'level'; ups: number } | { t: 'use'; u: Usable } | { t: 'open'; u: Usable } | { t: 'dead' } | { t: 'saved' } | { t: 'debt'; on: boolean; took: number } | { t: 'potion' } | { t: 'spill'; n: number } | { t: 'goldbreak' };
+  | { t: 'clear' } | { t: 'level'; ups: number } | { t: 'use'; u: Usable } | { t: 'open'; u: Usable } | { t: 'dead' } | { t: 'saved' } | { t: 'debt'; on: boolean; took: number } | { t: 'potion' } | { t: 'spill'; n: number } | { t: 'goldbreak' } | { t: 'lured'; id: number };
 
 export const HERO_R = 0.45;
 const TAU = Math.PI * 2;
@@ -45,6 +45,9 @@ export class Room {
   private grudge = false;
   private heavyFor = 0;
   private hits = 0;
+  private wantDodge = 0; private wantSkill = 0; private lured = false;
+  /** Quién dio el último golpe, para saber qué mata a los jugadores. */
+  lastHit = '';
 
   constructor(readonly p: Profile, readonly run: RunState | null, readonly type: RoomType) {
     this.rng = new Rng(run ? roomSeed(run) : 3);
@@ -77,6 +80,7 @@ export class Room {
     const pick = (): EnemyKind => { const n = r.next(); return d === 0 ? 'minion' : n < 0.42 ? 'minion' : n < 0.62 ? 'stalker' : n < 0.82 ? 'guard' : 'mage'; };
     const group = (n: number): [EnemyKind, Trait?][] => Array.from({ length: n }, () => [pick()]);
     if (this.type === 'combat') this.waves = d === 0 ? [[['minion'], ['minion']], [['minion'], ['minion'], ['guard']], [['minion'], ['stalker'], ['minion']]] : [group(3 + (d >> 1)), group(4), group(3 + (d >> 1))];
+    if (s.prologue) { this.obstacles = [{ x: -3.2, z: -1, r: 0.75 }, { x: 3.2, z: -1, r: 0.75 }]; this.waves = [[['minion']], [['minion'], ['minion']]]; }
     if (this.type === 'elite') this.waves = [[[(['guard', 'stalker', 'mage'] as const)[r.int(3)], (['swift', 'armored', 'explosive'] as const)[r.int(3)]], ['minion'], ['minion']], group(4)];
     if (this.type === 'boss') this.waves = [[['boss']]];
     if (this.type === 'treasure') { this.use('chest', -2.2, -2); this.use('cursed', 2.2, -2); if (r.next() < 0.6) this.use('gold', 0, -5); }
@@ -91,10 +95,13 @@ export class Room {
   addUse = this.use.bind(this);
 
   private wave() {
-    for (const [kind, elite] of this.waves[this.nextWave++] ?? []) {
+    // Ir cargado llama a una élite por sala: más peligro, mejor botín.
+    const lure = !this.lured && this.type === 'combat' && this.burden > 0 && !!this.run!.depth;
+    for (let [kind, elite] of this.waves[this.nextWave++] ?? []) {
+      const call = lure && !this.lured; if (call) { this.lured = true; elite = (['swift', 'armored', 'explosive'] as const)[this.rng.int(3)]; }
       let x = 0, z = -4;
       for (let k = 0; k < 20 && kind !== 'boss'; k++) { x = this.rng.range(-this.hw + 1.2, this.hw - 1.2); z = this.rng.range(-this.hd + 1.5, 3); if (Math.hypot(x - this.hero.x, z - this.hero.z) > 4.5 && !this.blocked(x, z, 0.7)) break; }
-      this.spawn(kind, x, z, elite);
+      const e = this.spawn(kind, x, z, elite); if (call) this.events.push({ t: 'lured', id: e.id });
     }
   }
   spawn(kind: EnemyKind, x: number, z: number, elite?: Trait): Enemy {
@@ -110,7 +117,8 @@ export class Room {
     else {
       n.forEach((to, k) => this.use('door', n.length === 1 ? 0 : k ? 3.5 : -3.5, -this.hd + 0.7, 1.2, { to, auto: true }));
       // Siempre se puede volver a casa desde una sala tranquila: irse también es decidir.
-      if (this.run!.depth > 0 || !quiet) this.use('exit', -this.hw + 1.4, this.hd - 1.6, 1.4);
+      if (this.run!.prologue) { this.use('exit', 0, -this.hd + 2, 1.6); this.use('chest', 0, -2, 1.7); }
+      else if (this.run!.depth > 0 || !quiet) this.use('exit', -this.hw + 1.4, this.hd - 1.6, 1.4);
     }
     for (const z of this.zones) if (!z.friendly) z.dmg = 0;
     if (!quiet) this.events.push({ t: 'clear' });
@@ -138,13 +146,16 @@ export class Room {
     h.moving = 0;
     if (i.potion && run && this.p.potions > 0 && h.hp < this.st.maxHp && h.state !== 'dodge') { this.p.potions--; this.heal(this.st.maxHp * 0.45); this.events.push({ t: 'potion' }); }
     if (i.drop && run && run.coins > 0) this.spill(Math.min(8, run.coins));
-    if (i.dodge && h.dodgeCd <= 0 && h.state !== 'dodge') {
-      h.state = 'dodge'; h.t = 0; h.dodgeCd = 0.95 * this.st.dodge * (this.boon('shadow') ? 0.7 : 1); h.inv = Math.max(h.inv, 0.32); h.rammed.clear();
+    // Una pulsación un poco adelantada se recuerda: el botón nunca parece fallar.
+    this.wantDodge = i.dodge ? 0.16 : Math.max(0, this.wantDodge - dt); this.wantSkill = i.skill ? 0.16 : Math.max(0, this.wantSkill - dt);
+    if (this.wantDodge > 0 && h.dodgeCd <= 0 && h.state !== 'dodge') {
+      this.wantDodge = 0;
+      h.state = 'dodge'; h.t = 0; h.dodgeCd = 0.95 * this.st.dodge; if (this.boon('shadow')) this.grudge = true; h.inv = Math.max(h.inv, 0.32); h.rammed.clear();
       h.dx = m > 0.1 ? dirx : Math.sin(h.face); h.dz = m > 0.1 ? dirz : Math.cos(h.face); h.face = Math.atan2(h.dx, h.dz);
       if (this.boon('tornbag') && run) this.spill(Math.min(2, run.coins));
       this.events.push({ t: 'dodge' });
-    } else if (i.skill && run && h.skillCd <= 0 && h.state !== 'dodge' && h.state !== 'skill') {
-      h.state = 'skill'; h.t = 0; h.struck = false; h.skillCd = 6 * this.st.skill;
+    } else if (this.wantSkill > 0 && run && h.skillCd <= 0 && h.state !== 'dodge' && h.state !== 'skill') {
+      this.wantSkill = 0; h.state = 'skill'; h.t = 0; h.struck = false; h.skillCd = 6 * this.st.skill * (this.boon('whirl') ? 0.5 : 1);
     }
     if (h.state === 'dodge') {
       const v = 12.5 * (this.burden === 2 && !this.boon('shadow') ? 0.68 : 1);
@@ -152,17 +163,17 @@ export class Room {
       if (this.p.talents.includes('ram')) for (const e of this.targets()) if (!h.rammed.has(e.id) && this.gap(e) < 0.4) { h.rammed.add(e.id); this.damage(e, this.st.dmg * 0.6, true); }
       if (h.t > 0.3) { h.state = 'free'; h.t = 0; }
     } else {
-      const k = h.state === 'attack' ? 0.5 : h.state === 'skill' ? 0.6 : 1;
+      const k = h.state === 'attack' ? (h.struck ? 0.85 : 0.5) : h.state === 'skill' ? 0.6 : 1;
       if (m > 0.1) { h.moving = Math.min(1, m) * k; this.slide(h, dirx * this.st.speed * slow * h.moving * dt, dirz * this.st.speed * slow * h.moving * dt, HERO_R); if (h.state === 'free') h.face += wrap(Math.atan2(dirx, dirz) - h.face) * Math.min(1, dt * 16); }
       if (h.state === 'free' && run) this.tryAttack();
       if (h.state === 'attack') {
         const w = baseOf(this.p.gear.weapon.base).weapon!;
-        if (!h.struck && h.t >= w.hitAt) { h.struck = true; this.strike(w.range, w.arc, 1, w.stagger || h.combo === 2); if (this.boon('echo') && ++this.hits % 3 === 0) this.strike(w.range + 0.6, w.arc, 0.7, false); }
+        if (!h.struck && h.t >= w.hitAt) { h.struck = true; this.strike(w.range, w.arc, 1, w.stagger || h.combo === 2); if (this.boon('echo') && ++this.hits % 3 === 0) this.strike(w.range + 0.6, w.arc, 1, false); }
         if (h.t >= w.dur) { h.state = 'free'; h.atkCd = w.cd; h.combo = (h.combo + 1) % 3; }
       }
       if (h.state === 'skill') {
         const r = this.boon('whirl') ? 4.3 : 3.1;
-        if (!h.struck && h.t > 0.22) { h.struck = true; this.strike(r, TAU, 1.9, true, true); this.events.push({ t: 'skill', r }); if (this.boon('whirl')) for (const p of this.picks) p.age = 9; }
+        if (!h.struck && h.t > 0.22) { h.struck = true; this.strike(r, TAU, (this.boon('whirl') ? 2.8 : 1.9) * 16 / baseOf(this.p.gear.weapon.base).weapon!.dmg, true, true); this.events.push({ t: 'skill', r }); if (this.boon('whirl')) for (const p of this.picks) p.age = 9; }
         if (h.t > 0.6) h.state = 'free';
       }
     }
@@ -189,10 +200,10 @@ export class Room {
       if (this.gap(e) > range || Math.abs(wrap(a - h.face)) > arc / 2) continue;
       const shielded = e.kind === 'guard' && !breaks && (e.state === 'move' || e.state === 'wind' && e.t < 0.25) && Math.abs(wrap(a + Math.PI - e.face)) < 1.0;
       if (shielded) { this.events.push({ t: 'block', x: e.x, z: e.z }); e.hp -= 1; e.face += wrap(a + Math.PI - e.face) * 0.2; continue; }
-      const greed = this.boon('greed') ? 1 + 0.6 * Math.min(1, this.load) : 1;
+      const greed = this.boon('greed') ? 1 + 0.25 * Math.min(1, this.load) : 1;
       const crit = this.grudge || this.rng.next() < this.st.crit; this.grudge = false;
-      this.damage(e, this.st.dmg * mult * greed * (crit ? 1.8 : 1) * this.rng.range(0.92, 1.08), stagger, crit);
-      if (crit && this.boon('spark')) { const o = this.targets().find(o => o !== e && Math.hypot(o.x - e.x, o.z - e.z) < 4); if (o) this.damage(o, this.st.dmg * 0.7, false); }
+      this.damage(e, this.st.dmg * mult * greed * (crit ? (this.boon('fortune') ? 2.3 : 1.8) : 1) * this.rng.range(0.92, 1.08) + (this.boon('ember') ? 4 : 0), stagger, crit);
+      if (crit && this.boon('spark')) { const o = this.targets().find(o => o !== e && Math.hypot(o.x - e.x, o.z - e.z) < 4); if (o) this.damage(o, this.st.dmg, false); }
     }
   }
   damage(e: Enemy, n: number, stagger: boolean, crit = false) {
@@ -215,7 +226,7 @@ export class Room {
   private stagger(e: Enemy, t: number) { e.state = 'stagger'; e.t = -t; this.zones = this.zones.filter(z => z.from !== e.id || z.friendly); }
   private kill(e: Enemy) {
     e.state = 'dead'; e.t = 0; this.zones = this.zones.filter(z => z.from !== e.id);
-    const d = ENEMIES[e.kind], r = this.rng, luck = this.p.attrs.cun * 0.01 + (this.boon('fortune') ? 0.06 : 0);
+    const d = ENEMIES[e.kind], r = this.rng, luck = this.p.attrs.cun * 0.01 + (this.boon('fortune') ? 0.06 : 0) + this.burden * 0.05;
     this.run!.kills++;
     this.events.push({ t: 'die', id: e.id, x: e.x, z: e.z, kind: e.kind });
     let n = Math.round((d.coins[0] + r.int(d.coins[1] - d.coins[0] + 1)) * this.st.coins * (e.elite ? 2.2 : 1)) + (has(this.p, 'collector') ? 1 : 0);
@@ -236,10 +247,11 @@ export class Room {
   private hurt(n: number, from: Enemy | undefined) {
     const h = this.hero; if (h.inv > 0 || n <= 0 || h.state === 'dead') return;
     if (this.vigil) { this.vigil = false; h.inv = 0.8; this.events.push({ t: 'guarded' }); return; }
-    n = Math.max(1, Math.round(n * 100 / (100 + this.st.armor * 2.2) * (has(this.p, 'leadheart') && this.burden === 2 ? 0.65 : 1)));
+    n = Math.max(1, Math.round(n * 100 / (100 + this.st.armor * 2.2) * (has(this.p, 'leadheart') && this.burden === 2 ? 0.65 : 1) * (this.boon('thorns') ? 0.9 : 1))); this.lastHit = from ? from.kind + (from.elite ? '+' : '') : 'zona';
     h.hp -= n; h.inv = 0.7; this.events.push({ t: 'hurt', n });
     if (this.p.talents.includes('grudge')) this.grudge = true;
-    if (from && this.boon('thorns')) this.damage(from, 20, false);
+    if (from && this.boon('thorns')) this.damage(from, 30, false);
+    if (this.run!.prologue) h.hp = Math.max(25, h.hp);
     if (h.hp > 0) return;
     if (has(this.p, 'nameless') && !this.run!.spared && this.coins > 0) { this.run!.spared = true; h.hp = this.st.maxHp * 0.35; h.inv = 2; this.spill(this.coins, true); this.events.push({ t: 'saved' }); return; }
     h.hp = 0; h.state = 'dead'; h.t = 0; this.events.push({ t: 'dead' });
@@ -321,7 +333,7 @@ export class Room {
       p.age += dt;
       p.x = clamp(p.x + p.vx * dt, -this.hw + 0.4, this.hw - 0.4); p.z = clamp(p.z + p.vz * dt, -this.hd + 0.4, this.hd - 0.4);
       p.y += p.vy * dt; p.vy -= 18 * dt; if (p.y < 0.12) { p.y = 0.12; p.vy *= -0.4; p.vx *= 0.6; p.vz *= 0.6; if (Math.abs(p.vy) < 0.8) p.vy = 0; }
-      if (p.lure && this.boon('ember') && p.age < 3.2) for (const e of this.targets()) if (Math.hypot(e.x - p.x, e.z - p.z) < 0.9 && e.slow <= 0) { e.slow = 0.5; this.damage(e, 7, false); }
+      if (p.lure && this.boon('ember') && p.age < 3.2) for (const e of this.targets()) if (Math.hypot(e.x - p.x, e.z - p.z) < 0.9 && e.slow <= 0) { e.slow = 0.5; this.damage(e, 16, false); }
       const d = Math.hypot(p.x - h.x, p.z - h.z);
       if (p.age < (p.lure ?? 0.45)) continue;
       if (d < (p.kind === 'coin' ? 3 : 2) || p.age > 9 || this.cleared && p.age > 0.9) { const k = Math.min(d, (this.cleared ? 19 : 13) * dt); p.x += (h.x - p.x) / (d || 1) * k; p.z += (h.z - p.z) / (d || 1) * k; }
@@ -343,6 +355,7 @@ export class Room {
       u.used = true; const luck = this.p.attrs.cun * 0.01;
       const [coins, items, min] = u.kind === 'chest' ? [7, 1, 0] : u.kind === 'gold' ? [12, 1, 2] : [Math.max(14, Math.round(this.st.carry * 0.8)), 2, 1];
       for (let k = 0; k < coins; k++) this.drop('coin', u.x, u.z + 0.9);
+      if (this.run!.prologue) { this.drop('item', u.x, u.z + 0.9, { uid: this.p.nextUid++, base: 'axe', rarity: 1, plus: 0, affixes: [['crit', 5]] }); this.events.push({ t: 'open', u }); return; }
       for (let k = 0; k < items; k++) this.drop('item', u.x, u.z + 0.9, makeItem(this.p, this.rng, luck + 0.05, min));
       if (u.kind === 'chest' && this.rng.next() < 0.5) this.drop('key', u.x, u.z + 0.9);
       this.events.push({ t: 'open', u }); return;

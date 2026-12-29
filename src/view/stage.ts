@@ -3,7 +3,7 @@ import { ENEMIES, RARITY, baseOf, type EnemyKind } from '../core/data';
 import type { Profile } from '../core/profile';
 import type { Enemy, Ev, Pickup, Room } from '../core/room';
 import type { Who } from '../core/story';
-import { Actor, piece, prop, type CharId } from './assets';
+import { Actor, loaded, piece, prop, type CharId } from './assets';
 import { Arcs, Particles, ZoneMark, beam, glow, glowTex } from './fx';
 import { dungeon, mark, village, type Place } from './places';
 
@@ -55,10 +55,11 @@ export class Stage {
   start() { this.hero = CAST.hero!(); this.scene.add(this.hero.root); this.hero.bones.get('chest')!.add(this.pile); }
 
   /** Retratos sacados de los propios modelos: siempre coinciden con el juego. */
-  portraits(): Record<string, string> {
-    const out: Record<string, string> = {}, s = new T.Scene(), cam = new T.PerspectiveCamera(26, 1, 0.1, 30), c = document.createElement('canvas'); c.width = c.height = 144;
+  portraits(have: Record<string, string>): Record<string, string> {
+    const all = [['hero', 0x35517c, 'Knight'], ['brasa', 0x8a3f26, 'Rogue'], ['tomo', 0x8a6420, 'Barbarian'], ['agata', 0x2f6b45, 'Mage'], ['debt', 0x3c2a63, 'Rogue_Hooded'], ['ferran', 0x4a4a58, 'Skeleton_Minion'], ['boss', 0x7a4412, 'Skeleton_Warrior']] as const, todo = all.filter(([w, , c]) => !have[w] && loaded(c)); if (!todo.length) return have;
+    const out: Record<string, string> = { ...have }, s = new T.Scene(), cam = new T.PerspectiveCamera(26, 1, 0.1, 30), c = document.createElement('canvas'); c.width = c.height = 144;
     const key = new T.DirectionalLight(0xfff0dd, 2.6); key.position.set(2, 3, 4); s.add(new T.HemisphereLight(0xffffff, 0x665577, 2), key); this.renderer.setPixelRatio(1); this.renderer.setSize(144, 144, false);
-    for (const [who, bg] of [['hero', 0x35517c], ['brasa', 0x8a3f26], ['tomo', 0x8a6420], ['agata', 0x2f6b45], ['debt', 0x3c2a63], ['ferran', 0x4a4a58], ['boss', 0x7a4412], ['lost:marta', 0x84506a], ['lost:elias', 0x3d5c86], ['lost:rosaura', 0x5d4684], ['lost:bruno', 0x85602e], ['lost:ines', 0x2f7568]] as const) {
+    for (const [who, bg] of todo) {
       const a = castNpc(who); a.root.scale.setScalar(1); a.root.rotation.y = 0.35; a.update(0.4); s.background = new T.Color(bg); s.add(a.root); const y = 1.75; cam.position.set(0, y + 0.15, 5.2); cam.lookAt(0, y, 0);
       this.renderer.render(s, cam); c.getContext('2d')!.drawImage(this.renderer.domElement, 0, 0, 144, 144); out[who] = c.toDataURL('image/webp', 0.85); a.dispose();
     }
@@ -99,6 +100,7 @@ export class Stage {
       case 'land': this.arcs.add(e.x, e.z, 0, e.r, 6.283, 0xff7a50, 0.25, 0.12, 0.15); this.bits.burst(e.x, 0.3, e.z, 0xffb080, 8, 3); if (e.r > 2.5) this.jolt(0.4); break;
       case 'pick': this.bits.burst(h.x, 1.3, h.z, e.kind === 'heart' ? 0x70ff90 : e.kind === 'iron' ? 0xc0d0e8 : 0xffd050, e.kind === 'coin' ? 3 : 14, 2, { up: 4 }); break;
       case 'level': this.arcs.add(h.x, h.z, 0, 2.4, 6.283, 0xffe080, 0.9, 1, 0.3); this.bits.burst(h.x, 0.4, h.z, 0xffe080, 50, 3, { up: 9, life: 1.1 }); break;
+      case 'lured': { const f = this.room!.enemies.find(o => o.id === e.id); if (f) { this.arcs.add(f.x, f.z, 0, 2.2, 6.283, 0xffb52e, 0.8, 0.8, 0.2); this.bits.burst(f.x, 0.5, f.z, 0xffb52e, 30, 4, { up: 6 }); } break; }
       case 'potion': this.bits.burst(h.x, 0.6, h.z, 0x70ff90, 26, 2, { up: 6, life: 0.8 }); break;
       case 'goldbreak': { const b = this.room!.boss; if (b) this.bits.burst(b.x, 2, b.z, 0xffc030, 60, 8, { up: 7, life: 1 }); this.jolt(0.8); break; }
       case 'open': { const m = this.place!.marks.get(e.u.id); if (m) m.traverse(o => { if ((o as T.Sprite).isSprite) o.visible = false; }); this.bits.burst(e.u.x, 1, e.u.z, 0xffd050, 30, 3.5, { up: 6 }); break; }
@@ -175,7 +177,7 @@ export class Stage {
   private addLoot(p: Pickup) {
     const g = new T.Group(), inner = new T.Group(); g.add(inner); let color = 0xffd050;
     if (p.kind === 'key') inner.add(prop('mazmorra', 'key', 1.3)); else if (p.kind === 'name') { inner.add(prop('mazmorra', 'coin', 3)); inner.children[0].rotation.x = 1.4; color = 0xfff0b0; }
-    else if (p.kind === 'item') { const b = baseOf(p.item!.base); color = new T.Color(RARITY[p.item!.rarity].color).getHex(); inner.add(b.weapon ? prop('armas', b.weapon.model, 0.7) : b.slot === 'armor' ? prop('armas', 'shield_round_color', 0.9) : b.slot === 'pack' ? prop('aldea', 'sack', 5) : prop('mazmorra', 'coin', 2)); }
+    else if (p.kind === 'item') { const b = baseOf(p.item!.base); color = new T.Color(RARITY[p.item!.rarity].color).getHex(); inner.add(b.weapon ? prop('armas', b.weapon.model, 0.7) : b.slot === 'armor' ? prop('armas', 'shield_round_color', 0.9) : b.slot === 'pack' ? prop('mazmorra', 'box_small', 0.6) : prop('mazmorra', 'coin', 2)); }
     else { color = p.kind === 'heart' ? 0x60ff80 : 0xb8cce8; inner.add(new T.Mesh(new T.IcosahedronGeometry(p.kind === 'heart' ? 0.26 : 0.24, 0), new T.MeshLambertMaterial({ color, emissive: color, emissiveIntensity: 0.25, flatShading: true }))); }
     const s = glow(color, p.kind === 'item' || p.kind === 'name' ? 2.6 : 1.5, 0.55); s.position.y = 0.5; g.add(s); if (p.kind === 'item' || p.kind === 'name') g.add(beam(color, 0.9, 3 + (p.item?.rarity ?? 2), 0.7)); return g;
   }

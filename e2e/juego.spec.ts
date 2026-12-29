@@ -4,7 +4,7 @@ test.beforeEach(({ page }) => { errors.length = 0; page.on('pageerror', e => err
 test.afterEach(() => expect(errors).toEqual([]));
 const G = 'window.__vh';
 const val = <T>(p: Page, e: string) => p.evaluate(`(() => { const g = ${G}; return ${e}; })()`) as Promise<T>;
-async function start(p: Page) { await p.goto('/'); await p.click('[data-e=play]'); await p.click('[data-skip]'); await expect(p.locator('.vil')).toBeVisible(); }
+async function start(p: Page) { await p.goto('/'); await p.waitForSelector('[data-e=play]'); await p.evaluate(() => { const g = (window as any).__vh; g.p.flags.intro = 1; localStorage.setItem('valdehondo.partida', JSON.stringify(g.p)); }); await p.reload(); await p.click('[data-e=play]'); await expect(p.locator('.vil')).toBeVisible(); }
 /** Cierra conversaciones, favores e informes como lo haría un jugador. */
 async function modals(p: Page) { for (const s of ['[data-skip]', '#modal .pick[data-k="0"]:enabled', '#modal [data-x]', '#modal .go']) { const b = p.locator(s).first(); if (await b.isVisible()) { await b.click({ timeout: 1500 }).catch(() => {}); return true; } } return false; }
 
@@ -15,6 +15,15 @@ test('se camina con el dedo y se habla con Tomo', async ({ page }) => {
   await page.evaluate(() => { const h = (window as any).__vh.room.hero; h.x = 4; h.z = -0.9; }); await page.locator('.use').tap(); await expect(page.locator('.say')).toContainText('Tomo');
   for (let k = 0; k < 40 && await page.locator('.say').count(); k++) { const o = page.locator('[data-o]').first(); if (await o.isVisible()) await o.click(); else await page.locator('.say').click({ timeout: 800 }).catch(() => {}); await page.waitForTimeout(140); }
   expect(await val(page, 'g.p.seen.includes("tomo1")')).toBe(true);
+});
+test('empieza peleando: prólogo, cofre, equipar el hacha y salir a la aldea', async ({ page }) => {
+  await page.goto('/'); await page.click('[data-e=play]'); for (let k = 0; k < 20 && await page.locator('.say').count(); k++) { await page.locator('.say').click({ timeout: 800 }).catch(() => {}); await page.waitForTimeout(150); } const t = Date.now();
+  await expect.poll(() => val(page, 'g.busy')).toBe(false); await page.keyboard.down('KeyW'); await expect.poll(() => val(page, 'g.room.hero.state'), { timeout: 15000 }).toBe('attack'); await page.keyboard.up('KeyW'); expect(Date.now() - t).toBeLessThan(15000);
+  for (let k = 0; k < 40 && !(await val(page, 'g.room.cleared')); k++) { await page.evaluate(() => { const r = (window as any).__vh.room; for (const e of r.enemies) if (e.state !== 'spawn' && e.state !== 'dead') r.damage(e, 999, false); }); await page.waitForTimeout(150); }
+  await page.evaluate(() => { const r = (window as any).__vh.room; r.hero.x = 0; r.hero.z = -0.6; }); await page.locator('.use').tap(); await expect(page.locator('.bag')).toBeVisible(); await page.click('.bag'); await page.click('[data-a=equip]'); expect(await val(page, 'g.p.gear.weapon.base')).toBe('axe'); await page.click('#modal [data-x]');
+  await page.evaluate(() => { const r = (window as any).__vh.room; r.hero.x = 0; r.hero.z = -6; }); await page.locator('.use').tap(); await expect(page.locator('.say')).toContainText('nombres', { timeout: 15000 }); await page.click('[data-skip]'); await expect(page.locator('.vil')).toBeVisible();
+  expect(await val(page, '[g.room.type, g.p.gear.weapon.base, g.p.bag.length, g.p.flags.intro]')).toEqual(['village', 'axe', 1, 1]);
+  await page.click('[data-p=pause]'); await page.click('[data-e=data]'); await expect(page.locator('pre')).toContainText('Sesiones 1');
 });
 test('expedición completa: seis salas, jefe, botín a casa y partida guardada', async ({ page }) => {
   test.setTimeout(75000); await start(page); await page.evaluate(() => { const g = (window as any).__vh; g.speed = 2; g.room.hero.z = -10.6; }); await page.locator('.use').tap(); await page.click('#modal .pick');

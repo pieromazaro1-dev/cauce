@@ -49,10 +49,10 @@ export function weaponDamage(i: Item) { return (baseOf(i.base).weapon?.dmg ?? 0)
 export function stats(p: Profile, boons: readonly BoonId[] = []): Stats {
   const sum = (s: StatId) => Object.values(p.gear).reduce((n, i) => n + itemStat(i, s), 0);
   return {
-    maxHp: 100 + p.attrs.end * 10 + sum('hp') + (p.meal ? 15 : 0),
+    maxHp: 100 + p.attrs.end * 10 + sum('hp') + (p.meal ? 15 : 0) + (boons.includes('tornbag') ? 5 : 0),
     dmg: weaponDamage(p.gear.weapon) * (1 + p.attrs.str * 0.06 + sum('dmg') / 100),
-    crit: Math.min(0.75, (5 + p.attrs.cun * 2 + sum('crit') + (boons.includes('fortune') ? 12 : 0)) / 100),
-    speed: 5.3 * (1 + sum('speed') / 100), coins: 1 + sum('coins') / 100, leech: sum('leech') + (boons.includes('executioner') ? 4 : 0),
+    crit: Math.min(0.75, (5 + p.attrs.cun * 2 + sum('crit') + (boons.includes('fortune') ? 15 : 0) + (boons.includes('spark') ? 20 : 0)) / 100),
+    speed: 5.3 * (1 + sum('speed') / 100), coins: 1 + sum('coins') / 100, leech: sum('leech') + (boons.includes('executioner') ? 5 : 0),
     dodge: 1 - Math.min(50, sum('dodge')) / 100, skill: 1 - Math.min(50, sum('skill')) / 100, armor: sum('armor'),
     carry: 24 + p.attrs.end * 3 + sum('carry') + (boons.includes('tornbag') ? 20 : 0),
   };
@@ -75,11 +75,16 @@ export function upgrade(p: Profile, i: Item): boolean {
 }
 export const scrapValue = (i: Item) => 1 + i.rarity + i.plus;
 export function scrap(p: Profile, uid: number) { const k = p.bag.findIndex(i => i.uid === uid); if (k >= 0) p.iron += scrapValue(p.bag.splice(k, 1)[0]); }
-export function equip(p: Profile, uid: number) {
-  const k = p.bag.findIndex(i => i.uid === uid); if (k < 0) return;
-  const s = baseOf(p.bag[k].base).slot; [p.gear[s], p.bag[k]] = [p.bag[k], p.gear[s]];
+/** En la cripta la mochila es lo encontrado en la expedición; en la aldea, la guardada. */
+export function equip(p: Profile, uid: number, bag = p.bag) {
+  const k = bag.findIndex(i => i.uid === uid); if (k < 0) return;
+  const s = baseOf(bag[k].base).slot; [p.gear[s], bag[k]] = [bag[k], p.gear[s]];
 }
-export function store(p: Profile, items: Item[]) { for (const i of items) if (p.bag.length < BAG) p.bag.push(i); else p.iron += scrapValue(i); }
+/** Si no cabe todo, se funde lo menos valioso, nunca lo mejor. */
+export function store(p: Profile, items: Item[]) {
+  p.bag.push(...items); const worth = (i: Item) => i.rarity * 3 + i.plus * 2;
+  while (p.bag.length > BAG) scrap(p, p.bag.reduce((a, b) => worth(b) < worth(a) ? b : a).uid);
+}
 
 export const BUILD: Record<Building, { cost: number; name: Tx; gain: Tx }> = {
   forge: { cost: 40, name: ['la forja', 'the forge'], gain: ['El equipo llega hasta +6', 'Gear can reach +6'] },

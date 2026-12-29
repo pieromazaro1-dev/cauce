@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { Room } from '../src/core/room';
-import { doors, startRun, type RoomType } from '../src/core/run';
-import { construct, equip, gainXp, makeItem, newProfile, readProfile, spend, stats, talentOpen, upgrade, xpNeed } from '../src/core/profile';
+import { doors, prologue, startRun, type RoomType } from '../src/core/run';
+import { construct, equip, gainXp, makeItem, newProfile, readProfile, spend, stats, store, talentOpen, upgrade, xpNeed } from '../src/core/profile';
 import { Rng } from '../src/core/rng';
 import { pending, talk } from '../src/core/story';
 import { playRun } from './bot';
@@ -36,6 +36,16 @@ describe('botín', () => {
   it('soltar monedas conserva la cuenta', () => { const { r, run } = room('shrine'); run.coins = 20; r.step(1 / 60, { x: 0, z: 0, drop: true }); expect(run.coins + r.picks.length).toBe(20); wait(r, 6); expect(run.coins).toBe(20); });
   it('el cofre dorado exige llave', () => { const { r, run } = room('treasure'); r.uses = []; r.obstacles = []; r.addUse('gold', r.hero.x, r.hero.z); r.step(1 / 60, { x: 0, z: 0, use: true }); expect(r.uses[0].used).toBe(false); run.keys = 1; r.step(1 / 60, { x: 0, z: 0, use: true }); expect(r.uses[0].used).toBe(true); expect(run.keys).toBe(0); });
   it('cargar demasiado atrae al Cobrador, que quita parte', () => { const { r, run } = room('shrine'); r.obstacles = []; run.coins = 100; wait(r, 25); expect(run.coins).toBeLessThan(100); expect(run.coins).toBeGreaterThan(30); });
+});
+describe('pulido', () => {
+  it('recuerda la esquiva pulsada un poco antes de tiempo, pero no mucho', () => {
+    for (const [cd, works] of [[0.1, true], [0.4, false]] as const) { const { r } = room('shrine'); r.hero.dodgeCd = cd; r.step(1 / 60, { x: 0, z: -1, dodge: true }); let dodged = false; for (let k = 0; k < 40; k++) { r.step(1 / 60, { x: 0, z: -1 }); dodged ||= (r.hero.state as string) === 'dodge'; } expect(dodged).toBe(works); }
+  });
+  it('la esquiva corta un ataque', () => { const { r } = room(); r.enemies = []; r.spawn('guard', r.hero.x, r.hero.z - 1.6).state = 'move'; r.step(1 / 60, { x: 0, z: 0 }); expect(r.hero.state).toBe('attack'); r.step(1 / 60, { x: 1, z: 0, dodge: true }); expect(r.hero.state).toBe('dodge'); });
+  it('ir cargado atrae una sola élite; ir ligero, ninguna', () => { for (const [coins, n] of [[0, 0], [20, 1]] as const) { const p = newProfile(), run = startRun(p, 9, 100); run.depth = 2; run.coins = coins; const r = new Room(p, run, 'combat'); for (let k = 0; k < 3; k++) { for (const e of r.enemies) if (e.state !== 'dead') r.damage(e, 9999, false); r.enemies.forEach(e => { e.t = 9; }); r.step(1 / 60, { x: 0, z: 0 }); } expect(r.events.filter(e => e.t === 'lured')).toHaveLength(n); } });
+  it('equipar en la cripta no toca la mochila de casa y se puede deshacer', () => { const p = newProfile(), run = startRun(p, 1, 100), i = makeItem(p, new Rng(3), 0), before = structuredClone(p.gear); run.items.push(i); equip(p, i.uid, run.items); expect(Object.values(p.gear)).toContain(i); expect(p.bag).toHaveLength(0); expect(run.home).toEqual(before); });
+  it('con la mochila llena se funde lo peor, nunca lo mejor', () => { const p = newProfile(), rng = new Rng(2); const good = makeItem(p, rng, 0, 3); store(p, [good, ...Array.from({ length: 14 }, () => ({ ...makeItem(p, rng, 0), rarity: 0, affixes: [] }))]); expect(p.bag).toHaveLength(12); expect(p.bag).toContain(good); expect(p.iron).toBeGreaterThan(0); });
+  it('en el prólogo no se puede morir', () => { const p = newProfile(), r = new Room(p, prologue(p, 100), 'combat'); for (let k = 0; k < 40; k++) { r.hero.inv = 0; r.zones.push({ id: 900 + k, shape: 'circle', x: r.hero.x, z: r.hero.z, r: 1, len: 0, ang: 0, t: 0, dur: 0.01, dmg: 60, from: -1 }); r.step(1 / 30, { x: 0, z: 0 }); } expect(r.hero.hp).toBeGreaterThan(0); });
 });
 describe('historia', () => {
   it('cada conversación sale una vez y luego hay frases sueltas', () => { const p = newProfile(); expect(pending(p, 'tomo')?.id).toBe('tomo1'); expect(talk(p, 'tomo', 0).length).toBeGreaterThan(2); expect(pending(p, 'tomo')).toBeUndefined(); expect(talk(p, 'tomo', 0)).toHaveLength(1); });

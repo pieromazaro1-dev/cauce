@@ -7,9 +7,9 @@ export type StatId = 'dmg' | 'crit' | 'hp' | 'speed' | 'coins' | 'leech' | 'dodg
 export interface WeaponStyle { dmg: number; range: number; arc: number; dur: number; hitAt: number; cd: number; stagger: boolean; model: string; shield?: string }
 export interface Base { id: string; slot: Slot; name: Tx; stat?: Partial<Record<StatId, number>>; weapon?: WeaponStyle; legend?: Tx; icon: string }
 export const BASES: Base[] = [
-  { id: 'sword', slot: 'weapon', icon: '⚔', name: ['Espada y escudo', 'Sword and shield'], weapon: { dmg: 11, range: 2.0, arc: 1.9, dur: 0.42, hitAt: 0.18, cd: 0.1, stagger: false, model: 'sword_1handed', shield: 'shield_square_color' }, stat: { armor: 6 } },
-  { id: 'greatsword', slot: 'weapon', icon: '⚔', name: ['Mandoble', 'Greatsword'], weapon: { dmg: 23, range: 2.7, arc: 2.8, dur: 0.78, hitAt: 0.36, cd: 0.16, stagger: true, model: 'sword_2handed_color' } },
-  { id: 'axe', slot: 'weapon', icon: '⚒', name: ['Hacha de leñador', 'Woodcutter axe'], weapon: { dmg: 16, range: 2.1, arc: 1.7, dur: 0.56, hitAt: 0.25, cd: 0.1, stagger: false, model: 'axe_1handed', shield: 'shield_round_color' }, stat: { crit: 10 } },
+  { id: 'sword', slot: 'weapon', icon: '⚔', name: ['Espada y escudo', 'Sword and shield'], weapon: { dmg: 13, range: 2.0, arc: 1.9, dur: 0.42, hitAt: 0.18, cd: 0.1, stagger: false, model: 'sword_1handed', shield: 'shield_square_color' }, stat: { armor: 6 } },
+  { id: 'greatsword', slot: 'weapon', icon: '⚔', name: ['Mandoble', 'Greatsword'], weapon: { dmg: 22, range: 2.7, arc: 2.8, dur: 0.78, hitAt: 0.36, cd: 0.16, stagger: true, model: 'sword_2handed_color' } },
+  { id: 'axe', slot: 'weapon', icon: '⚒', name: ['Hacha de leñador', 'Woodcutter axe'], weapon: { dmg: 17, range: 2.1, arc: 1.7, dur: 0.56, hitAt: 0.25, cd: 0.1, stagger: false, model: 'axe_1handed', shield: 'shield_round_color' }, stat: { crit: 10 } },
   { id: 'mail', slot: 'armor', icon: '⛨', name: ['Cota remendada', 'Patched mail'], stat: { armor: 8, hp: 10 } },
   { id: 'plate', slot: 'armor', icon: '⛨', name: ['Coraza de guardia', 'Guard plate'], stat: { armor: 16, speed: -4 } },
   { id: 'leather', slot: 'armor', icon: '⛨', name: ['Cuero de viajero', 'Traveller leather'], stat: { armor: 4, speed: 6, dodge: 8 } },
@@ -56,26 +56,26 @@ export const TALENTS: Record<TalentId, { level: number; name: Tx; desc: Tx }> = 
 
 export type BoonId = 'ember' | 'tornbag' | 'echo' | 'executioner' | 'greed' | 'shadow' | 'thorns' | 'spark' | 'fortune' | 'whirl';
 export const BOONS: Record<BoonId, { name: Tx; desc: Tx; icon: string }> = {
-  ember: { icon: '🔥', name: ['Moneda ardiente', 'Burning coin'], desc: ['Las monedas que sueltas queman a los enemigos.', 'Coins you drop burn enemies.'] },
-  tornbag: { icon: '👝', name: ['Bolsa rota', 'Torn bag'], desc: ['+20 de carga, pero al esquivar se te caen 2 monedas.', '+20 carry, but dodging spills 2 coins.'] },
+  ember: { icon: '🔥', name: ['Moneda ardiente', 'Burning coin'], desc: ['Tus golpes queman: +4 de daño. Las monedas que sueltas, también.', 'Your hits burn for +4 damage. Coins you drop burn too.'] },
+  tornbag: { icon: '👝', name: ['Bolsa rota', 'Torn bag'], desc: ['+20 de carga y +5 de vida, pero al esquivar se te caen 2 monedas.', '+20 carry and +5 health, but dodging spills 2 coins.'] },
   echo: { icon: '〰', name: ['Eco', 'Echo'], desc: ['Uno de cada tres golpes se repite.', 'Every third strike repeats.'] },
-  executioner: { icon: '🩸', name: ['Verdugo', 'Executioner'], desc: ['Rematar te cura 4 de vida.', 'Kills heal 4 health.'] },
-  greed: { icon: '👑', name: ['Avaricia', 'Greed'], desc: ['Cuanto más cargas, más dañas: hasta +60 %.', 'The more you carry the harder you hit: up to +60%.'] },
-  shadow: { icon: '👣', name: ['Pies de sombra', 'Shadow feet'], desc: ['Tu esquiva ignora el peso y se recarga antes.', 'Your dodge ignores weight and recharges sooner.'] },
-  thorns: { icon: '🌵', name: ['Zarzal', 'Bramble'], desc: ['Quien te golpea recibe 20 de daño.', 'Whoever hits you takes 20 damage.'] },
-  spark: { icon: '⚡', name: ['Chispa', 'Spark'], desc: ['Los críticos saltan a otro enemigo cercano.', 'Criticals jump to another nearby enemy.'] },
-  fortune: { icon: '🍀', name: ['Buena estrella', 'Good star'], desc: ['+12 % de crítico y más objetos.', '+12% critical and more items.'] },
-  whirl: { icon: '🌀', name: ['Torbellino', 'Whirlwind'], desc: ['Tu habilidad alcanza más lejos y atrae monedas.', 'Your skill reaches further and pulls in coins.'] },
+  executioner: { icon: '🩸', name: ['Verdugo', 'Executioner'], desc: ['Rematar te cura 5 de vida.', 'Kills heal 5 health.'] },
+  greed: { icon: '👑', name: ['Avaricia', 'Greed'], desc: ['Cuanto más cargas, más dañas: hasta +25 %.', 'The more you carry the harder you hit: up to +25%.'] },
+  shadow: { icon: '👣', name: ['Pies de sombra', 'Shadow feet'], desc: ['Tu esquiva ignora el peso, y el golpe siguiente siempre es crítico.', 'Your dodge ignores weight, and your next hit is always critical.'] },
+  thorns: { icon: '🌵', name: ['Zarzal', 'Bramble'], desc: ['Quien te golpea recibe 30 de daño, y tú un 10 % menos.', 'Whoever hits you takes 30 damage, and you take 10% less.'] },
+  spark: { icon: '⚡', name: ['Chispa', 'Spark'], desc: ['+20 % de crítico, y los críticos saltan a otro enemigo.', '+20% critical, and criticals jump to another enemy.'] },
+  fortune: { icon: '🍀', name: ['Buena estrella', 'Good star'], desc: ['+15 % de crítico, críticos más fuertes y más objetos.', '+15% critical, stronger criticals and more items.'] },
+  whirl: { icon: '🌀', name: ['Torbellino', 'Whirlwind'], desc: ['Tu giro pega más, llega más lejos y se recarga en la mitad de tiempo.', 'Your spin hits harder, reaches further and recharges in half the time.'] },
 };
 
 export type EnemyKind = 'minion' | 'guard' | 'stalker' | 'mage' | 'boss' | 'debt';
 export interface EnemyDef { name: Tx; hp: number; dmg: number; speed: number; r: number; xp: number; coins: [number, number]; reach: number; wind: number; rest: number }
 export const ENEMIES: Record<EnemyKind, EnemyDef> = {
-  minion: { name: ['Peón', 'Thrall'], hp: 32, dmg: 14, speed: 2.7, r: 0.5, xp: 6, coins: [1, 3], reach: 1.7, wind: 0.6, rest: 0.9 },
-  guard: { name: ['Guardia', 'Guard'], hp: 70, dmg: 24, speed: 1.9, r: 0.65, xp: 14, coins: [3, 5], reach: 2.1, wind: 0.8, rest: 1.3 },
-  stalker: { name: ['Acechador', 'Stalker'], hp: 40, dmg: 19, speed: 3.5, r: 0.5, xp: 10, coins: [2, 4], reach: 5.5, wind: 0.7, rest: 1.6 },
-  mage: { name: ['Hechicero', 'Sorcerer'], hp: 42, dmg: 20, speed: 2.0, r: 0.5, xp: 14, coins: [3, 6], reach: 8, wind: 1.0, rest: 1.7 },
-  boss: { name: ['El Tesorero', 'The Treasurer'], hp: 820, dmg: 26, speed: 2.0, r: 1.25, xp: 140, coins: [30, 30], reach: 4, wind: 0.95, rest: 1.1 },
+  minion: { name: ['Peón', 'Thrall'], hp: 36, dmg: 17, speed: 2.7, r: 0.5, xp: 6, coins: [1, 3], reach: 1.7, wind: 0.6, rest: 0.9 },
+  guard: { name: ['Guardia', 'Guard'], hp: 80, dmg: 29, speed: 1.9, r: 0.65, xp: 14, coins: [3, 5], reach: 2.1, wind: 0.8, rest: 1.3 },
+  stalker: { name: ['Acechador', 'Stalker'], hp: 45, dmg: 23, speed: 3.5, r: 0.5, xp: 10, coins: [2, 4], reach: 5.5, wind: 0.7, rest: 1.6 },
+  mage: { name: ['Hechicero', 'Sorcerer'], hp: 47, dmg: 24, speed: 2.0, r: 0.5, xp: 14, coins: [3, 6], reach: 8, wind: 1.0, rest: 1.7 },
+  boss: { name: ['El Tesorero', 'The Treasurer'], hp: 980, dmg: 31, speed: 2.0, r: 1.25, xp: 140, coins: [30, 30], reach: 4, wind: 0.95, rest: 1.1 },
   debt: { name: ['El Cobrador', 'The Debt Collector'], hp: 1e9, dmg: 0, speed: 2.5, r: 0.5, xp: 0, coins: [0, 0], reach: 0, wind: 0, rest: 0 },
 };
 export type Trait = 'swift' | 'armored' | 'explosive';

@@ -1,10 +1,12 @@
 import * as T from 'three';
 import { GLTFLoader, type GLTF } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 export type Kit = 'mazmorra' | 'aldea' | 'armas';
-const CHARS = ['Knight', 'Barbarian', 'Mage', 'Rogue', 'Rogue_Hooded', 'Skeleton_Minion', 'Skeleton_Warrior', 'Skeleton_Rogue', 'Skeleton_Mage'] as const;
-export type CharId = typeof CHARS[number];
+export type CharId = 'Knight' | 'Barbarian' | 'Mage' | 'Rogue' | 'Rogue_Hooded' | 'Skeleton_Minion' | 'Skeleton_Warrior' | 'Skeleton_Rogue' | 'Skeleton_Mage';
+/** Tres descargas: lo justo para empezar a pelear, la aldea y el resto de enemigos. */
+export const PACKS = { core: ['animaciones', 'mazmorra', 'armas', 'Knight', 'Skeleton_Minion'], village: ['aldea', 'Barbarian', 'Mage', 'Rogue', 'Rogue_Hooded'], foes: ['Skeleton_Warrior', 'Skeleton_Rogue', 'Skeleton_Mage'] };
 /** Accesorios que ya vienen puestos y no queremos: las armas se eligen según el equipo. */
 const HIDE = /Sword|Shield|Axe|Knife|Crossbow|Throwable|Wand|Staff|Spellbook|Mug|Blade|Quiver|Arrow/i;
 
@@ -26,15 +28,17 @@ function plain(g: T.BufferGeometry, keep: string[]) {
   return out;
 }
 
-export async function loadAll(progress: (k: number) => void) {
-  const loader = new GLTFLoader(); let done = 0; const total = CHARS.length + 4;
-  const get = async (f: string) => { const g = await loader.loadAsync(`./modelos/${f}.glb`); progress(++done / total); return g; };
-  await Promise.all([
-    get('animaciones').then(g => g.animations.forEach(c => clips.set(c.name, c))),
-    ...(['mazmorra', 'aldea', 'armas'] as Kit[]).map(async k => { const g = await get(k); g.scene.updateMatrixWorld(true); kits.set(k, g); }),
-    ...CHARS.map(async c => templates.set(c, prepare(await get(c)))),
-  ]);
+const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), jobs = new Map<string, Promise<void>>();
+async function load(f: string) {
+  // Un corte breve de red no debe obligar a recargar el juego.
+  let g: GLTF; for (let k = 0; ; k++) try { g = await loader.loadAsync(`./modelos/${f}.glb`); break; } catch (e) { if (k === 2) { jobs.delete(f); throw e; } await new Promise(r => setTimeout(r, 700 * (k + 1))); }
+  if (f === 'animaciones') g.animations.forEach(c => clips.set(c.name, c)); else if (f === 'mazmorra' || f === 'aldea' || f === 'armas') { g.scene.updateMatrixWorld(true); kits.set(f, g); } else templates.set(f as CharId, prepare(g));
 }
+export async function need(pack: keyof typeof PACKS, progress?: (k: number) => void) {
+  let done = 0; const all = PACKS[pack];
+  await Promise.all(all.map(f => { let j = jobs.get(f); if (!j) jobs.set(f, j = load(f)); return j.then(() => progress?.(++done / all.length)); }));
+}
+export const loaded = (c: CharId) => templates.has(c);
 
 /** Une cuerpo, casco y capa en una sola malla: un personaje cuesta una llamada de dibujo. */
 function prepare(g: GLTF): Template {
