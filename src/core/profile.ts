@@ -18,7 +18,7 @@ const starter = (uid: number, base: string): Item => ({ uid, base, rarity: 0, pl
 
 export function newProfile(): Profile {
   return {
-    v: 1, level: 1, xp: 0, points: 0, attrs: { str: 0, end: 0, cun: 0 }, talents: [],
+    v: 1, level: 1, xp: 0, points: 0, attrs: { str: 0, end: 0, agi: 0, cun: 0 }, talents: [],
     gear: { weapon: starter(1, 'sword'), armor: starter(2, 'mail'), amulet: starter(3, 'tooth'), pack: starter(4, 'sack') },
     bag: [], bank: 0, iron: 0, potions: 1, meal: false, names: [], build: { forge: 0, tavern: 0, church: 0 }, seen: [], flags: {}, runs: 0, deaths: 0, best: 0, nextUid: 5, run: null, hero: null, skills: ['spin', 'charge'],
   };
@@ -84,11 +84,13 @@ export function stats(p: Profile, boons: readonly BoonId[] = []): Stats {
     maxHp: 100 + cls.hp + p.attrs.end * 10 + sum('hp') + (p.meal ? 15 : 0),
     dmg: weaponDamage(p.gear.weapon) * (1 + p.attrs.str * 0.06 + sum('dmg') / 100),
     crit: Math.min(0.75, (5 + p.attrs.cun * 2 + sum('crit') + (boons.includes('fortune') ? 15 : 0) + (boons.includes('spark') ? 20 : 0)) / 100),
-    speed: 5.3 * (1 + (sum('speed') + cls.speed + (hasTalent(p, 'fleet') ? 12 : hasTalent(p, 'drift') ? 8 : 0)) / 100), coins: 1 + sum('coins') / 100, leech: sum('leech') + (boons.includes('executioner') ? 5 : 0),
-    dodge: 1 - Math.min(50, sum('dodge')) / 100, skill: 1 - Math.min(50, sum('skill')) / 100, armor: sum('armor'),
+    speed: 5.3 * (1 + (sum('speed') + cls.speed + p.attrs.agi + (hasTalent(p, 'fleet') ? 12 : hasTalent(p, 'drift') ? 8 : 0)) / 100), coins: 1 + sum('coins') / 100, leech: sum('leech') + (boons.includes('executioner') ? 5 : 0),
+    dodge: 1 - Math.min(50, sum('dodge')) / 100, skill: 1 - Math.min(50, sum('skill')) / 100, armor: sum('armor') + p.attrs.agi * 2,
     carry: 24 + p.attrs.end * 3 + sum('carry') + (boons.includes('tornbag') ? 20 : 0),
   };
 }
+/** Parte del golpe que llega con esa defensa: 1 es todo. */
+export const taken = (armor: number) => 100 / (100 + armor * 2.2);
 export const has = (p: Profile, legend: string) => Object.values(p.gear).some(i => i.base === legend);
 
 export function makeItem(p: Profile, rng: Rng, luck: number, minRarity = 0): Item {

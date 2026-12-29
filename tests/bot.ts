@@ -1,3 +1,4 @@
+import type { AttrId } from '../src/core/data';
 import { Room, type Input } from '../src/core/room';
 import { advance, startRun } from '../src/core/run';
 import { newProfile, setHero, stats, store, type Profile } from '../src/core/profile';
@@ -6,6 +7,8 @@ import { defaultHero, type ClassId, type SkillId } from '../src/core/hero';
 import { Rng } from '../src/core/rng';
 
 /** Jugador artificial: esquiva avisos con cierto acierto, se acerca o guarda distancia según su arma, y elige puertas. */
+/** Reparto de puntos del jugador artificial; sin plan, Fuerza y Aguante. */
+export const plan: { attrs?: AttrId[] } = {};
 export function playRun(p: Profile, seed: number, skill: number, check?: (r: Room) => void) {
   const rng = new Rng(seed ^ 0x55), run = startRun(p, seed, stats(p).maxHp), dt = 1 / 30;
   let time = 0; const path: string[] = [];
@@ -40,7 +43,7 @@ export function playRun(p: Profile, seed: number, skill: number, check?: (r: Roo
         if (e.t === 'use' && e.u.kind === 'door') { run.hp = r.hero.hp; advance(p, run, e.u.to!); left = true; }
         if (e.t === 'use' && e.u.kind === 'exit' && r.type === 'boss') { p.bank += run.coins; p.iron += run.iron; store(p, run.items); return { won: true, time, run, path }; }
       }
-      while (p.points) { p.points--; p.attrs[p.points % 2 ? 'str' : 'end']++; r.refresh(); }
+      while (p.points) { p.points--; const n = Object.values(p.attrs).reduce((x, y) => x + y, 0); p.attrs[plan.attrs ? plan.attrs[n % plan.attrs.length] : p.points % 2 ? 'str' : 'end']++; r.refresh(); }
     }
     if (!left) return { won: false, time, run, path: [...path, 'ATASCO'] };
   }

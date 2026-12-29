@@ -52,10 +52,11 @@ export const STATS: Record<StatId, { name: Tx; unit: string; roll: [number, numb
   armor: { name: ['Armadura', 'Armour'], unit: '', roll: [2, 7] }, carry: { name: ['Carga', 'Carry'], unit: '', roll: [4, 9] },
 };
 
-export type AttrId = 'str' | 'end' | 'cun';
+export type AttrId = 'str' | 'end' | 'agi' | 'cun';
 export const ATTRS: Record<AttrId, { name: Tx; desc: Tx }> = {
   str: { name: ['Fuerza', 'Strength'], desc: ['+6 % de daño', '+6% damage'] },
   end: { name: ['Aguante', 'Endurance'], desc: ['+10 de vida y +3 de carga', '+10 health and +3 carry'] },
+  agi: { name: ['Agilidad', 'Agility'], desc: ['+1 % de velocidad y +2 de defensa', '+1% speed and +2 defence'] },
   cun: { name: ['Astucia', 'Cunning'], desc: ['+2 % de crítico y mejor botín', '+2% critical and better loot'] },
 };
 export type BoonId = 'ember' | 'tornbag' | 'echo' | 'executioner' | 'greed' | 'shadow' | 'thorns' | 'spark' | 'fortune' | 'whirl';

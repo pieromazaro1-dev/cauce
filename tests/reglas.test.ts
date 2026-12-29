@@ -10,6 +10,8 @@ import { CLASSES, SKILLS, cleanName, defaultHero, readHero, type ClassId, type S
 import { canWear, hasTalent, learn, respec, setHero, setSkill } from '../src/core/profile';
 import { TALENTS, TIERS, talentsOf, type TalentId } from '../src/core/talents';
 import { advance } from '../src/core/run';
+import { taken } from '../src/core/profile';
+import { confirm, sheet, withItem, withPoints, type Draft, type SheetId } from '../src/core/sheet';
 
 function room(type: RoomType = 'combat', depth = 0) { const p = newProfile(), run = startRun(p, 9, 100); run.depth = depth; run.type = type; run.next = doors(p, run); const r = new Room(p, run, type); return { p, run, r }; }
 const wait = (r: Room, s: number, i = { x: 0, z: 0 }) => { for (let k = 0; k < s * 60; k++) r.step(1 / 60, i); };
@@ -79,7 +81,7 @@ describe('definitiva y talentos', () => {
   it('cada clase tiene 12 talentos en 6 escalones de 2', () => { for (const cls of CLS) { const t = talentsOf(cls); expect(t).toHaveLength(12); for (const l of TIERS) expect(t.filter(x => TALENTS[x].level === l)).toHaveLength(2); } });
   it('los 36 talentos se juegan sin errores', () => { for (const cls of CLS) for (const t of talentsOf(cls)) { const p = fresh(cls); p.level = 18; p.talents = [t as TalentId]; const o = playRun(p, 11, 0.9); expect(o.path.at(-1), t).not.toBe('ATASCO'); } });
   it('cada clase guarda sus talentos y reiniciar devuelve todos los puntos', () => {
-    const p = fresh('warrior'); p.level = 7; p.points = 3; spend(p, 'str'); spend(p, 'end'); learn(p, 'vigil'); learn(p, 'aftershock'); setHero(p, defaultHero('mage')); expect(hasTalent(p, 'vigil')).toBe(false); learn(p, 'well'); respec(p); expect(p.points).toBe(3); expect(p.attrs).toEqual({ str: 0, end: 0, cun: 0 }); setHero(p, defaultHero('warrior')); expect(hasTalent(p, 'vigil')).toBe(true); expect(p.talents).toEqual(['vigil', 'aftershock']);
+    const p = fresh('warrior'); p.level = 7; p.points = 3; spend(p, 'str'); spend(p, 'end'); learn(p, 'vigil'); learn(p, 'aftershock'); setHero(p, defaultHero('mage')); expect(hasTalent(p, 'vigil')).toBe(false); learn(p, 'well'); respec(p); expect(p.points).toBe(3); expect(p.attrs).toEqual({ str: 0, end: 0, agi: 0, cun: 0 }); setHero(p, defaultHero('warrior')); expect(hasTalent(p, 'vigil')).toBe(true); expect(p.talents).toEqual(['vigil', 'aftershock']);
   });
   it('talentos inválidos o repetidos de una partida antigua se limpian', () => { const p = fresh('warrior'); p.level = 6; p.talents = ['ram', 'vigil', 'lightfoot', 'truco' as TalentId]; expect(readProfile(JSON.stringify(p)).talents).toEqual(['ram']); });
   it('Fénix revive una sola vez por expedición', () => { const { p, r } = arena('mage'); p.talents = ['phoenix']; const e = r.spawn('minion', 0, -8); e.cd = 99; const blow = () => { r.hero.inv = 0; r.zones.push({ id: 902, shape: 'circle', x: r.hero.x, z: r.hero.z, r: 2, len: 0, ang: 0, t: 0, dur: 0.01, dmg: 999, from: e.id }); r.step(1 / 60, { x: 0, z: 0 }); }; blow(); expect(r.hero.state).not.toBe('dead'); blow(); expect(r.hero.state).toBe('dead'); });
@@ -94,3 +96,25 @@ it('expediciones completas sin estados imposibles ni atascos', () => {
     expect(o.path).not.toContain('ATASCO');
   }
 }, 30000);
+
+describe('hoja del héroe', () => {
+  it('cada atributo mueve sus números y solo esos', () => {
+    const p = fresh('warrior'), a = sheet(p), diff = (d: Draft) => { const b = sheet(withPoints(p, d)); return (Object.keys(a) as SheetId[]).filter(k => a[k] !== b[k]); };
+    expect(diff({ str: 1 })).toEqual(['dmg']); expect(diff({ end: 1 })).toEqual(['hp', 'carry']); expect(diff({ agi: 1 })).toEqual(['def', 'speed']); expect(diff({ cun: 1 })).toEqual(['crit']);
+  });
+  it('comparar no gasta; confirmar da justo lo anunciado y nunca más puntos de los que hay', () => {
+    for (const cls of CLS) { const p = fresh(cls), before = JSON.stringify(p); p.points = 3; const d = { str: 1, agi: 2 }, promised = sheet(withPoints(p, d)); expect(JSON.stringify({ ...p, points: 0 })).toBe(before); confirm(p, d); expect(sheet(p)).toEqual(promised); expect(p.points).toBe(0); confirm(p, { end: 5 }); expect(p.attrs.end).toBe(0); expect(p.points).toBe(0); }
+  });
+  it('comparar un objeto anuncia lo mismo que ponérselo', () => {
+    for (const cls of CLS) { const p = fresh(cls), rng = new Rng(8); for (let k = 0; k < 40; k++) { const i = makeItem(p, rng, 0.2), q = structuredClone(p), promised = sheet(withItem(p, i)); q.bag.push(structuredClone(i)); equip(q, i.uid); expect(sheet(q)).toEqual(promised); } }
+  });
+  it('la defensa evita daño de verdad', () => { expect(taken(0)).toBe(1); expect(taken(20)).toBeLessThan(taken(10)); });
+});
+
+describe('partidas de versiones anteriores', () => {
+  const old = (level: number, cls?: ClassId) => { const p = newProfile() as any; p.level = level; p.xp = 31; p.points = 2; p.attrs = { str: 3, end: 2, cun: 1 }; p.bank = 88; p.iron = 9; p.potions = 2; p.names = ['marta']; p.build.forge = 1; p.runs = 5; p.flags = { intro: 1, bossKills: 2 }; p.bag = [{ uid: 40, base: 'plate', rarity: 2, plus: 1, affixes: [['hp', 12]] }]; if (cls) { setHero(p, { ...defaultHero(cls, 'f'), name: 'Nadia', skin: 4 }); p.talents = talentsOf(cls).filter((_, k) => k % 2 === 0).filter(t => TALENTS[t].level <= level); } else { delete p.hero; delete p.skills; } return p; };
+  it('sin clase, de nivel 7 y de nivel 20 con todo: nada se pierde y Agilidad empieza en 0', () => {
+    for (const p of [old(7), old(7, 'mage'), ...CLS.map(c => old(20, c))]) { const raw = JSON.stringify(p), q = readProfile(raw) as any; expect(canRead(raw)).toBe(true); for (const k of Object.keys(p)) if (k !== 'attrs') expect(q[k]).toEqual(p[k]); expect(q.attrs).toEqual({ str: 3, end: 2, agi: 0, cun: 1 }); expect(Object.values(sheet(q)).every(Number.isFinite)).toBe(true); }
+  });
+  it('sus números no cambian al abrirla', () => { const q = readProfile(JSON.stringify(old(20, 'warrior'))); expect(sheet(q)).toEqual({ hp: 130, dmg: 15.3, def: 14, speed: 100, crit: 13, carry: 36 }); });
+});

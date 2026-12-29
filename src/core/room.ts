@@ -1,7 +1,7 @@
 import { BOONS, ENEMIES, LOST, baseOf, type BoonId, type EnemyKind, type Shot, type Trait } from './data';
 import { CLASSES, SKILLS, type SkillId } from './hero';
 import { ULTS, type TalentId, type UltId } from './talents';
-import { classOf, gainXp, has, hasTalent, makeItem, stats, type Item, type Profile, type Stats } from './profile';
+import { classOf, gainXp, has, hasTalent, makeItem, stats, taken, type Item, type Profile, type Stats } from './profile';
 import { Rng } from './rng';
 import { LAST, roomSeed, type RoomType, type RunState } from './run';
 
@@ -343,7 +343,7 @@ export class Room {
     const h = this.hero; if (h.inv > 0 || n <= 0 || h.state === 'dead') return;
     if (this.vigil) { this.vigil = false; n *= 0.45; this.events.push({ t: 'guarded' }); }
     const warded = h.ward > 0; if (warded) { n *= 0.3; this.events.push({ t: 'ward', x: h.x, z: h.z }); if (from) this.land(from, this.power(1.2), true, true, Math.atan2(from.x - h.x, from.z - h.z)); }
-    n = Math.max(1, Math.round(n * 100 / (100 + this.st.armor * 2.2) * (has(this.p, 'leadheart') && this.burden === 2 ? 0.65 : 1) * (this.boon('thorns') ? 0.88 : 1) * (this.tal('lastbreath') && h.hp < this.st.maxHp * 0.3 ? 0.8 : 1))); this.lastHit = from ? from.kind + (from.elite ? '+' : '') : 'zona';
+    n = Math.max(1, Math.round(n * taken(this.st.armor) * (has(this.p, 'leadheart') && this.burden === 2 ? 0.65 : 1) * (this.boon('thorns') ? 0.88 : 1) * (this.tal('lastbreath') && h.hp < this.st.maxHp * 0.3 ? 0.8 : 1))); this.lastHit = from ? from.kind + (from.elite ? '+' : '') : 'zona';
     h.hp -= n; h.inv = 0.7; this.charge(n / this.st.maxHp * 40); this.events.push({ t: 'hurt', n });
     if (this.tal('grudge')) this.grudge = true;
     if (from && this.boon('thorns')) this.damage(from, 35, false);

@@ -9,7 +9,7 @@ const [what = 'armas', only] = process.argv.slice(2), N = what === 'favores' ? 2
 const run = (cls: ClassId, weapon: string, first?: BoonId, talent?: TalentId) => {
   const orig = Room.prototype.offerBoons; let won = 0, time = 0, ults = 0;
   if (first) Room.prototype.offerBoons = function (this: Room) { return this.run!.boons.includes(first) ? orig.call(this) : [first]; };
-  for (let s = 0; s < N; s++) { const p = fresh(cls); p.potions = 2; p.level = 5; p.attrs = { str: 2, end: 2, cun: 0 }; p.gear.weapon.base = weapon; if (talent) { p.talents = [talent]; if (['bastion', 'twostep', 'nimble'].includes(talent)) p.skills = [CLASSES[cls].skills[0], CLASSES[cls].skills[2]]; } const o = playRun(p, s * 37 + 5, 0.7, r => { if (r.events.some(e => e.t === 'ult')) ults++; }); if (o.won) won++; time += o.time; }
+  for (let s = 0; s < N; s++) { const p = fresh(cls); p.potions = 2; p.level = 5; p.attrs = { str: 2, end: 2, cun: 0, agi: 0 }; p.gear.weapon.base = weapon; if (talent) { p.talents = [talent]; if (['bastion', 'twostep', 'nimble'].includes(talent)) p.skills = [CLASSES[cls].skills[0], CLASSES[cls].skills[2]]; } const o = playRun(p, s * 37 + 5, 0.7, r => { if (r.events.some(e => e.t === 'ult')) ults++; }); if (o.won) won++; time += o.time; }
   Room.prototype.offerBoons = orig; return { won: pct(won), time: Math.round(time / N), ults: (ults / N).toFixed(1) };
 };
 for (const cls of ['warrior', 'mage', 'hunter'] as ClassId[]) {
