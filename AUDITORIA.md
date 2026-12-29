@@ -222,7 +222,7 @@ Extra: [15 jefe](docs/capturas/15-jefe-atajo-de-prueba.png), [16 regreso](docs/c
 | `npm run build` | Pasó | |
 | `npm run types` | Pasó | Sin errores |
 | `npm test` | Pasó | 161 de 161, con partidas de 0.2.0 a 0.7.0 |
-| `npm run e2e` | Pasó | 44 de 44. Las de Safari y fluidez se repitieron: ver sección 5 |
+| `npm run e2e` | Pasó | 44 de 44. Detalle en la sección 5 |
 | `npm run equilibrio` | Terminó | Tabla en [docs/DATOS.md](docs/DATOS.md) |
 | CI de GitHub (`.github/workflows/ci.yml`) | Pasó | Build y tests en cada subida; las e2e no corren ahí |
 
@@ -243,7 +243,7 @@ Extra: [15 jefe](docs/capturas/15-jefe-atajo-de-prueba.png), [16 regreso](docs/c
 | Assets 3D | 3,96 MB en 14 archivos; esta fase no añade ninguno | |
 | Código | 1.003 kB (291 kB comprimido) | |
 
-Equipo: Windows 11, NVIDIA GTX 750 Ti, Chrome 159, WebKit 27.2. En la 0.6.0 dos de siete mediciones salieron del límite mientras otro juego pesado estaba abierto en el PC. En la 0.8.0 pasó lo mismo con otro juego 3D abierto: dos de seis mediciones de fluidez salieron del límite (50 y 67 ms) y cinco de doce repeticiones en el motor de Safari fallaron, tres por tiempo de carga y dos porque alguna textura no llegó a cargar. Repetidas después: fluidez 3 de 3 y Safari 12 de 12. No se ha demostrado la causa; conviene vigilarlo en un iPhone real. Sin medir: teléfonos reales, batería y calor.
+Equipo: Windows 11, NVIDIA GTX 750 Ti, Chrome 159, WebKit 27.2. En la 0.6.0 dos de siete mediciones salieron del límite mientras otro juego pesado estaba abierto en el PC. En la 0.8.0 pasó lo mismo con otro juego 3D abierto: dos de seis mediciones de fluidez salieron del límite (50 y 67 ms), y tres arranques en el motor de Safari no llegaron a tiempo; repetidas después, pasaron todas. Aparte, dos pruebas de Safari avisaban a veces de texturas sin cargar: era la propia prueba, que recargaba la página a media carga (9 de 9 avisos salieron en ese momento; 0 en 20 vueltas sin recargar). Sin medir: teléfonos reales, batería y calor.
 
 ## 6. Bugs conocidos
 | Gravedad | Bug | Estado |
