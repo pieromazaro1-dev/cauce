@@ -1,6 +1,6 @@
 # Auditoría · `fase-rpg-2`
 
-Fecha: 2026-12-29, versión 0.4.0, fase RPG 2 de 5. Sale de `fase-rpg-1`. Jugar: https://pieromazaro1-dev.github.io/cauce/rpg2/
+Fecha: 2026-12-29, versión 0.4.0, fase RPG 2 de 5. Sale de `fase-rpg-1`. Publicada como juego principal: https://pieromazaro1-dev.github.io/cauce/
 
 ## Fase RPG 2
 | Pedido | Estado | Archivo | Cómo probarlo en 1 paso | Captura |
@@ -146,7 +146,7 @@ Extra: [15 jefe](docs/capturas/15-jefe-atajo-de-prueba.png), [16 regreso](docs/c
 ## 4. Pruebas reales
 | Comando | Resultado | Detalle |
 |---|---|---|
-| `npm run build` | Pasó | Sale idéntico a lo publicado en `/cauce/rpg2/` |
+| `npm run build` | Pasó | Sale idéntico al juego publicado |
 | `npm run types` | Pasó | Sin errores |
 | `npm test` | Pasó | 64 de 64, con partidas de 0.2.0 y 0.3.0 |
 | `npm run e2e` | Pasó | 26 de 26. Una falló a ratos y destapó el bloqueo tras el jefe; corregido, pasó 14 de 14 repeticiones |
@@ -182,7 +182,7 @@ Equipo: Windows 11, NVIDIA GTX 750 Ti, Chrome 159, WebKit 27.2. Fluidez: 1 medic
 ### Corregidos en 0.4.0
 | Gravedad | Bug | Arreglo |
 |---|---|---|
-| **Grave** | Tras la primera victoria sobre el jefe, entrar en la luz azul antes de 1,9 s podía dejar el juego sin responder; había que recargar. **La 0.3.0 publicada lo tiene** | Las ventanas hacen cola. La prueba nueva falla con el código anterior y pasa con este |
+| **Grave** | Tras la primera victoria sobre el jefe, entrar en la luz azul antes de 1,9 s podía dejar el juego sin responder; había que recargar. Afectaba a la 0.3.0, ya sustituida; la copia de `/rpg1/` lo conserva | Las ventanas hacen cola. La prueba nueva falla con el código anterior y pasa con este |
 | Medio | Demasiado fácil desde la 3.ª o 4.ª expedición | Niveles de peligro |
 
 ### Corregidos en 0.3.0

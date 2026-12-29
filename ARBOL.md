@@ -2,7 +2,7 @@
 
 | Rama | Commit de partida | Fecha |
 |---|---|---|
-| `fase-rpg-2` | `c112880` | 2026-12-29 |
+| `fase-rpg-2` | `f1f7f3b` | 2026-12-29 |
 
 Un archivo no puede contener el código de su propio commit: se anota el inmediatamente anterior.
 
@@ -63,8 +63,8 @@ cauce/
 │       └── ci.yml                           Build y tests en cada subida
 ├── docs/
 │   ├── assets/
-│   │   ├── index-Cbk97pJ2.css
-│   │   └── index-Dku2pLHF.js
+│   │   ├── index-BuQa6Vim.js
+│   │   └── index-CKLZ_N3Y.css
 │   ├── capturas/
 │   │   ├── 01-creacion-personaje.png
 │   │   ├── 02-guerrero-masculino.png

@@ -8,7 +8,7 @@
 - Peligro de 0 a 10: se elige al bajar y se abre al vencer al jefe.
 - Corregido: salir enseguida tras la primera victoria sobre el jefe podía bloquear el juego.
 - Corregido: el simulador de dificultad no contaba el aumento por victoria.
-- La versión de prueba usa una copia de la partida.
+- Publicada como juego principal con la partida de siempre. La carpeta de prueba `/rpg2/` usa una copia.
 
 ## 0.3.0 — 2026-12-29 · Fase RPG 1
 - Pantalla de héroe nueva: retrato, seis números y pestañas.

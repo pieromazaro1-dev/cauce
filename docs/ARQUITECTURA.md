@@ -68,6 +68,6 @@ La sala no conoce los gráficos: deja **eventos** (`hit`, `hurt`, `die`, `pick`�
 1. Tras cada cambio: `npm run build`, `npm test`, `npm run e2e`.
 2. Un campo nuevo en `Profile` necesita valor inicial en `newProfile()`; `readProfile()` lo completa en partidas antiguas.
 3. `docs/` mezcla el juego compilado con estos documentos. **No borrar la carpeta entera.** Para republicar: vaciar solo `docs/assets/` y `docs/modelos/`, y copiar encima el contenido de `dist/`. `docs/v1/` es la primera muestra: no tocar.
-4. La web se sirve desde la rama `fase-4-definitiva`, con la 0.3.0 compilada en `docs/` y esta versión en `docs/rpg2/`. Aquí, `docs/` conserva la 0.3.0 compilada. El código fuente de la 0.3.0 está en `fase-rpg-1`; el de aquella rama es 0.2.0. Subir aquí no cambia el juego en línea.
+4. La web se sirve desde la rama `fase-4-definitiva`, con la 0.4.0 compilada en `docs/`, igual que aquí. El código fuente de la 0.4.0 está en `fase-rpg-2`; el de aquella rama es 0.2.0. Subir aquí no cambia el juego en línea.
 5. No cambiar el nombre `valdehondo.partida` ni escribir en él desde otra versión: así se perdían partidas.
 6. En las carpetas `/rpg1/` y `/rpg2/` el juego usa `valdehondo.rpg1.partida` y `valdehondo.rpg2.partida`. En la raíz, el mismo código usa `valdehondo.partida`.
