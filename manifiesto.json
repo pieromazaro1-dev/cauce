@@ -1,17 +1,18 @@
 {
   "nombre": "Valdehondo",
-  "rama": "muestra-v1",
-  "commit": "deb1435",
+  "rama": "fase-rpg-1",
+  "commit": "176f0ea",
   "notaCommit": "Commit de partida: un archivo no puede contener el suyo propio",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "fecha": "2026-12-29",
   "estado": "muestra, no versión final",
-  "linkJugable": "https://pieromazaro1-dev.github.io/cauce/",
+  "linkJugable": "https://pieromazaro1-dev.github.io/cauce/rpg1/",
+  "versionAnterior": "https://pieromazaro1-dev.github.io/cauce/",
   "primeraMuestra": "https://pieromazaro1-dev.github.io/cauce/v1/",
   "puntoDeEntrada": {
     "codigo": "src/main.ts",
     "pagina": "index.html",
-    "compilado": "docs/index.html"
+    "compilado": "docs/rpg1/index.html en fase-4-definitiva"
   },
   "node": "26.15.1",
   "comandos": {
@@ -27,8 +28,8 @@
   "resultados": {
     "build": "pasó",
     "typecheck": "pasó",
-    "tests": "pasó (39/39)",
-    "e2e": "pasó (16/16), con una prueba inestable: definitiva, 1 fallo de 10",
+    "tests": "pasó (45/45)",
+    "e2e": "pasó (22/22)",
     "ci": "pasó"
   },
   "consola": {
@@ -39,10 +40,10 @@
     "fpsMedianaAldea": 60,
     "fpsMedianaCombate12Enemigos": 60,
     "p95CombateMs": 33.4,
-    "fiabilidadFluidez": "baja: otro juego usaba la tarjeta gráfica",
-    "cargaSegundos4GNormal": 5.1,
-    "cargaSegundos4GLenta": 12.7,
-    "buildMB": 4.71,
+    "fiabilidadFluidez": "3 de 3 mediciones dentro del límite",
+    "cargaSegundos4GNormal": 4.3,
+    "cargaSegundos4GLenta": 12.3,
+    "buildMB": 4.72,
     "descargaInicialMB": 2.6,
     "assetsMB": 3.85,
     "equipo": "Windows 11, GTX 750 Ti, Chrome 159; procesador frenado 4 veces",
@@ -53,6 +54,27 @@
     ]
   },
   "sistemas": {
+    "nivelYExperiencia": {
+      "estado": "hecho",
+      "archivo": "src/core/profile.ts",
+      "captura": "docs/capturas/22-heroe-antes-despues.png"
+    },
+    "estadisticas": {
+      "estado": "hecho",
+      "archivo": "src/core/sheet.ts",
+      "captura": "docs/capturas/22-heroe-antes-despues.png"
+    },
+    "siluetas": {
+      "estado": "hecho",
+      "archivo": "src/view/assets.ts",
+      "captura": "docs/capturas/23-siluetas.png"
+    },
+    "andares": {
+      "estado": "hecho",
+      "archivo": "src/view/assets.ts",
+      "captura": "docs/capturas/23-siluetas.png",
+      "nota": "entre sexos, diferencia sutil"
+    },
     "guerrero": {
       "estado": "hecho",
       "archivo": "src/core/hero.ts",
@@ -243,14 +265,17 @@
       "docs/capturas/17-guardado.png",
       "docs/capturas/18-ajustes.png",
       "docs/capturas/19-ingles.png",
-      "docs/capturas/21-rio-y-playa.png"
+      "docs/capturas/21-rio-y-playa.png",
+      "docs/capturas/22-heroe-antes-despues.png",
+      "docs/capturas/23-siluetas.png"
     ],
     "pendientes": []
   },
   "balance": "docs/DATOS.md",
   "guardado": {
     "lugar": "localStorage",
-    "clave": "valdehondo.partida",
+    "clave": "valdehondo.rpg1.partida",
+    "original": "valdehondo.partida",
     "version": 1
   },
   "privacidad": {
@@ -265,10 +290,6 @@
     "Emojis en material de tienda"
   ],
   "bugs": [
-    {
-      "gravedad": "medio",
-      "texto": "Una pulsación puede perderse en un tirón de más de 140 ms (causa probable, no demostrada)"
-    },
     {
       "gravedad": "medio",
       "texto": "El idioma elegido en el título no se guarda"

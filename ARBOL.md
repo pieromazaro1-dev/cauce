@@ -2,7 +2,7 @@
 
 | Rama | Commit de partida | Fecha |
 |---|---|---|
-| `muestra-v1` | `deb1435` | 2026-12-29 |
+| `fase-rpg-1` | `23e36e0` | 2026-12-29 |
 
 Un archivo no puede contener el código de su propio commit: se anota el inmediatamente anterior.
 
@@ -55,7 +55,7 @@ Un archivo no puede contener el código de su propio commit: se anota el inmedia
 | `e2e/` | Pruebas en navegador |
 | `tools/` | Utilidades de desarrollo |
 
-## Árbol completo (149 archivos)
+## Árbol completo (151 archivos)
 ```text
 cauce/
 ├── .github/
@@ -85,8 +85,9 @@ cauce/
 │   │   ├── 17-guardado.png
 │   │   ├── 18-ajustes.png
 │   │   ├── 19-ingles.png
-│   │   ├── 20-rio-y-montanas.png
-│   │   └── 21-rio-y-playa.png
+│   │   ├── 21-rio-y-playa.png
+│   │   ├── 22-heroe-antes-despues.png
+│   │   └── 23-siluetas.png
 │   ├── docs/modelos/
 │   │   ├── aldea.glb
 │   │   ├── animaciones.glb
@@ -176,6 +177,7 @@ cauce/
 │   │   ├── rng.ts                           Azar repetible
 │   │   ├── room.ts                          Combate y reglas de sala
 │   │   ├── run.ts                           Expedición y puertas
+│   │   ├── sheet.ts                         Los seis números del héroe y sus comparaciones
 │   │   ├── story.ts                         Diálogos
 │   │   └── talents.ts                       Definitivas y talentos
 │   ├── ui/
@@ -195,7 +197,7 @@ cauce/
 │   ├── armas.ts                             Compara armas y favores
 │   ├── bot.ts                               Jugador artificial
 │   ├── equilibrio.ts                        Mide la dificultad
-│   └── reglas.test.ts                       39 pruebas de reglas
+│   └── reglas.test.ts                       45 pruebas de reglas
 ├── tools/
 │   ├── capturas.mjs                         Capturas de cada escena
 │   ├── empaquetar.mjs                       Genera las figuras ligeras
