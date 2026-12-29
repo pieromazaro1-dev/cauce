@@ -11,14 +11,22 @@ export interface RunState {
   home?: Profile['gear']; prologue?: boolean;
   /** Carga de la definitiva (0–100) y si el Fénix ya se usó. */
   ult?: number; phoenix?: boolean;
+  /** Nivel de peligro elegido al bajar. Falta en expediciones empezadas antes de la 0.4.0. */
+  danger?: number;
 }
-export function startRun(p: Profile, seed: number, hp: number): RunState {
+export const MAX_DANGER = 10;
+/** Cada victoria en el peligro más alto abre el siguiente. Una partida anterior a la 0.4.0 empieza cerca de la dificultad que ya tenía. */
+export const danger = (p: Profile) => p.flags.danger ?? Math.min(2, Math.ceil((p.flags.bossKills ?? 0) / 3));
+export const raise = (p: Profile, s: RunState) => { const top = danger(p); p.flags.danger = Math.min(MAX_DANGER, (s.danger ?? top) >= top ? top + 1 : top); };
+/** Lo que suma cada nivel: vida y daño del enemigo, y suerte en el botín. */
+export const DANGER = { hp: 0.9, dmg: 0.44, luck: 0.015 };
+export function startRun(p: Profile, seed: number, hp: number, level = danger(p)): RunState {
   const r = new Rng(seed);
-  const s: RunState = { seed, depth: 0, type: 'combat', hp, coins: 0, iron: 0, items: [], boons: [], keys: 0, names: [], secretAt: 1 + r.int(3), secretDone: false, spared: false, kills: 0, next: [], home: structuredClone(p.gear) };
+  const s: RunState = { seed, depth: 0, type: 'combat', hp, coins: 0, iron: 0, items: [], boons: [], keys: 0, names: [], secretAt: 1 + r.int(3), secretDone: false, spared: false, kills: 0, next: [], home: structuredClone(p.gear), danger: level };
   s.next = doors(p, s); return s;
 }
 /** Primer minuto del juego: se aprende peleando, y no se puede perder. */
-export function prologue(p: Profile, hp: number): RunState { return { ...startRun(p, 4242, hp), prologue: true, ult: 70, secretAt: 9, next: [] }; }
+export function prologue(p: Profile, hp: number): RunState { return { ...startRun(p, 4242, hp), prologue: true, danger: 0, ult: 70, secretAt: 9, next: [] }; }
 /** Dos puertas por sala, siempre con un camino seguro y otro más arriesgado. */
 export function doors(p: Profile, s: RunState): RoomType[] {
   const r = new Rng(s.seed + s.depth * 977 + 5);

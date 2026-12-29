@@ -8,7 +8,9 @@ export type StatId = 'dmg' | 'crit' | 'hp' | 'speed' | 'coins' | 'leech' | 'dodg
 export interface WeaponStyle { dmg: number; range: number; arc: number; dur: number; hitAt: number; cd: number; stagger: boolean; model: string; shield?: string; shot?: Shot }
 /** Armas a distancia: cuántos proyectiles salen y qué hacen al dar. */
 export interface Shot { look: 'orb' | 'spark' | 'bolt' | 'knife'; speed: number; n: number; spread: number; pierce: number; splash: number }
-export interface Base { id: string; slot: Slot; name: Tx; stat?: Partial<Record<StatId, number>>; weapon?: WeaponStyle; legend?: Tx; icon: string; cls?: ClassId }
+export interface Base { id: string; slot: Slot; name: Tx; stat?: Partial<Record<StatId, number>>; weapon?: WeaponStyle; legend?: Tx; icon: string; cls?: ClassId;
+  /** Objeto normal del que toma la figura. */
+  from?: string }
 export const BASES: Base[] = [
   { id: 'sword', cls: 'warrior', slot: 'weapon', icon: '⚔', name: ['Espada y escudo', 'Sword and shield'], weapon: { dmg: 13, range: 2.0, arc: 1.9, dur: 0.42, hitAt: 0.18, cd: 0.1, stagger: false, model: 'sword_1handed', shield: 'shield_square_color' }, stat: { armor: 6 } },
   { id: 'greatsword', cls: 'warrior', slot: 'weapon', icon: '⚔', name: ['Mandoble', 'Greatsword'], weapon: { dmg: 22, range: 2.7, arc: 2.8, dur: 0.78, hitAt: 0.36, cd: 0.16, stagger: true, model: 'sword_2handed_color' } },
@@ -28,16 +30,38 @@ export const BASES: Base[] = [
   { id: 'handbow', cls: 'hunter', slot: 'weapon', icon: '➶', name: ['Ballesta de mano', 'Hand crossbow'], weapon: { dmg: 8.9, range: 6.6, arc: 0, dur: 0.44, hitAt: 0.16, cd: 0.1, stagger: false, model: 'crossbow_1handed', shot: { look: 'bolt', speed: 17, n: 1, spread: 0, pierce: 0, splash: 0 } }, stat: { dodge: 6 } },
   { id: 'arbalest', cls: 'hunter', slot: 'weapon', icon: '➶', name: ['Ballesta pesada', 'Heavy crossbow'], weapon: { dmg: 15.5, range: 7.8, arc: 0, dur: 0.95, hitAt: 0.32, cd: 0.2, stagger: true, model: 'crossbow_2handed', shot: { look: 'bolt', speed: 21, n: 1, spread: 0, pierce: 2, splash: 0 } } },
   { id: 'knives', cls: 'hunter', slot: 'weapon', icon: '†', name: ['Cuchillos', 'Throwing knives'], weapon: { dmg: 4.2, range: 4.6, arc: 0, dur: 0.5, hitAt: 0.2, cd: 0.1, stagger: false, model: 'dagger', shield: 'dagger', shot: { look: 'knife', speed: 14, n: 3, spread: 0.4, pierce: 0, splash: 0 } }, stat: { crit: 8, speed: 3 } },
+  // Fase 2. Siempre al final: las legendarias se apoyan en el orden y las partidas en el `id`.
+  { id: 'greataxe', cls: 'warrior', slot: 'weapon', icon: '⚒', name: ['Hacha de verdugo', 'Headsman axe'], weapon: { dmg: 27, range: 2.4, arc: 1.5, dur: 0.9, hitAt: 0.42, cd: 0.18, stagger: true, model: 'axe_2handed' } },
+  { id: 'bonestaff', cls: 'mage', slot: 'weapon', icon: '⚚', name: ['Báculo de hueso', 'Bone staff'], weapon: { dmg: 13.6, range: 7.4, arc: 0, dur: 0.6, hitAt: 0.26, cd: 0.12, stagger: false, model: 'Skeleton_Staff', shot: { look: 'spark', speed: 13, n: 1, spread: 0, pierce: 2, splash: 0 } } },
+  { id: 'twins', cls: 'hunter', slot: 'weapon', icon: '➶', name: ['Ballestas gemelas', 'Twin crossbows'], weapon: { dmg: 5.4, range: 5.2, arc: 0, dur: 0.46, hitAt: 0.16, cd: 0.1, stagger: false, model: 'crossbow_1handed', shield: 'crossbow_1handed', shot: { look: 'bolt', speed: 17, n: 2, spread: 0.22, pierce: 0, splash: 0 } } },
+  { id: 'siege', cls: 'warrior', slot: 'armor', icon: '⛨', name: ['Coraza de asedio', 'Siege plate'], stat: { armor: 20, hp: 8, speed: -7 } },
+  { id: 'wolf', cls: 'warrior', slot: 'armor', icon: '⛨', name: ['Piel de lobo', 'Wolf pelt'], stat: { armor: 7, dmg: 8, hp: 6 } },
+  { id: 'gilded', cls: 'warrior', slot: 'armor', icon: '⛨', name: ['Arnés dorado', 'Gilded harness'], stat: { armor: 10, skill: 10, crit: 3 } },
+  { id: 'stargown', cls: 'mage', slot: 'armor', icon: '⛨', name: ['Toga estelar', 'Star gown'], stat: { armor: 3, skill: 14, hp: 6 } },
+  { id: 'frostmantle', cls: 'mage', slot: 'armor', icon: '⛨', name: ['Manto de escarcha', 'Frost mantle'], stat: { armor: 13, hp: 8 } },
+  { id: 'emberrobe', cls: 'mage', slot: 'armor', icon: '⛨', name: ['Túnica de brasas', 'Ember robe'], stat: { armor: 4, dmg: 10 } },
+  { id: 'shade', cls: 'hunter', slot: 'armor', icon: '⛨', name: ['Capa de sombra', 'Shade cloak'], stat: { armor: 5, dodge: 14, speed: 4 } },
+  { id: 'scales', cls: 'hunter', slot: 'armor', icon: '⛨', name: ['Coselete de escamas', 'Scale vest'], stat: { armor: 13, hp: 8 } },
+  { id: 'scout', cls: 'hunter', slot: 'armor', icon: '⛨', name: ['Arreos de batidor', 'Scout rig'], stat: { armor: 5, crit: 8, carry: 4 } },
+  { id: 'pierced', slot: 'amulet', icon: '◈', name: ['Moneda agujereada', 'Pierced coin'], stat: { coins: 18 } },
+  { id: 'claw', slot: 'amulet', icon: '◈', name: ['Garra de cuervo', 'Raven claw'], stat: { leech: 2 } },
+  { id: 'feather', slot: 'amulet', icon: '◈', name: ['Pluma de lechuza', 'Owl feather'], stat: { dodge: 10, speed: 3 } },
 ];
 const like = (id: string) => BASES.find(b => b.id === id)!;
 /** Legendarias: cambian una regla, no solo un número. */
 export const LEGENDS: Base[] = [
-  { ...BASES[0], id: 'collector', name: ['El Recaudador', 'The Collector\'s Due'], legend: ['Cada enemigo rematado suelta una moneda más.', 'Every kill drops one more coin.'] },
-  { ...BASES[1], id: 'widow', name: ['La Viuda', 'The Widow'], legend: ['Con carga media o pesada, rematar provoca una explosión.', 'With a medium or heavy load, kills explode.'] },
-  { ...like('staff'), id: 'comet', name: ['Cometa', 'Comet'], legend: ['Tus orbes estallan en un área mucho mayor.', 'Your orbs burst over a much wider area.'] },
-  { ...like('arbalest'), id: 'verdict', name: ['Veredicto', 'Verdict'], legend: ['La saeta los atraviesa a todos y pega más a cada uno.', 'The bolt pierces everyone and hits harder each time.'] },
-  { ...BASES[4], id: 'leadheart', name: ['Corazón de plomo', 'Leaden Heart'], legend: ['Con carga pesada recibes un 35 % menos de daño.', 'With a heavy load you take 35% less damage.'] },
-  { ...BASES[8], id: 'nameless', name: ['Sin Nombre', 'Nameless'], legend: ['Una vez por expedición, un golpe mortal te quita las monedas y no la vida.', 'Once per run, a killing blow takes your coins instead of your life.'] },
+  { ...BASES[0], from: 'sword', id: 'collector', name: ['El Recaudador', 'The Collector\'s Due'], legend: ['Cada enemigo rematado suelta una moneda más.', 'Every kill drops one more coin.'] },
+  { ...BASES[1], from: 'greatsword', id: 'widow', name: ['La Viuda', 'The Widow'], legend: ['Con carga media o pesada, rematar provoca una explosión.', 'With a medium or heavy load, kills explode.'] },
+  { ...like('staff'), from: 'staff', id: 'comet', name: ['Cometa', 'Comet'], legend: ['Tus orbes estallan en un área mucho mayor.', 'Your orbs burst over a much wider area.'] },
+  { ...like('arbalest'), from: 'arbalest', id: 'verdict', name: ['Veredicto', 'Verdict'], legend: ['La saeta los atraviesa a todos y pega más a cada uno.', 'The bolt pierces everyone and hits harder each time.'] },
+  { ...BASES[4], from: 'plate', id: 'leadheart', name: ['Corazón de plomo', 'Leaden Heart'], legend: ['Con carga pesada recibes un 35 % menos de daño.', 'With a heavy load you take 35% less damage.'] },
+  { ...BASES[8], from: 'ring', id: 'nameless', name: ['Sin Nombre', 'Nameless'], legend: ['Una vez por expedición, un golpe mortal te quita las monedas y no la vida.', 'Once per run, a killing blow takes your coins instead of your life.'] },
+  { ...like('greataxe'), from: 'greataxe', id: 'headsman', name: ['Última palabra', 'Last Word'], legend: ['Pegas un 50 % más a quien tiene menos de media vida.', 'Hit 50% harder against anyone below half health.'] },
+  { ...like('gilded'), from: 'gilded', id: 'oath', name: ['Juramento', 'Oath'], legend: ['Usar una habilidad te cura 5 de vida.', 'Using a skill heals you for 5.'] },
+  { ...like('frostmantle'), from: 'frostmantle', id: 'lastwinter', name: ['Último invierno', 'Last Winter'], legend: ['Al recibir un golpe, congelas a los cercanos. Una vez cada 6 segundos.', 'When you are hit, nearby enemies freeze. Once every 6 seconds.'] },
+  { ...like('shade'), from: 'shade', id: 'moonless', name: ['Manto sin luna', 'Moonless Cloak'], legend: ['Tras esquivar, tu siguiente golpe es crítico.', 'After a dodge, your next hit is critical.'] },
+  { ...like('satchel'), from: 'satchel', id: 'bottomless', name: ['Zurrón sin fondo', 'Bottomless Satchel'], legend: ['La carga media no te frena.', 'A medium load does not slow you.'] },
+  { ...like('bell'), from: 'bell', id: 'splitbell', name: ['Campana partida', 'Split Bell'], legend: ['Entras en cada sala con 15 más de carga de definitiva.', 'You enter every room with 15 more ultimate charge.'] },
 ];
 export const baseOf = (id: string) => [...BASES, ...LEGENDS].find(b => b.id === id)!;
 export const RARITY: { name: Tx; color: string; mark: string }[] = [

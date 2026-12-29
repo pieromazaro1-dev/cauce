@@ -4,7 +4,9 @@ import { CLASSES, THIRD_SKILL, readHero, type Hero, type SkillId } from './hero'
 import { Rng } from './rng';
 import type { RunState } from './run';
 
-export interface Item { uid: number; base: string; rarity: number; plus: number; affixes: [StatId, number][] }
+export interface Item { uid: number; base: string; rarity: number; plus: number; affixes: [StatId, number][];
+  /** Bloqueado: nunca se funde, ni a mano ni por falta de sitio. */
+  lock?: boolean }
 export type Building = 'forge' | 'tavern' | 'church';
 export interface Profile {
   v: 1; level: number; xp: number; points: number; attrs: Record<AttrId, number>; talents: TalentId[];
@@ -40,17 +42,21 @@ export function readProfile(raw: string | null): Profile {
 }
 
 export const classOf = (p: Profile) => p.hero?.cls ?? 'warrior';
-/** Un arma sirve a su clase; el resto del equipo, a cualquiera. */
+/** Las armas y algunas armaduras son de una clase; el resto sirve a cualquiera. */
 export const canWear = (p: Profile, i: Item) => { const c = baseOf(i.base).cls; return !c || c === classOf(p); };
-/** Crea o cambia el personaje. Al cambiar de clase, el arma anterior se guarda y vuelve la mejor de la nueva. */
+/** Crea o cambia el personaje. Al cambiar de clase, el arma y la armadura propias se guardan y vuelven las mejores de la nueva. */
 export function setHero(p: Profile, hero: Hero) {
   const c = CLASSES[hero.cls], changed = !p.hero || p.hero.cls !== hero.cls; p.hero = hero;
   if (changed) p.skills = c.skills.slice(0, 2);
-  if (canWear(p, p.gear.weapon)) return;
-  const old = p.gear.weapon, mine = p.bag.filter(i => baseOf(i.base).slot === 'weapon' && canWear(p, i)).sort((a, b) => b.rarity * 3 + b.plus * 2 - a.rarity * 3 - a.plus * 2)[0];
-  if (mine) p.bag.splice(p.bag.indexOf(mine), 1);
-  p.gear.weapon = mine ?? starter(p.nextUid++, c.weapon);
-  if (old.rarity || old.plus) store(p, [old]);
+  for (const slot of ['weapon', 'armor'] as const) {
+    // La cota de repuesto vale a todos: al volver a una clase no debe tapar la armadura buena que esperaba en la mochila.
+    const old = p.gear[slot], spareMail = slot === 'armor' && changed && old.base === 'mail' && !old.rarity && !old.plus && !old.lock;
+    if (canWear(p, old) && !(spareMail && p.bag.some(i => baseOf(i.base).cls === classOf(p) && baseOf(i.base).slot === slot))) continue;
+    const mine = p.bag.filter(i => baseOf(i.base).slot === slot && canWear(p, i)).sort((a, b) => value(b) - value(a))[0];
+    if (mine) p.bag.splice(p.bag.indexOf(mine), 1);
+    p.gear[slot] = mine ?? starter(p.nextUid++, slot === 'weapon' ? c.weapon : 'mail');
+    if (old.rarity || old.plus || old.lock) store(p, [old]);
+  }
 }
 export const skillOpen = (p: Profile, s: SkillId) => CLASSES[classOf(p)].skills.indexOf(s) < 2 || p.level >= THIRD_SKILL;
 /** Pone una habilidad en un botón; si ya estaba en el otro, se intercambian. */
@@ -108,7 +114,12 @@ export function upgrade(p: Profile, i: Item): boolean {
   p.bank -= c.coins; p.iron -= c.iron; i.plus++; return true;
 }
 export const scrapValue = (i: Item) => 1 + i.rarity + i.plus;
-export function scrap(p: Profile, uid: number) { const k = p.bag.findIndex(i => i.uid === uid); if (k >= 0) p.iron += scrapValue(p.bag.splice(k, 1)[0]); }
+/** Orden de valor para la mochila: rareza y luego mejoras. */
+export const value = (i: Item) => i.rarity * 3 + i.plus * 2;
+export const sortBag = (p: Profile) => { const order = ['weapon', 'armor', 'amulet', 'pack'], at = (i: Item) => order.indexOf(baseOf(i.base).slot); p.bag.sort((a, b) => at(a) - at(b) || value(b) - value(a) || a.uid - b.uid); };
+/** Lo que sobra: común o raro, sin mejorar ni bloquear, de tu clase y peor que lo puesto. Lo decide quien llama con `keep`. */
+export const spare = (p: Profile, keep: (i: Item) => boolean) => p.bag.filter(i => !i.lock && i.rarity < 2 && !i.plus && canWear(p, i) && !keep(i));
+export function scrap(p: Profile, uid: number) { const k = p.bag.findIndex(i => i.uid === uid && !i.lock); if (k >= 0) p.iron += scrapValue(p.bag.splice(k, 1)[0]); }
 /** En la cripta la mochila es lo encontrado en la expedición; en la aldea, la guardada. */
 export function equip(p: Profile, uid: number, bag = p.bag) {
   const k = bag.findIndex(i => i.uid === uid); if (k < 0 || !canWear(p, bag[k])) return;
@@ -116,8 +127,8 @@ export function equip(p: Profile, uid: number, bag = p.bag) {
 }
 /** Si no cabe todo, se funde lo menos valioso, nunca lo mejor. */
 export function store(p: Profile, items: Item[]) {
-  p.bag.push(...items); const worth = (i: Item) => i.rarity * 3 + i.plus * 2;
-  while (p.bag.length > BAG) scrap(p, p.bag.reduce((a, b) => worth(b) < worth(a) ? b : a).uid);
+  p.bag.push(...items);
+  while (p.bag.length > BAG) { const free = p.bag.filter(i => !i.lock); if (!free.length) break; scrap(p, free.reduce((a, b) => value(b) < value(a) ? b : a).uid); }
 }
 
 export const BUILD: Record<Building, { cost: number; name: Tx; gain: Tx }> = {
