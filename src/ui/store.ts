@@ -1,6 +1,8 @@
 import type { Tx } from '../core/data';
 import { canRead, newProfile, readProfile, type Profile } from '../core/profile';
-const KEY = 'valdehondo.partida', COPY = 'valdehondo.partida.copia', SET = 'valdehondo.ajustes';
+/** La versión de prueba se juega en su propia carpeta con una copia: la partida de siempre no se toca. */
+export const TRIAL = location.pathname.includes('/rpg1/');
+const MAIN = 'valdehondo.partida', KEY = TRIAL ? 'valdehondo.rpg1.partida' : MAIN, COPY = KEY + '.copia', SET = 'valdehondo.ajustes';
 const read = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
 const write = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* navegación privada: se juega sin guardar */ } };
 export const settings: { lang: 0 | 1; sound: boolean; music: boolean; shake: boolean; lefty: boolean; big: boolean; test: boolean } = { lang: navigator.language.startsWith('es') ? 0 : 1, sound: true, music: true, shake: true, lefty: false, big: false, test: false, ...(() => { try { return JSON.parse(read(SET) ?? '{}'); } catch { return {}; } })() };
@@ -12,6 +14,7 @@ export const saveSettings = () => write(SET, JSON.stringify(settings));
 /** Una partida que no se puede abrir se aparta en una copia: nunca se pisa sin avisar. */
 export const lost = { save: false };
 export const loadProfile = (): Profile => {
+  if (TRIAL && read(KEY) === null) { const from = read(MAIN); if (from) write(KEY, from); }
   const raw = read(KEY);
   if (raw && !canRead(raw)) { write(COPY, raw); lost.save = true; }
   return readProfile(raw);
