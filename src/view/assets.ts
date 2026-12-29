@@ -105,6 +105,31 @@ function extras(t: Template, h: Hero) {
   }
   return out;
 }
+type Weigh = (x: number, y: number) => [string, number][];
+/** Lo que cada armadura añade al cuerpo, hecho por código para no sumar descargas. */
+function outfit(t: Template, h: Hero, armor?: string) {
+  const out: T.BufferGeometry[] = [], b = BUILD[h.cls][h.sex].chest, add = (g: T.BufferGeometry, c: number, w: Weigh = chest) => { out.push(rigged(t, g, new T.Color(c), w)); };
+  const chest: Weigh = () => [['chest', 1]], hips: Weigh = () => [['hips', 1]], arm = (s: number): Weigh => () => [[s > 0 ? 'upperarml' : 'upperarmr', 1]], leg = (s: number): Weigh => () => [[s > 0 ? 'upperlegl' : 'upperlegr', 1]];
+  const each = (f: (s: 1 | -1) => void) => { f(1); f(-1); }, plate = (r: number, y: number, c: number, sy = 1) => add(new T.SphereGeometry(r, 12, 6, 0, 3.1416, 0.35, 2.1).scale(b, sy, 0.92).translate(0, y, 0.05), c);
+  const pad = (s: number, r: number, c: number, y = 1.2, x = 0.42) => add(new T.SphereGeometry(r, 9, 4, 0, 6.283, 0, 1.6).scale(1.15, 0.95, 1.2).rotateZ(-s * 0.4).translate(s * x, y, 0), c, arm(s));
+  const spike = (x: number, y: number, z: number, r: number, l: number, tilt: number, c: number, w: Weigh = chest, sides = 5) => add(new T.ConeGeometry(r, l, sides).rotateZ(tilt).translate(x, y, z), c, w);
+  const belt = (y: number, r: number, c: number, w: Weigh = hips) => add(new T.CylinderGeometry(r, r, 0.09, 12, 1, true).translate(0, y, 0), c, w);
+  const strap = (s: number, c: number) => add(new T.TorusGeometry(0.42 * b, 0.045, 4, 16).scale(1, 1.05, 1).rotateY(1.571).rotateZ(s * 0.75).translate(0, 0.95, 0.02), c);
+  switch (armor) {
+    case 'plate': case 'leadheart': plate(0.42, 1.02, armor === 'plate' ? 0xaab2c0 : 0x6d6190, 0.78); add(new T.BoxGeometry(0.05, 0.4, 0.04).translate(0, 1.02, 0.44), armor === 'plate' ? 0x7d8798 : 0xb9a8d8); belt(0.63, 0.43, 0x5b4636); break;
+    case 'leather': strap(1, 0x6b4326); belt(0.63, 0.42, 0x54331d); add(new T.BoxGeometry(0.16, 0.16, 0.1).translate(0.3, 0.57, 0.33), 0x8a5a30, hips); break;
+    case 'siege': plate(0.47, 1, 0x59616f, 1.05); add(new T.CylinderGeometry(0.44, 0.34, 0.2, 10, 1, true).translate(0, 1.27, 0), 0x7d8798); each(s => { pad(s, 0.36, 0x59616f, 1.2, 0.46); pad(s, 0.27, 0x7d8798, 1.31, 0.42); spike(s * 0.62, 1.42, 0, 0.07, 0.24, -s * 0.5, 0xd5dbe6, arm(s)); add(new T.BoxGeometry(0.25, 0.2, 0.1).translate(s * 0.18, 0.4, 0.2), 0x7d8798, leg(s)); }); belt(0.63, 0.45, 0x33302f); break;
+    case 'wolf': for (let k = 0; k < 16; k++) { const a = k / 16 * 6.283, l = k % 2 ? 0.34 : 0.26; add(new T.ConeGeometry(0.13, l, 4).rotateX(2.5).translate(0, 1.2 - (k % 2) * 0.05, 0.42 * b).rotateY(a), k % 2 ? 0x8b7f73 : 0x5f554d); } each(s => { for (const z of [-0.12, 0.08]) spike(s * 0.55, 1.24, z, 0.13, 0.32, -s * 1.9, 0x77695d, arm(s), 4); spike(s * 0.09, 1.1, 0.47, 0.03, 0.14, 3.14, 0xf3ead2); }); belt(0.6, 0.43, 0x54331d); break;
+    case 'gilded': case 'oath': { const g = armor === 'oath' ? 0xf7f0d8 : 0xe0ac3a; plate(0.45, 1, g); add(new T.CylinderGeometry(0.13, 0.13, 0.06, 10).rotateX(1.571).translate(0, 1.04, 0.47), 0xc8402e); each(s => { pad(s, 0.31, g); for (const k of [0, 1, 2]) spike(s * (0.5 + k * 0.08), 1.44 - k * 0.09, -0.06, 0.06, 0.34 - k * 0.06, -s * (0.35 + k * 0.3), 0xffe08a, arm(s), 4); }); belt(0.63, 0.44, 0xc8402e); break; }
+    case 'stargown': add(new T.CylinderGeometry(0.8, 0.4, 0.5, 12, 1, true, 1.45, 3.38).translate(0, 1.42, -0.02), 0x2f3f8f); add(new T.CylinderGeometry(0.79, 0.39, 0.5, 12, 1, true, 1.45, 3.38).scale(-1, 1, 1).translate(0, 1.42, -0.02), 0xb8a0ff); for (let k = 0; k < 9; k++) add(new T.OctahedronGeometry(0.05).translate(0, 0.5 + (k % 3) * 0.24, 0.5 - (k % 3) * 0.05).rotateY((k - 4) * 0.36), 0xffe58a, (_, y) => y > 0.8 ? [['chest', 1]] : [['hips', 1]]); belt(0.74, 0.42, 0xffd45e); break;
+    case 'frostmantle': case 'lastwinter': { const ice = armor === 'lastwinter' ? 0xffffff : 0x9fe2ff; add(new T.TorusGeometry(0.38, 0.13, 6, 14).rotateX(1.571).translate(0, 1.14, 0.02), 0xe6f3fb); each(s => { spike(s * 0.42, 1.44, 0, 0.1, 0.44, -s * 0.4, ice); spike(s * 0.56, 1.34, 0.08, 0.08, 0.34, -s * 0.8, 0x6cc4f0); spike(s * 0.4, 1.36, -0.16, 0.08, 0.3, -s * 0.25, 0x6cc4f0); }); add(new T.OctahedronGeometry(0.1).translate(0, 1.1, 0.5), 0x6cc4f0); break; }
+    case 'emberrobe': add(new T.BoxGeometry(0.3, 0.74, 0.04).translate(0, 0.74, 0.47), 0xd9481f, (_, y) => [['chest', Math.max(0, Math.min(1, (y - 0.4) * 1.5))], ['hips', 1 - Math.max(0, Math.min(1, (y - 0.4) * 1.5))]]); each(s => { for (const [x, r, l, c] of [[0.4, 0.12, 0.34, 0xe2561f], [0.54, 0.1, 0.26, 0xffa02e], [0.44, 0.06, 0.44, 0xffd45e]] as const) spike(s * x, 1.36, 0, r, l, -s * 0.3, c, chest, 6); }); belt(0.74, 0.43, 0xffa02e); break;
+    case 'shade': case 'moonless': { const c = armor === 'shade' ? 0x2b2740 : 0x14121e; add(new T.TorusGeometry(0.36, 0.13, 6, 14).rotateX(1.571).translate(0, 1.24, 0.02), c); add(new T.CylinderGeometry(0.4, 0.66, 0.42, 12, 1, true).translate(0, 1.06, 0), c); for (let k = 0; k < 12; k++) add(new T.ConeGeometry(0.14, 0.24, 3).rotateX(3.1416).translate(0, 0.78, 0.63).rotateY(k * 0.5236), c); add(new T.OctahedronGeometry(0.08).translate(0, 1.16, 0.55), armor === 'shade' ? 0x9d7bff : 0xffffff); break; }
+    case 'scales': for (let r = 0; r < 4; r++) for (let k = 0; k < 9; k++) add(new T.ConeGeometry(0.1, 0.2, 4).scale(1, 1, 0.45).rotateX(3.1416 - 0.15).translate(0, 1.16 - r * 0.14, 0.42 * b).rotateY((k - 4 + (r % 2) * 0.5) * 0.36), r % 2 ? 0x3f8f74 : 0x57b592); each(s => pad(s, 0.28, 0x3f8f74)); belt(0.62, 0.43, 0xd9a640); break;
+    case 'scout': strap(1, 0x7a4a26); strap(-1, 0x54331d); pad(1, 0.3, 0xa0622f); each(s => add(new T.BoxGeometry(0.17, 0.19, 0.13).translate(s * 0.34, 0.54, 0.26), 0xa0622f, hips)); add(new T.CylinderGeometry(0.07, 0.07, 0.05, 8).rotateX(1.571).translate(0, 0.97, 0.47), 0xffd45e); belt(0.62, 0.43, 0x54331d); break;
+  }
+  return out;
+}
 /** Talla del cuerpo por clase y sexo. Solo mueve la piel: huesos y animaciones quedan intactos. */
 const BUILD: Record<Hero['cls'], Record<Hero['sex'], { chest: number; waist: number; hip: number; arm: number; leg: number }>> = {
   warrior: { m: { chest: 1.16, waist: 1.02, hip: 1, arm: 1.2, leg: 1.14 }, f: { chest: 0.98, waist: 0.8, hip: 1.05, arm: 0.95, leg: 1 } },
@@ -127,7 +152,7 @@ const lum = (c: T.Color) => c.r * 0.3 + c.g * 0.59 + c.b * 0.11;
  * Los trajes comparten esqueleto y cuadrícula de color: se toma cuerpo de una clase, cabeza de un peinado,
  * y se tiñen piel, pelo y ropa conservando las sombras originales. Todo queda en una sola malla.
  */
-function heroTemplate(h: Hero): Template {
+function heroTemplate(h: Hero, armor?: string): Template {
   const id = BODY[h.cls], base = templates.get(id)!, headId = HEAD[h.sex][h.style], c = new T.Color(), geos: T.BufferGeometry[] = [];
   const add = (from: CharId, name: string) => {
     const src = templates.get(from)!, g0 = src.parts.get(name); if (!g0) return; const g = g0.clone(), uv = g.getAttribute('uv'), pos = g.getAttribute('position') as T.BufferAttribute, si = g.getAttribute('skinIndex') as T.BufferAttribute, col = new Float32Array(pos.count * 3), skin = new Set<number>();
@@ -146,6 +171,7 @@ function heroTemplate(h: Hero): Template {
   add(headId, 'Head'); if (h.hat && h.cls !== 'hunter') add(id, h.cls === 'mage' ? 'Hat' : 'Helmet');
   if (h.hat && h.cls === 'hunter') geos.push(cloths(cap(base, CLOTHS[h.cloth]), () => true));
   geos.push(...extras(base, h).map(g => cloths(g, () => true)));
+  geos.push(...outfit(base, h, armor).map(g => cloths(g, () => false)));
   return { ...base, body: mergeGeometries(geos), dyed: true, eyes: undefined, map: null };
 }
 
@@ -195,8 +221,8 @@ export class Actor {
   flash = 0; glow = new T.Color(0);
   private own?: T.BufferGeometry;
   private plain?: Float32Array; private who?: Hero; private blend = 1; private rest = new Map<string, { bone: T.Bone; saved: T.Quaternion; axes: T.Vector3[] }>();
-  constructor(id: CharId | Hero, o: { tint?: number; scale?: number; eyes?: number } = {}) {
-    const t = typeof id === 'string' ? templates.get(id)! : heroTemplate(id), rig = t.rig.clone(true); rig.traverse(b => this.bones.set(b.name, b as T.Bone));
+  constructor(id: CharId | Hero, o: { tint?: number; scale?: number; eyes?: number; armor?: string } = {}) {
+    const t = typeof id === 'string' ? templates.get(id)! : heroTemplate(id, o.armor), rig = t.rig.clone(true); rig.traverse(b => this.bones.set(b.name, b as T.Bone));
     this.skeleton = new T.Skeleton(t.names.map(n => this.bones.get(n)!), t.inverses);
     this.mat = new T.MeshLambertMaterial({ map: t.map, color: o.tint ?? 0xffffff, vertexColors: !!t.dyed }); if (t.dyed) this.own = t.body;
     const add = (g: T.BufferGeometry, m: T.Material) => { const s = new T.SkinnedMesh(g, m); s.bind(this.skeleton, new T.Matrix4()); s.frustumCulled = false; s.castShadow = true; rig.add(s); };

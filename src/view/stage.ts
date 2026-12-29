@@ -4,6 +4,7 @@ import type { Profile } from '../core/profile';
 import type { Enemy, Ev, Pickup, Room } from '../core/room';
 import type { Who } from '../core/story';
 import { defaultHero, type Hero } from '../core/hero';
+import { drawIcon } from './relics';
 import { Actor, loaded, piece, prop, type CharId } from './assets';
 import { Arcs, Particles, ZoneMark, beam, glow, glowTex } from './fx';
 import { dungeon, mark, village, type Place } from './places';
@@ -15,6 +16,7 @@ const CAST: Partial<Record<Who, () => Actor>> = {
 };
 function bossActor() { const a = new Actor('Skeleton_Warrior', { tint: 0xffcf60, eyes: 0xff5030, scale: 1.95 }); a.hold('r', 'axe_2handed', 'armas', 1.1); for (const [bone, x, y, z, s] of [['chest', 0.55, 0.55, 0, 0.42], ['chest', -0.55, 0.55, 0, 0.42], ['chest', 0, 0.2, -0.5, 0.8]] as const) { const c = prop('mazmorra', s > 0.5 ? 'coin_stack_large' : 'coin_stack_medium', s); c.position.set(x, y, z); a.bones.get(bone)!.add(c); } return a; }
 let look: Hero = defaultHero();
+const twoHanded = (m: string) => m.startsWith('sword_2') || m === 'axe_2handed';
 export function castNpc(ref: string): Actor {
   if (ref === 'hero') return new Actor(look); if (!ref.startsWith('lost:')) return CAST[ref as Who]!();
   const k = ['marta', 'elias', 'rosaura', 'bruno', 'ines'].indexOf(ref.slice(5)), id = (['Mage', 'Rogue', 'Mage', 'Barbarian', 'Rogue'] as CharId[])[k] ?? 'Rogue';
@@ -57,7 +59,13 @@ export class Stage {
   }
   start(h: Hero | null) { this.dress(h ?? look); }
   /** Cambia el personaje entero: clase, sexo, peinado y colores. */
-  dress(h: Hero) { look = { ...h }; const old = this.hero; this.hero = new Actor(look); if (old) { this.hero.root.position.copy(old.root.position); this.hero.root.rotation.copy(old.root.rotation); this.hero.root.visible = old.root.visible; old.dispose(); } (this.studio?.scene ?? this.scene).add(this.hero.root); this.hero.bones.get('chest')!.add(this.pile); this.gearKey = ''; }
+  dress(h: Hero, armor?: string) { look = { ...h }; this.armor = armor; const old = this.hero; this.hero = new Actor(look, { armor }); if (old) { this.hero.root.position.copy(old.root.position); this.hero.root.rotation.copy(old.root.rotation); this.hero.root.visible = old.root.visible; old.dispose(); } (this.studio?.scene ?? this.scene).add(this.hero.root); this.hero.bones.get('chest')!.add(this.pile); this.gearKey = ''; }
+  private armor?: string; private icons = new Map<string, string>();
+  /** Icono de un objeto. Se pinta una vez y se guarda. */
+  icon(base: string, p: Profile): string {
+    const b = baseOf(base), h = p.hero ?? look, key = b.slot === 'armor' ? base + JSON.stringify(h) : b.from ?? base, hit = this.icons.get(key); if (hit) return hit;
+    const out = drawIcon(this.renderer, base, h); this.resize(); if (this.icons.size > 80) this.icons.clear(); this.icons.set(key, out); return out;
+  }
   private studio?: { scene: T.Scene; cam: T.PerspectiveCamera; spin: number };
   get inStudio() { return !!this.studio; }
   /** Escaparate de la creación: el héroe de frente, con la interfaz debajo o al lado. */
@@ -80,7 +88,7 @@ export class Stage {
   /** Retrato del héroe tal como va vestido: la cara para el marcador y de cuerpo entero para las ventanas. */
   shot(p: Profile): { face: string; body: string } {
     const h = p.hero ?? look, key = [JSON.stringify(h), p.gear.weapon.base, p.gear.armor.base].join(), hit = this.shots.get(key); if (hit) return hit;
-    const a = new Actor(h), s = new T.Scene(), c = document.createElement('canvas'), x = c.getContext('2d')!; this.wear(a, p); a.stand(baseOf(p.gear.weapon.base).weapon!.model.startsWith('sword_2')); a.root.scale.setScalar(1); a.root.rotation.y = 0.35; a.update(0.4); s.add(a.root);
+    const a = new Actor(h, { armor: p.gear.armor.base }), s = new T.Scene(), c = document.createElement('canvas'), x = c.getContext('2d')!; this.wear(a, p); a.stand(twoHanded(baseOf(p.gear.weapon.base).weapon!.model)); a.root.scale.setScalar(1); a.root.rotation.y = 0.35; a.update(0.4); s.add(a.root);
     const key1 = new T.DirectionalLight(0xfff0dd, 2.6); key1.position.set(2, 3, 4); s.add(new T.HemisphereLight(0xffffff, 0x665577, 2), key1); s.background = new T.Color(0x35517c); this.renderer.setPixelRatio(1);
     const take = (w: number, hh: number, fov: number, y: number, dx = 0) => { const cam = new T.PerspectiveCamera(fov, w / hh, 0.1, 30); cam.position.set(dx, y + 0.15, 5.2); cam.lookAt(dx, y, 0); c.width = w; c.height = hh; this.renderer.setSize(w, hh, false); this.renderer.render(s, cam); x.drawImage(this.renderer.domElement, 0, 0, w, hh); return c.toDataURL('image/webp', 0.88); };
     const out = { face: take(144, 144, 26, 1.75), body: take(264, 336, 34, 1.2, -0.16) }; a.dispose(); this.resize(); if (this.shots.size > 30) this.shots.clear(); this.shots.set(key, out); return out;
@@ -112,12 +120,13 @@ export class Stage {
   /** El arma, el escudo y la armadura equipados se ven en el personaje. */
   gear(p: Profile, force = false) {
     const g = p.gear, key = [g.weapon.uid, g.weapon.plus, g.armor.uid].join(); if (key === this.gearKey && !force) return; this.gearKey = key;
+    if (g.armor.base !== this.armor) { this.dress(look, g.armor.base); this.heroState = ''; this.gearKey = key; }
     this.wear(this.hero, p);
   }
   /** Una sola forma de vestir al héroe: mundo, HUD y ventanas salen iguales. */
   private wear(a: Actor, p: Profile) {
     const g = p.gear, w = baseOf(g.weapon.base).weapon!; a.hold('r', w.model); a.hold('l', w.shield);
-    a.tint({ mail: 0xffffff, plate: 0xffe2b0, leather: 0xd8f0c8, leadheart: 0xb9a8d8 }[g.armor.base] ?? 0xffffff);
+    a.tint({ mail: 0xffffff, plate: 0xffe2b0, leather: 0xd8f0c8, leadheart: 0xb9a8d8, siege: 0xb8c0d0, wolf: 0xe0cdb8, gilded: 0xffe6a8, oath: 0xfff4dc, stargown: 0xa8b4ff, frostmantle: 0xd4f0ff, lastwinter: 0xffffff, emberrobe: 0xffb898, shade: 0x9c90c0, moonless: 0x7a7296, scales: 0xb8ecd4, scout: 0xf0d8b0 }[g.armor.base] ?? 0xffffff);
   }
 
   event(e: Ev) {
@@ -152,7 +161,7 @@ export class Stage {
     }
   }
   private swing() {
-    const h = this.room!.hero, w = baseOf(this.weapon!).weapon!, two = w.model.startsWith('sword_2');
+    const h = this.room!.hero, w = baseOf(this.weapon!).weapon!, two = twoHanded(w.model);
     if (w.shot) { this.hero.play(w.model === 'crossbow_2handed' ? '2H_Ranged_Shoot' : w.model === 'crossbow_1handed' ? '1H_Ranged_Shoot' : w.model === 'dagger' ? 'Throw' : 'Spellcast_Shoot', { once: true, dur: w.dur * 1.1, fade: 0.05, again: true }); return; }
     const n = two ? ['2H_Melee_Attack_Slice', '2H_Melee_Attack_Slice', '2H_Melee_Attack_Chop'] : ['1H_Melee_Attack_Slice_Diagonal', '1H_Melee_Attack_Slice_Horizontal', '1H_Melee_Attack_Chop'];
     this.hero.play(n[h.combo], { once: true, dur: w.dur * 1.15, fade: 0.05, again: true });
