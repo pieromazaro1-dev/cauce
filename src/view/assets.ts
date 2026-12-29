@@ -4,7 +4,7 @@ import { GLTFLoader, type GLTF } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { TOOLS } from './tools';
-import { BOOTS, HELMS, fuse } from './wear';
+import { BOOTS, fuse, helmet } from './wear';
 
 export type Kit = 'mazmorra' | 'aldea' | 'armas' | 'minas';
 export type CharId = 'Knight' | 'Barbarian' | 'Mage' | 'Rogue' | 'Rogue_Hooded' | 'Skeleton_Minion' | 'Skeleton_Warrior' | 'Skeleton_Rogue' | 'Skeleton_Mage';
@@ -95,7 +95,7 @@ export interface Wear { armor?: string; helm?: string; boots?: string }
 /** Casco sujeto a la cabeza y botas que siguen a la pierna y al pie. */
 function onBody(t: Template, w: Wear) {
   const out: T.BufferGeometry[] = [], bind = (g: T.BufferGeometry, bone: (y: number) => string) => { const p = g.getAttribute('position'), n = p.count, si = new Uint16Array(n * 4), sw = new Float32Array(n * 4); for (let i = 0; i < n; i++) { si[i * 4] = Math.max(0, t.names.indexOf(bone(p.getY(i)))); sw[i * 4] = 1; } g.setAttribute('skinIndex', new T.BufferAttribute(si, 4)); g.setAttribute('skinWeight', new T.BufferAttribute(sw, 4)); g.setIndex([...Array(n).keys()]); out.push(g); return g; };
-  if (w.helm) bind(fuse(HELMS[w.helm]()), () => 'head').applyMatrix4(t.inverses[t.names.indexOf('head')].clone().invert());
+  if (w.helm) bind(helmet(w.helm), () => 'head').applyMatrix4(t.inverses[t.names.indexOf('head')].clone().invert());
   if (w.boots) for (const s of [1, -1]) bind(fuse(BOOTS[w.boots]()).translate(s * 0.17, 0, 0), y => (y > 0.16 ? 'lowerleg' : 'foot') + (s > 0 ? 'l' : 'r'));
   return out;
 }
