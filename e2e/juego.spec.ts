@@ -4,7 +4,7 @@ test.beforeEach(({ page }) => { errors.length = 0; page.on('pageerror', e => err
 test.afterEach(() => expect(errors).toEqual([]));
 const G = 'window.__vh';
 const val = <T>(p: Page, e: string) => p.evaluate(`(() => { const g = ${G}; return ${e}; })()`) as Promise<T>;
-async function start(p: Page) { await p.goto('/'); await p.waitForSelector('[data-e=play]'); await p.evaluate(() => { const g = (window as any).__vh; g.p.flags.intro = 1; localStorage.setItem('valdehondo.partida', JSON.stringify(g.p)); }); await p.reload(); await p.click('[data-e=play]'); await expect(p.locator('.vil')).toBeVisible(); }
+async function start(p: Page) { await p.goto('/'); await p.waitForSelector('[data-e=play]'); await p.evaluate(() => { const g = (window as any).__vh; g.p.hero = { cls: 'warrior', sex: 'm', name: '', style: 0, skin: 1, hair: 3, cloth: 0, hat: false }; g.p.flags.intro = 1; localStorage.setItem('valdehondo.partida', JSON.stringify(g.p)); }); await p.reload(); await p.click('[data-e=play]'); await expect(p.locator('.vil')).toBeVisible(); }
 /** Cierra conversaciones, favores e informes como lo haría un jugador. */
 async function modals(p: Page) { for (const s of ['[data-skip]', '#modal .pick[data-k="0"]:enabled', '#modal [data-x]', '#modal .go']) { const b = p.locator(s).first(); if (await b.isVisible()) { await b.click({ timeout: 1500 }).catch(() => {}); return true; } } return false; }
 
@@ -17,13 +17,31 @@ test('se camina con el dedo y se habla con Tomo', async ({ page }) => {
   expect(await val(page, 'g.p.seen.includes("tomo1")')).toBe(true);
 });
 test('empieza peleando: prólogo, cofre, equipar el hacha y salir a la aldea', async ({ page }) => {
-  await page.goto('/'); await page.click('[data-e=play]'); for (let k = 0; k < 20 && await page.locator('.say').count(); k++) { await page.locator('.say').click({ timeout: 800 }).catch(() => {}); await page.waitForTimeout(150); } const t = Date.now();
+  await page.goto('/'); await page.click('[data-e=play]'); await page.click('[data-ok]'); for (let k = 0; k < 20 && await page.locator('.say').count(); k++) { await page.locator('.say').click({ timeout: 800 }).catch(() => {}); await page.waitForTimeout(150); } const t = Date.now();
   await expect.poll(() => val(page, 'g.busy')).toBe(false); await page.keyboard.down('KeyW'); await expect.poll(() => val(page, 'g.room.hero.state'), { timeout: 15000 }).toBe('attack'); await page.keyboard.up('KeyW'); expect(Date.now() - t).toBeLessThan(15000);
   for (let k = 0; k < 40 && !(await val(page, 'g.room.cleared')); k++) { await page.evaluate(() => { const r = (window as any).__vh.room; for (const e of r.enemies) if (e.state !== 'spawn' && e.state !== 'dead') r.damage(e, 999, false); }); await page.waitForTimeout(150); }
   await page.evaluate(() => { const r = (window as any).__vh.room; r.hero.x = 0; r.hero.z = -0.6; }); await page.locator('.use').tap(); await expect(page.locator('.bag')).toBeVisible(); await page.click('.bag'); await page.click('[data-a=equip]'); expect(await val(page, 'g.p.gear.weapon.base')).toBe('axe'); await page.click('#modal [data-x]');
   await page.evaluate(() => { const r = (window as any).__vh.room; r.hero.x = 0; r.hero.z = -6; }); await page.locator('.use').tap(); await expect(page.locator('.say')).toContainText('nombres', { timeout: 15000 }); await page.click('[data-skip]'); await expect(page.locator('.vil')).toBeVisible();
   expect(await val(page, '[g.room.type, g.p.gear.weapon.base, g.p.bag.length, g.p.flags.intro]')).toEqual(['village', 'axe', 1, 1]);
   await page.click('[data-p=pause]'); await page.click('[data-e=data]'); await expect(page.locator('pre')).toContainText('Sesiones 1');
+});
+for (const [cls, sex, title, gift] of [['mage', 'f', 'Maga', 'wand'], ['hunter', 'm', 'Cazador', 'knives']] as const) test(`crear personaje: ${title}, pelear a distancia y conservarlo`, async ({ page }) => {
+  await page.goto('/'); await page.click('[data-e=play]'); await page.click(`[data-cls=${cls}]`); await page.click(`[data-sex=${sex}]`); await page.click('[data-style="1"]'); await page.click('[data-c=cloth][data-n="1"]'); await page.click('[data-hat]'); await page.fill('#modal input', 'Was <i>7'); await expect(page.locator('#modal')).toContainText(title);
+  const wide = await page.evaluate(() => [...document.querySelectorAll('#modal button, #modal input')].filter(b => { const r = b.getBoundingClientRect(); return r.right > innerWidth || r.left < 0 || r.height < 40; }).length); expect(wide).toBe(0);
+  await page.setViewportSize({ width: 844, height: 390 }); await expect(page.locator('[data-ok]')).toBeInViewport({ ratio: 1 }); await page.setViewportSize({ width: 390, height: 844 }); await expect(page.locator('[data-ok]')).toBeInViewport({ ratio: 1 });
+  await page.click('[data-ok]'); for (let k = 0; k < 20 && await page.locator('.say').count(); k++) { await page.locator('.say').click({ timeout: 800 }).catch(() => {}); await page.waitForTimeout(150); }
+  await expect.poll(() => val(page, 'g.busy')).toBe(false); expect(await val(page, '[g.p.hero.cls, g.p.hero.sex, g.p.hero.name, g.p.hero.cloth, g.p.hero.hat]')).toEqual([cls, sex, 'Was i7', 1, true]);
+  await page.evaluate(() => { const g = (window as any).__vh, r = g.room; r.hero.z = 4; g.shots = 0; const f = r.stepShots.bind(r); r.stepShots = (d: number) => { g.shots = Math.max(g.shots, r.shots.length); f(d); }; }); await expect.poll(() => val<number>(page, 'g.shots'), { timeout: 12000 }).toBeGreaterThan(0);
+  await page.locator('.b-skill').tap(); await expect.poll(() => val<number>(page, 'g.room.hero.skillCd[0]')).toBeGreaterThan(0); await page.waitForTimeout(700); await page.locator('.b-skill2').tap(); await expect.poll(() => val<number>(page, 'g.room.hero.skillCd[1]')).toBeGreaterThan(0);
+  for (let k = 0; k < 40 && !(await val(page, 'g.room.cleared')); k++) { await page.evaluate(() => { const r = (window as any).__vh.room; for (const e of r.enemies) if (e.state !== 'spawn' && e.state !== 'dead') r.damage(e, 999, false); }); await page.waitForTimeout(150); }
+  await page.evaluate(() => { const r = (window as any).__vh.room; r.hero.x = 0; r.hero.z = -0.6; }); await page.locator('.use').tap(); await expect(page.locator('.bag')).toBeVisible(); expect(await val(page, 'g.room.run.items[0].base')).toBe(gift);
+  await page.evaluate(() => { const r = (window as any).__vh.room; r.hero.x = 0; r.hero.z = -6; }); await page.locator('.use').tap(); await page.click('[data-skip]', { timeout: 15000 }); await page.reload(); await page.click('[data-e=play]'); await expect(page.locator('.vil')).toBeVisible(); expect(await val(page, 'g.p.hero.cls')).toBe(cls);
+  await page.click('.vil [data-p=hero]'); await expect(page.locator('.card')).toContainText('Was i7'); await page.click('[data-edit]'); await page.click('[data-cls=warrior]'); await page.click('[data-ok]'); await expect(page.locator('.vil')).toBeVisible(); await expect.poll(() => val(page, '[g.p.hero.cls, g.p.gear.weapon.base, g.p.skills[0], g.busy]')).toEqual(['warrior', 'sword', 'spin', false]);
+});
+test('una partida anterior a las clases crea personaje sin perder nada', async ({ page }) => {
+  await page.goto('/'); await page.waitForSelector('[data-e=play]'); await page.evaluate(() => { const g = (window as any).__vh, p = structuredClone(g.p); delete p.hero; delete p.skills; p.flags.intro = 1; p.level = 7; p.bank = 33; p.gear.weapon = { uid: 77, base: 'axe', rarity: 2, plus: 3, affixes: [] }; localStorage.setItem('valdehondo.partida', JSON.stringify(p)); }); await page.reload(); await page.click('[data-e=play]');
+  await page.click('[data-cls=hunter]'); await page.click('[data-ok]'); await expect(page.locator('.vil')).toBeVisible(); expect(await val(page, '[g.p.level, g.p.bank, g.p.gear.weapon.base, g.p.bag[0].uid]')).toEqual([7, 33, 'handbow', 77]);
+  await page.click('.vil [data-p=gear]'); await page.click('[data-i="77"]'); await expect(page.locator('.det')).toContainText('Solo Guerrero');
 });
 test('expedición completa: seis salas, jefe, botín a casa y partida guardada', async ({ page }) => {
   test.setTimeout(75000); await start(page); await page.evaluate(() => { const g = (window as any).__vh; g.speed = 2; g.room.hero.z = -10.6; }); await page.locator('.use').tap(); await page.click('#modal .pick');

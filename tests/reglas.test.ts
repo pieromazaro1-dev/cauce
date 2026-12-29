@@ -4,7 +4,10 @@ import { doors, prologue, startRun, type RoomType } from '../src/core/run';
 import { construct, equip, gainXp, makeItem, newProfile, readProfile, spend, stats, store, talentOpen, upgrade, xpNeed } from '../src/core/profile';
 import { Rng } from '../src/core/rng';
 import { pending, talk } from '../src/core/story';
-import { playRun } from './bot';
+import { fresh, playRun } from './bot';
+import { LEGENDS, baseOf } from '../src/core/data';
+import { CLASSES, SKILLS, cleanName, defaultHero, readHero, type ClassId, type SkillId } from '../src/core/hero';
+import { canWear, setHero, setSkill } from '../src/core/profile';
 
 function room(type: RoomType = 'combat', depth = 0) { const p = newProfile(), run = startRun(p, 9, 100); run.depth = depth; run.type = type; run.next = doors(p, run); const r = new Room(p, run, type); return { p, run, r }; }
 const wait = (r: Room, s: number, i = { x: 0, z: 0 }) => { for (let k = 0; k < s * 60; k++) r.step(1 / 60, i); };
@@ -47,13 +50,28 @@ describe('pulido', () => {
   it('con la mochila llena se funde lo peor, nunca lo mejor', () => { const p = newProfile(), rng = new Rng(2); const good = makeItem(p, rng, 0, 3); store(p, [good, ...Array.from({ length: 14 }, () => ({ ...makeItem(p, rng, 0), rarity: 0, affixes: [] }))]); expect(p.bag).toHaveLength(12); expect(p.bag).toContain(good); expect(p.iron).toBeGreaterThan(0); });
   it('en el prólogo no se puede morir', () => { const p = newProfile(), r = new Room(p, prologue(p, 100), 'combat'); for (let k = 0; k < 40; k++) { r.hero.inv = 0; r.zones.push({ id: 900 + k, shape: 'circle', x: r.hero.x, z: r.hero.z, r: 1, len: 0, ang: 0, t: 0, dur: 0.01, dmg: 60, from: -1 }); r.step(1 / 30, { x: 0, z: 0 }); } expect(r.hero.hp).toBeGreaterThan(0); });
 });
+const CLS = Object.keys(CLASSES) as ClassId[];
+const arena = (cls: ClassId) => { const p = fresh(cls), run = startRun(p, 9, 100), r = new Room(p, run, 'combat'); r.enemies = []; r.obstacles = []; r.hero.z = 0; return { p, r }; };
+describe('clases', () => {
+  it('cada clase vence con su arma, y las de distancia sin acercarse', () => { for (const cls of CLS) { const { r } = arena(cls), far = cls === 'warrior' ? 1.5 : 5, e = r.spawn('minion', 0, -far); e.cd = 99; e.slow = 99; let gap = 99; for (let k = 0; k < 600 && e.state !== 'dead'; k++) { if (cls !== 'warrior') { e.x = 0; e.z = -far; } e.cd = 99; r.step(1 / 60, { x: 0, z: 0 }); gap = Math.min(gap, Math.hypot(e.x - r.hero.x, e.z - r.hero.z)); } expect(e.state, cls).toBe('dead'); if (cls !== 'warrior') expect(gap).toBeGreaterThan(4); } });
+  it('las nueve habilidades hacen algo y entran en recarga', () => {
+    for (const cls of CLS) for (const s of CLASSES[cls].skills) { const { p, r } = arena(cls); p.level = 9; setSkill(p, 0, s as SkillId); const es = [-1, 1].map(x => { const e = r.spawn('minion', x * 0.8, -1.7); e.state = 'move'; e.hp = e.max = 5000; return e; }); r.hero.inv = 0; r.step(1 / 60, { x: 0, z: 0, skill: true }); expect(r.hero.cast).toBe(s); expect(r.hero.skillCd[0]).toBeGreaterThan(SKILLS[s].cd * 0.8);
+      if (s === 'ward') { r.hero.inv = 0; const hp = r.hero.hp; r.zones.push({ id: 900, shape: 'circle', x: r.hero.x, z: r.hero.z, r: 2, len: 0, ang: 0, t: 0, dur: 0.01, dmg: 40, from: es[0].id }); r.step(1 / 60, { x: 0, z: 0 }); expect(hp - r.hero.hp).toBeLessThan(14); expect(es[0].hp).toBeLessThan(5000); continue; }
+      r.hero.atkCd = 99; wait(r, 1.5); expect(es.some(e => e.hp < 5000), s).toBe(true); }
+  });
+  it('una columna para los disparos', () => { const { r } = arena('hunter'); r.obstacles = [{ x: 0, z: -2.5, r: 0.8 }]; const e = r.spawn('mage', 0, -5); for (let k = 0; k < 90; k++) { e.x = 0; e.z = -5; e.state = 'rest'; e.t = 0; r.step(1 / 60, { x: 0, z: 0 }); } expect(e.hp).toBe(e.max); });
+  it('la tercera habilidad espera al nivel 4 y repetir intercambia', () => { const p = fresh('mage'); setSkill(p, 0, 'blink'); expect(p.skills).toEqual(['meteor', 'nova']); p.level = 4; setSkill(p, 0, 'blink'); expect(p.skills).toEqual(['blink', 'nova']); setSkill(p, 0, 'nova'); expect(p.skills).toEqual(['nova', 'blink']); setSkill(p, 0, 'spin'); expect(p.skills).toEqual(['nova', 'blink']); });
+  it('el botín sirve siempre a tu clase', () => { for (const cls of CLS) { const p = fresh(cls), rng = new Rng(4); for (let k = 0; k < 200; k++) expect(canWear(p, makeItem(p, rng, 0, k % 4))).toBe(true); expect(LEGENDS.some(b => b.cls === cls)).toBe(true); } });
+  it('cambiar de clase guarda el arma mejorada y la recupera', () => { const p = fresh('warrior'); p.gear.weapon.plus = 3; const uid = p.gear.weapon.uid; setHero(p, defaultHero('mage', 'f')); expect(baseOf(p.gear.weapon.base).cls).toBe('mage'); equip(p, uid); expect(p.gear.weapon.base).toBe('staff'); setHero(p, defaultHero('warrior')); expect(p.gear.weapon.uid).toBe(uid); });
+  it('datos de personaje dañados o maliciosos no pasan', () => { expect(readHero({ cls: 'dios', sex: 'm' })).toBeNull(); expect(readHero({ cls: 'mage', sex: 'f', name: '<img src=x>', skin: 99, hair: 'x' })).toMatchObject({ name: 'img srcx', skin: 0, hair: 0 }); expect(cleanName('Ñandú O’Neil')).toBe('Ñandú O’Neil'); });
+});
 describe('historia', () => {
   it('cada conversación sale una vez y luego hay frases sueltas', () => { const p = newProfile(); expect(pending(p, 'tomo')?.id).toBe('tomo1'); expect(talk(p, 'tomo', 0).length).toBeGreaterThan(2); expect(pending(p, 'tomo')).toBeUndefined(); expect(talk(p, 'tomo', 0)).toHaveLength(1); });
   it('morir abre conversaciones nuevas', () => { const p = newProfile(); talk(p, 'brasa', 0); expect(pending(p, 'brasa')).toBeUndefined(); p.deaths = 1; expect(pending(p, 'brasa')).toBeDefined(); expect(pending(p, 'debt')).toBeDefined(); });
 });
 it('expediciones completas sin estados imposibles ni atascos', () => {
-  for (let s = 1; s <= 25; s++) {
-    const o = playRun(newProfile(), s * 31, 0.85, r => { if (!(r.hero.hp <= r.st.maxHp) || r.run!.coins < 0 || Math.abs(r.hero.x) > r.hw || r.enemies.length > 24) throw new Error('estado imposible'); for (const e of r.enemies) if (!Number.isFinite(e.x + e.z)) throw new Error('enemigo sin posición'); });
+  for (let s = 1; s <= 27; s++) {
+    const o = playRun(fresh(CLS[s % 3]), s * 31, 0.85, r => { if (!(r.hero.hp <= r.st.maxHp) || r.run!.coins < 0 || Math.abs(r.hero.x) > r.hw || r.enemies.length > 24) throw new Error('estado imposible'); for (const e of r.enemies) if (!Number.isFinite(e.x + e.z)) throw new Error('enemigo sin posición'); });
     expect(o.path).not.toContain('ATASCO');
   }
 }, 30000);

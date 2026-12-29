@@ -1,3 +1,43 @@
+# Valdehondo · Fase 2, paso 2: clases y creación de personaje
+
+**Jugar:** https://pieromazaro1-dev.github.io/cauce/ · muestra v1: https://pieromazaro1-dev.github.io/cauce/v1/ · vídeo: [`muestra/clases.mp4`](muestra/clases.mp4)
+
+| Clase | Pelea | Armas | Habilidades (llevas 2 de 3; la tercera se abre en el nivel 4) |
+|---|---|---|---|
+| Guerrero / Guerrera | De cerca | Espada, mandoble, hacha | Giro, Embestida, Muro |
+| Mago / Maga | A distancia, explota | Bastón, varita, tomo | Meteoro, Escarcha, Paso arcano |
+| Cazador / Cazadora | A distancia, rápido | Ballesta de mano, arbalesta, cuchillos | Andanada, Trampa, Salto atrás |
+
+- **Creación:** clase, sexo, 2 peinados por sexo, 6 pieles, 7 colores de pelo, 6 de ropa, sombrero o yelmo y apodo opcional. Se gira con el dedo.
+- **Cambiar de personaje:** en la aldea, tocando el retrato. No se pierde nivel ni equipo; las armas de otra clase quedan en la mochila.
+- **Partidas anteriores:** crean personaje una vez y conservan todo.
+- **Botín y textos:** las armas que caen son de tu clase; los diálogos cambian con el sexo elegido.
+- **Modelos:** los de Quaternius se descartaron por proporciones realistas que chocan con el resto ([comparación](muestra/comparacion-modelos.png)). Los héroes combinan piezas de KayKit (CC0).
+
+## Comprobado
+| Prueba | Resultado |
+|---|---|
+| Reglas | 29 de 29 |
+| Navegador y rendimiento | 9 de 9 |
+| Imagen en combate con 12 enemigos | Mediana 16,7 ms (60 fps), en PC con tarjeta gráfica |
+| Entrar a jugar, 4G normal / lenta (procesador 4× más lento) | 4,5 / 12,4 s (paso 1: 3,8 / 11,5 s) |
+
+Equilibrio con jugador artificial: las 9 armas ganan entre 32 y 45 %. Un favor fijado desde el inicio, por clase: 19–36 % (medido antes de un último ajuste que debilitó un poco a los enemigos).
+
+| 1.ª → 6.ª expedición | Novato | Normal | Experto |
+|---|---|---|---|
+| Guerrero | 0 → 100 % | 25 → 100 % | 88 → 100 % |
+| Mago | 0 → 93 % | 13 → 100 % | 88 → 100 % |
+| Cazador | 0 → 83 % | 33 → 100 % | 95 → 100 % |
+
+## No incluido
+- Habilidad definitiva y árbol de talentos propio de cada clase: los talentos siguen siendo comunes.
+- Prueba en móviles reales y con personas.
+
+**Teclado:** WASD, Espacio esquiva, Q y X habilidades, E usar, R poción, F soltar monedas, Esc pausa.
+
+---
+
 # Valdehondo · Fase 2, paso 1: pulido
 
 **Jugar:** https://pieromazaro1-dev.github.io/cauce/ · muestra anterior: https://pieromazaro1-dev.github.io/cauce/v1/ (rama `muestra-v1`). `docs/` = versión nueva, `docs/v1/` = muestra anterior.
@@ -21,7 +61,7 @@ Curva con jugador artificial, 1.ª → 6.ª expedición: novato 0 → 93 %, norm
 
 Comprobado: reglas 22 de 22, navegador y rendimiento 6 de 6. En combate con 12 enemigos la mediana es 16,7 ms (60 fps); hay cuadros sueltos lentos, 13–16 de 280, igual o menos que en la versión anterior (10–30).
 
-**Pendiente del paso 1:** probar en 3 móviles reales y con 5–10 personas. Clases, sexo y creación de personaje son el paso 2 y todavía no existen.
+**Pendiente del paso 1:** probar en 3 móviles reales y con 5–10 personas.
 
 ---
 

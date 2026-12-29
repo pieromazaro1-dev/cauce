@@ -8,4 +8,6 @@ export const saveSettings = () => write(SET, JSON.stringify(settings));
 export const loadProfile = (): Profile => readProfile(read(KEY));
 export const saveProfile = (p: Profile) => write(KEY, JSON.stringify(p));
 export const wipe = () => { const p = newProfile(); saveProfile(p); return p; };
-export const tx = (t: Tx) => t[settings.lang];
+/** Los textos con {él|ella} se ajustan al personaje. */
+export const voice = { f: false };
+export const tx = (t: Tx) => t[settings.lang].replace(/\{([^|{}]*)\|([^|{}]*)\}/g, (_, m, f) => voice.f ? f : m);

@@ -31,3 +31,5 @@ De Kay Lousberg (KayKit), licencia **CC0 1.0**: uso comercial permitido, sin obl
 | Medieval Hexagon Pack 1.0 | github.com/KayKit-Game-Assets | 84fa4e9 |
 
 Los originales (~440 MB) están en `modelos-originales/`, fuera del repositorio. `node tools/empaquetar.mjs` genera los ~3,7 MB de `public/modelos/`. Sonido y música se generan por código, sin archivos de terceros.
+
+**Descartado:** personajes de Quaternius (CC0). Se compararon solo sus imágenes; no se descargó ni instaló nada. En el paso 2 no se añadió ninguna herramienta.

@@ -1,6 +1,7 @@
 import { LAST, advance, prologue, startRun, type RoomType, type RunState } from './core/run';
-import { LOST, NAMES, type Tx } from './core/data';
-import { BUILD, construct, gainXp, makeItem, maxPotions, stats, store, type Building } from './core/profile';
+import { LOST, NAMES, baseOf, type Tx } from './core/data';
+import { CLASSES, type Hero } from './core/hero';
+import { BUILD, construct, gainXp, makeItem, maxPotions, setHero, stats, store, type Building } from './core/profile';
 import { claim } from './core/quests';
 import { Room, type Ev, type Input, type Usable } from './core/room';
 import { Rng } from './core/rng';
@@ -8,8 +9,8 @@ import { BOSS_IN, BOSS_OUT, FERRAN, INTRO, WHO, pending, talk, type Who } from '
 import { hush, play, setMood, unlock } from './ui/audio';
 import { note, summary, wipeDiary } from './ui/diary';
 import { bindInput, readInput } from './ui/input';
-import { loadProfile, saveProfile, settings, tx, wipe } from './ui/store';
-import { $, Hud, L, banner, choose, converse, diary, faces, gearPanel, heroPanel, itemIcon, number, paused, pickBoon, questPanel, report, setFaces, settingsPanel, title, toast, type Press } from './ui/ui';
+import { loadProfile, saveProfile, settings, tx, voice, wipe } from './ui/store';
+import { $, Hud, L, banner, choose, converse, createPanel, diary, faces, gearPanel, heroPanel, itemIcon, number, paused, pickBoon, questPanel, report, setFaces, settingsPanel, title, toast, type Press } from './ui/ui';
 import { need } from './view/assets';
 import { villageRules } from './view/places';
 import { Stage } from './view/stage';
@@ -26,9 +27,9 @@ class Game {
     document.documentElement.lang = settings.lang ? 'en' : 'es';
     // Quien empieza va directo a pelear: la aldea se descarga mientras tanto.
     const fresh = !this.p.flags.intro && !this.p.run, bar = (a: number, b: number) => (k: number) => { $('#boot i').style.transform = `scaleX(${a + (b - a) * k})`; };
-    await need('core', bar(0, fresh ? 1 : 0.5)); if (!fresh) await need('village', bar(0.5, 1));
-    void need('village').then(() => need('foes')).catch(() => {});
-    this.stage = new Stage($<HTMLCanvasElement>('#c')); this.stage.shaking = settings.shake; this.stage.start(); this.draw();
+    voice.f = this.p.hero?.sex === 'f'; await need('core', bar(0, fresh ? 1 : 0.5)); if (!fresh) await need('village', bar(0.5, 1));
+    void need('heroes').then(() => need('village')).then(() => need('foes')).catch(() => {});
+    this.stage = new Stage($<HTMLCanvasElement>('#c')); this.stage.shaking = settings.shake; this.stage.start(this.p.hero); this.draw();
     bindInput($('#c'), unlock); addEventListener('pointerdown', unlock); addEventListener('keydown', e => this.key(e));
     document.addEventListener('visibilitychange', () => { hush(document.hidden); if (document.hidden && !this.busy && !paused() && this.room.type !== 'village') void this.press('pause'); });
     if (fresh) this.showPrologue(); else this.showVillage(); note('inicio', { s: +(performance.now() / 1000).toFixed(1) }); requestAnimationFrame(t => { this.last = t; this.frame(t); }); $('#boot').style.opacity = '0'; setTimeout(() => $('#boot').remove(), 450);
@@ -39,14 +40,24 @@ class Game {
     for (;;) {
       const r = await title(this.p); unlock();
       if (r === 'lang') { settings.lang = settings.lang ? 0 : 1; document.documentElement.lang = settings.lang ? 'en' : 'es'; continue; }
-      if (r === 'new') { if (await choose(L('¿Empezar de nuevo?', 'Start over?'), L('Se borrará tu partida: nivel, equipo y aldea.', 'Your save will be erased: level, gear and village.'), [{ icon: '🗑', title: L('Borrar y empezar', 'Erase and start'), text: '' }], L('Volver', 'Back')) !== 0) continue; this.p = wipe(); this.showPrologue(); }
+      if (r === 'new') { if (await choose(L('¿Empezar de nuevo?', 'Start over?'), L('Se borrará tu partida: nivel, equipo y aldea.', 'Your save will be erased: level, gear and village.'), [{ icon: '🗑', title: L('Borrar y empezar', 'Erase and start'), text: '' }], L('Volver', 'Back')) !== 0) continue; this.p = wipe(); }
       break;
     }
+    // Partidas de antes de las clases también pasan por aquí una vez, sin perder nada.
+    if (!this.p.hero) { await this.create(); if (!this.p.flags.intro) this.showPrologue(); else this.showVillage(); }
     if (this.p.run) { this.busy = false; return this.go(this.p.run); }
-    if (!this.p.flags.intro) { await converse(INTRO.slice(0, 1), () => {}); this.busy = false; this.hud.build(false); setMood('fight'); banner(L('Despiertas en la cripta', 'You wake in the crypt'), L('Sin nombre, con una espada', 'No name, only a sword')); toast(L('Arrastra el dedo para moverte. Al acercarte, atacas solo.', 'Drag to move. Get close and you attack on your own.')); return; }
-    this.busy = false; this.hud.build(true); setMood('village'); saveProfile(this.p); this.tip();
+    if (!this.p.flags.intro) { await converse(INTRO.slice(0, 1), () => {}); this.busy = false; this.hud.build(false, this.p); setMood('fight'); banner(L('Despiertas en la cripta', 'You wake in the crypt'), L('Sin recuerdos y con un arma', 'No memories, only a weapon')); toast(L('Arrastra el dedo para moverte. Al acercarte, atacas solo.', 'Drag to move. Get close and you attack on your own.')); return; }
+    this.busy = false; this.hud.build(true, this.p); setMood('village'); saveProfile(this.p); this.tip();
   }
   private tip() { if (!this.p.seen.includes('tomo1')) toast(L('Arrastra el dedo para caminar. Habla con Tomo, junto a la taberna.', 'Drag to walk. Talk to Tomo, by the tavern.')); }
+
+  /** Crea o cambia el personaje; al cancelar, todo queda como estaba. */
+  private async create() {
+    const p = this.p, before = p.hero; this.busy = true; this.hud.hide(); await this.veil(async () => { await need('heroes'); this.stage.openStudio(); }); this.busy = true;
+    let last = ''; const show = (h: Hero) => { voice.f = h.sex === 'f'; this.stage.dress(h); if (last !== h.cls + h.sex) this.stage.pose(CLASSES[h.cls].weapon); else this.stage.hold(CLASSES[h.cls].weapon); last = h.cls + h.sex; };
+    const h = await createPanel(before, show, a => this.stage.turn(a)); if (h) { setHero(p, h); note('heroe', { clase: h.cls, sexo: h.sex }); saveProfile(p); }
+    const now = p.hero!; voice.f = now.sex === 'f'; this.stage.dress(now); this.stage.closeStudio(); delete faces.hero; this.draw();
+  }
 
   // ---------- Escenas ----------
   private draw() { setFaces(this.stage.portraits(faces)); }
@@ -59,11 +70,11 @@ class Game {
   private enter() { this.stage.weapon = this.p.gear.weapon.base; this.stage.enter(this.room, this.p); this.relabel(); }
   private async veil(fn: () => void | Promise<void>) { this.busy = true; const v = $('#veil'); v.classList.add('on'); await wait(290); try { await fn(); } catch { toast(L('Falta conexión. Reintentando…', 'No connection. Retrying…')); await wait(2500); location.reload(); return; } await wait(60); v.classList.remove('on'); this.busy = false; }
   private relabel() { $('#labels').replaceChildren(); this.labels.clear(); }
-  async home() { this.p.run = null; saveProfile(this.p); await this.veil(async () => { await need('village'); this.draw(); this.showVillage(); this.hud.build(true); }); setMood('village'); for (const { q, item } of claim(this.p)) { play('name'); toast(`✔ ${tx(q.text)}${item ? '<br>' + itemIcon(item) : ''}`); } saveProfile(this.p); }
+  async home() { this.p.run = null; saveProfile(this.p); await this.veil(async () => { await need('village'); this.draw(); this.showVillage(); this.hud.build(true, this.p); }); setMood('village'); for (const { q, item } of claim(this.p)) { play('name'); toast(`✔ ${tx(q.text)}${item ? '<br>' + itemIcon(item) : ''}`); } saveProfile(this.p); }
   async go(run: RunState) {
     // Se guarda al entrar en cada sala: cerrar el juego nunca pierde más de una.
     this.p.run = run; saveProfile(this.p);
-    note('sala', { tipo: run.type, n: run.depth }); await this.veil(async () => { await need('village'); await need('foes'); this.draw(); this.room = new Room(this.p, run, run.type); this.enter(); this.hud.build(false); });
+    note('sala', { tipo: run.type, n: run.depth }); await this.veil(async () => { await need('village'); await need('foes'); this.draw(); this.room = new Room(this.p, run, run.type); this.enter(); this.hud.build(false, this.p); });
     const [icon, name] = ROOMS[run.type]; setMood(run.type === 'boss' ? 'boss' : this.room.cleared ? 'calm' : 'fight');
     if (run.type === 'boss') { if (!this.p.flags.bossSeen) { this.p.flags.bossSeen = 1; await converse(BOSS_IN, () => {}); } banner(tx(name), L('Rompe su armadura de monedas', 'Break his coin armour')); }
     else banner(`${icon} ${tx(name)}`, run.type === 'secret' ? L('Nadie había entrado aquí en años', 'No one had been here in years') : `${L('Cripta del Borde', 'Border Crypt')} · ${run.depth + 1}/${LAST + 1}`);
@@ -71,7 +82,7 @@ class Game {
   }
   private async descend() {
     const p = this.p; if (await choose(L('Cripta del Borde', 'Border Crypt'), L('Seis salas. Lo que lleves encima se pierde si caes; lo que traigas a casa es tuyo.', 'Six rooms. What you carry is lost if you fall; what you bring home is yours.'), [{ icon: '⚔️', title: L('Bajar', 'Descend'), text: L(`Nivel ${p.level} · ${maxPotions(p)} pociones`, `Level ${p.level} · ${maxPotions(p)} potions`), color: '#ffc94d' }], L('Todavía no', 'Not yet')) !== 0) return;
-    p.potions = Math.max(p.potions, maxPotions(p)); p.meal = p.build.tavern > 0; p.runs++; note('bajar', { nivel: p.level, arma: p.gear.weapon.base }); await this.go(startRun(p, (Date.now() ^ p.runs * 7919) >>> 0, stats(p).maxHp));
+    p.potions = Math.max(p.potions, maxPotions(p)); p.meal = p.build.tavern > 0; p.runs++; note('bajar', { clase: p.hero?.cls ?? '-', nivel: p.level, arma: p.gear.weapon.base }); await this.go(startRun(p, (Date.now() ^ p.runs * 7919) >>> 0, stats(p).maxHp));
   }
   /** Volver a casa: aquí se decide qué queda guardado para siempre. */
   private async bringHome(won: boolean) {
@@ -124,19 +135,19 @@ class Game {
   private changed() { this.stage.weapon = this.p.gear.weapon.base; this.stage.gear(this.p); this.room.refresh(); if (!this.room.run) saveProfile(this.p); }
 
   // ---------- Entrada ----------
-  private key(e: KeyboardEvent) { if (e.repeat || (e.target as HTMLElement).closest?.('#modal')) return; const k = ({ Space: 'dodge', KeyQ: 'skill', KeyJ: 'skill', KeyE: 'use', Enter: 'use', KeyR: 'potion', KeyF: 'drop', Escape: 'pause', KeyI: 'gear', KeyC: 'hero' } as Record<string, Press>)[e.code]; if (k) { e.preventDefault(); void this.press(k); } }
+  private key(e: KeyboardEvent) { if (e.repeat || (e.target as HTMLElement).closest?.('#modal')) return; const k = ({ Space: 'dodge', KeyQ: 'skill', KeyJ: 'skill', KeyX: 'skill2', KeyK: 'skill2', KeyE: 'use', Enter: 'use', KeyR: 'potion', KeyF: 'drop', Escape: 'pause', KeyI: 'gear', KeyC: 'hero' } as Record<string, Press>)[e.code]; if (k) { e.preventDefault(); void this.press(k); } }
   async press(k: Press) {
     if (this.busy || paused()) return;
-    if (k === 'dodge' || k === 'skill' || k === 'drop' || k === 'use' || k === 'potion') { this.want[k] = true; setTimeout(() => { this.want[k] = false; }, 140); return; }
-    if (k === 'gear') { await gearPanel(this.p, false, () => this.changed(), this.room.run?.items); return; } if (k === 'hero') return heroPanel(this.p, () => this.changed()); if (k === 'quests') return questPanel(this.p);
-    const r = await settingsPanel([...(this.room.run && !this.room.run.prologue ? [{ id: 'quit', label: L('Salir al título (se guarda la sala)', 'Quit to title (room is saved)') }] : []), { id: 'data', label: L('Datos de prueba', 'Test data') }], () => { this.stage.shaking = settings.shake; this.hud.build(!this.room.run); this.relabel(); }); if (r === 'data') return diary(summary(), wipeDiary); if (r === 'quit') { note('salir', { sala: this.room.type }); this.p = loadProfile(); setMood('none'); this.showVillage(); await this.menu(); }
+    if (k === 'dodge' || k === 'skill' || k === 'skill2' || k === 'drop' || k === 'use' || k === 'potion') { this.want[k] = true; setTimeout(() => { this.want[k] = false; }, 140); return; }
+    if (k === 'gear') { await gearPanel(this.p, false, () => this.changed(), this.room.run?.items); return; } if (k === 'hero') { if (await heroPanel(this.p, () => { this.changed(); this.hud.build(!this.room.run, this.p); }, !this.room.run) === 'edit') { await this.create(); this.showVillage(); this.hud.build(true, this.p); this.busy = false; } return; } if (k === 'quests') return questPanel(this.p);
+    const r = await settingsPanel([...(this.room.run && !this.room.run.prologue ? [{ id: 'quit', label: L('Salir al título (se guarda la sala)', 'Quit to title (room is saved)') }] : []), { id: 'data', label: L('Datos de prueba', 'Test data') }], () => { this.stage.shaking = settings.shake; this.hud.build(!this.room.run, this.p); this.relabel(); }); if (r === 'data') return diary(summary(), wipeDiary); if (r === 'quit') { note('salir', { sala: this.room.type }); this.p = loadProfile(); setMood('none'); this.showVillage(); await this.menu(); }
   }
 
   // ---------- Bucle ----------
   private frame = (t: number) => {
-    requestAnimationFrame(this.frame); const real = Math.min(0.1, (t - this.last) / 1000); this.last = t; let dt = Math.min(0.05, real) * this.speed; const r = this.room, live = !this.busy && !paused();
+    requestAnimationFrame(this.frame); const real = Math.min(0.1, (t - this.last) / 1000); this.last = t; if (this.stage.inStudio) return this.stage.renderStudio(real); let dt = Math.min(0.05, real) * this.speed; const r = this.room, live = !this.busy && !paused();
     if (this.freeze > 0) { this.freeze -= real; dt *= 0.08; }
-    if (live) { const [x, z] = readInput(), n = Math.max(1, Math.ceil(dt * 60)); for (let k = 0; k < n && this.room === r; k++) { r.step(dt / n, { ...this.want, x, z }); if (this.want.use || this.want.dodge || this.want.skill || this.want.drop || this.want.potion) this.want = { x: 0, z: 0 }; } for (const e of r.events.splice(0)) this.event(e); }
+    if (live) { const [x, z] = readInput(), n = Math.max(1, Math.ceil(dt * 60)); for (let k = 0; k < n && this.room === r; k++) { r.step(dt / n, { ...this.want, x, z }); if (this.want.use || this.want.dodge || this.want.skill || this.want.skill2 || this.want.drop || this.want.potion) this.want = { x: 0, z: 0 }; } for (const e of r.events.splice(0)) this.event(e); }
     if (this.room !== r) return; this.stage.sync(r, live || r.hero.state === 'dead' ? dt : paused() ? 0 : dt); this.stage.render(real); if (live && r.run) { this.fpsT += real; if (++this.fpsN === 600) { note('fps', { n: Math.round(600 / this.fpsT) }); this.fpsN = this.fpsT = 0; } } if (live) this.hud.update(this.p, r, this.useText(r)); this.drawLabels(r);
   };
   private useText(r: Room) {
@@ -157,11 +168,12 @@ class Game {
     if (e.t === 'hurt' && this.room.run?.prologue && !this.p.flags.tipDodge) { this.p.flags.tipDodge = 1; toast(L('El círculo rojo avisa: sal de él o esquiva con el botón azul.', 'The red circle warns you: step out, or dodge with the blue button.')); }
     switch (e.t) {
       case 'hit': this.pop(e.x, 2.2, e.z, String(e.n), e.crit ? 'crit' : ''); play(e.crit ? 'crit' : 'hit'); if (e.crit) this.freeze = 0.05; break;
-      case 'block': this.pop(e.x, 2.4, e.z, L('bloqueado', 'blocked'), 'blk'); play('block'); if (!this.p.flags.tipBlock) { this.p.flags.tipBlock = 1; toast(L('El guardia se cubre: rodéalo, usa el giro o espera a que ataque.', 'The guard is covered: circle him, use the spin or wait for his swing.')); } break;
+      case 'block': this.pop(e.x, 2.4, e.z, L('bloqueado', 'blocked'), 'blk'); play('block'); if (!this.p.flags.tipBlock) { this.p.flags.tipBlock = 1; toast(L('El guardia se cubre: rodéalo, usa una habilidad o espera a que ataque.', 'The guard is covered: circle him, use a skill or wait for his swing.')); } break;
       case 'hurt': this.pop(h.x, 2.4, h.z, `-${e.n}`, 'me'); play('hurt'); this.freeze = 0.06; navigator.vibrate?.(30); break;
       case 'guarded': this.pop(h.x, 2.4, h.z, L('¡Vigilia!', 'Vigil!'), 'good'); play('block'); break;
       case 'lured': toast(L('Tu carga atrae a una élite: más peligro, mejor botín.', 'Your load draws an elite: more danger, better loot.')); play('debt'); break;
-      case 'swing': play('swing'); break; case 'skill': play('skill'); break; case 'dodge': play('dodge'); break; case 'boom': play('boom'); break; case 'potion': play('potion'); break; case 'land': if (e.r > 1.5) play('boom'); break;
+      case 'swing': { const s = baseOf(this.p.gear.weapon.base).weapon!.shot; play(!s ? 'swing' : s.look === 'bolt' ? 'shoot' : s.look === 'knife' ? 'swing' : 'cast'); break; }
+      case 'cast': if (e.id !== 'meteor' && e.id !== 'nova') play(e.id === 'volley' || e.id === 'leap' ? 'shoot' : e.id === 'trap' ? 'trap' : e.id === 'ward' ? 'block' : e.id === 'blink' ? 'cast' : 'skill'); break; case 'skill': if (e.id === 'nova') play('frost'); else if (e.id === 'meteor' || e.id === 'blink') play('boom'); break; case 'burst': play(e.look === 'trap' ? 'boom' : 'hit'); break; case 'ward': play('block'); break; case 'dodge': play('dodge'); break; case 'boom': play('boom'); break; case 'potion': play('potion'); break; case 'land': if (e.r > 1.5) play('boom'); break;
       case 'die': play('die'); this.freeze = Math.max(this.freeze, 0.035); if (e.kind === 'boss') { this.freeze = 0.5; void this.bossDown(); } break;
       case 'pick': if (e.kind === 'coin') { play('coin'); if (this.room.burden && this.hint < this.room.burden) { this.hint = this.room.burden; toast(this.hint === 2 ? L('Carga pesada: el Cobrador te huele. Suelta monedas o vuelve a casa.', 'Heavy load: the Collector smells you. Drop coins or go home.') : L('Carga media: más lento, pero atraes élites con mejor botín.', 'Medium load: slower, but you draw elites with better loot.')); } } else if (e.kind === 'item') { play('item'); toast(`${itemIcon(e.item!)}<br>${L('Toca 🎒 para equiparlo', 'Tap 🎒 to equip it')}`); } else if (e.kind === 'name') { play('name'); banner(e.name ? `«${e.name}»` : '✨', L('Un nombre perdido. Llévalo a casa.', 'A lost name. Bring it home.')); } else if (e.kind === 'key') { play('item'); toast(L('🗝 Llave', '🗝 Key')); } else play(e.kind === 'heart' ? 'potion' : 'item'); break;
       case 'level': play('level'); banner(L('¡Subes de nivel!', 'Level up!'), L('Toca tu retrato para mejorar', 'Tap your portrait to improve')); break;

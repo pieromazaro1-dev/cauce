@@ -43,8 +43,8 @@ const zoneMat = new T.ShaderMaterial({
 });
 export class ZoneMark {
   mesh: T.Mesh<T.PlaneGeometry, T.ShaderMaterial>;
-  constructor(shape: 'circle' | 'line', r: number, len: number, ang: number, x: number, z: number) {
-    const m = zoneMat.clone(); this.mesh = new T.Mesh(PLANE, m); this.mesh.rotation.x = -Math.PI / 2;
+  constructor(shape: 'circle' | 'line', r: number, len: number, ang: number, x: number, z: number, friendly = false) {
+    const m = zoneMat.clone(); if (friendly) m.uniforms.col.value = new T.Color(0x5aa8ff); this.mesh = new T.Mesh(PLANE, m); this.mesh.rotation.x = -Math.PI / 2;
     if (shape === 'line') { m.uniforms.line.value = 1; m.uniforms.ar.value = len / 2 / r; this.mesh.scale.set(r * 2, len, 1); this.mesh.rotation.set(-Math.PI / 2, 0, ang + Math.PI); this.mesh.position.set(x + Math.sin(ang) * len / 2, 0.08, z + Math.cos(ang) * len / 2); }
     else { this.mesh.scale.set(r * 2, r * 2, 1); this.mesh.position.set(x, 0.08, z); }
     this.mesh.renderOrder = 2;

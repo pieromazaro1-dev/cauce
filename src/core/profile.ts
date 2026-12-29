@@ -1,4 +1,5 @@
 import { ATTRS, BASES, LEGENDS, LOST, STATS, TALENTS, baseOf, type AttrId, type BoonId, type Slot, type StatId, type TalentId, type Tx } from './data';
+import { CLASSES, THIRD_SKILL, readHero, type Hero, type SkillId } from './hero';
 import { Rng } from './rng';
 import type { RunState } from './run';
 
@@ -8,6 +9,8 @@ export interface Profile {
   v: 1; level: number; xp: number; points: number; attrs: Record<AttrId, number>; talents: TalentId[];
   gear: Record<Slot, Item>; bag: Item[]; bank: number; iron: number; potions: number; meal: boolean; names: string[];
   build: Record<Building, number>; seen: string[]; flags: Record<string, number>; runs: number; deaths: number; best: number; nextUid: number; run: RunState | null;
+  /** Falta hasta que se crea el personaje. */
+  hero: Hero | null; skills: SkillId[];
 }
 export const MAX_LEVEL = 20, BAG = 12;
 const starter = (uid: number, base: string): Item => ({ uid, base, rarity: 0, plus: 0, affixes: [] });
@@ -16,7 +19,7 @@ export function newProfile(): Profile {
   return {
     v: 1, level: 1, xp: 0, points: 0, attrs: { str: 0, end: 0, cun: 0 }, talents: [],
     gear: { weapon: starter(1, 'sword'), armor: starter(2, 'mail'), amulet: starter(3, 'tooth'), pack: starter(4, 'sack') },
-    bag: [], bank: 0, iron: 0, potions: 1, meal: false, names: [], build: { forge: 0, tavern: 0, church: 0 }, seen: [], flags: {}, runs: 0, deaths: 0, best: 0, nextUid: 5, run: null,
+    bag: [], bank: 0, iron: 0, potions: 1, meal: false, names: [], build: { forge: 0, tavern: 0, church: 0 }, seen: [], flags: {}, runs: 0, deaths: 0, best: 0, nextUid: 5, run: null, hero: null, skills: ['spin', 'charge'],
   };
 }
 /** Acepta solo partidas con forma válida; ante la duda, empieza de cero sin romperse. */
@@ -25,9 +28,27 @@ export function readProfile(raw: string | null): Profile {
   try {
     const p = JSON.parse(raw ?? 'null');
     if (!p || p.v !== 1 || !p.gear || !Object.values(p.gear).every((i: unknown) => baseOf((i as Item)?.base))) return fresh;
-    return { ...fresh, ...p, attrs: { ...fresh.attrs, ...p.attrs }, build: { ...fresh.build, ...p.build }, bag: (p.bag ?? []).filter((i: Item) => baseOf(i.base)) };
+    const hero = readHero(p.hero), own = CLASSES[hero?.cls ?? 'warrior'].skills, sk = Array.isArray(p.skills) ? own.filter(s => p.skills.includes(s)) : [];
+    return { ...fresh, ...p, hero, skills: sk.length === 2 ? p.skills : own.slice(0, 2), attrs: { ...fresh.attrs, ...p.attrs }, build: { ...fresh.build, ...p.build }, bag: (p.bag ?? []).filter((i: Item) => baseOf(i.base)) };
   } catch { return fresh; }
 }
+
+export const classOf = (p: Profile) => p.hero?.cls ?? 'warrior';
+/** Un arma sirve a su clase; el resto del equipo, a cualquiera. */
+export const canWear = (p: Profile, i: Item) => { const c = baseOf(i.base).cls; return !c || c === classOf(p); };
+/** Crea o cambia el personaje. Al cambiar de clase, el arma anterior se guarda y vuelve la mejor de la nueva. */
+export function setHero(p: Profile, hero: Hero) {
+  const c = CLASSES[hero.cls], changed = !p.hero || p.hero.cls !== hero.cls; p.hero = hero;
+  if (changed) p.skills = c.skills.slice(0, 2);
+  if (canWear(p, p.gear.weapon)) return;
+  const old = p.gear.weapon, mine = p.bag.filter(i => baseOf(i.base).slot === 'weapon' && canWear(p, i)).sort((a, b) => b.rarity * 3 + b.plus * 2 - a.rarity * 3 - a.plus * 2)[0];
+  if (mine) p.bag.splice(p.bag.indexOf(mine), 1);
+  p.gear.weapon = mine ?? starter(p.nextUid++, c.weapon);
+  if (old.rarity || old.plus) store(p, [old]);
+}
+export const skillOpen = (p: Profile, s: SkillId) => CLASSES[classOf(p)].skills.indexOf(s) < 2 || p.level >= THIRD_SKILL;
+/** Pone una habilidad en un botón; si ya estaba en el otro, se intercambian. */
+export function setSkill(p: Profile, slot: 0 | 1, s: SkillId) { if (!CLASSES[classOf(p)].skills.includes(s) || !skillOpen(p, s)) return; if (p.skills[1 - slot] === s) p.skills[1 - slot] = p.skills[slot]; p.skills[slot] = s; }
 
 export const xpNeed = (level: number) => 40 + level * 26;
 export function gainXp(p: Profile, n: number): number {
@@ -47,12 +68,12 @@ export function itemStat(i: Item, s: StatId) {
 }
 export function weaponDamage(i: Item) { return (baseOf(i.base).weapon?.dmg ?? 0) * (1 + i.rarity * 0.12 + i.plus * 0.1); }
 export function stats(p: Profile, boons: readonly BoonId[] = []): Stats {
-  const sum = (s: StatId) => Object.values(p.gear).reduce((n, i) => n + itemStat(i, s), 0);
+  const cls = CLASSES[classOf(p)], sum = (s: StatId) => Object.values(p.gear).reduce((n, i) => n + itemStat(i, s), 0);
   return {
-    maxHp: 100 + p.attrs.end * 10 + sum('hp') + (p.meal ? 15 : 0),
+    maxHp: 100 + cls.hp + p.attrs.end * 10 + sum('hp') + (p.meal ? 15 : 0),
     dmg: weaponDamage(p.gear.weapon) * (1 + p.attrs.str * 0.06 + sum('dmg') / 100),
     crit: Math.min(0.75, (5 + p.attrs.cun * 2 + sum('crit') + (boons.includes('fortune') ? 15 : 0) + (boons.includes('spark') ? 20 : 0)) / 100),
-    speed: 5.3 * (1 + sum('speed') / 100), coins: 1 + sum('coins') / 100, leech: sum('leech') + (boons.includes('executioner') ? 5 : 0),
+    speed: 5.3 * (1 + (sum('speed') + cls.speed) / 100), coins: 1 + sum('coins') / 100, leech: sum('leech') + (boons.includes('executioner') ? 5 : 0),
     dodge: 1 - Math.min(50, sum('dodge')) / 100, skill: 1 - Math.min(50, sum('skill')) / 100, armor: sum('armor'),
     carry: 24 + p.attrs.end * 3 + sum('carry') + (boons.includes('tornbag') ? 20 : 0),
   };
@@ -61,7 +82,7 @@ export const has = (p: Profile, legend: string) => Object.values(p.gear).some(i 
 
 export function makeItem(p: Profile, rng: Rng, luck: number, minRarity = 0): Item {
   const r = rng.next() - luck, rarity = Math.max(minRarity, r < 0.03 ? 3 : r < 0.16 ? 2 : r < 0.48 ? 1 : 0);
-  const pool = rarity === 3 ? LEGENDS : BASES, base = pool[rng.int(pool.length)], ids = (Object.keys(STATS) as StatId[]).filter(s => base.slot === 'weapon' || s !== 'dmg');
+  const pool = (rarity === 3 ? LEGENDS : BASES).filter(b => !b.cls || b.cls === classOf(p)), base = pool[rng.int(pool.length)], ids = (Object.keys(STATS) as StatId[]).filter(s => base.slot === 'weapon' || s !== 'dmg');
   const affixes: [StatId, number][] = [];
   for (let k = 0; k < Math.min(3, rarity); k++) { const s = ids.splice(rng.int(ids.length), 1)[0], [a, b] = STATS[s].roll; affixes.push([s, Math.round(rng.range(a, b))]); }
   return { uid: p.nextUid++, base: base.id, rarity, plus: 0, affixes };
@@ -77,7 +98,7 @@ export const scrapValue = (i: Item) => 1 + i.rarity + i.plus;
 export function scrap(p: Profile, uid: number) { const k = p.bag.findIndex(i => i.uid === uid); if (k >= 0) p.iron += scrapValue(p.bag.splice(k, 1)[0]); }
 /** En la cripta la mochila es lo encontrado en la expedición; en la aldea, la guardada. */
 export function equip(p: Profile, uid: number, bag = p.bag) {
-  const k = bag.findIndex(i => i.uid === uid); if (k < 0) return;
+  const k = bag.findIndex(i => i.uid === uid); if (k < 0 || !canWear(p, bag[k])) return;
   const s = baseOf(bag[k].base).slot; [p.gear[s], bag[k]] = [bag[k], p.gear[s]];
 }
 /** Si no cabe todo, se funde lo menos valioso, nunca lo mejor. */

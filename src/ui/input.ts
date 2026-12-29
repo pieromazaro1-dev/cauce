@@ -24,7 +24,7 @@ export function bindInput(area: HTMLElement, onFirst: () => void) {
   });
   const up = (e: PointerEvent) => { if (e.pointerId === id) { id = -1; vx = vy = 0; stick.hidden = true; } };
   area.addEventListener('pointerup', up); area.addEventListener('pointercancel', up);
-  window.addEventListener('keydown', e => { if (KEYS[e.code]) { onFirst(); keys.add(e.code); e.preventDefault(); } });
+  window.addEventListener('keydown', e => { if (KEYS[e.code] && !(e.target instanceof HTMLInputElement)) { onFirst(); keys.add(e.code); e.preventDefault(); } });
   window.addEventListener('keyup', e => keys.delete(e.code));
   window.addEventListener('blur', releaseInput);
 }

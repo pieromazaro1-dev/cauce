@@ -1,16 +1,17 @@
 import * as T from 'three';
+import { CLOTHS, HAIRS, SKINS, type Hero } from '../core/hero';
 import { GLTFLoader, type GLTF } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 export type Kit = 'mazmorra' | 'aldea' | 'armas';
 export type CharId = 'Knight' | 'Barbarian' | 'Mage' | 'Rogue' | 'Rogue_Hooded' | 'Skeleton_Minion' | 'Skeleton_Warrior' | 'Skeleton_Rogue' | 'Skeleton_Mage';
-/** Tres descargas: lo justo para empezar a pelear, la aldea y el resto de enemigos. */
-export const PACKS = { core: ['animaciones', 'mazmorra', 'armas', 'Knight', 'Skeleton_Minion'], village: ['aldea', 'Barbarian', 'Mage', 'Rogue', 'Rogue_Hooded'], foes: ['Skeleton_Warrior', 'Skeleton_Rogue', 'Skeleton_Mage'] };
+/** Descargas por orden: lo justo para el título, los trajes y peinados, la aldea y el resto de enemigos. */
+export const PACKS = { core: ['animaciones', 'mazmorra', 'armas', 'Knight', 'Skeleton_Minion'], heroes: ['Barbarian', 'Mage', 'Rogue'], village: ['aldea', 'Barbarian', 'Mage', 'Rogue', 'Rogue_Hooded'], foes: ['Skeleton_Warrior', 'Skeleton_Rogue', 'Skeleton_Mage'] };
 /** Accesorios que ya vienen puestos y no queremos: las armas se eligen según el equipo. */
 const HIDE = /Sword|Shield|Axe|Knife|Crossbow|Throwable|Wand|Staff|Spellbook|Mug|Blade|Quiver|Arrow/i;
 
-interface Template { rig: T.Object3D; names: string[]; inverses: T.Matrix4[]; body: T.BufferGeometry; eyes?: T.BufferGeometry; map: T.Texture | null }
+interface Template { rig: T.Object3D; names: string[]; inverses: T.Matrix4[]; body: T.BufferGeometry; parts: Map<string, T.BufferGeometry>; dyed?: boolean; eyes?: T.BufferGeometry; map: T.Texture | null }
 const templates = new Map<CharId, Template>(), kits = new Map<Kit, GLTF>(), pieces = new Map<string, { geo: T.BufferGeometry; mat: T.MeshLambertMaterial }>();
 export const clips = new Map<string, T.AnimationClip>();
 const realName = (o: T.Object3D) => (o.userData.name as string) ?? o.name;
@@ -44,8 +45,8 @@ export const loaded = (c: CharId) => templates.has(c);
 function prepare(g: GLTF): Template {
   const skinned: T.SkinnedMesh[] = [], extra: T.Mesh[] = [];
   g.scene.traverse(o => { if ((o as T.SkinnedMesh).isSkinnedMesh) skinned.push(o as T.SkinnedMesh); else if ((o as T.Mesh).isMesh && !HIDE.test(realName(o))) extra.push(o as T.Mesh); });
-  const sk = skinned[0].skeleton, keys = ['position', 'normal', 'uv', 'skinIndex', 'skinWeight'], body: T.BufferGeometry[] = []; let eyes: T.BufferGeometry | undefined;
-  for (const m of skinned) { const p = plain(m.geometry, keys); if (/Eyes/.test(realName(m)) || (m.material as T.Material).name === 'Glow') eyes = p; else body.push(p); }
+  const sk = skinned[0].skeleton, keys = ['position', 'normal', 'uv', 'skinIndex', 'skinWeight'], body: T.BufferGeometry[] = [], parts = new Map<string, T.BufferGeometry>(), part = (o: T.Object3D, p: T.BufferGeometry) => { body.push(p); parts.set(realName(o).replace(/^[A-Za-z]+_/, ''), p); }; let eyes: T.BufferGeometry | undefined;
+  for (const m of skinned) { const p = plain(m.geometry, keys); if (/Eyes/.test(realName(m)) || (m.material as T.Material).name === 'Glow') eyes = p; else part(m, p); }
   for (const m of extra) {
     let bone = m.parent; while (bone && !sk.bones.includes(bone as T.Bone)) bone = bone.parent;
     if (!bone) continue;
@@ -53,13 +54,59 @@ function prepare(g: GLTF): Template {
     p.applyMatrix4(sk.boneInverses[i].clone().invert().multiply(m.matrix));
     const n = p.getAttribute('position').count, si = new Uint16Array(n * 4), sw = new Float32Array(n * 4);
     for (let k = 0; k < n; k++) { si[k * 4] = i; sw[k * 4] = 1; }
-    p.setAttribute('skinIndex', new T.BufferAttribute(si, 4)); p.setAttribute('skinWeight', new T.BufferAttribute(sw, 4)); body.push(p);
+    p.setAttribute('skinIndex', new T.BufferAttribute(si, 4)); p.setAttribute('skinWeight', new T.BufferAttribute(sw, 4)); part(m, p);
   }
   const map = (skinned.find(m => (m.material as T.MeshStandardMaterial).map)!.material as T.MeshStandardMaterial).map;
   const names = sk.bones.map(b => b.name), inverses = sk.boneInverses.map(m => m.clone());
   for (const m of [...skinned, ...extra]) m.removeFromParent();
   const drop: T.Object3D[] = []; g.scene.traverse(o => { if ((o as T.Mesh).isMesh) drop.push(o); }); drop.forEach(o => o.removeFromParent());
-  return { rig: g.scene, names, inverses, body: mergeGeometries(body), eyes, map };
+  return { rig: g.scene, names, inverses, body: mergeGeometries(body), parts, eyes, map };
+}
+
+// ---------- Héroe a medida ----------
+const BODY: Record<Hero['cls'], CharId> = { warrior: 'Knight', mage: 'Mage', hunter: 'Rogue' };
+const HEAD: Record<Hero['sex'], [CharId, CharId]> = { m: ['Knight', 'Barbarian'], f: ['Rogue', 'Mage'] };
+const pixels = new Map<CharId, Uint8ClampedArray>(), PX = 256;
+function pixel(id: CharId, u: number, v: number, out: T.Color) {
+  let d = pixels.get(id);
+  if (!d) { const c = document.createElement('canvas'); c.width = c.height = PX; const x = c.getContext('2d', { willReadFrequently: true })!; x.drawImage(templates.get(id)!.map!.image as CanvasImageSource, 0, 0, PX, PX); pixels.set(id, d = x.getImageData(0, 0, PX, PX).data); }
+  const k = (Math.min(PX - 1, Math.max(0, Math.floor(v * PX))) * PX + Math.min(PX - 1, Math.max(0, Math.floor(u * PX)))) * 4;
+  return out.setRGB(d[k] / 255, d[k + 1] / 255, d[k + 2] / 255, T.SRGBColorSpace);
+}
+/** Gorro con pluma del cazador, hecho por código: los modelos no traen uno. */
+function cap(t: Template, cloth: string) {
+  const bone = t.names.indexOf('head'), bits: [T.BufferGeometry, T.Color][] = [], main = new T.Color(cloth), dark = main.clone().multiplyScalar(0.6);
+  const top = new T.CylinderGeometry(0.16, 0.6, 0.5, 9).toNonIndexed(), p = top.getAttribute('position'); for (let i = 0; i < p.count; i++) { const k = (p.getY(i) + 0.25) / 0.5; p.setZ(i, p.getZ(i) * 1.1 - k * 0.2); } bits.push([top.translate(0, 1.13, -0.06), main]);
+  bits.push([new T.CylinderGeometry(0.62, 0.72, 0.13, 9).toNonIndexed().scale(1, 1, 1.14).translate(0, 0.86, -0.02), dark]);
+  bits.push([new T.ConeGeometry(0.09, 0.75, 4).toNonIndexed().scale(1, 1, 0.35).rotateX(-0.75).rotateZ(-0.25).translate(0.52, 1.25, -0.28), new T.Color(0xf4e6c0)]);
+  const out = bits.map(([g, c]) => { const n = g.getAttribute('position').count, col = new Float32Array(n * 3), si = new Uint16Array(n * 4), sw = new Float32Array(n * 4); g.computeVertexNormals(); for (let i = 0; i < n; i++) { c.toArray(col, i * 3); si[i * 4] = bone; sw[i * 4] = 1; } g.deleteAttribute('uv'); g.applyMatrix4(t.inverses[bone].clone().invert()); g.setAttribute('color', new T.BufferAttribute(col, 3)); g.setAttribute('skinIndex', new T.BufferAttribute(si, 4)); g.setAttribute('skinWeight', new T.BufferAttribute(sw, 4)); g.setIndex([...Array(n).keys()]); return g; });
+  return mergeGeometries(out);
+}
+const lum = (c: T.Color) => c.r * 0.3 + c.g * 0.59 + c.b * 0.11;
+/**
+ * Los trajes comparten esqueleto y cuadrícula de color: se toma cuerpo de una clase, cabeza de un peinado,
+ * y se tiñen piel, pelo y ropa conservando las sombras originales. Todo queda en una sola malla.
+ */
+function heroTemplate(h: Hero): Template {
+  const id = BODY[h.cls], base = templates.get(id)!, headId = HEAD[h.sex][h.style], c = new T.Color(), geos: T.BufferGeometry[] = [];
+  const add = (from: CharId, name: string) => {
+    const src = templates.get(from)!, g0 = src.parts.get(name); if (!g0) return; const g = g0.clone(), uv = g.getAttribute('uv'), pos = g.getAttribute('position') as T.BufferAttribute, si = g.getAttribute('skinIndex') as T.BufferAttribute, col = new Float32Array(pos.count * 3);
+    const map = src.names.map(n => Math.max(0, base.names.indexOf(n))), head = name === 'Head', wide = from === 'Knight' ? 2 : 4, cape = name === 'Cape' && from === 'Mage';
+    for (let i = 0; i < pos.count; i++) {
+      const u = uv.getX(i), v = uv.getY(i), cx = Math.floor(u * 16), cy = Math.floor(v * 8); pixel(from, u, v, c);
+      const dye = (hex: string, ref: number) => { const k = lum(c) / ref; c.set(hex).multiplyScalar(Math.min(1.35, k)); };
+      if (cx < 2 && cy < 2) dye(SKINS[h.skin], 0.57); else if (head && cx < 4 && cy < 2) dye(HAIRS[h.hair], { Knight: 0.47, Barbarian: 0.24, Mage: 0.014, Rogue: 0.13 }[from as 'Knight'] ?? 0.2);
+      else if (cy > 1 && cy < 4 && (cx < wide || cape)) dye(CLOTHS[h.cloth], { Knight: 0.14, Mage: cape ? 0.13 : 0.08, Rogue: 0.13 }[from as 'Knight'] ?? 0.15);
+      c.toArray(col, i * 3); for (let k = 0; k < 4; k++) si.setComponent(i, k, map[si.getComponent(i, k)]);
+      // Silueta femenina: talle más estrecho, sin tocar huesos ni animaciones.
+      if (h.sex === 'f' && name === 'Body') { const y = pos.getY(i), w = 1 - 0.13 * Math.exp(-(((y - 0.86) / 0.2) ** 2)); pos.setX(i, pos.getX(i) * w); pos.setZ(i, pos.getZ(i) * w); }
+    }
+    g.deleteAttribute('uv'); g.setAttribute('color', new T.BufferAttribute(col, 3)); geos.push(g);
+  };
+  for (const n of ['Body', 'ArmLeft', 'ArmRight', 'LegLeft', 'LegRight', 'Cape']) add(id, n);
+  add(headId, 'Head'); if (h.hat && h.cls !== 'hunter') add(id, h.cls === 'mage' ? 'Hat' : 'Helmet');
+  if (h.hat && h.cls === 'hunter') geos.push(cap(base, CLOTHS[h.cloth]));
+  return { ...base, body: mergeGeometries(geos), dyed: true, eyes: undefined, map: null };
 }
 
 export function piece(kit: Kit, name: string) {
@@ -96,10 +143,11 @@ export class Actor {
   private skeleton: T.Skeleton;
   private eyes?: T.MeshBasicMaterial;
   flash = 0; glow = new T.Color(0);
-  constructor(id: CharId, o: { tint?: number; scale?: number; eyes?: number } = {}) {
-    const t = templates.get(id)!, rig = t.rig.clone(true); rig.traverse(b => this.bones.set(b.name, b as T.Bone));
+  private own?: T.BufferGeometry;
+  constructor(id: CharId | Hero, o: { tint?: number; scale?: number; eyes?: number } = {}) {
+    const t = typeof id === 'string' ? templates.get(id)! : heroTemplate(id), rig = t.rig.clone(true); rig.traverse(b => this.bones.set(b.name, b as T.Bone));
     this.skeleton = new T.Skeleton(t.names.map(n => this.bones.get(n)!), t.inverses);
-    this.mat = new T.MeshLambertMaterial({ map: t.map, color: o.tint ?? 0xffffff });
+    this.mat = new T.MeshLambertMaterial({ map: t.map, color: o.tint ?? 0xffffff, vertexColors: !!t.dyed }); if (t.dyed) this.own = t.body;
     const add = (g: T.BufferGeometry, m: T.Material) => { const s = new T.SkinnedMesh(g, m); s.bind(this.skeleton, new T.Matrix4()); s.frustumCulled = false; s.castShadow = true; rig.add(s); };
     add(t.body, this.mat);
     if (t.eyes) add(t.eyes, this.eyes = new T.MeshBasicMaterial({ color: o.eyes ?? 0x7ff0ff }));
@@ -120,6 +168,6 @@ export class Actor {
     this.action = a; this.name = name;
   }
   update(dt: number) { this.mixer.update(dt); this.flash = Math.max(0, this.flash - dt * 7); this.mat.emissive.copy(this.glow).lerp(WHITE, this.flash * 0.8); }
-  dispose() { this.mixer.stopAllAction(); this.skeleton.dispose(); this.mat.dispose(); this.eyes?.dispose(); this.root.removeFromParent(); }
+  dispose() { this.own?.dispose(); this.mixer.stopAllAction(); this.skeleton.dispose(); this.mat.dispose(); this.eyes?.dispose(); this.root.removeFromParent(); }
 }
 const WHITE = new T.Color(1, 1, 1);
