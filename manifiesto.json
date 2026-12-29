@@ -1,12 +1,12 @@
 {
   "nombre": "Valdehondo",
-  "rama": "fase-rpg-4",
-  "commit": "f5e48cf",
+  "rama": "fase-rpg-5",
+  "commit": "061d3a6",
   "notaCommit": "Commit de partida: un archivo no puede contener el suyo propio",
-  "version": "0.6.1",
+  "version": "0.7.0",
   "fecha": "2026-12-29",
   "estado": "muestra, no versión final",
-  "linkJugable": "https://pieromazaro1-dev.github.io/cauce/",
+  "linkJugable": "https://pieromazaro1-dev.github.io/cauce/rpg5/",
   "primeraMuestra": "https://pieromazaro1-dev.github.io/cauce/v1/",
   "puntoDeEntrada": {
     "codigo": "src/main.ts",
@@ -27,9 +27,9 @@
   "resultados": {
     "build": "pasó",
     "typecheck": "pasó",
-    "tests": "pasó (113/113)",
-    "e2e": "pasó (36/36)",
-    "ci": "pasó"
+    "tests": "pasó (140/140)",
+    "e2e": "pasó (40/40)",
+    "ci": "pendiente"
   },
   "consola": {
     "estado": "limpia",
@@ -39,11 +39,11 @@
     "fpsMedianaAldea": 60,
     "fpsMedianaCombate12Enemigos": 60,
     "p95CombateMs": 33.5,
-    "p95MinaInundadaMs": 33.4,
-    "fiabilidadFluidez": "5 de 7 mediciones dentro o a décimas del límite; otro juego abierto en el PC",
+    "p95MinaInundadaMs": 16.9,
+    "p95PalacioLlenoMs": 16.9,
     "cargaSegundos4GNormal": 4.5,
     "cargaSegundos4GLenta": 12.5,
-    "buildMB": 4.92,
+    "buildMB": 4.95,
     "descargaInicialMB": 2.6,
     "assetsMB": 3.96,
     "equipo": "Windows 11, GTX 750 Ti, Chrome 159; procesador frenado 4 veces",
@@ -54,9 +54,40 @@
     ]
   },
   "sistemas": {
+    "palacio": {
+      "estado": "hecho",
+      "archivo": "src/core/run.ts",
+      "captura": "docs/capturas/40-palacio-enemigos-movil.png"
+    },
+    "losasDelTributo": {
+      "estado": "hecho",
+      "archivo": "src/core/toll.ts",
+      "captura": "docs/capturas/39-losas-movil.png"
+    },
+    "jefeRey": {
+      "estado": "hecho",
+      "archivo": "src/core/room.ts",
+      "captura": "docs/capturas/41-rey-movil.png"
+    },
+    "dosFinales": {
+      "estado": "hecho",
+      "archivo": "src/core/story.ts",
+      "captura": "docs/capturas/42-eleccion-final-movil.png"
+    },
+    "aldeaTrasElFinal": {
+      "estado": "hecho",
+      "archivo": "src/view/palace.ts",
+      "captura": "docs/capturas/43-aldea-tras-final.png"
+    },
+    "encargosRepetibles": {
+      "estado": "hecho",
+      "archivo": "src/core/quests.ts",
+      "captura": "docs/capturas/44-encargos-movil.png"
+    },
     "mapaConAnillos": {
-      "estado": "no hecho",
-      "archivo": null
+      "estado": "hecho",
+      "archivo": "src/ui/map.ts",
+      "captura": "docs/capturas/34-mapa-movil.png"
     },
     "minasAhogadas": {
       "estado": "hecho",
@@ -335,7 +366,14 @@
       "docs/capturas/35-minas-agua-movil.png",
       "docs/capturas/36-enemigos-minas-apaisado.png",
       "docs/capturas/37-capataz-apaisado.png",
-      "docs/capturas/38-verja-apaisado.png"
+      "docs/capturas/38-verja-apaisado.png",
+      "docs/capturas/39-losas-movil.png",
+      "docs/capturas/40-palacio-enemigos-movil.png",
+      "docs/capturas/41-rey-movil.png",
+      "docs/capturas/42-eleccion-final-movil.png",
+      "docs/capturas/43-aldea-tras-final.png",
+      "docs/capturas/44-encargos-movil.png",
+      "docs/capturas/45-mapa-tres-zonas-movil.png"
     ],
     "pendientes": []
   },
@@ -360,8 +398,7 @@
   "pendientes": [
     "Decidir la licencia del proyecto",
     "Probar en teléfonos reales",
-    "Probar la dificultad con personas",
-    "Zona 3: Palacio del Rey"
+    "Probar la dificultad con personas"
   ],
   "herramientasPorAprobar": [],
   "instalarTu": [

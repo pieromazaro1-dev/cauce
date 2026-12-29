@@ -1,6 +1,25 @@
-# Auditoría · `fase-rpg-4`
+# Auditoría · `fase-rpg-5`
 
-Fecha: 2026-12-29, versión 0.6.1, fase RPG 4 de 5. Sale de `fase-rpg-3`. Publicada como juego principal: https://pieromazaro1-dev.github.io/cauce/
+Fecha: 2026-12-29, versión 0.7.0, fase RPG 5 de 5. Sale de `fase-rpg-4`. Publicada como prueba, con copia de la partida: https://pieromazaro1-dev.github.io/cauce/rpg5/
+
+## Fase RPG 5
+| Pedido | Estado | Archivo | Cómo probarlo en 1 paso | Captura |
+|---|---|---|---|---|
+| Palacio del Rey | Hecho: 6 salas. Se abre al vencer al Capataz | `src/core/run.ts`, `src/view/palace.ts` | Botón Mapa → Palacio | [40](docs/capturas/40-palacio-enemigos-movil.png), [45](docs/capturas/45-mapa-tres-zonas-movil.png) |
+| Losas del tributo | Hecho: avisan, cobran y curan enemigos | `src/core/toll.ts` | Pisa una losa que brille | [39](docs/capturas/39-losas-movil.png) |
+| 3 enemigos | Hecho: Alabardero, Heraldo y Ladrón de nombres. Son esqueletos del mismo paquete con piezas propias | `src/core/room.ts`, `src/view/foes.ts` | Entra tres veces en el Palacio | [40](docs/capturas/40-palacio-enemigos-movil.png) |
+| Jefe final con 3 fases | Hecho: el Rey sin Nombre | `decree()` en `src/core/room.ts` | Llega a la sala 6 del Palacio | [41](docs/capturas/41-rey-movil.png) |
+| Final 1: romper el trato | Hecho, con tu nombre y créditos | `ENDINGS` en `src/core/story.ts` | Vence al Rey | [42](docs/capturas/42-eleccion-final-movil.png), [43](docs/capturas/43-aldea-tras-final.png) |
+| Final 2: heredar la corona | Hecho. Pide tres páginas, una por zona, tras los muros agrietados | `PAGES` en `src/core/run.ts` | Vence al Rey con las tres | [42](docs/capturas/42-eleccion-final-movil.png), sin las tres |
+| Cierre de vecinos | Hecho: Ferrán vuelve con Tomo; charlas nuevas de Brasa, Ágata, Lope y el Cobrador según el final | `src/core/story.ts` | Habla con ellos tras el final | [43](docs/capturas/43-aldea-tras-final.png) |
+| Encargos | Hecho: 4 de historia y un tablón sin fin | `src/core/quests.ts` | Botón Encargos | [44](docs/capturas/44-encargos-movil.png) |
+| Botín de zona | Hecho: 3 armas y 3 legendarias | `src/core/data.ts` | Vence salas del Palacio | Sin captura propia |
+| Seguir tras el final | Hecho: la aldea cambia y el otro final se puede ver en la misma partida | `finale()` en `src/main.ts` | Vuelve a vencer al Rey | [43](docs/capturas/43-aldea-tras-final.png) |
+| Equilibrio | Primera entrada: el jugador artificial normal gana 79, 82 y 61 % (guerrero, mago, cazador; 150 partidas); meta, 60 a 80 %. Sin medir con personas | `src/core/run.ts` | `npm run equilibrio` | — |
+| Peligro 8 y 10 con equipo +8 | Medido, y suavizado porque era un muro | `steep()` en `src/core/run.ts` | Tabla en [docs/DATOS.md](docs/DATOS.md) | — |
+| La partida sigue valiendo | Hecho: solo se añaden datos | `tests/palacio.test.ts` | Abre el enlace con tu partida | [17](docs/capturas/17-guardado.png) |
+
+Las capturas 39 a 45 usan salas y partidas preparadas, no ganadas jugando.
 
 ## Fase RPG 4
 | Pedido | Estado | Archivo | Cómo probarlo en 1 paso | Captura |
@@ -120,13 +139,13 @@ No hay nada que rotar.
 ### Mundo
 | Sistema | Estado | Archivo | Cómo probarlo en 1 paso | Captura |
 |---|---|---|---|---|
-| Mapa: centro con anillos | Hecho como pantalla | `src/ui/map.ts` | Botón Mapa | [34](docs/capturas/34-mapa-movil.png) |
-| Puertas | Parcial: Cripta y Minas abren; el Palacio sigue cerrado | `src/view/places.ts` | Cruza el puente | [38](docs/capturas/38-verja-apaisado.png) |
+| Mapa: centro con anillos | Hecho como pantalla | `src/ui/map.ts` | Botón Mapa | [45](docs/capturas/45-mapa-tres-zonas-movil.png) |
+| Puertas | Hecho: una por zona; las tres abren | `src/view/places.ts` | Camina al noroeste | [45](docs/capturas/45-mapa-tres-zonas-movil.png) |
 | Río de montaña al mar | Parcial: baja entre montañas hasta el mar, que solo asoma en el borde de la imagen | `river()` en `src/core/village.ts` | Sigue el río al sur | [10](docs/capturas/10-mapa.png), [21](docs/capturas/21-rio-y-playa.png) |
 | Niveles, zona 1 (Cripta) | Hecho: 6 salas | `src/core/run.ts` | Entra por la puerta morada | [12](docs/capturas/12-zona-o-nivel.png) |
 | Jefes, zona 1 (El Tesorero y la Campanera) | Hecho | `src/core/room.ts` | Llega a la sala 6 | [15, abierta con atajo de prueba](docs/capturas/15-jefe-atajo-de-prueba.png) |
 | Zona 2 (Minas): niveles y jefe | Hecho | `src/core/run.ts`, `room.ts` | Botón Mapa → Minas | [35](docs/capturas/35-minas-agua-movil.png), [37](docs/capturas/37-capataz-apaisado.png) |
-| Zona 3 (Palacio): niveles y jefe | No hecho | — | — | Pendiente |
+| Zona 3 (Palacio): niveles y jefe | Hecho | `src/core/run.ts`, `room.ts`, `toll.ts` | Botón Mapa → Palacio | [40](docs/capturas/40-palacio-enemigos-movil.png), [41](docs/capturas/41-rey-movil.png) |
 
 ### Las 6 capas visuales
 | Capa | Estado | Archivo | Cómo probarlo en 1 paso | Captura |
@@ -178,8 +197,8 @@ Extra: [15 jefe](docs/capturas/15-jefe-atajo-de-prueba.png), [16 regreso](docs/c
 |---|---|---|
 | `npm run build` | Pasó | |
 | `npm run types` | Pasó | Sin errores |
-| `npm test` | Pasó | 113 de 113, con partidas de 0.2.0 a 0.5.0 |
-| `npm run e2e` | Pasó | 36 de 36. Una prueba nueva destapó rótulos encimados en el mapa a 320×568; corregido |
+| `npm test` | Pasó | 140 de 140, con partidas de 0.2.0 a 0.6.1 |
+| `npm run e2e` | Pasó | 40 de 40, contando las de rendimiento y Safari |
 | `npm run equilibrio` | Terminó | Tabla en [docs/DATOS.md](docs/DATOS.md) |
 | CI de GitHub (`.github/workflows/ci.yml`) | Pasó | Build y tests en cada subida; las e2e no corren ahí |
 
@@ -190,21 +209,29 @@ Extra: [15 jefe](docs/capturas/15-jefe-atajo-de-prueba.png), [16 regreso](docs/c
 |---|---|---|
 | Fluidez en la aldea | 60 fps de mediana (16,7 ms); 95 % por debajo de 16,8 ms | Procesador frenado 4 veces |
 | Fluidez con 12 enemigos en la Cripta | 60 fps de mediana; 95 % por debajo de 33,5 ms | Procesador frenado 4 veces |
-| Fluidez con 12 enemigos en las Minas inundadas | 60 fps de mediana; 95 % por debajo de 33,4 ms | Igual |
+| Fluidez con 12 enemigos en las Minas inundadas | 60 fps de mediana; 95 % por debajo de 16,9 ms | Igual |
+| Fluidez con 12 enemigos en el Palacio, todas las losas encendidas | 60 fps de mediana; 95 % por debajo de 16,9 ms | Igual |
 | Carga, 4G normal (9 Mb/s) | 4,5 s | Simulada, procesador frenado 4 veces |
 | Carga, 4G lenta (1,6 Mb/s) | 12,5 s | Igual |
 | Descarga hasta poder jugar | 2,1 a 2,6 MB | El resto llega mientras juegas |
-| Tamaño del build | 4,92 MB | |
+| Tamaño del build | 4,95 MB | |
 | Abrir la forja por primera vez, 13 iconos | Abre en unos 0,2 s y pinta los iconos en 1 s, con el juego en pausa | PC sin frenar, dos páginas a la vez |
-| Assets 3D | 3,96 MB en 14 archivos | |
-| Código | 942 kB | |
+| Assets 3D | 3,96 MB en 14 archivos; esta fase no añade ninguno | |
+| Código | 976 kB | |
 
-Equipo: Windows 11, NVIDIA GTX 750 Ti, Chrome 159, WebKit 27.2. Fluidez: la medición con el código final está dentro del límite. De 7 mediciones de esta fase, 5 quedaron dentro o a décimas del límite y 2 fuera, con hasta 66,8 ms en la Cripta y 50,2 ms en la aldea, mientras otro juego pesado estaba abierto en el PC. En la aldea, 7 repeticiones más no mostraron tareas largas. **Sin medir:** teléfonos reales, batería y calor.
+Equipo: Windows 11, NVIDIA GTX 750 Ti, Chrome 159, WebKit 27.2. En la 0.6.0 dos de siete mediciones salieron del límite mientras otro juego pesado estaba abierto en el PC. Sin medir: teléfonos reales, batería y calor.
 
 ## 6. Bugs conocidos
 | Gravedad | Bug | Estado |
 |---|---|---|
 | — | Ninguno conocido ahora mismo. Ver «Funciona, pero se ve mal» y «Riesgos» | — |
+
+### Corregidos en 0.7.0
+| Gravedad | Bug | Arreglo |
+|---|---|---|
+| Medio | Lope aparecía en la sala tranquila de las Minas con la figura de Ferrán. Estaba en la 0.6.0 y la 0.6.1 | Cada sala usa la figura de su vecino |
+| Medio | El peligro 8 y 10 era casi imposible aun con equipo +8 | Desde el 6 sube más despacio; medido en `docs/DATOS.md` |
+| Leve | En pantallas apaisadas medianas, como 1024×600, la barra del jefe tapaba al jefe | Sube al borde |
 
 ### Corregido en 0.6.1
 | Gravedad | Bug | Arreglo |
@@ -247,10 +274,9 @@ Equipo: Windows 11, NVIDIA GTX 750 Ti, Chrome 159, WebKit 27.2. Fluidez: la medi
 ### Placeholders
 - Iconos de salas y favores: emojis; cambian según el teléfono.
 - Vecinos rescatados: la misma figura con otro color.
-- Jefes: esqueletos agrandados y teñidos, con monedas, campanas o casco de minero.
+- Jefes: esqueletos agrandados y teñidos, con monedas, campanas, casco o corona. El Rey no es una figura esculpida para él.
 
 ### Se ve, pero no funciona
-- Palacio del Rey: puerta cerrada sin contenido.
 - El castillo del fondo es decorado.
 
 ### Funciona, pero se ve mal
@@ -259,7 +285,7 @@ Equipo: Windows 11, NVIDIA GTX 750 Ti, Chrome 159, WebKit 27.2. Fluidez: la medi
 
 ### Riesgos
 - Sin prueba en teléfonos reales ni con personas.
-- Poco contenido: 12 enemigos, 3 jefes, 2 zonas.
+- Contenido: 15 enemigos, 4 jefes, 3 zonas y 2 finales. Ver todo una vez puede ser corto para algunos.
 - El peligro se ajustó con un jugador artificial: puede resultar duro o fácil a personas.
 - El guardado vive solo en el navegador: borrar sus datos borra la partida.
 - El nombre «Valdehondo» no se ha buscado en registros de marcas.
@@ -268,7 +294,7 @@ Equipo: Windows 11, NVIDIA GTX 750 Ti, Chrome 159, WebKit 27.2. Fluidez: la medi
 | Pregunta | Respuesta |
 |---|---|
 | Dónde | `localStorage` del navegador, solo en ese dispositivo |
-| Nombres | `valdehondo.partida`, `valdehondo.ajustes`, `valdehondo.diario` y, si hizo falta, `valdehondo.partida.copia`. La primera muestra usa `valdehondo.v1.partida`; las carpetas de prueba `/rpg1/` a `/rpg4/`, `valdehondo.rpgN.partida`; lo avanzado allí no pasa a la partida principal |
+| Nombres | `valdehondo.partida`, `valdehondo.ajustes`, `valdehondo.diario` y, si hizo falta, `valdehondo.partida.copia`. La primera muestra usa `valdehondo.v1.partida`; las carpetas de prueba `/rpg1/` a `/rpg5/`, `valdehondo.rpgN.partida`; lo avanzado allí no pasa a la partida principal |
 | Formato | JSON. Esquema: `Profile` en `src/core/profile.ts` |
 | Versión | `v: 1` |
 | Contenido | Personaje, habilidades, nivel, atributos, talentos, equipo, mochila, monedas, hierro, pociones, edificios, nombres rescatados, conversaciones vistas y expedición en curso |

@@ -1,4 +1,4 @@
-# Arquitectura · `fase-rpg-4`
+# Arquitectura · `fase-rpg-5`
 
 ## Cómo fluye el juego
 ```text
@@ -64,6 +64,10 @@ La sala no conoce los gráficos: deja **eventos** (`hit`, `hurt`, `die`, `pick`�
 | Jefes | `turn()`, `attack()` y `toll()` en `src/core/room.ts` | Usar `isBoss()`, nunca comparar con `'boss'` |
 | Zonas | `ZONES`, `danger()` y `raise()` en `src/core/run.ts` | `place` es la zona de la sala. El peligro de las Minas es `flags.dangerMines` |
 | Agua y tarimas | `src/core/water.ts`; aspecto en `src/view/mine.ts` | Las tarimas de `MINE_ROOMS` y `BOSS_DECKS` son también lo que se dibuja |
+| Losas del tributo | `src/core/toll.ts`; aspecto en `src/view/palace.ts` | En la sala son `tax`; el cobro está en `stepToll()` de `room.ts` |
+| Rey | `decree()` en `src/core/room.ts` | Sus losas las enciende él; en la última fase, también solas |
+| Finales | `ENDINGS` en `story.ts`; `finale()` en `src/main.ts` | `flags.ending` es el último elegido; `endBreak` y `endCrown`, los vistos |
+| Encargos sin fin | `bounty()` en `quests.ts` | La lista `KINDS` se guarda por posición: añadir solo al final |
 | Capataz | `command()` y `smash()` en `src/core/room.ts` | Descansa mientras cruza la ola |
 | Mapa | `src/ui/map.ts` | Los rótulos se prueban a 320×568 |
 | Piezas propias (casco, vagoneta, armas) | `src/view/tools.ts` | Su nombre empieza por `~` |
@@ -76,6 +80,6 @@ La sala no conoce los gráficos: deja **eventos** (`hit`, `hurt`, `die`, `pick`�
 1. Tras cada cambio: `npm run build`, `npm test`, `npm run e2e`.
 2. Un campo nuevo en `Profile` necesita valor inicial en `newProfile()`; `readProfile()` lo completa en partidas antiguas.
 3. `docs/` mezcla el juego compilado con estos documentos. **No borrar la carpeta entera.** Para republicar: vaciar solo `docs/assets/` y `docs/modelos/`, y copiar encima el contenido de `dist/`. `docs/v1/` es la primera muestra: no tocar.
-4. La web se sirve desde la rama `fase-4-definitiva`, con la 0.6.1 compilada en `docs/`, igual que aquí. El código fuente de la 0.6.1 está en `fase-rpg-4`; el código de `fase-4-definitiva` es 0.2.0. Subir aquí no cambia el juego en línea.
+4. La web se sirve desde la rama `fase-4-definitiva`, con la 0.6.1 compilada en `docs/`. En esta rama, `docs/` lleva la 0.7.0, publicada solo en `/rpg5/`. El código fuente de la 0.6.1 está en `fase-rpg-4`; el código de `fase-4-definitiva` es 0.2.0. Subir aquí no cambia el juego en línea.
 5. No cambiar el nombre `valdehondo.partida` ni escribir en él desde otra versión: así se perdían partidas.
-6. En las carpetas `/rpg1/` a `/rpg4/` el juego usa `valdehondo.rpgN.partida`, con su número. En la raíz, el mismo código usa `valdehondo.partida`.
+6. En las carpetas `/rpg1/` a `/rpg5/` el juego usa `valdehondo.rpgN.partida`, con su número. En la raíz, el mismo código usa `valdehondo.partida`.

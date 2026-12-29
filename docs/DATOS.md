@@ -1,4 +1,4 @@
-# Datos del juego · `fase-rpg-4`
+# Datos del juego · `fase-rpg-5`
 
 **Todo está escrito en el código (hardcodeado)**; no hay archivos de datos aparte. Cada sección dice dónde.
 
@@ -141,8 +141,11 @@ Archivo: `BASES`, `LEGENDS`, `RARITY` y `STATS` en `src/core/data.ts`; botín en
 | Guerrero | Pico de veta | 18 | 2,2 | 0,6 s | 0,1 s | No | +10 vida |
 | Mago | Farol de mina | 12,4 | 6 | 0,5 s | 0,1 s | No | +6% habilidad más rápida |
 | Cazador | Arpón de pozo | 12,4 | 6,2 | 0,76 s | 0,14 s | Sí | +8 vida |
+| Guerrero | Alabarda de corte | 21 | 3,1 | 0,76 s | 0,14 s | Sí | — |
+| Mago | Cetro sin dueño | 6,7 × 2 | 6,8 | 0,54 s | 0,1 s | No | +6% crítico |
+| Cazador | Colmillos de corte | 5,9 × 2 | 5,6 | 0,48 s | 0,1 s | No | +4% velocidad |
 
-Pico, farol y arpón solo aparecen en las Minas.
+Pico, farol y arpón solo aparecen en las Minas. Alabarda, cetro y colmillos, solo en el Palacio.
 
 ### Resto del equipo
 | Objeto | Hueco | Clase | Estadísticas |
@@ -187,6 +190,9 @@ Pico, farol y arpón solo aparecen en las Minas.
 | Resaca | Todas | Amuleto | +18 vida | Pegas un 8 % más. Con los pies en el agua, un 30 %, y no te frena. |
 | Mecha corta | Todas | Mochila | +14 carga, -3% velocidad | Al esquivar dejas una carga que estalla. |
 | Última luz | Todas | Armadura | +8 defensa, +10 vida | Cada diez golpes, un destello aturde a los cercanos. |
+| Deuda saldada | Todas | Mochila | +3 carga, +4% velocidad | Cada 10 monedas que llevas, un 4 % más de daño. Hasta un 20 %. |
+| Azote de reyes | Todas | Amuleto | +2 vida al rematar | Pegas un 20 % más a jefes y élites. |
+| Nombre propio | Todas | Amuleto | +18% monedas extra | Empiezas cada expedición con un favor. |
 
 ### Rareza
 | Rareza | Probabilidad sin suerte | Extras al azar | Daño de arma | Estadística base |
@@ -252,7 +258,17 @@ Archivo: `ENEMIES` en `src/core/data.ts`; conducta en `src/core/room.ts`.
 - **El Capataz**: tres fases. Inunda la sala, manda vagonetas y rompe tarimas.
 
 ### Zona 3 · Palacio del Rey
-**NO IMPLEMENTADO.** Sin enemigos, jefes ni números.
+| Enemigo | Vida | Daño | Velocidad | Aviso antes del golpe | Experiencia | Monedas |
+| --- | --- | --- | --- | --- | --- | --- |
+| Alabardero | 90 | 27 | 2 | 0,9 s | 18 | 3 a 6 |
+| Heraldo | 60 | 20 | 2,1 | 1,1 s | 18 | 4 a 6 |
+| Ladrón de nombres | 50 | 14 | 3,6 | 0,5 s | 16 | 4 a 7 |
+| El Rey sin Nombre (**jefe**) | 950 | 26 | 1,6 | 1 s | 260 | 60 |
+
+- La zona suma 2,85 al calcular vida y daño, y su peligro propio cuenta al 55 %.
+- **Losas del tributo** (`src/core/toll.ts`): 5,5 s apagadas, 1,7 s de aviso y 4,2 s encendidas. Cada 0,45 s cobran 2 monedas a quien las pisa; sin monedas, un 3 % de la vida, sin llegar a matar. Lo cobrado cura al enemigo más herido: 8 % de su vida, o 0,6 % si es un jefe.
+- **Alabardero**: barrido en arco hasta 4 pasos; pegado a él no alcanza. **Heraldo**: a quien nombra no se le hiere hasta callarlo. **Ladrón de nombres**: su golpe te quita un favor, o 4 monedas si no llevas; vencerlo lo devuelve.
+- **El Rey sin Nombre**: tres fases. Enciende losas, llama a Heraldos y lanza más golpes cuanta más carga lleves.
 
 ## Niveles
 Archivo: `doors()` en `src/core/run.ts`; oleadas en `build()` de `room.ts`.
@@ -266,16 +282,16 @@ Archivo: `doors()` en `src/core/run.ts`; oleadas en `build()` de `room.ts`.
 | 4 | Ferrán la primera vez; luego altar o mercader | Superar la sala 3 | 10 monedas, llave y hierro, o 40 % de vida; después, compra o altar |
 | 5 | Élite, altar o mercader | Superar la sala 4 | Según la puerta |
 | 6 | El Tesorero | Superar la sala 5 | 30 monedas (+10 de su armadura), 3 de hierro, 1 objeto épico o mejor y 1 nombre |
-| Secreta | Tras un muro agrietado, en la sala 2, 3 o 4 | Encontrarlo | 10 monedas, llave, nombre y cofre dorado gratis |
+| Secreta | Tras un muro agrietado, en la sala 2, 3 o 4 | Encontrarlo | 10 monedas, llave, nombre y cofre dorado gratis. La primera vez en cada zona, una página arrancada |
 
 | Zona | Requisito de desbloqueo |
 |---|---|
 | Cripta del Borde | Ninguno: abierta desde el inicio |
 | Minas Ahogadas | Vencer una vez a cualquier jefe de la Cripta |
-| Palacio del Rey | Ninguno programado: siempre cerrado |
+| Palacio del Rey | Vencer una vez al Capataz |
 
 ## Economía
-Tres recursos: **monedas**, **hierro** y **plata ahogada**. La plata solo sale en las Minas y solo sirve para las mejoras +6, +7 y +8. No hay moneda de pago ni compras reales.
+Tres recursos: **monedas**, **hierro** y **plata ahogada**. La plata sale en las Minas y en el Palacio, y solo sirve para las mejoras +6, +7 y +8. No hay moneda de pago ni compras reales.
 
 ### Fuentes
 | Fuente | Da | Archivo |
@@ -287,6 +303,7 @@ Tres recursos: **monedas**, **hierro** y **plata ahogada**. La plata solo sale e
 | Fundir un objeto | 1 de hierro + rareza + mejoras | `profile.ts` |
 | Encargo «hierro» (6) | Un arma épica | `quests.ts` |
 | Encargo «nombres» (2) | 25 monedas y 4 de hierro | `quests.ts` |
+| Tablón de Tomo, sin fin | 22 monedas; 30 y 1 de plata con las Minas abiertas; 38 y 1 de plata con el Palacio | `bounty()` en `quests.ts` |
 
 Al caer se pierde lo cargado en esa expedición; lo de la aldea queda a salvo.
 
@@ -309,7 +326,7 @@ Archivo: `DANGER`, `RULES`, `danger()` y `raise()` en `src/core/run.ts`.
 | Niveles | 0 a 10. La primera expedición es peligro 0, igual que en 0.3.0 |
 | Cómo sube | Al vencer al jefe en tu peligro más alto se abre el siguiente |
 | Qué puedes elegir al bajar | El más alto, los dos anteriores y el 0 |
-| Cada nivel | Vida del enemigo +80 % y daño +50 % de la base; suerte del botín +1,5 puntos |
+| Cada nivel | Vida del enemigo +80 % y daño +50 % de la base; suerte del botín +1,5 puntos. Del 6 en adelante cada nivel suma el 35 % de eso, porque ya trae reglas nuevas |
 | Partidas anteriores a 0.4.0 | 0 sin victorias, 1 con una a tres, 2 con cuatro o más |
 
 | Desde | Regla | Efecto |
@@ -319,44 +336,74 @@ Archivo: `DANGER`, `RULES`, `danger()` y `raise()` en `src/core/run.ts`.
 | 6 | Suelo maldito | Los caídos estallan. Apártate. |
 | 8 | Doble élite | Una élite en cada combate; dos en su sala. |
 
-Los porcentajes en peligro 8 y 10 se midieron en la 0.5.0 con equipo +6. Con el tope nuevo de +8 no se han repetido.
+### Peligro alto, medido
+`tests/extremo.ts`: nivel 20, todos los talentos y equipo épico +8. 30 partidas por casilla, así que cada una puede bailar unos 9 puntos.
+
+| Clase | Zona | 5 normal | 5 experto | 8 normal | 8 experto | 10 normal | 10 experto |
+|---|---|---|---|---|---|---|---|
+| Guerrero | Cripta | 73 % | 100 % | 0 % | 50 % | 3 % | 33 % |
+| Guerrero | Minas | 7 % | 53 % | 0 % | 20 % | 0 % | 10 % |
+| Guerrero | Palacio | 10 % | 73 % | 0 % | 33 % | 0 % | 23 % |
+| Mago | Cripta | 47 % | 100 % | 7 % | 83 % | 10 % | 53 % |
+| Mago | Minas | 13 % | 87 % | 3 % | 33 % | 0 % | 33 % |
+| Mago | Palacio | 17 % | 83 % | 3 % | 43 % | 0 % | 27 % |
+| Cazador | Cripta | 23 % | 90 % | 0 % | 57 % | 0 % | 40 % |
+| Cazador | Minas | 3 % | 47 % | 0 % | 13 % | 0 % | 7 % |
+| Cazador | Palacio | 0 % | 47 % | 0 % | 23 % | 0 % | 20 % |
+
+Hasta la 0.6.1 el peligro 8 y 10 era un muro: con ese mismo equipo el perfil experto ganaba entre 0 y 28 % (25 partidas por casilla).
 
 ## Dificultad medida
-`npm run equilibrio`, 2026-12-29: 100 partidas por casilla, 6 expediciones seguidas, siempre en el peligro más alto. Es un **jugador artificial**, no personas.
+`npm run equilibrio`, 2026-12-29: 60 partidas por casilla, 6 expediciones seguidas, siempre en el peligro más alto. Es un **jugador artificial**, no personas.
 
 | Clase | Perfil | 1.ª | 2.ª | 3.ª | 4.ª | 5.ª | 6.ª |
 |---|---|---|---|---|---|---|---|
-| Guerrero | Novato | 2 % | 20 % | 60 % | 60 % | 41 % | 42 % |
-| Guerrero | Normal | 21 % | 77 % | 83 % | 82 % | 66 % | 53 % |
-| Guerrero | Experto | 81 % | 97 % | 90 % | 100 % | 81 % | 83 % |
-| Mago | Novato | 0 % | 8 % | 40 % | 58 % | 35 % | 37 % |
-| Mago | Normal | 22 % | 66 % | 81 % | 73 % | 54 % | 58 % |
-| Mago | Experto | 84 % | 99 % | 97 % | 90 % | 88 % | 78 % |
-| Cazador | Novato | 0 % | 17 % | 48 % | 52 % | 19 % | 25 % |
-| Cazador | Normal | 26 % | 72 % | 67 % | 66 % | 41 % | 47 % |
-| Cazador | Experto | 94 % | 100 % | 97 % | 94 % | 91 % | 73 % |
+| Guerrero | Novato | 2 % | 18 % | 58 % | 58 % | 40 % | 38 % |
+| Guerrero | Normal | 27 % | 70 % | 80 % | 75 % | 67 % | 57 % |
+| Guerrero | Experto | 80 % | 98 % | 88 % | 100 % | 80 % | 88 % |
+| Mago | Novato | 0 % | 7 % | 35 % | 58 % | 38 % | 37 % |
+| Mago | Normal | 22 % | 68 % | 82 % | 77 % | 57 % | 55 % |
+| Mago | Experto | 85 % | 98 % | 95 % | 87 % | 90 % | 80 % |
+| Cazador | Novato | 0 % | 17 % | 43 % | 52 % | 20 % | 23 % |
+| Cazador | Normal | 30 % | 78 % | 68 % | 63 % | 52 % | 42 % |
+| Cazador | Experto | 93 % | 100 % | 95 % | 93 % | 90 % | 70 % |
 
-Porcentaje de victorias sobre el jefe. Meta: perfil normal entre 60 y 80 % en la 4.ª. Con 100 partidas una casilla puede bailar unos 4 puntos; el guerrero queda 2 por encima.
+Porcentaje de victorias sobre el jefe. Meta: perfil normal entre 60 y 80 % en la 4.ª. Con 60 partidas una casilla puede bailar unos 6 puntos.
 
 ### Minas Ahogadas
 Seis expediciones seguidas a las Minas, con el nivel y el equipo que deja la Cripta. Meta: perfil normal entre 60 y 80 % en la primera. El peligro sube solo con cada victoria.
 
 | Clase | Perfil | 1.ª | 2.ª | 3.ª | 4.ª | 5.ª | 6.ª |
 |---|---|---|---|---|---|---|---|
-| Guerrero | Novato | 42 % | 47 % | 45 % | 43 % | 42 % | 41 % |
-| Guerrero | Normal | 82 % | 74 % | 74 % | 79 % | 48 % | 66 % |
-| Guerrero | Experto | 97 % | 84 % | 90 % | 82 % | 85 % | 77 % |
-| Mago | Novato | 22 % | 27 % | 39 % | 38 % | 39 % | 49 % |
-| Mago | Normal | 73 % | 74 % | 74 % | 65 % | 65 % | 68 % |
-| Mago | Experto | 96 % | 92 % | 93 % | 88 % | 93 % | 80 % |
-| Cazador | Novato | 13 % | 17 % | 27 % | 21 % | 23 % | 26 % |
-| Cazador | Normal | 69 % | 64 % | 53 % | 60 % | 53 % | 41 % |
-| Cazador | Experto | 96 % | 89 % | 87 % | 80 % | 83 % | 76 % |
+| Guerrero | Novato | 45 % | 47 % | 40 % | 43 % | 40 % | 35 % |
+| Guerrero | Normal | 83 % | 78 % | 78 % | 80 % | 53 % | 67 % |
+| Guerrero | Experto | 97 % | 83 % | 88 % | 83 % | 83 % | 87 % |
+| Mago | Novato | 17 % | 27 % | 38 % | 37 % | 45 % | 52 % |
+| Mago | Normal | 72 % | 72 % | 78 % | 62 % | 63 % | 67 % |
+| Mago | Experto | 98 % | 92 % | 92 % | 88 % | 97 % | 90 % |
+| Cazador | Novato | 17 % | 20 % | 25 % | 22 % | 18 % | 27 % |
+| Cazador | Normal | 67 % | 68 % | 58 % | 63 % | 63 % | 43 % |
+| Cazador | Experto | 95 % | 85 % | 83 % | 78 % | 83 % | 93 % |
+
+### Palacio del Rey
+Tras la Cripta y las Minas. Meta: perfil normal entre 60 y 80 % en la primera. Medida aparte con 150 partidas, la primera entrada da 79, 82 y 61 % (guerrero, mago, cazador).
+
+| Clase | Perfil | 1.ª | 2.ª | 3.ª | 4.ª | 5.ª | 6.ª |
+|---|---|---|---|---|---|---|---|
+| Guerrero | Novato | 3 % | 5 % | 7 % | 10 % | 30 % | 18 % |
+| Guerrero | Normal | 83 % | 93 % | 92 % | 97 % | 93 % | 72 % |
+| Guerrero | Experto | 97 % | 98 % | 100 % | 95 % | 90 % | 97 % |
+| Mago | Novato | 17 % | 18 % | 25 % | 28 % | 37 % | 25 % |
+| Mago | Normal | 75 % | 90 % | 93 % | 95 % | 77 % | 82 % |
+| Mago | Experto | 98 % | 97 % | 95 % | 98 % | 100 % | 100 % |
+| Cazador | Novato | 2 % | 3 % | 3 % | 10 % | 7 % | 7 % |
+| Cazador | Normal | 75 % | 60 % | 70 % | 72 % | 65 % | 52 % |
+| Cazador | Experto | 97 % | 98 % | 95 % | 90 % | 88 % | 88 % |
 
 
 ### Armas comunes, nivel 5, 300 partidas
-| Clase | Arma 1 | Arma 2 | Arma 3 | Arma 4 | Arma de las Minas |
-|---|---|---|---|---|---|
-| Guerrero | Espada y escudo 40 % | Mandoble 44 % | Hacha de leñador 41 % | Hacha de verdugo 42 % | Pico de veta 55 % |
-| Mago | Bastón de fresno 49 % | Varita inquieta 51 % | Grimorio 49 % | Báculo de hueso 41 % | Farol de mina 43 % |
-| Cazador | Ballesta de mano 48 % | Ballesta pesada 57 % | Cuchillos 56 % | Ballestas gemelas 58 % | Arpón de pozo 64 % |
+| Clase | Arma 1 | Arma 2 | Arma 3 | Arma 4 | Arma de las Minas | Arma del Palacio |
+|---|---|---|---|---|---|---|
+| Guerrero | Espada y escudo 40 % | Mandoble 44 % | Hacha de leñador 41 % | Hacha de verdugo 42 % | Pico de veta 55 % | Alabarda de corte 47 % |
+| Mago | Bastón de fresno 49 % | Varita inquieta 51 % | Grimorio 49 % | Báculo de hueso 41 % | Farol de mina 43 % | Cetro sin dueño 55 % |
+| Cazador | Ballesta de mano 48 % | Ballesta pesada 57 % | Cuchillos 56 % | Ballestas gemelas 58 % | Arpón de pozo 64 % | Colmillos de corte 62 % |

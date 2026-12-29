@@ -1,5 +1,20 @@
 # Cambios
 
+## 0.7.0 — 2026-12-29 · Fase RPG 5
+- Tercera zona: el Palacio del Rey. Se abre al vencer al Capataz; si ya lo venciste, está abierto.
+- Losas del tributo: avisan, se encienden, te quitan monedas y curan a tus enemigos.
+- Tres enemigos nuevos: Alabardero, Heraldo y Ladrón de nombres.
+- Jefe final con tres fases: el Rey sin Nombre.
+- Dos finales. El segundo pide tres páginas arrancadas, una por zona, tras los muros agrietados.
+- Tras el final la partida sigue, la aldea cambia y puedes volver a vencer al Rey para ver el otro.
+- Cierre de Ferrán y Tomo, Brasa, Ágata, Lope y el Cobrador.
+- Cuatro encargos de historia y un tablón de encargos que no se acaba.
+- Tres armas y tres legendarias que solo salen en el Palacio.
+- El peligro 6 a 10 sube más despacio: antes era casi imposible incluso con el mejor equipo.
+- Corregido: Lope aparecía en las Minas con la figura de Ferrán.
+- Corregido: en pantallas apaisadas medianas, la barra del jefe tapaba al jefe.
+- La versión de prueba usa una copia de la partida.
+
 ## 0.6.1 — 2026-12-29
 - Corregido: el héroe ya no pisa el borde del río, en ninguna de las dos orillas.
 - Publicada como juego principal con la partida de siempre. La carpeta de prueba `/rpg4/` conserva la 0.6.0 y usa una copia.

@@ -36,3 +36,5 @@ Los originales (~440 MB) están en `modelos-originales/`, fuera del repositorio.
 **Descartado:** personajes de Quaternius (CC0). Se compararon solo sus imágenes; no se descargó ni instaló nada. En el paso 2 no se añadió ninguna herramienta.
 
 **WebKit 27.2** (compilación 2413 de Playwright, descarga oficial, 2026-12-29): motor de Safari solo para pruebas; no va en el juego ni en el repositorio. Quitar: borrar `%LOCALAPPDATA%\ms-playwright\webkit-2413`.
+
+**Paquete de guías `gamedev`** (`awesome-gamedev-agent-skills`, commit 07bce98, Apache-2.0, 2026-12-29): lo instaló el dueño del proyecto en Claude Code. Son textos con consejos para Godot, Three.js y otros motores; no va en el juego ni en el repositorio y no hace falta para compilar. De él se usaron las guías de sensación de juego, roguelike y pruebas web. El juego sigue en Three.js: el motor Godot no está instalado. Quitar: `/plugin uninstall gamedev@awesome-gamedev-agent-skills`.
