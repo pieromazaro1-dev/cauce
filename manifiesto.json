@@ -1,7 +1,7 @@
 {
   "nombre": "Valdehondo",
   "rama": "fase-rpg-6",
-  "commit": "b9f07a8",
+  "commit": "5858a6f",
   "notaCommit": "Commit de partida: un archivo no puede contener el suyo propio",
   "version": "0.8.0",
   "fecha": "2026-12-29",
@@ -29,7 +29,7 @@
     "typecheck": "pasó",
     "tests": "pasó (161/161)",
     "e2e": "pasó (44/44)",
-    "ci": "pendiente"
+    "ci": "pasó"
   },
   "consola": {
     "estado": "limpia",
