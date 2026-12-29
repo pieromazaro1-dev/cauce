@@ -6,5 +6,5 @@ dist/
 *.log
 test-results/
 playwright-report/
-capturas/
+/capturas/
 modelos-originales/
