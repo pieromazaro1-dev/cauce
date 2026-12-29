@@ -43,8 +43,8 @@ test('definitiva: brilla al llenarse, se lanza con el dedo y deja seguir jugando
   await expect.poll(() => val(page, '!g.busy && g.room.type')).toBe('combat'); await page.evaluate(() => { const r = (window as any).__vh.room; setInterval(() => { r.hero.hp = 100; }, 30); r.charge(5); }); await expect(page.locator('.b-ult.full')).toBeVisible(); await page.locator('.b-ult').tap(); await expect.poll(() => val<number>(page, 'g.room.hero.ultN')).toBeGreaterThan(1); await expect(page.locator('.b-ult.full')).toHaveCount(0);
 });
 test('talentos: elegir, conservar al recargar y reiniciar gratis', async ({ page }) => {
-  await start(page); await page.evaluate(() => { const g = (window as any).__vh; g.p.level = 9; g.p.points = 2; g.p.attrs.str = 1; }); await page.click('.vil [data-p=hero]'); await expect(page.locator('.tier')).toHaveCount(6); await page.click('[data-l=vigil]'); await expect(page.locator('[data-l=ram]')).toBeDisabled(); await page.click('[data-l=breaker]'); await expect(page.locator('[data-l=fault]')).toBeDisabled(); await page.click('#modal [data-x]');
-  await page.reload(); await page.click('[data-e=play]'); await page.click('.vil [data-p=hero]'); await expect(page.locator('.tier .on')).toHaveCount(2); await page.click('[data-r]'); expect(await val(page, 'g.p.talents.length')).toBe(2); await page.click('[data-r]'); expect(await val(page, '[g.p.talents.length, g.p.points, g.p.attrs.str]')).toEqual([0, 3, 0]);
+  await start(page); await page.evaluate(() => { const g = (window as any).__vh; g.p.level = 9; g.p.points = 2; g.p.attrs.str = 1; }); await page.click('.vil [data-p=hero]'); await page.click('[data-tab=talents]'); await expect(page.locator('.tier')).toHaveCount(6); await page.click('[data-l=vigil]'); await expect(page.locator('[data-l=ram]')).toBeDisabled(); await page.click('[data-l=breaker]'); await expect(page.locator('[data-l=fault]')).toBeDisabled(); await page.click('#modal [data-x]');
+  await page.reload(); await page.click('[data-e=play]'); await page.click('.vil [data-p=hero]'); await page.click('[data-tab=talents]'); await expect(page.locator('.tier .on')).toHaveCount(2); await page.click('[data-r]'); expect(await val(page, 'g.p.talents.length')).toBe(2); await page.click('[data-r]'); expect(await val(page, '[g.p.talents.length, g.p.points, g.p.attrs.str]')).toEqual([0, 3, 0]);
 });
 test('botones: zurdo y grandes, sin taparse ni salirse en 7 tamaños de móvil', async ({ page }) => {
   await start(page); await page.evaluate(() => { const g = (window as any).__vh; g.p.runs = 3; g.go({ seed: 5, depth: 1, type: 'combat', hp: 100, coins: 5, iron: 0, items: [], boons: [], keys: 0, names: [], secretAt: 9, secretDone: false, spared: false, kills: 0, next: ['shrine'] }); }); await expect.poll(() => val(page, '!g.busy && g.room.type')).toBe('combat'); await page.click('[data-p=pause]');
@@ -100,4 +100,45 @@ test('una partida que no se puede abrir se guarda en una copia y se avisa', asyn
 });
 test('las licencias de terceros se abren desde Pausa', async ({ page }) => {
   const r = await page.request.get('/LICENCIAS-TERCEROS.txt'); expect(await r.text()).toContain('three.js authors');
+});
+
+const stat = (p: Page, k: string) => p.locator(`#modal [data-stat=${k}] b`).innerText();
+test('puntos: comparar antes y después, deshacer, confirmar y conservar al recargar', async ({ page }) => {
+  await start(page); await page.evaluate(() => { const g = (window as any).__vh; g.p.level = 4; g.p.points = 3; }); await page.click('.vil [data-p=hero]');
+  await expect(page.locator('#modal [data-stat]')).toHaveCount(6); await expect(page.locator('#modal .fig')).toHaveAttribute('src', /^data:image/); expect(await stat(page, 'hp')).toBe('110');
+  await page.click('[data-t=end]'); expect(await stat(page, 'hp')).toMatch(/110.*120.*▲/s); expect(await val(page, '[g.p.points, g.p.attrs.end]')).toEqual([3, 0]);
+  await page.click('[data-m=end]'); expect(await stat(page, 'hp')).toBe('110'); await page.click('[data-t=end]'); await page.click('#modal [data-x]'); expect(await val(page, '[g.p.points, g.p.attrs.end]')).toEqual([3, 0]);
+  await page.click('.vil [data-p=hero]'); await page.click('[data-t=end]'); await page.click('[data-t=agi]'); await page.click('[data-t=agi]'); await expect(page.locator('[data-t=str]')).toBeDisabled(); await page.click('[data-ok]'); expect(await stat(page, 'hp')).toBe('120');
+  const now = await val(page, 'JSON.stringify(g.p.attrs) + g.p.points'); expect(now).toBe('{"str":0,"end":1,"agi":2,"cun":0}0'); await page.reload(); await page.click('[data-e=play]'); expect(await val(page, 'JSON.stringify(g.p.attrs) + g.p.points')).toBe(now);
+});
+test('la hoja del héroe cabe: nada se corta a lo ancho y los botones miden 44 px o más', async ({ page }) => {
+  await start(page); await page.evaluate(() => { const g = (window as any).__vh; g.p.level = 12; g.p.points = 9; g.p.attrs.str = 9; });
+  for (const [width, height] of [[320, 568], [360, 640], [390, 844], [844, 390]]) { await page.setViewportSize({ width, height }); await page.click('.vil [data-p=hero]'); for (const a of ['str', 'end', 'agi', 'cun']) await page.click(`[data-t=${a}]`);
+    const bad = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('.card.hero, .card.hero [data-stat], .card.hero .attr, .card.hero button')].filter(e => e.scrollWidth > e.clientWidth + 1 || e.tagName === 'BUTTON' && Math.min(e.offsetWidth, e.offsetHeight) < 44).map(e => e.className + e.innerText.slice(0, 30))); expect(bad, `${width}x${height}`).toEqual([]); await page.click('#modal [data-x]'); }
+});
+test('el mismo personaje en aldea, cripta, equipo y marcador, y el arma cambia en todos', async ({ page }) => {
+  await start(page); const hero = { cls: 'hunter', sex: 'f', name: 'Nadia', style: 1, skin: 4, hair: 5, cloth: 1, hat: true };
+  await page.evaluate(h => { const g = (window as any).__vh; g.p.hero = h; g.p.skills = ['volley', 'trap']; g.p.gear.weapon.base = 'handbow'; g.p.bag = [{ uid: 90, base: 'arbalest', rarity: 1, plus: 0, affixes: [] }]; localStorage.setItem('valdehondo.partida', JSON.stringify(g.p)); }, hero); await page.reload(); await page.click('[data-e=play]'); await expect(page.locator('.vil')).toBeVisible();
+  const all = () => page.evaluate(() => { const g = (window as any).__vh, s = g.stage.shot(g.p); return { world: g.stage.hero.who, hud: getComputedStyle(document.querySelector('.who')!).backgroundImage.includes(s.face), held: g.stage.hero.bones.get('handslotr').children.length, body: s.body }; });
+  const a = await all(); expect(a.world).toEqual(hero); expect(a.hud).toBe(true); expect(a.held).toBe(1); await page.click('.vil [data-p=gear]'); await page.click('[data-i="1"]'); expect(await page.locator('#modal .fig').getAttribute('src')).toBe(a.body); await page.click('[data-i="90"]'); expect(await stat(page, 'dmg')).toContain('▲'); await page.click('[data-a=equip]'); const b = await all(); expect(b.hud).toBe(true); expect(b.body).not.toBe(a.body); await page.click('#modal [data-x]');
+  await page.click('.vil [data-p=hero]'); expect(await page.locator('#modal .fig').getAttribute('src')).toBe(b.body); await page.click('#modal [data-x]');
+  await page.evaluate(() => { const g = (window as any).__vh; g.p.runs = 3; g.go({ seed: 5, depth: 1, type: 'combat', hp: 100, coins: 5, iron: 0, items: [], boons: [], keys: 0, names: [], secretAt: 9, secretDone: false, spared: false, kills: 0, next: ['shrine'] }); }); await expect.poll(() => val(page, '!g.busy && g.room.type')).toBe('combat'); const c = await all(); expect(c.world).toEqual(hero); expect(c.hud).toBe(true); expect(c.body).toBe(b.body);
+});
+test('las seis combinaciones tienen cuerpo y andares distintos', async ({ page }) => {
+  await start(page); await expect.poll(() => page.evaluate(() => { try { const g = (window as any).__vh; return !!g.stage.shot({ ...g.p, hero: { ...g.p.hero, cls: 'mage' } }); } catch { return false; } })).toBe(true);
+  const r = await page.evaluate(() => { const g = (window as any).__vh, A = g.stage.hero.constructor, out: { body: string; idle: string; run: string }[] = []; for (const cls of ['warrior', 'mage', 'hunter']) for (const sex of ['m', 'f']) { const a = new A({ ...g.p.hero, cls, sex }), pos = a.own.getAttribute('position').array as Float32Array; const read = () => ['hips', 'spine', 'chest', 'upperarml', 'head'].map(n => a.bones.get(n).quaternion.toArray().map((v: number) => v.toFixed(3)).join()).join('|'); a.update(0.3); const idle = read(); a.move(false, 1); a.update(0.3); a.update(0.13); out.push({ body: pos.reduce((n: number, v: number, i: number) => n + Math.abs(v) * (i % 7 + 1), 0).toFixed(2), idle, run: read() }); a.dispose(); } return out; });
+  for (const k of ['body', 'idle', 'run'] as const) expect(new Set(r.map(x => x[k])).size, k).toBe(6); expect(JSON.stringify(r)).not.toContain('NaN');
+});
+test('una pulsación durante un tirón no se pierde', async ({ page }) => {
+  await start(page); await page.evaluate(() => { const g = (window as any).__vh; g.p.runs = 3; g.go({ seed: 5, depth: 1, type: 'combat', hp: 100, coins: 5, iron: 0, items: [], boons: [], keys: 0, names: [], secretAt: 9, secretDone: false, spared: false, kills: 0, next: ['shrine'] }); }); await expect.poll(() => val(page, '!g.busy && g.room.type')).toBe('combat');
+  // Se retienen los fotogramas 300 ms, como en un tirón, y se pulsa justo entonces.
+  const went = await page.evaluate(async () => {
+    const g = (window as any).__vh, real = window.requestAnimationFrame, kept: FrameRequestCallback[] = [], wait = (ms: number) => new Promise(r => setTimeout(r, ms)); g.room.hero.dodgeCd = 0;
+    window.requestAnimationFrame = f => { kept.push(f); return 0; }; while (!kept.length) await wait(5); g.press('dodge'); await wait(300); window.requestAnimationFrame = real; kept.forEach(f => real(f)); await wait(150); return g.room.hero.dodgeCd > 0;
+  }); expect(went).toBe(true);
+});
+test('la versión de prueba copia la partida y no toca la original', async ({ page }) => {
+  await start(page); await page.evaluate(() => { const g = (window as any).__vh; g.p.level = 7; g.p.bank = 99; localStorage.setItem('valdehondo.partida', JSON.stringify(g.p)); }); const read = (k: string) => page.evaluate(k => localStorage.getItem(k), k), original = await read('valdehondo.partida');
+  await page.route('**/rpg1/**', r => r.continue({ url: r.request().url().replace('/rpg1/', '/') })); await page.goto('/rpg1/'); await page.waitForSelector('.trial'); expect(await val(page, '[g.p.level, g.p.bank]')).toEqual([7, 99]); await page.click('[data-e=play]'); await expect(page.locator('.vil')).toBeVisible(); await page.evaluate(() => { const g = (window as any).__vh; g.p.bank = 5; g.changed(); });
+  expect(await read('valdehondo.partida')).toBe(original); expect(JSON.parse((await read('valdehondo.rpg1.partida'))!).bank).toBe(5); await page.reload(); await page.waitForSelector('.trial'); expect(await val(page, 'g.p.bank')).toBe(5);
 });
