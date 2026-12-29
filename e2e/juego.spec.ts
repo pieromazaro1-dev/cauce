@@ -189,5 +189,37 @@ test('la barra del jefe no tapa la vida, la carga ni la pausa en ningún tamaño
 });
 test('el bestiario enseña lo visto y calla lo que falta', async ({ page }) => {
   await start(page); await page.evaluate(() => { const g = (window as any).__vh; g.p.slain = { minion: 12, archer: 2 }; }); await page.click('[data-p=quests]'); await page.click('[data-t=b]');
-  await expect(page.locator('.beast')).toHaveCount(11); await expect(page.locator('.beast.off')).toHaveCount(9); await expect(page.locator('.beast').first()).toContainText('× 12'); expect(await page.locator('.beast img').evaluateAll(l => l.every(i => (i as HTMLImageElement).naturalWidth === 144))).toBe(true); await page.click('#modal [data-x]'); await expect.poll(() => val(page, 'g.busy')).toBe(false);
+  await expect(page.locator('.beast')).toHaveCount(15); await expect(page.locator('.beast.off')).toHaveCount(13); await expect(page.locator('.beast').first()).toContainText('× 12'); expect(await page.locator('.beast img').evaluateAll(l => l.every(i => (i as HTMLImageElement).naturalWidth === 144))).toBe(true); await page.click('#modal [data-x]'); await expect.poll(() => val(page, 'g.busy')).toBe(false);
+});
+
+/** Partida con un jefe de la Cripta vencido: la verja de las Minas acaba de abrirse. */
+async function abiertas(page: Page, o: object = {}) { await start(page); await page.evaluate(o => { const p = (window as any).__vh.p; Object.assign(p.flags, { bossKills: 2, danger: 2, metFerran: 1, bossSeen: 1 }, o); p.level = 12; p.runs = 9; p.seen = ['tomo1']; localStorage.setItem('valdehondo.partida', JSON.stringify(p)); }, o); await page.reload(); await page.click('[data-e=play]'); }
+const mina = (o: object = {}) => ({ seed: 5, depth: 3, type: 'combat', hp: 100, coins: 0, iron: 0, items: [], boons: [], keys: 0, names: [], secretAt: 9, secretDone: true, spared: false, kills: 0, next: ['elite', 'shrine'], danger: 0, foes: 3, zone: 'mines', boss: 'foreman', ...o });
+test('mapa: la verja se abre una vez, se elige zona con el dedo y el Palacio sigue cerrado', async ({ page }) => {
+  await abiertas(page); await expect(page.locator('.say')).toContainText('verja'); await page.click('[data-skip]'); await expect(page.locator('.say')).toHaveCount(0);
+  for (const [width, height] of [[320, 568], [390, 844], [844, 390], [667, 375]]) {
+    await page.setViewportSize({ width, height }); await page.locator('.vil [data-p=map]').tap(); await expect(page.locator('.map .spot')).toHaveCount(4); await page.locator('[data-go]').scrollIntoViewIfNeeded(); await expect(page.locator('[data-go]')).toBeInViewport();
+    const bad = await page.evaluate(() => { const land = document.querySelector('.land')!.getBoundingClientRect(), b = [...document.querySelectorAll('.map .spot')].map(e => e.getBoundingClientRect()), out: string[] = []; b.forEach((r, i) => { if (r.left < land.left - 1 || r.right > land.right + 1 || r.bottom > land.bottom + 1) out.push('fuera ' + i); b.slice(i + 1).forEach((q, k) => { if (r.left < q.right - 1 && q.left < r.right - 1 && r.top < q.bottom - 1 && q.top < r.bottom - 1) out.push(`encima ${i}-${i + k + 1}`); }); }); return out; }); expect(bad, `${width}x${height}`).toEqual([]); await page.click('#modal [data-x]');
+  }
+  await page.setViewportSize({ width: 390, height: 844 }); await page.locator('.vil [data-p=map]').tap(); await page.click('[data-z=palace]'); await expect(page.locator('[data-go]')).toBeDisabled(); await page.click('[data-z=mines]'); await page.locator('[data-go]').tap(); await expect(page.locator('.card')).toContainText('Minas Ahogadas'); await page.click('#modal .pick'); await expect.poll(() => val(page, '!g.busy && g.room.place')).toBe('mines');
+  expect(await val(page, '[g.p.run.boss, g.p.run.foes, !!g.room.tide]')).toEqual(['foreman', 1, true]); await page.reload(); await page.click('[data-e=play]'); await expect.poll(() => val(page, '!g.busy && g.room.place')).toBe('mines');
+});
+test('sin jefe vencido, las Minas siguen cerradas en el mapa y en la verja', async ({ page }) => {
+  await start(page); await page.locator('.vil [data-p=map]').tap(); await page.click('[data-z=mines]'); await expect(page.locator('[data-go]')).toBeDisabled(); await expect(page.locator('.det')).toContainText('jefe de la Cripta'); await page.click('#modal [data-x]');
+  await page.evaluate(() => { const h = (window as any).__vh.room.hero; h.x = 15.6; h.z = -3.6; }); await page.locator('.use').tap(); await expect(page.locator('#toasts')).toContainText('sellada');
+});
+test('Minas: el agua avisa, frena, y la tarima queda seca', async ({ page }) => {
+  await abiertas(page, { gate: 1 }); await expect(page.locator('.vil')).toBeVisible(); await page.evaluate(o => void (window as any).__vh.go(o), mina()); await expect.poll(() => val(page, '!g.busy && !!g.room.tide')).toBe(true);
+  await page.evaluate(() => { const r = (window as any).__vh.room; r.hero.inv = 999; r.hero.atkCd = 999; r.tide.t = 99; }); await expect(page.locator('#banner')).toContainText('Sube el agua'); await expect.poll(() => val<number>(page, 'g.room.tide.level'), { timeout: 9000 }).toBe(1);
+  const y = (deck: boolean) => page.evaluate(d => { const g = (window as any).__vh, k = g.room.tide.decks[0], h = g.room.hero; g.room.tide.t = 0; h.x = d ? k.x : 0; h.z = d ? k.z : 8; }, deck); await y(false); await expect.poll(() => val<number>(page, 'g.stage.hero.root.position.y')).toBeLessThan(-0.2); await y(true); await expect.poll(() => val<number>(page, 'g.stage.hero.root.position.y')).toBeGreaterThan(0.15);
+});
+test('Minas: vencer al Capataz trae plata, la segunda hoja y más peligro, sin tocar el de la Cripta', async ({ page }) => {
+  await abiertas(page, { gate: 1, foremanSeen: 1 }); await expect(page.locator('.vil')).toBeVisible(); await page.evaluate(o => void (window as any).__vh.go(o), mina({ depth: 5, type: 'boss', next: [], coins: 9 })); await expect.poll(() => val(page, '!g.busy && g.room.boss?.kind')).toBe('foreman');
+  await page.evaluate(() => { const r = (window as any).__vh.room; r.hero.inv = 999; const b = r.boss; b.state = 'move'; r.damage(b, 1e6, false); }); await expect(page.locator('.say')).toContainText('turno', { timeout: 12000 }); await page.click('[data-skip]');
+  await expect.poll(() => val(page, 'g.room.run.silver ?? 0'), { timeout: 9000 }).toBe(2); await page.evaluate(() => { const r = (window as any).__vh.room, u = r.uses.find((u: any) => u.kind === 'exit'); r.hero.x = u.x; r.hero.z = u.z + 0.6; }); await page.locator('.use').tap(); await expect(page.locator('.card')).toContainText('El Capataz ha caído'); await expect(page.locator('.card')).toContainText('plata ahogada'); await page.click('#modal [data-x]');
+  await expect(page.locator('.vil')).toBeVisible(); await expect.poll(() => val(page, '[g.p.silver, g.p.flags.mineKills, g.p.flags.bossKills, g.p.flags.danger, g.p.flags.dangerMines]')).toEqual([5, 1, 2, 2, 1]);
+});
+test('idioma: se guarda desde el título, y en Pausa cambia todo a la vez', async ({ page }) => {
+  await start(page); await page.click('[data-p=pause]'); await page.click('[data-g]'); await expect(page.locator('[data-e=rate]')).toHaveText('Give my opinion'); await expect(page.locator('.vil')).toContainText('Map'); await expect(page.locator('[data-v=bank]')).toHaveText('0'); await page.click('[data-g]'); await expect(page.locator('[data-e=rate]')).toHaveText('Dar mi opinión');
+  await page.reload(); await page.click('[data-e=lang]'); await expect(page.locator('[data-e=play]')).toHaveText('Continue'); await page.reload(); await expect(page.locator('[data-e=play]')).toHaveText('Continue');
 });

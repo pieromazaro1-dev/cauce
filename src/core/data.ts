@@ -50,8 +50,8 @@ export const BASES: Base[] = [
   { id: 'feather', slot: 'amulet', icon: '◈', name: ['Pluma de lechuza', 'Owl feather'], stat: { dodge: 10, speed: 3 } },
   // Fase 4: solo salen en las Minas Ahogadas.
   { id: 'pick', zone: 'mines', cls: 'warrior', slot: 'weapon', icon: '⛏', name: ['Pico de veta', 'Vein pick'], weapon: { dmg: 18, range: 2.2, arc: 1.5, dur: 0.6, hitAt: 0.27, cd: 0.1, stagger: false, breaks: true, model: '~pick' }, stat: { hp: 10 } },
-  { id: 'lantern', zone: 'mines', cls: 'mage', slot: 'weapon', icon: '⚚', name: ['Farol de mina', 'Mine lantern'], weapon: { dmg: 11, range: 6, arc: 0, dur: 0.5, hitAt: 0.2, cd: 0.1, stagger: false, model: '~lantern', shot: { look: 'orb', speed: 12, n: 1, spread: 0, pierce: 0, splash: 1.3 } }, stat: { skill: 6 } },
-  { id: 'harpoon', zone: 'mines', cls: 'hunter', slot: 'weapon', icon: '➶', name: ['Arpón de pozo', 'Pit harpoon'], weapon: { dmg: 13.5, range: 6.2, arc: 0, dur: 0.76, hitAt: 0.27, cd: 0.14, stagger: true, model: '~harpoon', shot: { look: 'bolt', speed: 18, n: 1, spread: 0, pierce: 1, splash: 0 } }, stat: { hp: 8 } },
+  { id: 'lantern', zone: 'mines', cls: 'mage', slot: 'weapon', icon: '⚚', name: ['Farol de mina', 'Mine lantern'], weapon: { dmg: 12.4, range: 6, arc: 0, dur: 0.5, hitAt: 0.2, cd: 0.1, stagger: false, model: '~lantern', shot: { look: 'orb', speed: 12, n: 1, spread: 0, pierce: 0, splash: 1.3 } }, stat: { skill: 6 } },
+  { id: 'harpoon', zone: 'mines', cls: 'hunter', slot: 'weapon', icon: '➶', name: ['Arpón de pozo', 'Pit harpoon'], weapon: { dmg: 12.4, range: 6.2, arc: 0, dur: 0.76, hitAt: 0.27, cd: 0.14, stagger: true, model: '~harpoon', shot: { look: 'bolt', speed: 18, n: 1, spread: 0, pierce: 1, splash: 0 } }, stat: { hp: 8 } },
 ];
 const like = (id: string) => BASES.find(b => b.id === id)!;
 /** Legendarias: cambian una regla, no solo un número. */

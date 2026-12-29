@@ -24,7 +24,7 @@ function draw(p: Profile) {
   <g fill="#e8d2ac"><path d="M166 200h12v10h-12zM184 206h13v10h-13z"/></g><path d="M164 200l8-9 8 9zM182 206l8.5-9 8.5 9z" fill="#c0503c"/><circle cx="180" cy="220" r="3.5" fill="#8fd8ff"/>
   ${gate(180, 118, true)}${gate(300, 170, mines)}${gate(90, 88, false)}${mines ? '' : fog(312, 158, 34)}${fog(78, 66, 40)}</svg>`;
 }
-const AT: Record<Spot | 'home', [number, number]> = { home: [180, 232], crypt: [184, 152], mines: [290, 196], palace: [74, 104] };
+const AT: Record<Spot | 'home', [number, number]> = { home: [130, 238], crypt: [184, 152], mines: [284, 214], palace: [82, 92] };
 
 export const mapPanel = (p: Profile): Promise<ZoneId | ''> => dialog<ZoneId | ''>('', done => {
   let sel: Spot = ZONES.mines.open(p) && p.flags.deep === undefined ? 'mines' : 'crypt'; const box = el('<div class="card map"></div>');

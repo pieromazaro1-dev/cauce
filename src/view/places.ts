@@ -119,7 +119,8 @@ export function village(room: Room, p: Profile): Place {
   const planks = new T.Mesh(new T.BoxGeometry(4.8, 0.22, 2.8), new T.MeshLambertMaterial({ color: 0x9a6a42 })); planks.position.set(river(BRIDGE), 0.05, BRIDGE); planks.receiveShadow = true; group.add(planks);
   for (const s of [-1, 1]) for (let k = 0; k < 3; k++) { const q = new T.Mesh(new T.BoxGeometry(0.22, 1, 0.22), planks.material); q.position.set(river(BRIDGE) - 2 + k * 2, 0.5, BRIDGE + s * 1.45); group.add(q); if (k < 2) { const h = new T.Mesh(new T.BoxGeometry(2, 0.14, 0.14), planks.material); h.position.set(river(BRIDGE) - 1 + k * 2, 0.85, BRIDGE + s * 1.45); group.add(h); } }
   // Tres entradas, una por zona. La verja de las Minas se abre al vencer a un jefe de la Cripta.
-  b.add('mazmorra', ZONES.mines.open(p) ? 'wall_doorway' : 'wall_gated', 17.7, -4.3, { rot: -1.2, s: 0.85, tint: 0xc8dcdc });
+  if (ZONES.mines.open(p)) for (const s of [-1, 1]) b.add('mazmorra', 'pillar', 17.7 + s * 0.75, -4.3 + s * 1.95, { s: 0.8, tint: 0xc8dcdc });
+  else b.add('mazmorra', 'wall_gated', 17.7, -4.3, { rot: -1.2, s: 0.85, tint: 0xc8dcdc });
   b.add('mazmorra', 'wall_doorway', 0, -13.4, { tint: 0xd8ccec }).add('mazmorra', 'pillar_decorated', -2.7, -13.2, { tint: 0xd8ccec }).add('mazmorra', 'pillar_decorated', 2.7, -13.2, { tint: 0xd8ccec }).add('mazmorra', 'wall_broken', -5, -13.8, { tint: 0xcfc4e4 }).add('mazmorra', 'wall_broken', 5, -13.8, { tint: 0xcfc4e4 });
   const dark = new T.Mesh(new T.PlaneGeometry(2.4, 3.4), new T.MeshBasicMaterial({ color: 0x140a22 })); dark.position.set(0, 1.6, -13.95); group.add(dark);
   b.add('aldea', 'building_mine_red', 19, -5, { s: 3.6, rot: -0.9 }).add('aldea', 'fence_wood_straight', 21.6, -3.4, { s: 3.6 });

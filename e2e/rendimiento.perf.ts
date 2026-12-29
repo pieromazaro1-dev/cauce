@@ -5,6 +5,10 @@ test('combate lleno y aldea fluidos con procesador 4 veces más lento', async ({
   const a = await measure('aldea');
   await page.evaluate(() => { const g = (window as any).__vh; g.p.runs = 3; g.go({ seed: 5, depth: 4, type: 'elite', hp: 100, coins: 20, iron: 0, items: [], boons: ['echo'], keys: 0, names: [], secretAt: 9, secretDone: false, spared: false, kills: 0, next: ['boss'] }); });
   await page.waitForTimeout(900); await page.evaluate(() => { const g = (window as any).__vh, r = g.room; for (let k = 0; r.enemies.length < 12; k++) r.spawn(['minion', 'archer', 'ringer', 'guard', 'colossus', 'digger', 'mage', 'mimic'][k % 8], (k % 5) * 2 - 4, -6 + (k >> 2) * 2); setInterval(() => { r.hero.hp = 100; for (const e of r.enemies) if (e.state !== 'dead') e.hp = e.max; }, 30); });
-  const b = await measure('combate'); console.log(JSON.stringify([a, b]));
-  for (const m of [a, b]) { expect(m.mediana).toBeLessThan(18); expect(m.p95).toBeLessThan(34); }
+  const b = await measure('combate');
+  // Lo más caro de las Minas: sala inundada, doce enemigos, cargas y la luz apagada.
+  await page.evaluate(() => { const g = (window as any).__vh; g.go({ seed: 5, depth: 4, type: 'elite', hp: 100, coins: 20, iron: 0, items: [], boons: ['echo'], keys: 0, names: [], secretAt: 9, secretDone: false, spared: false, kills: 0, next: ['boss'], zone: 'mines', foes: 3, boss: 'foreman' }); });
+  await expect.poll(() => page.evaluate(() => { const g = (window as any).__vh; return !g.busy && !!g.room.tide; })).toBe(true); await page.evaluate(() => { const g = (window as any).__vh, r = g.room; for (let k = 0; r.enemies.length < 12; k++) r.spawn(['miner', 'drowned', 'snuffer', 'guard', 'drowned', 'miner'][k % 6], (k % 5) * 2 - 4, -6 + (k >> 2) * 2); setInterval(() => { r.hero.hp = 100; r.tide.phase = 'high'; r.tide.t = 0; r.tide.level = 1; for (const e of r.enemies) if (e.state !== 'dead') e.hp = e.max; }, 30); }); await page.waitForTimeout(900);
+  const m1 = await measure('mina inundada'); console.log(JSON.stringify([a, b, m1]));
+  for (const m of [a, b, m1]) { expect(m.mediana).toBeLessThan(18); expect(m.p95).toBeLessThan(34); }
 });
