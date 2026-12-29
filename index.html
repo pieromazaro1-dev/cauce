@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#16323d">
+<link rel="icon" href="data:,">
+<title>Cauce</title>
+<link rel="stylesheet" href="/src/game/ui.css">
+</head>
+<body>
+<div id="game"></div>
+<div id="stick" hidden><i></i></div>
+<div id="hud">
+  <div id="drops" role="img"></div>
+  <div id="goal"><span id="goal-text"></span><div id="bar"><i></i></div></div>
+  <button id="pause" type="button">II</button>
+</div>
+<div id="hint" role="status"></div>
+<div id="panel" hidden></div>
+<script type="module" src="/src/game/main.ts"></script>
+</body>
+</html>
