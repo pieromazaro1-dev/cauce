@@ -1,0 +1,65 @@
+import * as T from 'three';
+export const glowTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d')!, g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, '#fff'); g.addColorStop(0.3, '#ffffff88'); g.addColorStop(1, '#ffffff00'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new T.CanvasTexture(c); })();
+export function glow(color: number, size: number, opacity = 0.7) { const s = new T.Sprite(new T.SpriteMaterial({ map: glowTex, color, blending: T.AdditiveBlending, depthWrite: false, transparent: true, opacity, fog: false })); s.scale.setScalar(size); return s; }
+/** Columna de luz para marcar botín, salidas y secretos. */
+const beamTex = (() => { const c = document.createElement('canvas'); c.width = 32; c.height = 64; const x = c.getContext('2d')!; for (let i = 0; i < 32; i++) for (let j = 0; j < 64; j++) { x.fillStyle = `rgba(255,255,255,${Math.sin(i / 31 * Math.PI) ** 2 * (j / 63) ** 1.6})`; x.fillRect(i, j, 1, 1); } return new T.CanvasTexture(c); })();
+export function beam(color: number, w: number, h: number, opacity = 0.7) { const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ map: beamTex, color, blending: T.AdditiveBlending, transparent: true, depthWrite: false, opacity, side: T.DoubleSide, fog: false })); m.position.y = h / 2; m.userData.own = true; return m; }
+
+const N = 320;
+export class Particles {
+  readonly points: T.Points;
+  private pos = new Float32Array(N * 3).fill(-99); private col = new Float32Array(N * 3); private v = new Float32Array(N * 3); private life = new Float32Array(N); private max = new Float32Array(N); private base = new Float32Array(N * 3); private grav = new Float32Array(N);
+  private k = 0;
+  constructor() {
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(this.pos, 3)); g.setAttribute('color', new T.BufferAttribute(this.col, 3));
+    this.points = new T.Points(g, new T.PointsMaterial({ size: 0.42, map: glowTex, vertexColors: true, blending: T.AdditiveBlending, transparent: true, depthWrite: false, fog: false })); this.points.frustumCulled = false;
+  }
+  burst(x: number, y: number, z: number, color: number, n: number, speed: number, o: { life?: number; grav?: number; up?: number } = {}) {
+    const c = new T.Color(color);
+    for (let i = 0; i < n; i++) {
+      const p = this.k = (this.k + 1) % N, a = Math.random() * 6.283, s = speed * (0.4 + Math.random() * 0.6);
+      this.pos.set([x, y, z], p * 3); this.v.set([Math.cos(a) * s, (o.up ?? 2.5) * Math.random() + 0.3, Math.sin(a) * s], p * 3); this.base.set([c.r, c.g, c.b], p * 3);
+      this.life[p] = this.max[p] = (o.life ?? 0.5) * (0.6 + Math.random() * 0.6); this.grav[p] = o.grav ?? 7;
+    }
+  }
+  update(dt: number) {
+    for (let p = 0; p < N; p++) {
+      if (this.life[p] <= 0) continue; this.life[p] -= dt; const i = p * 3, k = Math.max(0, this.life[p] / this.max[p]);
+      this.v[i + 1] -= this.grav[p] * dt; for (let c = 0; c < 3; c++) { this.pos[i + c] += this.v[i + c] * dt; this.col[i + c] = this.base[i + c] * k; }
+      if (this.pos[i + 1] < 0.05 && this.grav[p] > 0) this.pos[i + 1] = 0.05; if (k === 0) this.pos[i + 1] = -99;
+    }
+    for (const a of ['position', 'color']) this.points.geometry.getAttribute(a).needsUpdate = true;
+  }
+}
+
+const zoneMat = new T.ShaderMaterial({
+  transparent: true, depthWrite: false, uniforms: { p: { value: 0 }, line: { value: 0 }, ar: { value: 1 }, col: { value: new T.Color(0xff3b2f) } },
+  vertexShader: 'varying vec2 u; void main(){u=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader: `varying vec2 u; uniform float p,line,ar; uniform vec3 col;
+  void main(){ float d,e,f; if(line>.5){ d=max(abs(u.x),1.-(1.-abs(u.y))*ar); f=step((u.y+1.)*.5,p);} else { d=length(u); f=step(d,p);} if(d>1.) discard;
+  e=smoothstep(.86,.93,d); gl_FragColor=vec4(mix(col,vec3(1.,.93,.75),e*(.35+.65*p)), e*.95+(1.-e)*(.2+f*.34));
+  #include <colorspace_fragment>
+  }`,
+});
+export class ZoneMark {
+  mesh: T.Mesh<T.PlaneGeometry, T.ShaderMaterial>;
+  constructor(shape: 'circle' | 'line', r: number, len: number, ang: number, x: number, z: number) {
+    const m = zoneMat.clone(); this.mesh = new T.Mesh(PLANE, m); this.mesh.rotation.x = -Math.PI / 2;
+    if (shape === 'line') { m.uniforms.line.value = 1; m.uniforms.ar.value = len / 2 / r; this.mesh.scale.set(r * 2, len, 1); this.mesh.rotation.set(-Math.PI / 2, 0, ang + Math.PI); this.mesh.position.set(x + Math.sin(ang) * len / 2, 0.08, z + Math.cos(ang) * len / 2); }
+    else { this.mesh.scale.set(r * 2, r * 2, 1); this.mesh.position.set(x, 0.08, z); }
+    this.mesh.renderOrder = 2;
+  }
+  set(p: number) { this.mesh.material.uniforms.p.value = p; }
+  dispose() { this.mesh.removeFromParent(); this.mesh.material.dispose(); }
+}
+const PLANE = new T.PlaneGeometry(1, 1);
+
+/** Estela del arma y ondas: arcos planos que se desvanecen. */
+export class Arcs {
+  readonly group = new T.Group(); private list: { m: T.Mesh<T.BufferGeometry, T.MeshBasicMaterial>; t: number; d: number; grow: number }[] = [];
+  add(x: number, z: number, face: number, r: number, arc: number, color: number, d = 0.2, grow = 0.15, y = 1) {
+    const g = new T.RingGeometry(r * (arc > 6 ? 0.86 : 0.74), r, 26, 1, -arc / 2, arc); const m = new T.Mesh(g, new T.MeshBasicMaterial({ color, transparent: true, opacity: 0.8, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide, fog: false }));
+    m.rotation.set(-Math.PI / 2, 0, face - Math.PI / 2); m.position.set(x, y, z); this.group.add(m); this.list.push({ m, t: 0, d, grow });
+  }
+  update(dt: number) { this.list = this.list.filter(a => { a.t += dt; const k = a.t / a.d; if (k >= 1) { a.m.removeFromParent(); a.m.geometry.dispose(); a.m.material.dispose(); return false; } a.m.material.opacity = 0.5 * (1 - k); a.m.scale.setScalar(1 + k * a.grow); return true; }); }
+}

@@ -1,0 +1,44 @@
+import { settings } from './store';
+let ctx: AudioContext | undefined, out: GainNode, music: GainNode, noise: AudioBuffer;
+/** Los navegadores solo permiten sonido tras un gesto del jugador. */
+export function unlock() {
+  try {
+    if (!ctx) { ctx = new AudioContext(); out = ctx.createGain(); out.gain.value = 0.8; const c = ctx.createDynamicsCompressor(); out.connect(c).connect(ctx.destination); music = ctx.createGain(); music.gain.value = 0.5; music.connect(out); noise = ctx.createBuffer(1, ctx.sampleRate / 2, ctx.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; setInterval(compose, 200); }
+    if (ctx.state === 'suspended') void ctx.resume();
+  } catch { /* sin audio */ }
+}
+export function hush(on: boolean) { if (ctx) void (on ? ctx.suspend() : ctx.resume()); }
+function tone(f: number, to: number, at: number, len: number, vol: number, type: OscillatorType = 'sine', bus = out, abs = false) {
+  const t = (abs ? 0 : ctx!.currentTime) + at, o = ctx!.createOscillator(), g = ctx!.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(to, t + len);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + Math.min(0.012, len / 3)); g.gain.exponentialRampToValueAtTime(0.0001, t + len); o.connect(g).connect(bus); o.start(t); o.stop(t + len + 0.02);
+}
+function hiss(freq: number, to: number, len: number, vol: number, q = 1, at = 0) { const t = ctx!.currentTime + at, s = ctx!.createBufferSource(), f = ctx!.createBiquadFilter(), g = ctx!.createGain(); s.buffer = noise; f.type = 'bandpass'; f.Q.value = q; f.frequency.setValueAtTime(freq, t); f.frequency.exponentialRampToValueAtTime(to, t + len); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + len); s.connect(f).connect(g).connect(out); s.start(t); s.stop(t + len); }
+let coinK = 0, coinT = 0;
+const S = {
+  swing: () => hiss(900, 2600, 0.14, 0.22, 1.2), hit: () => { hiss(1800, 300, 0.1, 0.4); tone(190, 70, 0, 0.12, 0.3, 'triangle'); }, crit: () => { hiss(3200, 400, 0.16, 0.5); tone(320, 80, 0, 0.2, 0.35, 'square'); }, block: () => { tone(1400, 1100, 0, 0.18, 0.16, 'square'); tone(2100, 1900, 0, 0.12, 0.1, 'square'); },
+  hurt: () => { tone(220, 60, 0, 0.3, 0.4, 'sawtooth'); hiss(500, 120, 0.2, 0.4); }, die: () => { for (let k = 0; k < 4; k++) hiss(1600 - k * 250, 500, 0.06, 0.3, 4, k * 0.05); }, dodge: () => hiss(500, 1700, 0.18, 0.2, 0.8), skill: () => { hiss(400, 3000, 0.35, 0.4, 0.8); tone(160, 420, 0, 0.3, 0.2, 'triangle'); },
+  coin: () => { const n = performance.now(); coinK = n - coinT < 350 ? Math.min(12, coinK + 1) : 0; coinT = n; const f = 880 * 2 ** ([0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24, 26, 28][coinK] / 12); tone(f, f, 0, 0.12, 0.09, 'triangle'); tone(f * 1.5, f * 1.5, 0.04, 0.16, 0.07, 'triangle'); },
+  item: () => [523, 659, 988].forEach((f, k) => tone(f, f, k * 0.08, 0.3, 0.16, 'triangle')), level: () => [392, 523, 659, 784, 1047].forEach((f, k) => tone(f, f, k * 0.09, 0.45, 0.17, 'triangle')), open: () => { tone(120, 220, 0, 0.25, 0.25, 'square'); hiss(700, 1800, 0.3, 0.2); }, boom: () => { tone(110, 32, 0, 0.5, 0.55); hiss(500, 80, 0.4, 0.5); },
+  clear: () => [523, 784].forEach((f, k) => tone(f, f, k * 0.14, 0.5, 0.15, 'triangle')), dead: () => [330, 262, 196, 131].forEach((f, k) => tone(f, f, k * 0.24, 0.8, 0.2, 'triangle')), win: () => [523, 659, 784, 1047, 1319].forEach((f, k) => tone(f, f, k * 0.14, 0.9, 0.17, 'triangle')), ui: () => tone(620, 760, 0, 0.07, 0.1, 'triangle'), forge: () => { for (const k of [0, 0.22, 0.44]) { tone(1700, 1500, k, 0.25, 0.2, 'square'); hiss(4000, 2000, 0.08, 0.3, 1, k); } }, name: () => [659, 988, 1319, 1568].forEach((f, k) => tone(f, f, k * 0.18, 1.2, 0.13)), debt: () => { tone(70, 55, 0, 1.4, 0.5, 'sawtooth'); tone(74, 58, 0, 1.4, 0.4, 'sawtooth'); }, talk: () => tone(300 + Math.random() * 90, 260, 0, 0.045, 0.05, 'triangle'), potion: () => [300, 380, 480, 640].forEach((f, k) => tone(f, f * 1.2, k * 0.06, 0.12, 0.15)),
+};
+export type Sound = keyof typeof S;
+const last: Partial<Record<Sound, number>> = {};
+export function play(s: Sound) { if (!ctx || !settings.sound || ctx.state !== 'running') return; const n = performance.now(); if (n - (last[s] ?? 0) < 35) return; last[s] = n; S[s](); }
+
+/** Música generativa original: pocas notas, cambia según el lugar y la tensión. */
+export type Mood = 'none' | 'village' | 'calm' | 'fight' | 'boss';
+let mood: Mood = 'none', beat = 0, next = 0;
+export const setMood = (m: Mood) => { mood = m; };
+const M: Record<Exclude<Mood, 'none'>, { bpm: number; root: number; scale: number[]; chords: number[] }> = { village: { bpm: 76, root: 196, scale: [0, 2, 4, 7, 9, 12, 14, 16], chords: [0, 5, 9, 7] }, calm: { bpm: 58, root: 147, scale: [0, 3, 5, 7, 10, 12, 15], chords: [0, 0, 8, 7] }, fight: { bpm: 112, root: 147, scale: [0, 3, 5, 7, 10, 12], chords: [0, 0, 8, 10] }, boss: { bpm: 132, root: 131, scale: [0, 1, 3, 7, 8, 12], chords: [0, 1, 0, 8] } };
+function compose() {
+  if (!ctx || mood === 'none' || !settings.music || ctx.state !== 'running') { next = 0; return; }
+  const m = M[mood], step = 30 / m.bpm; if (next < ctx.currentTime) next = ctx.currentTime + 0.05;
+  while (next < ctx.currentTime + 0.45) {
+    const c = m.chords[(beat >> 4) % 4], hz = (n: number) => m.root * 2 ** (n / 12), hot = mood === 'fight' || mood === 'boss';
+    if (beat % 16 === 0) for (const n of [0, 7]) tone(hz(c + n) / 2, hz(c + n) / 2, next, step * 15, 0.09, 'triangle', music, true);
+    if (hot && beat % 2 === 0) tone(hz(c) / 4 * (beat % 8 === 6 ? 1.5 : 1), hz(c) / 4, next, step * 1.6, 0.22, 'sawtooth', music, true);
+    if (hot && beat % 4 === 0) tone(120, 40, next, 0.16, 0.5, 'sine', music, true);
+    if (Math.random() < (hot ? 0.4 : mood === 'village' ? 0.42 : 0.22)) { const n = m.scale[Math.floor(Math.random() * m.scale.length)]; tone(hz(n) * 2, hz(n) * 2, next, 0.7, 0.07, hot ? 'square' : 'triangle', music, true); }
+    beat++; next += step;
+  }
+}

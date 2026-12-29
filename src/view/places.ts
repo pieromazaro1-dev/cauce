@@ -1,0 +1,148 @@
+import * as T from 'three';
+import type { Profile, Building } from '../core/profile';
+import type { Room, Usable } from '../core/room';
+import type { RoomType } from '../core/run';
+import { Rng } from '../core/rng';
+import { LOST } from '../core/data';
+import { Batch, prop } from './assets';
+import { beam, glow } from './fx';
+
+export interface Place { group: T.Group; bg: number; fog: [number, number]; hemi: [number, number, number]; sun: [number, number, T.Vector3]; hero: [number, number]; lights: [number, number, number, number][]; tick?: (t: number, dt: number) => void; marks: Map<number, T.Object3D> }
+const HALF = Math.PI / 2;
+
+const THEMES: Record<Exclude<RoomType, 'village'>, { bg: number; torch: number; tint: number; floor: number; sky: number; banner: string }> = {
+  combat: { bg: 0x120f1f, torch: 0xffa04a, tint: 0xc9c2e6, floor: 0xb4aed0, sky: 0x8f8ad6, banner: 'banner_red' }, elite: { bg: 0x1d0b14, torch: 0xff5a3c, tint: 0xe3b5b8, floor: 0xc4a4ac, sky: 0xc8788a, banner: 'banner_patternA_red' },
+  treasure: { bg: 0x1b140a, torch: 0xffc45a, tint: 0xf0dcb0, floor: 0xcfc0a8, sky: 0xc9a86a, banner: 'banner_yellow' }, shrine: { bg: 0x081a18, torch: 0x5affc0, tint: 0xb6e6d8, floor: 0xa9c0bc, sky: 0x6bd1bd, banner: 'banner_patternB_yellow' },
+  merchant: { bg: 0x18102a, torch: 0xc98bff, tint: 0xd9c4f2, floor: 0xb4a8c8, sky: 0xa98be0, banner: 'banner_patternB_yellow' }, story: { bg: 0x101722, torch: 0xffd9a0, tint: 0xc2d2e6, floor: 0xa3b4cb, sky: 0x92b4dd, banner: 'banner_red' },
+  secret: { bg: 0x141005, torch: 0xffd76a, tint: 0xffe6ae, floor: 0xd8c8a4, sky: 0xffd98a, banner: 'banner_yellow' }, boss: { bg: 0x1a0d08, torch: 0xffb040, tint: 0xf2cfa0, floor: 0xc4a88e, sky: 0xd99a5c, banner: 'banner_patternB_yellow' },
+};
+
+export function dungeon(room: Room): Place {
+  const t = THEMES[room.type as Exclude<RoomType, 'village'>], b = new Batch(), r = new Rng(room.run!.seed + room.run!.depth * 13 + (room.type === 'secret' ? 7 : 0)), { hw, hd } = room;
+  const group = new T.Group(), marks = new Map<number, T.Object3D>(), lights: Place['lights'] = [], flames: T.Sprite[] = [];
+  const dirt = room.type === 'story' || room.type === 'secret';
+  for (let x = -hw - 1; x < hw + 3; x += 4) for (let z = -hd - 1; z < hd + 6; z += 4) b.add('mazmorra', dirt ? (r.next() < 0.3 ? 'floor_dirt_large_rocky' : 'floor_dirt_large') : (Math.abs(x + 1) > hw - 2 || z + 1 < -hd + 2) && r.next() < 0.22 ? 'floor_tile_large_rocks' : 'floor_tile_large', x + 1, z + 1, { rot: r.int(4) * HALF, tint: t.floor, y: r.next() * 0.02 });
+  const wall = (a: number, c: number, at: (v: number) => [number, number, number]) => {
+    if (c - a < 0.4) return; const n = Math.max(1, Math.round((c - a) / 4)), w = (c - a) / n;
+    for (let k = 0; k < n; k++) { const [x, z, rot] = at(a + w * (k + 0.5)); b.add('mazmorra', ['wall', 'wall', 'wall', 'wall_broken', 'wall_pillar', 'wall_shelves'][r.int(w > 2.5 ? 6 : 3)], x, z, { rot, sx: w / 4, tint: t.tint }); }
+  };
+  const back = (v: number): [number, number, number] => [v, -hd - 0.5, 0];
+  // Las puertas se ven desde el principio, cerradas: el jugador sabe hacia dónde va.
+  const doors = room.type === 'boss' ? [] : room.run!.next.length === 1 ? [0] : [-3.5, 3.5]; let from = -hw;
+  for (const d of doors) { wall(from, d - 2, back); b.add('mazmorra', 'wall_doorway', d, -hd - 0.5, { tint: t.tint }); from = d + 2; const dark = new T.Mesh(new T.PlaneGeometry(2.4, 3.4), new T.MeshBasicMaterial({ color: 0x000000 })); dark.position.set(d, 1.6, -hd - 1.02); group.add(dark); }
+  wall(from, hw, back);
+  const crack = room.uses.find(u => u.kind === 'crack');
+  for (const s of [-1, 1]) {
+    const at = (v: number): [number, number, number] => [s * (hw + 0.5), v, -s * HALF];
+    if (crack && Math.sign(crack.x) === s) { wall(-hd, crack.z - 2, at); b.add('mazmorra', 'wall_cracked', s * (hw + 0.5), crack.z, { rot: -s * HALF, tint: t.tint }); wall(crack.z + 2, hd + 4, at); const g = glow(0xffd76a, 1.6, 0.25); g.position.set(s * (hw - 0.1), 1.4, crack.z); group.add(g); marks.set(crack.id, g); }
+    else wall(-hd, hd + 4, at);
+    b.add('mazmorra', 'pillar', s * hw, -hd, { tint: t.tint });
+  }
+  for (const [x, z, rot, on] of [[0, -hd + 0.12, 0, doors.length !== 1], [-hw + 0.1, -hd / 2, HALF, true], [hw - 0.1, -hd / 2, -HALF, true], [-hw + 0.1, hd / 2, HALF, true], [hw - 0.1, hd / 2, -HALF, true]] as const) {
+    if (!on || crack && Math.abs(crack.x - x) < 1.5 && Math.abs(crack.z - z) < 2.5) continue;
+    b.add('mazmorra', 'torch_mounted', x, z, { y: 2.2, rot }); const g = glow(t.torch, 3.2, 0.75); g.position.set(x + Math.sin(rot) * 0.5, 3, z + Math.cos(rot) * 0.5); group.add(g); flames.push(g); lights.push([g.position.x, 2.8, g.position.z, t.torch]);
+  }
+  if (doors.length !== 1) for (const x of [-1.6, 1.6]) if (room.type === 'boss' || doors.length === 0) b.add('mazmorra', t.banner, x * 2, -hd + 0.0, { y: 0.3 });
+  for (const o of room.obstacles) if ('r' in o && ['combat', 'elite', 'boss'].includes(room.type)) b.add('mazmorra', r.next() < 0.5 || room.type === 'boss' ? 'pillar_decorated' : 'pillar', o.x, o.z, { sy: 0.8, tint: t.tint });
+  // Decorado pegado a los muros: da vida sin estorbar el combate.
+  const junk = room.type === 'boss' || room.type === 'treasure' || room.type === 'secret' ? ['coin_stack_large', 'coin_stack_medium', 'chest_gold', 'coin_stack_large', 'coin_stack_small'] : ['barrel_large', 'barrel_small_stack', 'box_large', 'crates_stacked', 'box_small', 'keg', 'candle_triple'];
+  for (let k = 0; k < (room.type === 'boss' ? 12 : 7); k++) { const s = k % 2 ? 1 : -1, z = r.range(-hd + 1, hd - 3); if (crack && Math.sign(crack.x) === s && Math.abs(z - crack.z) < 2.6 || Math.abs(z) > hd - 2.4 && s < 0) continue; b.add('mazmorra', junk[r.int(junk.length)], s * (hw - 0.55), z, { rot: r.next() * 6, s: 0.72 }); }
+  if (room.type === 'story') { b.add('mazmorra', 'table_long_broken', -4, -4, { rot: 0.6 }).add('mazmorra', 'bed_floor', 4.2, -5, { rot: 0.2 }).add('mazmorra', 'stool', 2.8, -3).add('mazmorra', 'candle_triple', 1.6, -3, {}); }
+  for (const u of room.uses) mark(u, group, marks, b);
+  group.add(b.build());
+  let time = 0;
+  return { group, bg: t.bg, fog: [24, 44], hemi: [new T.Color(t.sky).lerp(new T.Color(0xb8b4c8), 0.55).getHex(), 0x3a2c40, 1.75], sun: [0xfff0dc, 1.5, new T.Vector3(-5, 14, 7)], hero: [0xffd9a8, 26], lights, marks, tick: (_, dt) => { time += dt; flames.forEach((f, k) => { const v = 1 + Math.sin(time * 11 + k * 7) * 0.05 + Math.sin(time * 23 + k) * 0.04; f.scale.setScalar(3.2 * v); }); } };
+}
+
+/** Señal visible de cada cosa con la que se puede interactuar. */
+export function mark(u: Usable, group: T.Group, marks: Map<number, T.Object3D>, b?: Batch) {
+  const g = new T.Group(); g.position.set(u.x, 0, u.z);
+  const add = (o: T.Object3D, y = 0) => { o.position.y += y; g.add(o); return o; };
+  if (u.kind === 'chest') add(prop('mazmorra', 'chest'));
+  if (u.kind === 'gold') { add(prop('mazmorra', 'chest_gold')); add(glow(0xffc83c, 4, 0.35), 1); }
+  if (u.kind === 'cursed') { const c = prop('mazmorra', 'chest_gold'); c.material = new T.MeshLambertMaterial({ map: (c.material as T.MeshLambertMaterial).map, color: 0xb070ff }); add(c); add(glow(0xa040ff, 4.4, 0.6), 1); }
+  if (u.kind === 'altar') { add(prop('mazmorra', 'column', 1.5)); add(prop('mazmorra', 'candle_triple', 0.8), 2.05); add(beam(0x5affc0, 2.4, 5, 0.5)); add(glow(0x5affc0, 4, 0.6), 2.4); }
+  if (u.kind === 'merchant' && b) { b.add('mazmorra', 'table_medium', u.x, u.z + 0.9, { s: 0.9 }).add('mazmorra', 'bottle_A_green', u.x - 0.5, u.z + 1, { y: 0.9 }).add('mazmorra', 'bottle_B_brown', u.x + 0.4, u.z + 1, { y: 0.9 }).add('mazmorra', 'crates_stacked', u.x + 2.6, u.z - 0.6).add('mazmorra', 'trunk_large_A', u.x - 2.4, u.z - 0.4); }
+  if (u.kind === 'exit') { add(beam(0x8fd8ff, 2.6, 5.5, 0.75)); add(glow(0x8fd8ff, 4, 0.6), 0.6); }
+  if (u.kind === 'door') { add(beam(0xffe2a0, 2.6, 4, 0.55)); add(glow(0xffd080, 3.6, 0.5), 1.4); }
+  if (u.kind === 'site') { add(prop('aldea', 'resource_lumber', 3)); add(beam(0xffd166, 1.8, 3.4, 0.4)); }
+  if (u.kind === 'crypt') { add(beam(0xa070ff, 2.6, 4, 0.22)); add(glow(0x9060ff, 5, 0.3), 1.6); }
+  if (g.children.length) { group.add(g); marks.set(u.id, g); }
+}
+
+// ---------- Aldea ----------
+const river = (z: number) => 11.5 + Math.sin(z * 0.22) * 1.6;
+const BRIDGE = -3.5;
+export const SPOTS: Record<Building, { x: number; z: number; piece: string; sx: number; sz: number }> = {
+  forge: { x: -9.5, z: -5.5, piece: 'building_blacksmith_red', sx: -10.4, sz: -1.3 }, tavern: { x: 5.6, z: -6.5, piece: 'building_tavern_yellow', sx: 7.2, sz: -2.4 }, church: { x: -9.5, z: 4.6, piece: 'building_market_green', sx: -11, sz: 8.6 },
+};
+export const PEOPLE = { brasa: [-6.8, -1.6], tomo: [4, -2.4], agata: [-6.4, 8], debt: [3, -9.6] } as const;
+const HOMES: [number, number, string, number][] = [[4.6, 6.2, 'building_home_A_red', 0], [-14.6, -0.6, 'building_home_B_blue', 0.5], [0, 11.6, 'building_home_A_yellow', 3.14], [16.6, 5, 'building_home_B_green', -0.6], [6.6, 11.5, 'building_windmill_yellow', -0.4]];
+export const FOLK: [number, number][] = [[1.8, 7], [-12, 1.8], [2.6, 10.6], [-2.8, 3], [3.2, 2]];
+
+export function villageRules(room: Room, p: Profile) {
+  room.hw = 18.5; room.hd = 14.5; room.hero.x = 0; room.hero.z = 4.2; room.obstacles.length = 0; room.uses.length = 0;
+  const box = (x: number, z: number, hw: number, hd: number) => room.obstacles.push({ x, z, hw, hd });
+  for (const s of Object.values(SPOTS)) box(s.x, s.z, 2.7, 2.4);
+  HOMES.forEach(([x, z], k) => { if (k < p.names.length) box(x, z, 1.8, 1.9); });
+  box(-12, -13.6, 8.6, 2.4); box(10.6, -13.6, 7.6, 2.4); room.obstacles.push({ x: 0, z: 0, r: 1.5 });
+  for (let z = -14; z < 16; z += 1) if (Math.abs(z - BRIDGE) > 1.6) box(river(z), z, 1.7, 0.55);
+  for (const s of [-1, 1]) box(river(BRIDGE), BRIDGE + s * 1.75, 2.4, 0.25);
+  for (const [who, [x, z]] of Object.entries(PEOPLE)) { if (who === 'debt' && !p.deaths) continue; room.addUse('npc', x, z, 2, { ref: who }); room.obstacles.push({ x, z, r: 0.5 }); }
+  p.names.forEach((n, k) => { if (FOLK[k]) room.addUse('npc', FOLK[k][0], FOLK[k][1], 1.6, { ref: 'lost:' + n }); });
+  for (const [b, s] of Object.entries(SPOTS)) if (!p.build[b as Building]) room.addUse('site', s.sx, s.sz, 1.5, { ref: b });
+  room.addUse('crypt', 0, -12.2, 2); room.addUse('closed', 16.4, -4, 2, { ref: 'mines' }); room.addUse('closed', -15.6, -10.2, 2, { ref: 'palace' });
+}
+
+export function village(room: Room, p: Profile): Place {
+  const group = new T.Group(), marks = new Map<number, T.Object3D>(), b = new Batch(), r = new Rng(77), S = 4.3;
+  for (const [k, s] of Object.entries(SPOTS)) { if (p.build[k as Building]) b.add('aldea', s.piece, s.x, s.z, { s: S }); else b.add('aldea', 'building_destroyed', s.x, s.z, { s: S * 0.95 }).add('aldea', 'building_scaffolding', s.x, s.z, { s: S * 0.85 }); }
+  HOMES.forEach(([x, z, n, rot], k) => { if (k < p.names.length) b.add('aldea', n, x, z, { s: S, rot }); else b.add('aldea', k % 2 ? 'building_stage_A' : 'building_stage_B', x, z, { s: S * 0.8, rot }); });
+  b.add('aldea', 'building_well_blue', 0, 0, { s: 4 });
+  // Montañas al norte y oeste (el río nace en ellas), mar al sur.
+  const peaks = ['mountain_A', 'mountain_B', 'mountain_C', 'mountain_B_grass_trees', 'mountain_C_grass_trees', 'mountain_A_grass'];
+  for (let k = 0; k < 9; k++) { const x = -30 + k * 7.4; if (Math.abs(x - river(-20)) < 3.5) continue; b.add('aldea', peaks[r.int(3)], x, -25 - r.next() * 4, { s: 6.5 + r.next() * 2.5, rot: r.int(6) }); }
+  for (const [x, z, k, s] of [[-7, -17.6, 3, 4], [-15, -17, 5, 4.6], [6.6, -18, 4, 3.9], [19, -17, 3, 4.6], [-23, -9, 0, 5.4], [-24, 1, 4, 5], [-24, 11, 5, 4.6], [25, -9, 1, 5.4], [26, 2, 3, 5]] as const) b.add('aldea', peaks[k], x, z, { s, rot: r.int(6), tint: k > 2 ? 0xa8e08c : 0xffffff });
+  b.add('aldea', 'building_castle_red', -16, -21, { s: 3.4, y: 3, rot: 0.4, tint: 0x8a80a8 });
+  for (let k = 0; k < 90; k++) {
+    const x = r.range(-22, 24), z = r.range(-15, 15.5); if (Math.abs(x - river(z)) < 2.8 || Math.abs(x) < 15.2 && z > -12.5 || Math.abs(x) < 5 || Math.abs(z + 4) < 2.8 && x > 0 || x < -13 && z < -7) continue;
+    b.add('aldea', r.next() < 0.5 ? 'tree_single_A' : 'tree_single_B', x, z, { s: 2.6 + r.next() * 1.4, rot: r.next() * 6 });
+  }
+  for (const [x, z] of [[-3.4, -7.6], [-13.8, -4], [8.6, 3], [1.6, -14.2], [-5.2, -9.8], [-14, 12], [7.8, 9.2], [-4.4, 12.4]]) b.add('aldea', r.next() < 0.5 ? 'tree_single_A' : 'tree_single_B', x, z, { s: 3, rot: r.next() * 6 });
+  for (let k = 0; k < 26; k++) { const z = r.range(-13, 14), s = r.next() < 0.5 ? -1 : 1; if (Math.abs(z - BRIDGE) < 2.4) continue; b.add('aldea', 'rock_single_' + 'ABCD'[r.int(4)], river(z) + s * r.range(1.9, 2.5), z, { s: 2.6, rot: r.next() * 6 }); if (k % 2) b.add('aldea', k % 4 === 1 ? 'waterlily_A' : 'waterplant_A', river(z + 1) + r.range(-0.9, 0.9), z + 1, { s: 4, y: -0.42 }); }
+  // Puente de tablas hacia las Minas.
+  const planks = new T.Mesh(new T.BoxGeometry(4.8, 0.22, 2.8), new T.MeshLambertMaterial({ color: 0x9a6a42 })); planks.position.set(river(BRIDGE), 0.05, BRIDGE); planks.receiveShadow = true; group.add(planks);
+  for (const s of [-1, 1]) for (let k = 0; k < 3; k++) { const q = new T.Mesh(new T.BoxGeometry(0.22, 1, 0.22), planks.material); q.position.set(river(BRIDGE) - 2 + k * 2, 0.5, BRIDGE + s * 1.45); group.add(q); if (k < 2) { const h = new T.Mesh(new T.BoxGeometry(2, 0.14, 0.14), planks.material); h.position.set(river(BRIDGE) - 1 + k * 2, 0.85, BRIDGE + s * 1.45); group.add(h); } }
+  // Tres entradas: cripta abierta, Minas y Palacio cerrados.
+  b.add('mazmorra', 'wall_doorway', 0, -13.4, { tint: 0xd8ccec }).add('mazmorra', 'pillar_decorated', -2.7, -13.2, { tint: 0xd8ccec }).add('mazmorra', 'pillar_decorated', 2.7, -13.2, { tint: 0xd8ccec }).add('mazmorra', 'wall_broken', -5, -13.8, { tint: 0xcfc4e4 }).add('mazmorra', 'wall_broken', 5, -13.8, { tint: 0xcfc4e4 });
+  const dark = new T.Mesh(new T.PlaneGeometry(2.4, 3.4), new T.MeshBasicMaterial({ color: 0x140a22 })); dark.position.set(0, 1.6, -13.95); group.add(dark);
+  b.add('aldea', 'building_mine_red', 19, -5, { s: 3.6, rot: -0.9 }).add('aldea', 'fence_wood_straight', 21.6, -3.4, { s: 3.6 });
+  b.add('mazmorra', 'wall_gated', -15.6, -11.8, { tint: 0xffd9d9 }).add('mazmorra', 'pillar', -18, -11.8, { tint: 0xffd9d9 }).add('mazmorra', 'pillar', -13.2, -11.8, { tint: 0xffd9d9 });
+  b.add('aldea', 'weaponrack', -7.4, -3.4, { s: 5 }).add('aldea', 'barrel', 2.4, -4, { s: 5 }).add('aldea', 'barrel', 1.8, -3.4, { s: 5 }).add('aldea', 'crate_A_big', -5.6, 5.4, { s: 5, rot: 0.4 }).add('aldea', 'sack', -5.4, 6.6, { s: 5 }).add('aldea', 'wheelbarrow', -4, -5, { s: 4, rot: 1 }).add('aldea', 'target', -13, -8, { s: 5 }).add('aldea', 'resource_stone', -13.4, 4.2, { s: 3.4 }).add('aldea', 'tent', -2.5, 9.2, { s: 5, rot: 0.6 });
+  for (const u of room.uses) mark(u, group, marks);
+  const built = b.build(); group.add(built, ground(), water(group));
+  if (p.build.forge) { const f = glow(0xff7a30, 4, 0.7); f.position.set(-8, 1.4, -3.2); group.add(f); }
+  const sea = group.userData.water as T.Texture;
+  return { group, bg: 0x9fd4ec, fog: [38, 78], hemi: [0xdff1ff, 0x7a8a5a, 1.9], sun: [0xfff0cf, 2.5, new T.Vector3(-9, 16, 8)], hero: [0xffffff, 0], lights: [], marks, tick: t => { sea.offset.set(Math.sin(t * 0.25) * 0.03, -t * 0.06); } };
+}
+function water(group: T.Group) {
+  const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d')!; x.fillStyle = '#3f9fd0'; x.fillRect(0, 0, 128, 128); const r = new Rng(4);
+  for (let k = 0; k < 26; k++) { x.fillStyle = k % 3 ? '#57b4de' : '#a9e2f2'; x.beginPath(); x.roundRect(r.range(0, 110), r.range(0, 124), r.range(8, 26), 2.5, 2); x.fill(); }
+  const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(18, 18); t.colorSpace = T.SRGBColorSpace; group.userData.water = t;
+  const m = new T.Mesh(new T.PlaneGeometry(130, 130), new T.MeshBasicMaterial({ map: t })); m.rotation.x = -HALF; m.position.y = -0.5; return m;
+}
+function ground() {
+  const g = new T.PlaneGeometry(84, 72, 140, 120); g.rotateX(-HALF); g.translate(0, 0, -8); const a = g.getAttribute('position'), col = new Float32Array(a.count * 3), c = new T.Color(), r = new Rng(12);
+  const paths: [number, number, number, number][] = [[0, 0, 0, -13], [0, 0, -7, -1.8], [0, 0, 4, -2], [4, -2.4, 17, -4], [0, 0, 0, 5], [0, 5, -7, 8], [0, 5, 3, 9.5], [-7, -1.8, -15.6, -10]];
+  for (let i = 0; i < a.count; i++) {
+    const x = a.getX(i), z = a.getZ(i), w = Math.abs(x - river(z)); let y = 0, path = 9;
+    for (const [x1, z1, x2, z2] of paths) { const dx = x2 - x1, dz = z2 - z1, k = Math.max(0, Math.min(1, ((x - x1) * dx + (z - z1) * dz) / (dx * dx + dz * dz))); path = Math.min(path, Math.hypot(x - x1 - dx * k, z - z1 - dz * k)); }
+    const shore = 17.5 + Math.sin(x * 0.4) * 0.7;
+    if (w < 1.9) y = -1.1 * Math.min(1, (1.9 - w) * 1.4); if (z > shore) y = Math.min(y, -(z - shore) * 0.35); a.setY(i, y);
+    const n = Math.sin(x * 0.7 + z * 0.3) * 0.5 + Math.sin(z * 0.9 - x * 0.2) * 0.5;
+    if (w < 2.3 || z > shore - 2) c.set(0xe2cd94); else if (path + n * 0.22 < 1.15 || Math.hypot(x, z) + n * 0.3 < 3.3) c.set(0xd9b681); else c.set(0x86c25a).lerp(new T.Color(0x6aa84c), n * 0.5 + 0.5);
+    c.multiplyScalar(0.95 + r.next() * 0.09); c.toArray(col, i * 3);
+  }
+  g.setAttribute('color', new T.BufferAttribute(col, 3)); g.computeVertexNormals(); const m = new T.Mesh(g, new T.MeshLambertMaterial({ vertexColors: true })); m.receiveShadow = true; return m;
+}
+export const lostById = (id: string) => LOST.find(l => l.id === id)!;

@@ -1,0 +1,49 @@
+import { expect, test, type Page } from '@playwright/test';
+const errors: string[] = [];
+test.beforeEach(({ page }) => { errors.length = 0; page.on('pageerror', e => errors.push(e.message)); page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); }); });
+test.afterEach(() => expect(errors).toEqual([]));
+const G = 'window.__vh';
+const val = <T>(p: Page, e: string) => p.evaluate(`(() => { const g = ${G}; return ${e}; })()`) as Promise<T>;
+async function start(p: Page) { await p.goto('/'); await p.click('[data-e=play]'); await p.click('[data-skip]'); await expect(p.locator('.vil')).toBeVisible(); }
+/** Cierra conversaciones, favores e informes como lo haría un jugador. */
+async function modals(p: Page) { for (const s of ['[data-skip]', '#modal .pick[data-k="0"]:enabled', '#modal [data-x]', '#modal .go']) { const b = p.locator(s).first(); if (await b.isVisible()) { await b.click({ timeout: 1500 }).catch(() => {}); return true; } } return false; }
+
+test('se camina con el dedo y se habla con Tomo', async ({ page }) => {
+  await start(page); const x0 = await val<number>(page, 'g.room.hero.x'), c = await page.context().newCDPSession(page);
+  await c.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 150, y: 480 }] }); await c.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: 210, y: 480 }] });
+  await expect.poll(() => val<number>(page, 'g.room.hero.x')).toBeGreaterThan(x0 + 1.5); await c.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await page.evaluate(() => { const h = (window as any).__vh.room.hero; h.x = 4; h.z = -0.9; }); await page.locator('.use').tap(); await expect(page.locator('.say')).toContainText('Tomo');
+  for (let k = 0; k < 40 && await page.locator('.say').count(); k++) { const o = page.locator('[data-o]').first(); if (await o.isVisible()) await o.click(); else await page.locator('.say').click({ timeout: 800 }).catch(() => {}); await page.waitForTimeout(140); }
+  expect(await val(page, 'g.p.seen.includes("tomo1")')).toBe(true);
+});
+test('expedición completa: seis salas, jefe, botín a casa y partida guardada', async ({ page }) => {
+  test.setTimeout(75000); await start(page); await page.evaluate(() => { const g = (window as any).__vh; g.speed = 2; g.room.hero.z = -10.6; }); await page.locator('.use').tap(); await page.click('#modal .pick');
+  await expect.poll(() => val(page, 'g.room.type')).toBe('combat'); const seen: string[] = []; let last = '';
+  for (let k = 0; k < 400; k++) {
+    if (await modals(page)) { await page.waitForTimeout(80); continue; }
+    const s = await page.evaluate(() => {
+      const g = (window as any).__vh, r = g.room; if (g.busy) return ''; if (!r.run) return 'home'; r.hero.hp = r.st.maxHp;
+      for (const e of r.enemies) if (e.state !== 'spawn' && e.state !== 'dead' && e.kind !== 'debt') { e.gold = 0; r.damage(e, 9999, false); }
+      if (r.cleared && !r.enemies.length) { const u = r.uses.find((u: any) => !u.used && u.kind === 'chest') ?? r.uses.find((u: any) => !u.used && ['ferran', 'crack'].includes(u.kind)) ?? r.uses.find((u: any) => u.kind === 'door') ?? r.uses.find((u: any) => u.kind === 'exit'); if (u && !r.picks.length) { r.hero.x = u.x + (u.kind === 'crack' ? -Math.sign(u.x) : 0); r.hero.z = u.z + (u.auto ? 0 : 1.3); if (!u.auto) g.press('use'); } }
+      return r.type + r.run.depth;
+    });
+    if (s === 'home') break; if (s && s !== last) seen.push(last = s); await page.waitForTimeout(110);
+  }
+  expect(seen.at(-1)).toBe('boss5'); expect(seen).toContain('story3'); expect(seen.some(s => s.startsWith('secret'))).toBe(true); await expect.poll(() => val(page, 'g.room.type')).toBe('village');
+  const p = await val<any>(page, '({ bank: g.p.bank, level: g.p.level, names: g.p.names, run: g.p.run, iron: g.p.iron })'); expect(p.bank).toBeGreaterThan(40); expect(p.level).toBeGreaterThan(3); expect(p.names.length).toBeGreaterThanOrEqual(2); expect(p.run).toBeNull();
+  await page.reload(); await page.click('[data-e=play]'); expect(await val(page, 'g.p.bank')).toBe(p.bank); expect(await val(page, 'g.p.names')).toEqual(p.names);
+});
+test('cerrar en mitad de una expedición la conserva; morir pierde la carga y guarda el nivel', async ({ page }) => {
+  await start(page); await page.evaluate(() => { const g = (window as any).__vh; g.p.level = 4; g.p.bank = 9; g.go({ seed: 5, depth: 2, type: 'treasure', hp: 77, coins: 21, iron: 2, items: [], boons: ['echo'], keys: 1, names: [], secretAt: 9, secretDone: false, spared: false, kills: 3, next: ['story'] }); });
+  await expect.poll(() => val(page, 'g.room.type')).toBe('treasure'); await page.reload(); await expect(page.locator('[data-e=play]')).toContainText('expedición'); await page.click('[data-e=play]');
+  await expect.poll(() => val(page, 'g.room.type')).toBe('treasure'); expect(await val(page, '[g.room.coins, Math.round(g.room.hero.hp), g.room.run.boons[0]]')).toEqual([21, 77, 'echo']);
+  await page.evaluate(() => { const r = (window as any).__vh.room; r.hero.hp = 1; r.hero.inv = 0; r.zones.push({ id: 999, shape: 'circle', x: r.hero.x, z: r.hero.z, r: 2, len: 0, ang: 0, t: 0, dur: 0.05, dmg: 50, from: -1 }); });
+  await expect(page.locator('.card h2')).toHaveText('Has caído'); await page.click('[data-x]'); await expect(page.locator('.say')).toContainText('El Cobrador'); expect(await val(page, '[g.p.bank, g.p.level, g.p.run]')).toEqual([9, 4, null]);
+});
+test('reconstruir, forjar, inglés y botones cómodos', async ({ page }) => {
+  await start(page); await page.evaluate(() => { const g = (window as any).__vh; g.p.bank = 90; g.p.iron = 5; g.using({ kind: 'site', ref: 'forge' }); }); await page.click('.pick[data-k="0"]'); await expect.poll(() => val(page, 'g.p.build.forge')).toBe(1);
+  await page.evaluate(() => { const g = (window as any).__vh; g.p.seen.push('brasa1', 'brasaForge'); g.p.runs = 1; void g.using({ kind: 'npc', ref: 'brasa' }); }); await page.click('[data-skip]'); await page.click('[data-a=up]'); expect(await val(page, 'g.p.gear.weapon.plus')).toBe(1); await page.click('[data-x]');
+  await expect.poll(() => val(page, 'g.busy')).toBe(false); await page.click('[data-p=pause]'); await page.click('[data-g]'); await expect(page.locator('.card')).toContainText('Resume'); await page.click('#modal .go'); await expect(page.locator('.vil')).toContainText('Gear');
+  await page.evaluate(() => (window as any).__vh.go({ seed: 5, depth: 1, type: 'treasure', hp: 77, coins: 2, iron: 2, items: [], boons: [], keys: 1, names: [], secretAt: 9, secretDone: false, spared: false, kills: 3, next: ['story'] }));
+  for (const [w, h] of [[360, 640], [844, 390], [1280, 720]]) { await page.setViewportSize({ width: w, height: h }); await page.waitForTimeout(150); const bad = await page.evaluate(() => [...document.querySelectorAll('#hud button:not([hidden])')].map(b => { const r = b.getBoundingClientRect(); return r.width < 48 || r.height < 48 || r.left < 0 || r.right > innerWidth || r.bottom > innerHeight ? b.className + Math.round(r.width) : ''; }).filter(Boolean)); expect(bad, `${w}x${h}`).toEqual([]); }
+});

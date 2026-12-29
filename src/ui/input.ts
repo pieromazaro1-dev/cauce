@@ -1,0 +1,36 @@
+/** Joystick flotante: aparece donde se apoya el dedo, sirve para zurdos y diestros. */
+const R = 46;
+const stick = document.getElementById('stick')!, knob = stick.firstElementChild as HTMLElement;
+const keys = new Set<string>();
+let id = -1, ox = 0, oy = 0, vx = 0, vy = 0;
+const KEYS: Record<string, [number, number]> = { KeyW: [0, -1], ArrowUp: [0, -1], KeyS: [0, 1], ArrowDown: [0, 1], KeyA: [-1, 0], ArrowLeft: [-1, 0], KeyD: [1, 0], ArrowRight: [1, 0] };
+
+export function releaseInput() { id = -1; vx = vy = 0; keys.clear(); stick.hidden = true; }
+export function bindInput(area: HTMLElement, onFirst: () => void) {
+  area.addEventListener('pointerdown', e => {
+    if (id !== -1) return;
+    onFirst();
+    id = e.pointerId; ox = e.clientX; oy = e.clientY; vx = vy = 0;
+    area.setPointerCapture(id); stick.hidden = false; draw();
+  });
+  area.addEventListener('pointermove', e => {
+    if (e.pointerId !== id) return;
+    let dx = e.clientX - ox, dy = e.clientY - oy; const d = Math.hypot(dx, dy);
+    // Si el dedo se aleja, la base lo sigue: girar siempre cuesta poco recorrido.
+    if (d > R) { ox += dx * (1 - R / d); oy += dy * (1 - R / d); dx = e.clientX - ox; dy = e.clientY - oy; }
+    vx = dx / R; vy = dy / R;
+    const m = Math.hypot(vx, vy); if (m > 0.25) { const k = Math.min(1, m * 1.5) / m; vx *= k; vy *= k; } else vx = vy = 0;
+    draw(dx, dy);
+  });
+  const up = (e: PointerEvent) => { if (e.pointerId === id) { id = -1; vx = vy = 0; stick.hidden = true; } };
+  area.addEventListener('pointerup', up); area.addEventListener('pointercancel', up);
+  window.addEventListener('keydown', e => { if (KEYS[e.code]) { onFirst(); keys.add(e.code); e.preventDefault(); } });
+  window.addEventListener('keyup', e => keys.delete(e.code));
+  window.addEventListener('blur', releaseInput);
+}
+function draw(dx = 0, dy = 0) { stick.style.transform = `translate(${ox}px,${oy}px)`; knob.style.transform = `translate(${dx}px,${dy}px)`; }
+export function readInput(): [number, number] {
+  let x = vx, y = vy;
+  for (const k of keys) { x += KEYS[k][0]; y += KEYS[k][1]; }
+  return [x, y];
+}

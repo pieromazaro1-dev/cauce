@@ -29,7 +29,7 @@ const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 /** Reglas de una sala: movimiento, combate y botín, sin nada de gráficos. */
 export class Room {
   readonly rng: Rng;
-  hw = 7; hd = 9;
+  hw = 6; hd = 9;
   obstacles: Obstacle[] = [];
   enemies: Enemy[] = []; zones: Zone[] = []; picks: Pickup[] = []; uses: Usable[] = [];
   events: Ev[] = [];
@@ -67,11 +67,11 @@ export class Room {
   private build() {
     const s = this.run!, r = this.rng, d = s.depth;
     const swap = r.next() < 0.5 ? 1 : -1;
-    if (this.type === 'boss') { this.hw = 8.5; this.hd = 10; }
+    if (this.type === 'boss') { this.hw = 7.5; this.hd = 10; }
     this.hero.z = this.hd - 1.6;
     if (['combat', 'elite', 'boss'].includes(this.type)) {
       const layouts = [[[-3, -2], [3, -2], [-3, 3], [3, 3]], [[0, 0]], [[-3.2, 0.5], [3.2, 0.5]], [[-2.5, -3], [2.5, 2.5]]];
-      const l = this.type === 'boss' ? [[-5.5, -5.5], [5.5, -5.5], [-5.5, 4.5], [5.5, 4.5]] : layouts[r.int(layouts.length)];
+      const l = this.type === 'boss' ? [[-5, -5.5], [5, -5.5], [-5, 4.5], [5, 4.5]] : layouts[r.int(layouts.length)];
       this.obstacles = l.map(([x, z]) => ({ x: x * swap, z, r: 0.75 }));
     }
     const pick = (): EnemyKind => { const n = r.next(); return d === 0 ? 'minion' : n < 0.42 ? 'minion' : n < 0.62 ? 'stalker' : n < 0.82 ? 'guard' : 'mage'; };
@@ -324,7 +324,7 @@ export class Room {
       if (p.lure && this.boon('ember') && p.age < 3.2) for (const e of this.targets()) if (Math.hypot(e.x - p.x, e.z - p.z) < 0.9 && e.slow <= 0) { e.slow = 0.5; this.damage(e, 7, false); }
       const d = Math.hypot(p.x - h.x, p.z - h.z);
       if (p.age < (p.lure ?? 0.45)) continue;
-      if (d < (p.kind === 'coin' ? 3 : 2) || p.age > 9 && d < 14) { const k = Math.min(d, 13 * dt); p.x += (h.x - p.x) / (d || 1) * k; p.z += (h.z - p.z) / (d || 1) * k; }
+      if (d < (p.kind === 'coin' ? 3 : 2) || p.age > 9 || this.cleared && p.age > 0.9) { const k = Math.min(d, (this.cleared ? 19 : 13) * dt); p.x += (h.x - p.x) / (d || 1) * k; p.z += (h.z - p.z) / (d || 1) * k; }
       if (d < 0.6) { this.picks.splice(this.picks.indexOf(p), 1); this.take(p); }
     }
   }

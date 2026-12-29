@@ -1,0 +1,169 @@
+import { LAST, advance, startRun, type RoomType, type RunState } from './core/run';
+import { LOST, NAMES, type Tx } from './core/data';
+import { BUILD, construct, gainXp, makeItem, maxPotions, stats, store, type Building } from './core/profile';
+import { claim } from './core/quests';
+import { Room, type Ev, type Input, type Usable } from './core/room';
+import { Rng } from './core/rng';
+import { BOSS_IN, BOSS_OUT, FERRAN, INTRO, WHO, pending, talk, type Who } from './core/story';
+import { hush, play, setMood, unlock } from './ui/audio';
+import { bindInput, readInput } from './ui/input';
+import { loadProfile, saveProfile, settings, tx, wipe } from './ui/store';
+import { $, Hud, L, banner, choose, converse, gearPanel, heroPanel, itemIcon, number, paused, pickBoon, questPanel, report, setFaces, settingsPanel, title, toast, type Press } from './ui/ui';
+import { loadAll } from './view/assets';
+import { villageRules } from './view/places';
+import { Stage } from './view/stage';
+
+const ROOMS: Record<RoomType, [string, Tx]> = { combat: ['⚔️', ['Combate', 'Combat']], elite: ['💀', ['Élite', 'Elite']], treasure: ['💰', ['Tesoro', 'Treasure']], shrine: ['🕯️', ['Altar', 'Shrine']], merchant: ['⚖️', ['Mercader', 'Merchant']], story: ['🎵', ['Alguien tararea', 'Someone hums']], secret: ['✨', ['Sala secreta', 'Secret room']], boss: ['👑', ['El Tesorero', 'The Treasurer']], village: ['🏠', ['Aldea', 'Village']] };
+const CLOSED: Record<string, Tx> = { mines: ['Minas Ahogadas: la verja está sellada. Se abrirá en la próxima zona.', 'Drowned Mines: the gate is sealed. It opens in the next zone.'], palace: ['Palacio del Rey: nadie responde. Todavía.', 'The King\'s Palace: no answer. Not yet.'] };
+const wait = (ms: number) => new Promise(r => setTimeout(r, ms));
+
+class Game {
+  p = loadProfile(); room!: Room; stage!: Stage; hud = new Hud(k => this.press(k)); busy = true; speed = 1;
+  private want: Input = { x: 0, z: 0 }; private last = 0; private freeze = 0; private labels = new Map<number, HTMLElement>(); private pt = { x: 0, y: 0 }; private hint = 0;
+
+  async boot() {
+    document.documentElement.lang = settings.lang ? 'en' : 'es';
+    await loadAll(k => { $('#boot i').style.transform = `scaleX(${k})`; });
+    this.stage = new Stage($<HTMLCanvasElement>('#c')); this.stage.shaking = settings.shake; this.stage.start(); setFaces(this.stage.portraits());
+    bindInput($('#c'), unlock); addEventListener('pointerdown', unlock); addEventListener('keydown', e => this.key(e));
+    document.addEventListener('visibilitychange', () => { hush(document.hidden); if (document.hidden && !this.busy && !paused() && this.room.type !== 'village') void this.press('pause'); });
+    this.showVillage(); requestAnimationFrame(t => { this.last = t; this.frame(t); }); $('#boot').style.opacity = '0'; setTimeout(() => $('#boot').remove(), 450);
+    await this.menu();
+  }
+  private async menu() {
+    this.hud.hide(); this.busy = true;
+    for (;;) {
+      const r = await title(this.p); unlock();
+      if (r === 'lang') { settings.lang = settings.lang ? 0 : 1; document.documentElement.lang = settings.lang ? 'en' : 'es'; continue; }
+      if (r === 'new') { if (await choose(L('¿Empezar de nuevo?', 'Start over?'), L('Se borrará tu partida: nivel, equipo y aldea.', 'Your save will be erased: level, gear and village.'), [{ icon: '🗑', title: L('Borrar y empezar', 'Erase and start'), text: '' }], L('Volver', 'Back')) !== 0) continue; this.p = wipe(); this.showVillage(); }
+      break;
+    }
+    if (this.p.run) { this.busy = false; return this.go(this.p.run); }
+    if (!this.p.flags.intro) { await converse(INTRO, () => {}); this.p.flags.intro = 1; }
+    this.busy = false; this.hud.build(true); setMood('village'); saveProfile(this.p); this.tip();
+  }
+  private tip() { if (!this.p.seen.includes('tomo1')) toast(L('Arrastra el dedo para caminar. Habla con Tomo, junto a la taberna.', 'Drag to walk. Talk to Tomo, by the tavern.')); }
+
+  // ---------- Escenas ----------
+  private showVillage() { this.room = new Room(this.p, null, 'village'); villageRules(this.room, this.p); this.enter(); }
+  private enter() { this.stage.weapon = this.p.gear.weapon.base; this.stage.enter(this.room, this.p); this.relabel(); }
+  private async veil(fn: () => void) { this.busy = true; const v = $('#veil'); v.classList.add('on'); await wait(290); fn(); await wait(60); v.classList.remove('on'); this.busy = false; }
+  private relabel() { $('#labels').replaceChildren(); this.labels.clear(); }
+  async home() { this.p.run = null; saveProfile(this.p); await this.veil(() => { this.showVillage(); this.hud.build(true); }); setMood('village'); for (const { q, item } of claim(this.p)) { play('name'); toast(`✔ ${tx(q.text)}${item ? '<br>' + itemIcon(item) : ''}`); } saveProfile(this.p); }
+  async go(run: RunState) {
+    // Se guarda al entrar en cada sala: cerrar el juego nunca pierde más de una.
+    this.p.run = run; saveProfile(this.p);
+    await this.veil(() => { this.room = new Room(this.p, run, run.type); this.enter(); this.hud.build(false); });
+    const [icon, name] = ROOMS[run.type]; setMood(run.type === 'boss' ? 'boss' : this.room.cleared ? 'calm' : 'fight');
+    if (run.type === 'boss') { if (!this.p.flags.bossSeen) { this.p.flags.bossSeen = 1; await converse(BOSS_IN, () => {}); } banner(tx(name), L('Rompe su armadura de monedas', 'Break his coin armour')); }
+    else banner(`${icon} ${tx(name)}`, run.type === 'secret' ? L('Nadie había entrado aquí en años', 'No one had been here in years') : `${L('Cripta del Borde', 'Border Crypt')} · ${run.depth + 1}/${LAST + 1}`);
+    if (run.depth === 0 && this.p.runs <= 1) toast(L('Acércate: atacas solo. Esquiva cuando veas un círculo rojo.', 'Get close: you attack on your own. Dodge when you see a red circle.'));
+  }
+  private async descend() {
+    const p = this.p; if (await choose(L('Cripta del Borde', 'Border Crypt'), L('Seis salas. Lo que lleves encima se pierde si caes; lo que traigas a casa es tuyo.', 'Six rooms. What you carry is lost if you fall; what you bring home is yours.'), [{ icon: '⚔️', title: L('Bajar', 'Descend'), text: L(`Nivel ${p.level} · ${maxPotions(p)} pociones`, `Level ${p.level} · ${maxPotions(p)} potions`), color: '#ffc94d' }], L('Todavía no', 'Not yet')) !== 0) return;
+    p.potions = Math.max(p.potions, maxPotions(p)); p.meal = p.build.tavern > 0; p.runs++; await this.go(startRun(p, (Date.now() ^ p.runs * 7919) >>> 0, stats(p).maxHp));
+  }
+  /** Volver a casa: aquí se decide qué queda guardado para siempre. */
+  private async bringHome(won: boolean) {
+    const p = this.p, r = this.room.run!; this.busy = true; play('win'); p.bank += r.coins; p.iron += r.iron; p.flags.iron = (p.flags.iron ?? 0) + r.iron; p.names.push(...r.names); store(p, r.items); p.best = Math.max(p.best, r.depth + 1);
+    const back = NAMES.slice(0, Math.min(3, r.coins)).map((_, k) => NAMES[(p.runs * 5 + k * 3) % NAMES.length]).join(', ');
+    await report(won ? L('El Tesorero ha caído', 'The Treasurer has fallen') : L('Vuelves a casa', 'You make it home'), r.coins ? L(`Al fundir las monedas se oyen nombres: ${back}…`, `As the coins melt you hear names: ${back}…`) : L('Vuelves con las manos vacías, pero vuelves.', 'You return empty-handed, but you return.'), [`🪙 <b>${r.coins}</b> ${L('monedas para la aldea', 'coins for the village')}`, `⛏ <b>${r.iron}</b> ${L('de hierro', 'iron')}`, ...r.names.map(n => { const l = LOST.find(l => l.id === n)!; return `✨ <b>${l.name}</b> ${L('vuelve a la aldea', 'returns to the village')}`; }), ...r.items.map(itemIcon)], L('A la aldea', 'To the village')); await this.home();
+  }
+  private async fall() {
+    const p = this.p, r = this.room.run!; this.busy = true; setMood('none'); play('dead'); p.deaths++; p.best = Math.max(p.best, r.depth + 1); if (this.room.burden === 2) p.flags.diedHeavy = 1; await wait(1300);
+    await report(L('Has caído', 'You have fallen'), L('Una mano fría te levanta por la capa.', 'A cold hand lifts you by the cloak.'), [`${L('Se quedan abajo', 'Left below')}: 🪙 ${r.coins} · ⛏ ${r.iron}${r.items.length ? ` · 🎒 ${r.items.length}` : ''}`, `${L('Conservas', 'You keep')}: <b>${L('nivel', 'level')} ${p.level}</b>${p.points ? ` · ${p.points} ${L('puntos por repartir', 'points to spend')}` : ''}`, `${L('Llegaste a la sala', 'You reached room')} <b>${r.depth + 1}/${LAST + 1}</b> · ${r.kills} ${L('enemigos vencidos', 'enemies beaten')}`], L('Despertar', 'Wake up'));
+    await this.home(); if (pending(p, 'debt')) await this.speak('debt');
+  }
+
+  // ---------- Conversaciones y objetos ----------
+  private fx = (id: string) => {
+    const p = this.p, r = this.room.run;
+    if (id === 'potion') { p.potions = Math.min(4, p.potions + 1); toast(L('+1 poción', '+1 potion')); } if (id === 'quest') toast(L('Nuevo encargo: encuentra a Ferrán', 'New quest: find Ferrán'));
+    if (id === 'giftRing') { const i = makeItem(p, new Rng(5), 0, 2); i.base = 'ring'; i.rarity = 2; i.affixes = [['leech', 2], ['coins', 15]]; store(p, [i]); toast(itemIcon(i)); }
+    if (id.startsWith('ferran')) { p.flags.metFerran = 1; if (id === 'ferranName') { for (let k = 0; k < 10; k++) this.room.drop('coin', 0, -0.6); this.room.drop('key', 0, -0.6); this.room.drop('iron', 0, -0.6); } else { this.room.hero.hp = Math.min(this.room.st.maxHp, this.room.hero.hp + this.room.st.maxHp * 0.4); play('potion'); } if (r) r.spared = false; }
+  };
+  private async speak(who: Who) { await converse(talk(this.p, who, Math.random()), this.fx); saveProfile(this.p); }
+  private async using(u: Usable) {
+    const p = this.p, room = this.room, run = room.run!;
+    if (u.kind === 'door') { run.hp = room.hero.hp; advance(p, run, u.to!); return this.go(run); }
+    if (u.kind === 'crack') { u.used = true; play('boom'); this.stage.jolt(0.7); run.hp = room.hero.hp; advance(p, run, 'secret'); return this.go(run); }
+    if (u.kind === 'exit') { if (room.type === 'boss') return this.bringHome(true); if (await choose(L('¿Volver a casa?', 'Go home?'), L('Guardas todo lo que llevas y termina la expedición.', 'You keep everything you carry and the run ends.'), [{ icon: '🏠', title: L('Volver ahora', 'Go home now'), text: `🪙 ${run.coins} · ⛏ ${run.iron}${run.items.length ? ` · 🎒 ${run.items.length}` : ''}`, color: '#8fd8ff' }], L('Seguir bajando', 'Keep going')) === 0) await this.bringHome(false); return; }
+    if (u.kind === 'gold') { toast(L('🗝 Necesitas una llave. Las élites suelen llevarlas.', '🗝 You need a key. Elites often carry them.')); return; }
+    if (u.kind === 'altar') {
+      const cost = Math.round(room.st.maxHp * 0.2), k = await choose(L('Altar de los nombres', 'Shrine of names'), L('La llama espera. Solo concede una cosa.', 'The flame waits. It grants one thing only.'), [{ icon: '💚', title: L('Curarte', 'Heal'), text: L('Recuperas la mitad de la vida', 'Recover half your health') }, { icon: '🩸', title: L('Ofrecer sangre', 'Offer blood'), text: L(`Pierdes ${cost} de vida y eliges un favor`, `Lose ${cost} health and choose a favour`), off: room.hero.hp <= cost }, { icon: '🪙', title: L('Liberar 15 monedas', 'Free 15 coins'), text: L('Ganas 60 de experiencia', 'Gain 60 experience'), off: run.coins < 15 }], L('Irse', 'Leave')); if (k < 0) return; u.used = true;
+      if (k === 0) { room.hero.hp = Math.min(room.st.maxHp, room.hero.hp + room.st.maxHp / 2); play('potion'); } if (k === 1) { room.hero.hp -= cost; await this.boon(); } if (k === 2) { run.coins -= 15; const ups = gainXp(p, 60); play('name'); if (ups) this.event({ t: 'level', ups }); } return;
+    }
+    if (u.kind === 'merchant') {
+      const sold = new Set<number>(); for (;;) { const have = run.coins, offer = (k: number, cost: number, icon: string, t: string, d: string) => ({ icon, title: `${t} · 🪙 ${cost}`, text: sold.has(k) ? L('Vendido', 'Sold') : d, off: sold.has(k) || have < cost, color: '#c98bff' });
+        const k = await choose(L('El Cobrador hace negocios', 'The Collector does business'), `${L('«Yo también tengo gastos.»', '"I have expenses too."')} · 🪙 ${have}`, [offer(0, 8, '🧪', L('Poción', 'Potion'), L('Cura casi la mitad de la vida', 'Heals almost half your health')), offer(1, 14, '🗝', L('Llave', 'Key'), L('Abre un cofre dorado', 'Opens a golden chest')), offer(2, 20, '🎁', L('Objeto sin mirar', 'Unseen item'), L('Raro o mejor', 'Rare or better')), offer(3, 26, '🌟', L('Un favor', 'A favour'), L('Elige uno entre tres', 'Choose one of three'))], L('Irse', 'Leave')); if (k < 0) return;
+        run.coins -= [8, 14, 20, 26][k]; sold.add(k); play('item'); if (k === 0) p.potions++; if (k === 1) run.keys++; if (k === 2) { const i = makeItem(p, room.rng, 0.05, 1); run.items.push(i); toast(itemIcon(i)); } if (k === 3) await this.boon(); }
+    }
+    if (u.kind === 'ferran') { u.used = true; await converse(FERRAN, this.fx); return; }
+    if (u.kind === 'crypt') return this.descend();
+    if (u.kind === 'closed') { toast(tx(CLOSED[u.ref!])); return; }
+    if (u.kind === 'site') {
+      const b = BUILD[u.ref as Building]; if (await choose(L(`Reconstruir ${b.name[0]}`, `Rebuild ${b.name[1]}`), L('Para siempre.', 'For good.'), [{ icon: '🔨', title: `🪙 ${b.cost}`, text: tx(b.gain) + (p.bank < b.cost ? L(` (tienes ${p.bank})`, ` (you have ${p.bank})`) : ''), off: p.bank < b.cost, color: '#ffc94d' }], L('Más tarde', 'Later')) !== 0 || !construct(p, u.ref as Building)) return;
+      play('forge'); saveProfile(p); const { x, z } = this.room.hero; await this.veil(() => { this.room = new Room(p, null, 'village'); villageRules(this.room, p); this.room.hero.x = x; this.room.hero.z = z; this.enter(); }); play('win'); banner(L('Reconstruida', 'Rebuilt'), tx(b.gain)); return;
+    }
+    if (u.kind === 'npc') {
+      if (u.ref!.startsWith('lost:')) { const l = LOST.find(l => l.id === u.ref!.slice(5))!; toast(`<b>${l.name}</b><br>${tx(l.memory)}`); return; }
+      const fresh = !!pending(p, u.ref as Who); await this.speak(u.ref as Who); this.relabel(); if (u.ref === 'brasa' && (!fresh || p.runs > 0)) { await gearPanel(p, true, () => this.changed()); }
+    }
+  }
+  private async boon() { const ids = this.room.offerBoons(); if (!ids.length) return; const k = await pickBoon(ids); this.room.run!.boons.push(ids[k]); this.room.refresh(); play('item'); }
+  private changed() { this.stage.weapon = this.p.gear.weapon.base; this.stage.gear(this.p); this.room.refresh(); if (!this.room.run) saveProfile(this.p); }
+
+  // ---------- Entrada ----------
+  private key(e: KeyboardEvent) { if (e.repeat || (e.target as HTMLElement).closest?.('#modal')) return; const k = ({ Space: 'dodge', KeyQ: 'skill', KeyJ: 'skill', KeyE: 'use', Enter: 'use', KeyR: 'potion', KeyF: 'drop', Escape: 'pause', KeyI: 'gear', KeyC: 'hero' } as Record<string, Press>)[e.code]; if (k) { e.preventDefault(); void this.press(k); } }
+  async press(k: Press) {
+    if (this.busy || paused()) return;
+    if (k === 'dodge' || k === 'skill' || k === 'drop' || k === 'use' || k === 'potion') { this.want[k] = true; setTimeout(() => { this.want[k] = false; }, 140); return; }
+    if (k === 'gear') { if (!this.room.run) await gearPanel(this.p, false, () => this.changed()); return; } if (k === 'hero') return heroPanel(this.p, () => this.changed()); if (k === 'quests') return questPanel(this.p);
+    const r = await settingsPanel(this.room.run ? [{ id: 'quit', label: L('Salir al título (se guarda la sala)', 'Quit to title (room is saved)') }] : [], () => { this.stage.shaking = settings.shake; this.hud.build(!this.room.run); this.relabel(); }); if (r === 'quit') { this.p = loadProfile(); setMood('none'); this.showVillage(); await this.menu(); }
+  }
+
+  // ---------- Bucle ----------
+  private frame = (t: number) => {
+    requestAnimationFrame(this.frame); const real = Math.min(0.1, (t - this.last) / 1000); this.last = t; let dt = Math.min(0.05, real) * this.speed; const r = this.room, live = !this.busy && !paused();
+    if (this.freeze > 0) { this.freeze -= real; dt *= 0.08; }
+    if (live) { const [x, z] = readInput(), n = Math.max(1, Math.ceil(dt * 60)); for (let k = 0; k < n && this.room === r; k++) { r.step(dt / n, { ...this.want, x, z }); if (this.want.use || this.want.dodge || this.want.skill || this.want.drop || this.want.potion) this.want = { x: 0, z: 0 }; } for (const e of r.events.splice(0)) this.event(e); }
+    if (this.room !== r) return; this.stage.sync(r, live || r.hero.state === 'dead' ? dt : paused() ? 0 : dt); this.stage.render(real); if (live) this.hud.update(this.p, r, this.useText(r)); this.drawLabels(r);
+  };
+  private useText(r: Room) {
+    const u = r.near; if (!u || u.auto || !r.cleared && r.type !== 'village') return '';
+    return { chest: L('Abrir', 'Open'), gold: L('Abrir 🗝', 'Open 🗝'), cursed: L('Abrir cofre maldito: ¡pesa!', 'Open cursed chest: heavy!'), altar: L('Acercarse a la llama', 'Approach the flame'), merchant: L('Comerciar', 'Trade'), crack: L('Empujar el muro', 'Push the wall'), ferran: L('Escuchar', 'Listen'), exit: L('Volver a casa', 'Go home'), door: '', npc: L('Hablar', 'Talk'), crypt: L('Entrar en la cripta', 'Enter the crypt'), closed: L('Mirar', 'Look'), site: L('Reconstruir', 'Rebuild') }[u.kind];
+  }
+  private drawLabels(r: Room) {
+    const box = $('#labels'); box.hidden = paused() || this.busy;
+    for (const u of r.uses) {
+      let e = this.labels.get(u.id);
+      if (!e) { const npc = u.kind === 'npc' && !u.ref!.startsWith('lost:'), t = u.kind === 'door' ? `<b>${ROOMS[u.to!][0]}</b> ${tx(ROOMS[u.to!][1])}` : u.kind === 'exit' ? `<b>🏠</b> ${L('A casa', 'Home')}` : npc ? tx(WHO[u.ref as Who].name) : u.kind === 'npc' ? LOST.find(l => l.id === u.ref!.slice(5))!.name : u.kind === 'site' ? `<b>🔨</b> ${BUILD[u.ref as Building].cost}` : u.kind === 'crypt' ? L('Cripta del Borde', 'Border Crypt') : u.kind === 'closed' ? '🔒' : u.kind === 'cursed' ? L('Maldito', 'Cursed') : u.kind === 'gold' ? '🗝' : ''; e = document.createElement('div'); e.className = 'lbl' + (npc && pending(this.p, u.ref as Who) ? ' new' : ''); e.innerHTML = t; box.append(e); this.labels.set(u.id, e); if (!t) e.hidden = true; }
+      if (e.hidden && !u.used) continue; const y = u.kind === 'npc' ? 2.9 : u.kind === 'door' || u.kind === 'crypt' ? 4.1 : 2.3; this.stage.project(u.x, y, u.z, this.pt); if (!e.dataset.w && e.offsetWidth) e.dataset.w = String(e.offsetWidth / 2 + 6); const hw = e.dataset.w ?? 0, off = u.used || this.pt.x < -60 || this.pt.x > innerWidth + 60 || this.pt.y < 90 || this.pt.y > innerHeight + 20; e.style.visibility = off ? 'hidden' : 'visible'; if (!off) e.style.transform = `translate(${Math.max(+hw, Math.min(innerWidth - +hw, this.pt.x)).toFixed(1)}px,${this.pt.y.toFixed(1)}px) translate(-50%,-100%)`;
+    }
+  }
+  private pop(x: number, y: number, z: number, t: string, c = '') { this.stage.project(x, y, z, this.pt); number(this.pt.x, this.pt.y, t, c); }
+  private event(e: Ev) {
+    this.stage.event(e); const h = this.room.hero;
+    switch (e.t) {
+      case 'hit': this.pop(e.x, 2.2, e.z, String(e.n), e.crit ? 'crit' : ''); play(e.crit ? 'crit' : 'hit'); if (e.crit) this.freeze = 0.05; break;
+      case 'block': this.pop(e.x, 2.4, e.z, L('bloqueado', 'blocked'), 'blk'); play('block'); if (!this.p.flags.tipBlock) { this.p.flags.tipBlock = 1; toast(L('El guardia se cubre: rodéalo, usa el giro o espera a que ataque.', 'The guard is covered: circle him, use the spin or wait for his swing.')); } break;
+      case 'hurt': this.pop(h.x, 2.4, h.z, `-${e.n}`, 'me'); play('hurt'); this.freeze = 0.06; navigator.vibrate?.(30); break;
+      case 'guarded': this.pop(h.x, 2.4, h.z, L('¡Vigilia!', 'Vigil!'), 'good'); play('block'); break;
+      case 'swing': play('swing'); break; case 'skill': play('skill'); break; case 'dodge': play('dodge'); break; case 'boom': play('boom'); break; case 'potion': play('potion'); break; case 'land': if (e.r > 1.5) play('boom'); break;
+      case 'die': play('die'); if (e.kind === 'boss') { this.freeze = 0.5; void this.bossDown(); } break;
+      case 'pick': if (e.kind === 'coin') { play('coin'); if (this.room.burden && this.hint < this.room.burden) { this.hint = this.room.burden; toast(this.hint === 2 ? L('Carga pesada: el Cobrador te huele. Suelta monedas o vuelve a casa.', 'Heavy load: the Collector smells you. Drop coins or go home.') : L('Carga media: vas más lento.', 'Medium load: you move slower.')); } } else if (e.kind === 'item') { play('item'); toast(itemIcon(e.item!)); } else if (e.kind === 'name') { play('name'); banner(e.name ? `«${e.name}»` : '✨', L('Un nombre perdido. Llévalo a casa.', 'A lost name. Bring it home.')); } else if (e.kind === 'key') { play('item'); toast(L('🗝 Llave', '🗝 Key')); } else play(e.kind === 'heart' ? 'potion' : 'item'); break;
+      case 'level': play('level'); banner(L('¡Subes de nivel!', 'Level up!'), L('Toca tu retrato para mejorar', 'Tap your portrait to improve')); break;
+      case 'open': play('open'); break;
+      case 'clear': if (this.room.type !== 'boss') void this.cleared(); break;
+      case 'dead': void this.fall(); break;
+      case 'saved': play('name'); banner(L('Sin Nombre', 'Nameless'), L('Las monedas pagan por ti', 'The coins pay for you')); break;
+      case 'debt': if (e.on) { play('debt'); banner(L('El Cobrador', 'The Debt Collector'), L('Viene a por lo que pesa', 'He comes for what weighs you down')); } else if (e.took) { play('hurt'); toast(L(`El Cobrador se lleva ${e.took} monedas`, `The Collector takes ${e.took} coins`)); } break;
+      case 'use': void this.using(e.u); break;
+      default: break;
+    }
+  }
+  private async cleared() { play('clear'); setMood('calm'); const r = this.room; await wait(900); while (paused()) await wait(100); if (this.room !== r || r.hero.state === 'dead') return; await this.boon(); if (r.uses.some(u => u.kind === 'crack' && !u.used)) toast(L('Se oye viento detrás de un muro agrietado…', 'You hear wind behind a cracked wall…')); }
+  private async bossDown() { const p = this.p; setMood('none'); play('win'); p.flags.bossKills = (p.flags.bossKills ?? 0) + 1; await wait(1900); if (p.flags.bossKills === 1) await converse(BOSS_OUT, () => {}); setMood('calm'); toast(L('Recoge el botín y entra en la luz azul.', 'Gather the loot and step into the blue light.')); }
+}
+const game = new Game(); (window as unknown as { __vh: Game }).__vh = game;
+game.boot().catch(e => { console.error(e); $('#boot').innerHTML = `<h1>Valdehondo</h1><p>${L('No se pudo cargar. Revisa la conexión y recarga la página.', 'Could not load. Check your connection and reload.')}</p>`; });
