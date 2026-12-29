@@ -2,7 +2,7 @@
 
 | Rama | Commit de partida | Fecha |
 |---|---|---|
-| `fase-rpg-5` | `6a33a58` | 2026-12-29 |
+| `fase-rpg-5` | `73751eb` | 2026-12-29 |
 
 Un archivo no puede contener el código de su propio commit: se anota el inmediatamente anterior.
 
