@@ -1,5 +1,6 @@
 import { fresh, playRun } from './bot';
-import { construct, equip, itemStat, upgrade } from '../src/core/profile';
+import { construct, equip, itemStat, learn, upgrade } from '../src/core/profile';
+import { talentsOf } from '../src/core/talents';
 import { baseOf } from '../src/core/data';
 declare const process: { argv: string[] };
 const med = (a: number[]) => [...a].sort((x, y) => x - y)[a.length >> 1] ?? 0;
@@ -7,6 +8,6 @@ const cls = (process.argv[2] ?? 'warrior') as 'warrior' | 'mage' | 'hunter';
 for (const [name, skill] of [['novato', 0.45], ['normal', 0.7], ['experto', 0.92]] as const) {
   const by: { won: boolean; depth: number; time: number; coins: number; level: number }[][] = Array.from({ length: 6 }, () => []);
   for (let g = 0; g < 40; g++) { const p = fresh(cls); p.potions = 2; for (let n = 0; n < 6; n++) { p.potions = 2; const o = playRun(p, g * 1000 + n * 17 + 3, skill); by[n].push({ won: o.won, depth: o.run.depth, time: o.time, coins: o.run.coins, level: p.level }); if (o.won) p.flags.bossKills = 0; else { p.deaths++; p.bank += 15; p.iron += 3; }
-    construct(p, 'tavern'); if (p.build.tavern) p.meal = true; upgrade(p, p.gear.weapon); upgrade(p, p.gear.armor); for (const i of [...p.bag]) { const c = p.gear[baseOf(i.base).slot]; if (i.rarity > c.rarity && itemStat(i, 'speed') > -5) equip(p, i.uid); } } }
+    for (const t of talentsOf(cls)) learn(p, t); construct(p, 'tavern'); if (p.build.tavern) p.meal = true; upgrade(p, p.gear.weapon); upgrade(p, p.gear.armor); for (const i of [...p.bag]) { const c = p.gear[baseOf(i.base).slot]; if (i.rarity > c.rarity && itemStat(i, 'speed') > -5) equip(p, i.uid); } } }
   console.log(cls, name.padEnd(8), by.map((r, n) => `#${n + 1} gana ${Math.round(r.filter(x => x.won).length / r.length * 100)}% sala ${med(r.map(x => x.depth))} ${Math.round(med(r.map(x => x.time)))}s niv ${med(r.map(x => x.level))} mon ${med(r.map(x => x.coins))}`).join(' | '));
 }

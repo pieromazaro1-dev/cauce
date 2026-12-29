@@ -2,15 +2,16 @@ import { LAST, advance, prologue, startRun, type RoomType, type RunState } from 
 import { LOST, NAMES, baseOf, type Tx } from './core/data';
 import { CLASSES, type Hero } from './core/hero';
 import { BUILD, construct, gainXp, makeItem, maxPotions, setHero, stats, store, type Building } from './core/profile';
+import { ULTS } from './core/talents';
 import { claim } from './core/quests';
 import { Room, type Ev, type Input, type Usable } from './core/room';
 import { Rng } from './core/rng';
 import { BOSS_IN, BOSS_OUT, FERRAN, INTRO, WHO, pending, talk, type Who } from './core/story';
 import { hush, play, setMood, unlock } from './ui/audio';
-import { note, summary, wipeDiary } from './ui/diary';
+import { frameTime, note, saveFlow, summary, wipeDiary } from './ui/diary';
 import { bindInput, readInput } from './ui/input';
-import { loadProfile, saveProfile, settings, tx, voice, wipe } from './ui/store';
-import { $, Hud, L, banner, choose, converse, createPanel, diary, faces, gearPanel, heroPanel, itemIcon, number, paused, pickBoon, questPanel, report, setFaces, settingsPanel, title, toast, type Press } from './ui/ui';
+import { applyControls, loadProfile, saveProfile, settings, tx, voice, wipe } from './ui/store';
+import { $, Hud, L, banner, choose, converse, createPanel, diary, faces, gearPanel, heroPanel, itemIcon, number, paused, pickBoon, questPanel, report, setFaces, settingsPanel, survey, title, toast, type Press } from './ui/ui';
 import { need } from './view/assets';
 import { villageRules } from './view/places';
 import { Stage } from './view/stage';
@@ -21,7 +22,7 @@ const wait = (ms: number) => new Promise(r => setTimeout(r, ms));
 
 class Game {
   p = loadProfile(); room!: Room; stage!: Stage; hud = new Hud(k => this.press(k)); busy = true; speed = 1;
-  private want: Input = { x: 0, z: 0 }; private last = 0; private freeze = 0; private labels = new Map<number, HTMLElement>(); private pt = { x: 0, y: 0 }; private hint = 0; private fpsN = 0; private fpsT = 0;
+  private want: Input = { x: 0, z: 0 }; private last = 0; private freeze = 0; private labels = new Map<number, HTMLElement>(); private pt = { x: 0, y: 0 }; private hint = 0; private fpsN = 0; private hitOnce = false; private fpsT = 0;
 
   async boot() {
     document.documentElement.lang = settings.lang ? 'en' : 'es';
@@ -29,7 +30,7 @@ class Game {
     const fresh = !this.p.flags.intro && !this.p.run, bar = (a: number, b: number) => (k: number) => { $('#boot i').style.transform = `scaleX(${a + (b - a) * k})`; };
     voice.f = this.p.hero?.sex === 'f'; await need('core', bar(0, fresh ? 1 : 0.5)); if (!fresh) await need('village', bar(0.5, 1));
     void need('heroes').then(() => need('village')).then(() => need('foes')).catch(() => {});
-    this.stage = new Stage($<HTMLCanvasElement>('#c')); this.stage.shaking = settings.shake; this.stage.start(this.p.hero); this.draw();
+    this.stage = new Stage($<HTMLCanvasElement>('#c')); applyControls(); this.stage.shaking = settings.shake; this.stage.start(this.p.hero); this.draw();
     bindInput($('#c'), unlock); addEventListener('pointerdown', unlock); addEventListener('keydown', e => this.key(e));
     document.addEventListener('visibilitychange', () => { hush(document.hidden); if (document.hidden && !this.busy && !paused() && this.room.type !== 'village') void this.press('pause'); });
     if (fresh) this.showPrologue(); else this.showVillage(); note('inicio', { s: +(performance.now() / 1000).toFixed(1) }); requestAnimationFrame(t => { this.last = t; this.frame(t); }); $('#boot').style.opacity = '0'; setTimeout(() => $('#boot').remove(), 450);
@@ -88,12 +89,12 @@ class Game {
   private async bringHome(won: boolean) {
     const p = this.p, r = this.room.run!; this.busy = true; play('win'); note('casa', { sala: r.depth, monedas: r.coins }); p.bank += r.coins; p.iron += r.iron; p.flags.iron = (p.flags.iron ?? 0) + r.iron; p.names.push(...r.names); store(p, r.items); p.best = Math.max(p.best, r.depth + 1);
     const back = NAMES.slice(0, Math.min(3, r.coins)).map((_, k) => NAMES[(p.runs * 5 + k * 3) % NAMES.length]).join(', ');
-    await report(won ? L('El Tesorero ha caído', 'The Treasurer has fallen') : L('Vuelves a casa', 'You make it home'), r.coins ? L(`Al fundir las monedas se oyen nombres: ${back}…`, `As the coins melt you hear names: ${back}…`) : L('Vuelves con las manos vacías, pero vuelves.', 'You return empty-handed, but you return.'), [`🪙 <b>${r.coins}</b> ${L('monedas para la aldea', 'coins for the village')}`, `⛏ <b>${r.iron}</b> ${L('de hierro', 'iron')}`, ...r.names.map(n => { const l = LOST.find(l => l.id === n)!; return `✨ <b>${l.name}</b> ${L('vuelve a la aldea', 'returns to the village')}`; }), ...r.items.map(itemIcon)], L('A la aldea', 'To the village')); await this.home();
+    await report(won ? L('El Tesorero ha caído', 'The Treasurer has fallen') : L('Vuelves a casa', 'You make it home'), r.coins ? L(`Al fundir las monedas se oyen nombres: ${back}…`, `As the coins melt you hear names: ${back}…`) : L('Vuelves con las manos vacías, pero vuelves.', 'You return empty-handed, but you return.'), [`🪙 <b>${r.coins}</b> ${L('monedas para la aldea', 'coins for the village')}`, `⛏ <b>${r.iron}</b> ${L('de hierro', 'iron')}`, ...r.names.map(n => { const l = LOST.find(l => l.id === n)!; return `✨ <b>${l.name}</b> ${L('vuelve a la aldea', 'returns to the village')}`; }), ...r.items.map(itemIcon)], L('A la aldea', 'To the village')); await this.home(); await this.askTester();
   }
   private async fall() {
     const p = this.p, r = this.room.run!; this.busy = true; setMood('none'); play('dead'); note('muerte', { por: this.room.lastHit, sala: `${r.depth + 1}-${r.type}`, arma: p.gear.weapon.base, nivel: p.level }); if (r.home) p.gear = r.home; p.deaths++; p.best = Math.max(p.best, r.depth + 1); if (this.room.burden === 2) p.flags.diedHeavy = 1; await wait(1300);
     await report(L('Has caído', 'You have fallen'), L('Una mano fría te levanta por la capa.', 'A cold hand lifts you by the cloak.'), [`${L('Se quedan abajo', 'Left below')}: 🪙 ${r.coins} · ⛏ ${r.iron}${r.items.length ? ` · 🎒 ${r.items.length}` : ''}`, `${L('Conservas', 'You keep')}: <b>${L('nivel', 'level')} ${p.level}</b>${p.points ? ` · ${p.points} ${L('puntos por repartir', 'points to spend')}` : ''}`, `${L('Llegaste a la sala', 'You reached room')} <b>${r.depth + 1}/${LAST + 1}</b> · ${r.kills} ${L('enemigos vencidos', 'enemies beaten')}`], L('Despertar', 'Wake up'));
-    await this.home(); if (pending(p, 'debt')) await this.speak('debt');
+    await this.home(); if (pending(p, 'debt')) await this.speak('debt'); await this.askTester();
   }
 
   // ---------- Conversaciones y objetos ----------
@@ -135,20 +136,24 @@ class Game {
   private changed() { this.stage.weapon = this.p.gear.weapon.base; this.stage.gear(this.p); this.room.refresh(); if (!this.room.run) saveProfile(this.p); }
 
   // ---------- Entrada ----------
-  private key(e: KeyboardEvent) { if (e.repeat || (e.target as HTMLElement).closest?.('#modal')) return; const k = ({ Space: 'dodge', KeyQ: 'skill', KeyJ: 'skill', KeyX: 'skill2', KeyK: 'skill2', KeyE: 'use', Enter: 'use', KeyR: 'potion', KeyF: 'drop', Escape: 'pause', KeyI: 'gear', KeyC: 'hero' } as Record<string, Press>)[e.code]; if (k) { e.preventDefault(); void this.press(k); } }
+  private key(e: KeyboardEvent) { if (e.repeat || (e.target as HTMLElement).closest?.('#modal')) return; const k = ({ Space: 'dodge', KeyQ: 'skill', KeyJ: 'skill', KeyX: 'skill2', KeyV: 'ult', KeyL: 'ult', KeyK: 'skill2', KeyE: 'use', Enter: 'use', KeyR: 'potion', KeyF: 'drop', Escape: 'pause', KeyI: 'gear', KeyC: 'hero' } as Record<string, Press>)[e.code]; if (k) { e.preventDefault(); void this.press(k); } }
   async press(k: Press) {
     if (this.busy || paused()) return;
-    if (k === 'dodge' || k === 'skill' || k === 'skill2' || k === 'drop' || k === 'use' || k === 'potion') { this.want[k] = true; setTimeout(() => { this.want[k] = false; }, 140); return; }
-    if (k === 'gear') { await gearPanel(this.p, false, () => this.changed(), this.room.run?.items); return; } if (k === 'hero') { if (await heroPanel(this.p, () => { this.changed(); this.hud.build(!this.room.run, this.p); }, !this.room.run) === 'edit') { await this.create(); this.showVillage(); this.hud.build(true, this.p); this.busy = false; } return; } if (k === 'quests') return questPanel(this.p);
-    const r = await settingsPanel([...(this.room.run && !this.room.run.prologue ? [{ id: 'quit', label: L('Salir al título (se guarda la sala)', 'Quit to title (room is saved)') }] : []), { id: 'data', label: L('Datos de prueba', 'Test data') }], () => { this.stage.shaking = settings.shake; this.hud.build(!this.room.run, this.p); this.relabel(); }); if (r === 'data') return diary(summary(), wipeDiary); if (r === 'quit') { note('salir', { sala: this.room.type }); this.p = loadProfile(); setMood('none'); this.showVillage(); await this.menu(); }
+    if (k === 'dodge' || k === 'skill' || k === 'skill2' || k === 'ult' || k === 'drop' || k === 'use' || k === 'potion') { this.want[k] = true; setTimeout(() => { this.want[k] = false; }, 140); return; }
+    if (k === 'gear') { await gearPanel(this.p, false, () => this.changed(), this.room.run?.items); return; } if (k === 'hero') { if (await heroPanel(this.p, () => { this.changed(); this.hud.build(!this.room.run, this.p); }, !this.room.run, t => note('talento', { id: t })) === 'edit') { await this.create(); this.showVillage(); this.hud.build(true, this.p); this.busy = false; } return; } if (k === 'quests') return questPanel(this.p);
+    const r = await settingsPanel([...(this.room.run && !this.room.run.prologue ? [{ id: 'quit', label: L('Salir al título (se guarda la sala)', 'Quit to title (room is saved)') }] : []), { id: 'rate', label: L('Dar mi opinión', 'Give my opinion') }, { id: 'data', label: L('Datos de prueba', 'Test data') }], () => { this.stage.shaking = settings.shake; this.hud.build(!this.room.run, this.p); this.relabel(); }); if (r === 'rate') return this.ask(); if (r === 'data') { saveFlow(); return diary(summary(), wipeDiary); } if (r === 'quit') { note('salir', { sala: this.room.type }); this.p = loadProfile(); setMood('none'); this.showVillage(); await this.menu(); }
   }
+
+  private async ask() { const a = await survey(); if (!a) return; note('opinion', a); saveFlow(); toast(L('¡Gracias! Copia o comparte el resumen con quien te invitó.', 'Thank you! Copy or share the summary with whoever invited you.')); await diary(summary(), wipeDiary); }
+  /** En las sesiones de prueba se pregunta una vez, al acabar la segunda expedición. */
+  private async askTester() { const p = this.p; if (!settings.test || p.flags.asked || p.runs < 2) return; p.flags.asked = 1; saveProfile(p); await this.ask(); }
 
   // ---------- Bucle ----------
   private frame = (t: number) => {
     requestAnimationFrame(this.frame); const real = Math.min(0.1, (t - this.last) / 1000); this.last = t; if (this.stage.inStudio) return this.stage.renderStudio(real); let dt = Math.min(0.05, real) * this.speed; const r = this.room, live = !this.busy && !paused();
     if (this.freeze > 0) { this.freeze -= real; dt *= 0.08; }
-    if (live) { const [x, z] = readInput(), n = Math.max(1, Math.ceil(dt * 60)); for (let k = 0; k < n && this.room === r; k++) { r.step(dt / n, { ...this.want, x, z }); if (this.want.use || this.want.dodge || this.want.skill || this.want.skill2 || this.want.drop || this.want.potion) this.want = { x: 0, z: 0 }; } for (const e of r.events.splice(0)) this.event(e); }
-    if (this.room !== r) return; this.stage.sync(r, live || r.hero.state === 'dead' ? dt : paused() ? 0 : dt); this.stage.render(real); if (live && r.run) { this.fpsT += real; if (++this.fpsN === 600) { note('fps', { n: Math.round(600 / this.fpsT) }); this.fpsN = this.fpsT = 0; } } if (live) this.hud.update(this.p, r, this.useText(r)); this.drawLabels(r);
+    if (live) { const [x, z] = readInput(), n = Math.max(1, Math.ceil(dt * 60)); for (let k = 0; k < n && this.room === r; k++) { r.step(dt / n, { ...this.want, x, z }); if (this.want.use || this.want.dodge || this.want.skill || this.want.skill2 || this.want.ult || this.want.drop || this.want.potion) this.want = { x: 0, z: 0 }; } for (const e of r.events.splice(0)) this.event(e); }
+    if (this.room !== r) return; this.stage.sync(r, live || r.hero.state === 'dead' ? dt : paused() ? 0 : dt); this.stage.render(real); if (live) frameTime(real); if (live && r.run) { this.fpsT += real; if (++this.fpsN === 600) { note('fps', { n: Math.round(600 / this.fpsT) }); this.fpsN = this.fpsT = 0; } } if (live) this.hud.update(this.p, r, this.useText(r)); this.drawLabels(r);
   };
   private useText(r: Room) {
     const u = r.near; if (!u || u.auto || !r.cleared && r.type !== 'village') return '';
@@ -167,7 +172,12 @@ class Game {
     this.stage.event(e); const h = this.room.hero;
     if (e.t === 'hurt' && this.room.run?.prologue && !this.p.flags.tipDodge) { this.p.flags.tipDodge = 1; toast(L('El círculo rojo avisa: sal de él o esquiva con el botón azul.', 'The red circle warns you: step out, or dodge with the blue button.')); }
     switch (e.t) {
-      case 'hit': this.pop(e.x, 2.2, e.z, String(e.n), e.crit ? 'crit' : ''); play(e.crit ? 'crit' : 'hit'); if (e.crit) this.freeze = 0.05; break;
+      case 'ready': play('ready'); if (!this.p.flags.tipUlt) { this.p.flags.tipUlt = 1; toast(L('¡Definitiva lista! Toca el botón que brilla.', 'Ultimate ready! Tap the glowing button.')); } note('lista'); break;
+      case 'ult': play('ult'); $('#toasts').replaceChildren(); this.freeze = 0.22; navigator.vibrate?.(60); banner(`<span class="ultn">${tx(ULTS[this.p.hero?.cls ?? 'warrior'].name)}</span>`); note('definitiva', { id: e.id }); break;
+      case 'wave': play('quake'); break;
+      case 'close': this.pop(h.x, 2.4, h.z, L('¡Por poco!', 'Close one!'), 'good'); break;
+      case 'phoenix': play('name'); banner(L('Fénix', 'Phoenix'), L('Todavía no', 'Not yet')); break;
+      case 'hit': if (!this.hitOnce) { this.hitOnce = true; if (this.room.run?.prologue) note('primergolpe', { s: +(performance.now() / 1000).toFixed(1) }); } this.pop(e.x, 2.2, e.z, String(e.n), e.crit ? 'crit' : ''); play(e.crit ? 'crit' : 'hit'); if (e.crit) this.freeze = 0.05; break;
       case 'block': this.pop(e.x, 2.4, e.z, L('bloqueado', 'blocked'), 'blk'); play('block'); if (!this.p.flags.tipBlock) { this.p.flags.tipBlock = 1; toast(L('El guardia se cubre: rodéalo, usa una habilidad o espera a que ataque.', 'The guard is covered: circle him, use a skill or wait for his swing.')); } break;
       case 'hurt': this.pop(h.x, 2.4, h.z, `-${e.n}`, 'me'); play('hurt'); this.freeze = 0.06; navigator.vibrate?.(30); break;
       case 'guarded': this.pop(h.x, 2.4, h.z, L('¡Vigilia!', 'Vigil!'), 'good'); play('block'); break;

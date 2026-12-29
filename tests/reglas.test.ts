@@ -7,7 +7,9 @@ import { pending, talk } from '../src/core/story';
 import { fresh, playRun } from './bot';
 import { LEGENDS, baseOf } from '../src/core/data';
 import { CLASSES, SKILLS, cleanName, defaultHero, readHero, type ClassId, type SkillId } from '../src/core/hero';
-import { canWear, setHero, setSkill } from '../src/core/profile';
+import { canWear, hasTalent, learn, respec, setHero, setSkill } from '../src/core/profile';
+import { TALENTS, TIERS, talentsOf, type TalentId } from '../src/core/talents';
+import { advance } from '../src/core/run';
 
 function room(type: RoomType = 'combat', depth = 0) { const p = newProfile(), run = startRun(p, 9, 100); run.depth = depth; run.type = type; run.next = doors(p, run); const r = new Room(p, run, type); return { p, run, r }; }
 const wait = (r: Room, s: number, i = { x: 0, z: 0 }) => { for (let k = 0; k < s * 60; k++) r.step(1 / 60, i); };
@@ -18,7 +20,7 @@ describe('progresión', () => {
     spend(p, 'str'); spend(p, 'end'); const b = stats(p);
     expect(p.points).toBe(0); expect(b.dmg).toBeGreaterThan(a.dmg); expect(b.maxHp).toBe(a.maxHp + 10); expect(b.carry).toBe(a.carry + 3);
   });
-  it('elegir un talento cierra el otro de su escalón', () => { const p = newProfile(); p.level = 3; expect(talentOpen(p, 'ram')).toBe(true); p.talents.push('ram'); expect(talentOpen(p, 'vigil')).toBe(false); expect(talentOpen(p, 'grudge')).toBe(false); });
+  it('elegir un talento cierra el otro de su escalón', () => { const p = newProfile(); p.level = 3; expect(talentOpen(p, 'ram')).toBe(true); learn(p, 'ram'); learn(p, 'vigil'); learn(p, 'grudge'); learn(p, 'frostwake'); expect(p.talents).toEqual(['ram']); });
   it('la forja cobra, mejora y respeta el tope', () => { const p = newProfile(); expect(upgrade(p, p.gear.weapon)).toBe(false); p.bank = 999; p.iron = 99; for (let k = 0; k < 9; k++) upgrade(p, p.gear.weapon); expect(p.gear.weapon.plus).toBe(3); construct(p, 'forge'); for (let k = 0; k < 9; k++) upgrade(p, p.gear.weapon); expect(p.gear.weapon.plus).toBe(6); });
   it('equipar intercambia sin perder objetos', () => { const p = newProfile(), i = makeItem(p, new Rng(1), 0); p.bag.push(i); const ids = [...Object.values(p.gear), ...p.bag].map(x => x.uid).sort(); equip(p, i.uid); expect([...Object.values(p.gear), ...p.bag].map(x => x.uid).sort()).toEqual(ids); expect(Object.values(p.gear)).toContain(i); });
   it('una partida dañada no rompe el juego', () => { for (const raw of [null, '', '{', '{"v":1}', '{"v":1,"gear":{"weapon":{"base":"x"}}}']) expect(readProfile(raw).level).toBe(1); const p = newProfile(); p.bank = 7; expect(readProfile(JSON.stringify(p))).toEqual(p); });
@@ -64,6 +66,22 @@ describe('clases', () => {
   it('el botín sirve siempre a tu clase', () => { for (const cls of CLS) { const p = fresh(cls), rng = new Rng(4); for (let k = 0; k < 200; k++) expect(canWear(p, makeItem(p, rng, 0, k % 4))).toBe(true); expect(LEGENDS.some(b => b.cls === cls)).toBe(true); } });
   it('cambiar de clase guarda el arma mejorada y la recupera', () => { const p = fresh('warrior'); p.gear.weapon.plus = 3; const uid = p.gear.weapon.uid; setHero(p, defaultHero('mage', 'f')); expect(baseOf(p.gear.weapon.base).cls).toBe('mage'); equip(p, uid); expect(p.gear.weapon.base).toBe('staff'); setHero(p, defaultHero('warrior')); expect(p.gear.weapon.uid).toBe(uid); });
   it('datos de personaje dañados o maliciosos no pasan', () => { expect(readHero({ cls: 'dios', sex: 'm' })).toBeNull(); expect(readHero({ cls: 'mage', sex: 'f', name: '<img src=x>', skin: 99, hair: 'x' })).toMatchObject({ name: 'img srcx', skin: 0, hair: 0 }); expect(cleanName('Ñandú O’Neil')).toBe('Ñandú O’Neil'); });
+});
+describe('definitiva y talentos', () => {
+  it('se carga pegando, no esperando, y la carga pasa a la sala siguiente', () => {
+    const { p, r } = arena('warrior'), e = r.spawn('minion', 0, -1.4); e.t = -9; wait(r, 5); expect(r.hero.ult).toBe(0); e.t = 9; e.hp = e.max = 9999; e.cd = 99; for (let k = 0; k < 300; k++) { e.x = 0; e.z = -1.4; e.cd = 99; r.step(1 / 60, { x: 0, z: 0 }); }
+    expect(r.hero.ult).toBeGreaterThan(10); const kept = r.hero.ult; advance(p, r.run!, 'combat'); expect(new Room(p, r.run!, 'combat').hero.ult).toBe(kept);
+  });
+  it('las tres definitivas dañan en área, dejan moverse y no se recargan solas', () => { for (const cls of CLS) { const { r } = arena(cls), es = [-1.2, 1.2].map(x => { const e = r.spawn('guard', x, -2); e.state = 'move'; e.hp = e.max = 5000; return e; }); r.hero.ult = 99; r.step(1 / 60, { x: 0, z: 0, ult: true }); expect(r.events.some(v => v.t === 'ult')).toBe(false); r.hero.ult = 100; r.hero.atkCd = 99; const x = r.hero.x; r.step(1 / 60, { x: 1, z: 0, ult: true }); for (let k = 0; k < 40; k++) r.step(1 / 60, { x: 1, z: 0 }); expect(r.hero.x, cls).toBeGreaterThan(x + 1); r.hero.x = 0; wait(r, 3); expect(es.every(e => e.hp < 5000), cls).toBe(true); expect(r.hero.ult).toBeLessThan(40); } });
+  it('no se gasta con la sala vacía', () => { const { r } = arena('mage'); r.cleared = true; r.hero.ult = 100; r.step(1 / 60, { x: 0, z: 0, ult: true }); expect(r.hero.ult).toBe(100); });
+  it('esquivar por poco la carga', () => { const { r } = arena('hunter'), e = r.spawn('minion', 0, -3); e.cd = 99; r.hero.inv = 0; r.zones.push({ id: 901, shape: 'circle', x: 0, z: 0, r: 3, len: 0, ang: 0, t: 0, dur: 0.1, dmg: 30, from: e.id }); r.step(1 / 60, { x: 1, z: 0, dodge: true }); wait(r, 0.15); expect(r.events.some(v => v.t === 'close')).toBe(true); expect(r.hero.ult).toBeGreaterThanOrEqual(8); });
+  it('cada clase tiene 12 talentos en 6 escalones de 2', () => { for (const cls of CLS) { const t = talentsOf(cls); expect(t).toHaveLength(12); for (const l of TIERS) expect(t.filter(x => TALENTS[x].level === l)).toHaveLength(2); } });
+  it('los 36 talentos se juegan sin errores', () => { for (const cls of CLS) for (const t of talentsOf(cls)) { const p = fresh(cls); p.level = 18; p.talents = [t as TalentId]; const o = playRun(p, 11, 0.9); expect(o.path.at(-1), t).not.toBe('ATASCO'); } });
+  it('cada clase guarda sus talentos y reiniciar devuelve todos los puntos', () => {
+    const p = fresh('warrior'); p.level = 7; p.points = 3; spend(p, 'str'); spend(p, 'end'); learn(p, 'vigil'); learn(p, 'aftershock'); setHero(p, defaultHero('mage')); expect(hasTalent(p, 'vigil')).toBe(false); learn(p, 'well'); respec(p); expect(p.points).toBe(3); expect(p.attrs).toEqual({ str: 0, end: 0, cun: 0 }); setHero(p, defaultHero('warrior')); expect(hasTalent(p, 'vigil')).toBe(true); expect(p.talents).toEqual(['vigil', 'aftershock']);
+  });
+  it('talentos inválidos o repetidos de una partida antigua se limpian', () => { const p = fresh('warrior'); p.level = 6; p.talents = ['ram', 'vigil', 'lightfoot', 'truco' as TalentId]; expect(readProfile(JSON.stringify(p)).talents).toEqual(['ram']); });
+  it('Fénix revive una sola vez por expedición', () => { const { p, r } = arena('mage'); p.talents = ['phoenix']; const e = r.spawn('minion', 0, -8); e.cd = 99; const blow = () => { r.hero.inv = 0; r.zones.push({ id: 902, shape: 'circle', x: r.hero.x, z: r.hero.z, r: 2, len: 0, ang: 0, t: 0, dur: 0.01, dmg: 999, from: e.id }); r.step(1 / 60, { x: 0, z: 0 }); }; blow(); expect(r.hero.state).not.toBe('dead'); blow(); expect(r.hero.state).toBe('dead'); });
 });
 describe('historia', () => {
   it('cada conversación sale una vez y luego hay frases sueltas', () => { const p = newProfile(); expect(pending(p, 'tomo')?.id).toBe('tomo1'); expect(talk(p, 'tomo', 0).length).toBeGreaterThan(2); expect(pending(p, 'tomo')).toBeUndefined(); expect(talk(p, 'tomo', 0)).toHaveLength(1); });

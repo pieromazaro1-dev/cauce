@@ -58,14 +58,6 @@ export const ATTRS: Record<AttrId, { name: Tx; desc: Tx }> = {
   end: { name: ['Aguante', 'Endurance'], desc: ['+10 de vida y +3 de carga', '+10 health and +3 carry'] },
   cun: { name: ['Astucia', 'Cunning'], desc: ['+2 % de crítico y mejor botín', '+2% critical and better loot'] },
 };
-export type TalentId = 'ram' | 'vigil' | 'lightfoot' | 'grudge';
-export const TALENTS: Record<TalentId, { level: number; name: Tx; desc: Tx }> = {
-  ram: { level: 3, name: ['Embate', 'Ram'], desc: ['Esquivar a través de enemigos los golpea y aturde.', 'Dodging through enemies hits and staggers them.'] },
-  vigil: { level: 3, name: ['Vigilia', 'Vigil'], desc: ['Bloqueas el primer golpe de cada sala.', 'You block the first hit in every room.'] },
-  lightfoot: { level: 6, name: ['Pies ligeros', 'Light feet'], desc: ['La carga media ya no te frena.', 'A medium load no longer slows you.'] },
-  grudge: { level: 6, name: ['Rencor', 'Grudge'], desc: ['Tras recibir daño, tu siguiente golpe es crítico.', 'After taking damage, your next hit is critical.'] },
-};
-
 export type BoonId = 'ember' | 'tornbag' | 'echo' | 'executioner' | 'greed' | 'shadow' | 'thorns' | 'spark' | 'fortune' | 'whirl';
 export const BOONS: Record<BoonId, { name: Tx; desc: Tx; icon: string }> = {
   ember: { icon: '🔥', name: ['Moneda ardiente', 'Burning coin'], desc: ['Tus golpes queman: +25 % de daño. Las monedas que sueltas, también.', 'Your hits burn for +25% damage. Coins you drop burn too.'] },
@@ -83,11 +75,11 @@ export const BOONS: Record<BoonId, { name: Tx; desc: Tx; icon: string }> = {
 export type EnemyKind = 'minion' | 'guard' | 'stalker' | 'mage' | 'boss' | 'debt';
 export interface EnemyDef { name: Tx; hp: number; dmg: number; speed: number; r: number; xp: number; coins: [number, number]; reach: number; wind: number; rest: number }
 export const ENEMIES: Record<EnemyKind, EnemyDef> = {
-  minion: { name: ['Peón', 'Thrall'], hp: 38, dmg: 17, speed: 2.7, r: 0.5, xp: 6, coins: [1, 3], reach: 1.7, wind: 0.6, rest: 0.9 },
-  guard: { name: ['Guardia', 'Guard'], hp: 84, dmg: 28, speed: 1.9, r: 0.65, xp: 14, coins: [3, 5], reach: 2.1, wind: 0.8, rest: 1.3 },
-  stalker: { name: ['Acechador', 'Stalker'], hp: 47, dmg: 22, speed: 3.5, r: 0.5, xp: 10, coins: [2, 4], reach: 5.5, wind: 0.7, rest: 1.6 },
-  mage: { name: ['Hechicero', 'Sorcerer'], hp: 49, dmg: 23, speed: 2.0, r: 0.5, xp: 14, coins: [3, 6], reach: 8, wind: 1.0, rest: 1.7 },
-  boss: { name: ['El Tesorero', 'The Treasurer'], hp: 1020, dmg: 30, speed: 2.0, r: 1.25, xp: 140, coins: [30, 30], reach: 4, wind: 0.95, rest: 1.1 },
+  minion: { name: ['Peón', 'Thrall'], hp: 42, dmg: 18, speed: 2.7, r: 0.5, xp: 6, coins: [1, 3], reach: 1.7, wind: 0.6, rest: 0.9 },
+  guard: { name: ['Guardia', 'Guard'], hp: 92, dmg: 30, speed: 1.9, r: 0.65, xp: 14, coins: [3, 5], reach: 2.1, wind: 0.8, rest: 1.3 },
+  stalker: { name: ['Acechador', 'Stalker'], hp: 52, dmg: 23, speed: 3.5, r: 0.5, xp: 10, coins: [2, 4], reach: 5.5, wind: 0.7, rest: 1.6 },
+  mage: { name: ['Hechicero', 'Sorcerer'], hp: 54, dmg: 24, speed: 2.0, r: 0.5, xp: 14, coins: [3, 6], reach: 8, wind: 1.0, rest: 1.7 },
+  boss: { name: ['El Tesorero', 'The Treasurer'], hp: 1160, dmg: 32, speed: 2.0, r: 1.25, xp: 140, coins: [30, 30], reach: 4, wind: 0.95, rest: 1.1 },
   debt: { name: ['El Cobrador', 'The Debt Collector'], hp: 1e9, dmg: 0, speed: 2.5, r: 0.5, xp: 0, coins: [0, 0], reach: 0, wind: 0, rest: 0 },
 };
 export type Trait = 'swift' | 'armored' | 'explosive';

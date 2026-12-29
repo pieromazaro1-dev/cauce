@@ -33,3 +33,5 @@ De Kay Lousberg (KayKit), licencia **CC0 1.0**: uso comercial permitido, sin obl
 Los originales (~440 MB) están en `modelos-originales/`, fuera del repositorio. `node tools/empaquetar.mjs` genera los ~3,7 MB de `public/modelos/`. Sonido y música se generan por código, sin archivos de terceros.
 
 **Descartado:** personajes de Quaternius (CC0). Se compararon solo sus imágenes; no se descargó ni instaló nada. En el paso 2 no se añadió ninguna herramienta.
+
+**WebKit 27.2** (compilación 2413 de Playwright, descarga oficial, 2026-12-29): motor de Safari solo para pruebas; no va en el juego ni en el repositorio. Quitar: borrar `%LOCALAPPDATA%\ms-playwright\webkit-2413`.

@@ -9,6 +9,8 @@ export interface RunState {
   secretAt: number; secretDone: boolean; spared: boolean; kills: number; next: RoomType[];
   /** Equipo con el que se salió de casa: es lo que queda si se cae. */
   home?: Profile['gear']; prologue?: boolean;
+  /** Carga de la definitiva (0–100) y si el Fénix ya se usó. */
+  ult?: number; phoenix?: boolean;
 }
 export function startRun(p: Profile, seed: number, hp: number): RunState {
   const r = new Rng(seed);
@@ -16,7 +18,7 @@ export function startRun(p: Profile, seed: number, hp: number): RunState {
   s.next = doors(p, s); return s;
 }
 /** Primer minuto del juego: se aprende peleando, y no se puede perder. */
-export function prologue(p: Profile, hp: number): RunState { return { ...startRun(p, 4242, hp), prologue: true, secretAt: 9, next: [] }; }
+export function prologue(p: Profile, hp: number): RunState { return { ...startRun(p, 4242, hp), prologue: true, ult: 70, secretAt: 9, next: [] }; }
 /** Dos puertas por sala, siempre con un camino seguro y otro más arriesgado. */
 export function doors(p: Profile, s: RunState): RoomType[] {
   const r = new Rng(s.seed + s.depth * 977 + 5);

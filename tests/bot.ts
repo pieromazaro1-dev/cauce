@@ -24,8 +24,8 @@ export function playRun(p: Profile, seed: number, skill: number, check?: (r: Roo
         if (!w.shot) { if (d > 1.8) { tx = foe.x; tz = foe.z; } }
         else if (d > w.range * 0.8 || h.atkCd < -0.35) { tx = foe.x; tz = foe.z; }
         else if (d < 3.2) { const a = Math.atan2(h.x - foe.x, h.z - foe.z) + (Math.abs(h.x) > r.hw - 1.5 || Math.abs(h.z) > r.hd - 1.5 ? 1.2 : 0); tx = h.x + Math.sin(a) * 2; tz = h.z + Math.cos(a) * 2; }
-        const good = (s: SkillId) => ({ spin: near(3) > 1, charge: d > 2 && d < 5, ward: near(2.5) > 1, meteor: d < 8, nova: near(3.4) > 0, blink: false, volley: d < 5, trap: d < 4, leap: d < 2 })[s];
-        i.skill = good(p.skills[0]); i.skill2 = good(p.skills[1]); if (h.hp < r.st.maxHp * 0.35) i.potion = true;
+        const good = (s: SkillId) => ({ spin: near(3) > 1, charge: d > 2 && d < 5, ward: near(2.5) > 1, meteor: d < 8, nova: near(3.4) > 0, blink: near(2) > 1, volley: d < 5, trap: d < 4, leap: d < 2 })[s];
+        i.skill = good(p.skills[0]); i.skill2 = good(p.skills[1]); i.ult = near(6) > 2 || !!r.boss && d < 6 || h.hp < r.st.maxHp * 0.3; if (h.hp < r.st.maxHp * 0.35) i.potion = true;
       }
       else if (r.cleared) {
         const loot = r.picks[0], u = r.uses.find(u => !u.used && (u.kind === 'chest' || u.kind === 'gold' && (run.keys > 0 || r.type === 'secret'))) ?? r.uses.find(u => u.kind === 'door') ?? r.uses.find(u => u.kind === 'exit');

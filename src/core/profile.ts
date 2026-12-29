@@ -1,4 +1,5 @@
-import { ATTRS, BASES, LEGENDS, LOST, STATS, TALENTS, baseOf, type AttrId, type BoonId, type Slot, type StatId, type TalentId, type Tx } from './data';
+import { ATTRS, BASES, LEGENDS, LOST, STATS, baseOf, type AttrId, type BoonId, type Slot, type StatId, type Tx } from './data';
+import { TALENTS, type TalentId } from './talents';
 import { CLASSES, THIRD_SKILL, readHero, type Hero, type SkillId } from './hero';
 import { Rng } from './rng';
 import type { RunState } from './run';
@@ -29,7 +30,8 @@ export function readProfile(raw: string | null): Profile {
     const p = JSON.parse(raw ?? 'null');
     if (!p || p.v !== 1 || !p.gear || !Object.values(p.gear).every((i: unknown) => baseOf((i as Item)?.base))) return fresh;
     const hero = readHero(p.hero), own = CLASSES[hero?.cls ?? 'warrior'].skills, sk = Array.isArray(p.skills) ? own.filter(s => p.skills.includes(s)) : [];
-    return { ...fresh, ...p, hero, skills: sk.length === 2 ? p.skills : own.slice(0, 2), attrs: { ...fresh.attrs, ...p.attrs }, build: { ...fresh.build, ...p.build }, bag: (p.bag ?? []).filter((i: Item) => baseOf(i.base)) };
+    const talents = (Array.isArray(p.talents) ? p.talents as TalentId[] : []).filter((t, k, all) => t in TALENTS && TALENTS[t].level <= p.level && all.findIndex(o => TALENTS[o]?.cls === TALENTS[t].cls && TALENTS[o].level === TALENTS[t].level) === k);
+    return { ...fresh, ...p, hero, talents, skills: sk.length === 2 ? p.skills : own.slice(0, 2), attrs: { ...fresh.attrs, ...p.attrs }, build: { ...fresh.build, ...p.build }, bag: (p.bag ?? []).filter((i: Item) => baseOf(i.base)) };
   } catch { return fresh; }
 }
 
@@ -58,8 +60,13 @@ export function gainXp(p: Profile, n: number): number {
   return ups;
 }
 export function spend(p: Profile, a: AttrId) { if (p.points > 0 && a in ATTRS) { p.points--; p.attrs[a]++; } }
+/** Solo cuentan los de la clase actual: al cambiar y volver, cada clase conserva los suyos. */
+export const hasTalent = (p: Profile, t: TalentId) => TALENTS[t].cls === classOf(p) && p.talents.includes(t);
 /** Un talento por escalón: elegir uno cierra el otro. */
-export const talentOpen = (p: Profile, t: TalentId) => p.level >= TALENTS[t].level && !p.talents.some(o => TALENTS[o].level === TALENTS[t].level);
+export const talentOpen = (p: Profile, t: TalentId) => TALENTS[t].cls === classOf(p) && p.level >= TALENTS[t].level && !p.talents.some(o => TALENTS[o].cls === TALENTS[t].cls && TALENTS[o].level === TALENTS[t].level);
+export const learn = (p: Profile, t: TalentId) => { if (talentOpen(p, t)) p.talents.push(t); };
+/** Reinicio gratis de talentos de la clase y puntos: probar otra combinación nunca se castiga. */
+export function respec(p: Profile) { p.talents = p.talents.filter(t => TALENTS[t].cls !== classOf(p)); for (const a of Object.keys(p.attrs) as AttrId[]) { p.points += p.attrs[a]; p.attrs[a] = 0; } }
 
 export interface Stats { maxHp: number; dmg: number; crit: number; speed: number; coins: number; leech: number; dodge: number; skill: number; armor: number; carry: number }
 export function itemStat(i: Item, s: StatId) {
@@ -73,7 +80,7 @@ export function stats(p: Profile, boons: readonly BoonId[] = []): Stats {
     maxHp: 100 + cls.hp + p.attrs.end * 10 + sum('hp') + (p.meal ? 15 : 0),
     dmg: weaponDamage(p.gear.weapon) * (1 + p.attrs.str * 0.06 + sum('dmg') / 100),
     crit: Math.min(0.75, (5 + p.attrs.cun * 2 + sum('crit') + (boons.includes('fortune') ? 15 : 0) + (boons.includes('spark') ? 20 : 0)) / 100),
-    speed: 5.3 * (1 + (sum('speed') + cls.speed) / 100), coins: 1 + sum('coins') / 100, leech: sum('leech') + (boons.includes('executioner') ? 5 : 0),
+    speed: 5.3 * (1 + (sum('speed') + cls.speed + (hasTalent(p, 'fleet') ? 12 : hasTalent(p, 'drift') ? 8 : 0)) / 100), coins: 1 + sum('coins') / 100, leech: sum('leech') + (boons.includes('executioner') ? 5 : 0),
     dodge: 1 - Math.min(50, sum('dodge')) / 100, skill: 1 - Math.min(50, sum('skill')) / 100, armor: sum('armor'),
     carry: 24 + p.attrs.end * 3 + sum('carry') + (boons.includes('tornbag') ? 20 : 0),
   };

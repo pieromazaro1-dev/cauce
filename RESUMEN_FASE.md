@@ -1,3 +1,33 @@
+# Valdehondo · Fase 2, paso 2b: definitiva, talentos y pruebas
+
+**Jugar:** https://pieromazaro1-dev.github.io/cauce/ · **para probadores:** https://pieromazaro1-dev.github.io/cauce/?prueba · estudio: [`ESTUDIO_DEFINITIVA_TALENTOS.md`](ESTUDIO_DEFINITIVA_TALENTOS.md) · guía de prueba: [`PRUEBA_MOVIL.md`](PRUEBA_MOVIL.md)
+
+![Definitivas y talentos](muestra/definitivas-y-talentos.png)
+
+- **Definitiva por clase:** Terremoto, Lluvia de estrellas y Tormenta de saetas. Se carga peleando y pasa de sala en sala.
+- **36 talentos, 12 por clase:** 6 escalones (niveles 3 a 18), uno de dos en cada uno, reinicio gratis en la aldea. Cada clase guarda los suyos.
+- **Controles:** modo zurdo y botones grandes en Pausa.
+- **Pruebas:** encuesta, resumen para compartir y medida de fluidez con el criterio de Google Play.
+
+| Prueba | Resultado |
+|---|---|
+| Reglas | 38 de 38 |
+| Navegador, motor de Safari y rendimiento | 14 de 14 |
+| Definitiva con 12 enemigos, procesador 4× más lento | Mediana 16,7 ms; menos del 1 % de cuadros lentos |
+| Botones en 7 tamaños de pantalla, normal, zurdo y grande | Ninguno tapado ni fuera |
+| Entrar a jugar, 4G normal / lenta | 4,5 / 12,1 s |
+
+| 1.ª → 6.ª expedición (jugador artificial) | Novato | Normal | Experto |
+|---|---|---|---|
+| Guerrero | 0 → 100 % | 20 → 100 % | 88 → 100 % |
+| Mago | 3 → 100 % | 20 → 100 % | 93 → 100 % |
+| Cazador | 0 → 100 % | 40 → 100 % | 98 → 100 % |
+
+**Pendiente:** móviles reales y personas (el motor de Safari en PC no es un iPhone). A partir de la 4.ª expedición es demasiado fácil.
+**Teclado:** V lanza la definitiva.
+
+---
+
 # Valdehondo · Fase 2, paso 2: clases y creación de personaje
 
 **Jugar:** https://pieromazaro1-dev.github.io/cauce/ · muestra v1: https://pieromazaro1-dev.github.io/cauce/v1/ · vídeo: [`muestra/clases.mp4`](muestra/clases.mp4)
