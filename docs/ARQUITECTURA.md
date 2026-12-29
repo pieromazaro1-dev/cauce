@@ -1,4 +1,4 @@
-# Arquitectura · `fase-rpg-3`
+# Arquitectura · `fase-rpg-4`
 
 ## Cómo fluye el juego
 ```text
@@ -16,7 +16,7 @@ index.html → src/main.ts (Game)
 | Estado | `Profile` = lo permanente. `RunState` = la expedición en curso, dentro de `Profile.run`. `Room` = la sala viva, no se guarda | `src/core/profile.ts`, `run.ts`, `room.ts` |
 | Diario de prueba | Hasta 400 anotaciones en el dispositivo; no se envían | `src/ui/diary.ts` |
 | Guardado | Texto JSON en el navegador. Se escribe al entrar en cada sala, al volver y al cambiar algo en la aldea | `src/ui/store.ts` |
-| Carga de assets | 13 archivos `.glb` comprimidos (meshopt) por grupos: primero lo imprescindible, el resto mientras juegas | `src/view/assets.ts` |
+| Carga de assets | 14 archivos `.glb` comprimidos (meshopt) por grupos: primero lo imprescindible, el resto mientras juegas | `src/view/assets.ts` |
 | Render | Three.js con una cámara fija inclinada, sol con sombra, una luz junto al héroe y dos antorchas | `src/view/stage.ts` |
 | Mundo | Aldea y salas se construyen por código | `src/view/places.ts` |
 
@@ -62,6 +62,11 @@ La sala no conoce los gráficos: deja **eventos** (`hit`, `hurt`, `die`, `pick`�
 | Enemigos: aspecto | `LOOK` y `foeActor()` en `src/view/foes.ts` | Las piezas propias se comparten: no liberarlas |
 | Enemigo nuevo | `EnemyKind`, `ENEMIES` y `TIPS` en `data.ts`; `NEWS` en `run.ts` si entra poco a poco | Medir con `npm run equilibrio` y dar un aviso claro |
 | Jefes | `turn()`, `attack()` y `toll()` en `src/core/room.ts` | Usar `isBoss()`, nunca comparar con `'boss'` |
+| Zonas | `ZONES`, `danger()` y `raise()` en `src/core/run.ts` | `place` es la zona de la sala. El peligro de las Minas es `flags.dangerMines` |
+| Agua y tarimas | `src/core/water.ts`; aspecto en `src/view/mine.ts` | Las tarimas de `MINE_ROOMS` y `BOSS_DECKS` son también lo que se dibuja |
+| Capataz | `command()` y `smash()` en `src/core/room.ts` | Descansa mientras cruza la ola |
+| Mapa | `src/ui/map.ts` | Los rótulos se prueban a 320×568 |
+| Piezas propias (casco, vagoneta, armas) | `src/view/tools.ts` | Su nombre empieza por `~` |
 | Reglas de peligro | `RULES` en `src/core/run.ts`; efecto en `build()`, `step()` y `kill()` de `room.ts` | Cambia los dos |
 | Precios | `BUILD` en `profile.ts`; mercader y altar en `using()` de `src/main.ts` | El precio del mercader está escrito dos veces |
 | Historia | `src/core/story.ts`, `quests.ts` | Siempre pareja `[español, inglés]` |
@@ -71,6 +76,6 @@ La sala no conoce los gráficos: deja **eventos** (`hit`, `hurt`, `die`, `pick`�
 1. Tras cada cambio: `npm run build`, `npm test`, `npm run e2e`.
 2. Un campo nuevo en `Profile` necesita valor inicial en `newProfile()`; `readProfile()` lo completa en partidas antiguas.
 3. `docs/` mezcla el juego compilado con estos documentos. **No borrar la carpeta entera.** Para republicar: vaciar solo `docs/assets/` y `docs/modelos/`, y copiar encima el contenido de `dist/`. `docs/v1/` es la primera muestra: no tocar.
-4. La web se sirve desde la rama `fase-4-definitiva`, con la 0.5.0 compilada en `docs/`, igual que aquí. El código fuente de la 0.5.0 está en `fase-rpg-3`; el código de `fase-4-definitiva` es 0.2.0. Subir aquí no cambia el juego en línea.
+4. La web se sirve desde la rama `fase-4-definitiva`, con la 0.5.0 compilada en `docs/`. En esta rama, `docs/` lleva la 0.6.0, publicada solo en `/rpg4/`. El código fuente de la 0.5.0 está en `fase-rpg-3`; el código de `fase-4-definitiva` es 0.2.0. Subir aquí no cambia el juego en línea.
 5. No cambiar el nombre `valdehondo.partida` ni escribir en él desde otra versión: así se perdían partidas.
-6. En las carpetas `/rpg1/`, `/rpg2/` y `/rpg3/` el juego usa `valdehondo.rpgN.partida`, con su número. En la raíz, el mismo código usa `valdehondo.partida`.
+6. En las carpetas `/rpg1/` a `/rpg4/` el juego usa `valdehondo.rpgN.partida`, con su número. En la raíz, el mismo código usa `valdehondo.partida`.

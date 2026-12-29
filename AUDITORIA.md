@@ -1,6 +1,21 @@
-# Auditoría · `fase-rpg-3`
+# Auditoría · `fase-rpg-4`
 
-Fecha: 2026-12-29, versión 0.5.0, fase RPG 3 de 5. Sale de `fase-rpg-2`. Publicada como juego principal: https://pieromazaro1-dev.github.io/cauce/
+Fecha: 2026-12-29, versión 0.6.0, fase RPG 4 de 5. Sale de `fase-rpg-3`. Publicada como prueba, con copia de la partida: https://pieromazaro1-dev.github.io/cauce/rpg4/
+
+## Fase RPG 4
+| Pedido | Estado | Archivo | Cómo probarlo en 1 paso | Captura |
+|---|---|---|---|---|
+| Minas Ahogadas | Hecho: 6 salas, 4 formas de sala y la del jefe | `src/core/run.ts`, `src/view/mine.ts` | Vence a un jefe de la Cripta y cruza el puente | [38](docs/capturas/38-verja-apaisado.png) |
+| Agua que sube | Hecho: avisa, frena y arrastra monedas; las tarimas quedan secas | `src/core/water.ts` | Espera 11 s en una sala con combate | [35](docs/capturas/35-minas-agua-movil.png) |
+| 3 enemigos | Hecho: Minero, Ahogado y Farolero. Son esqueletos del mismo paquete con piezas propias | `src/core/room.ts`, `src/view/foes.ts` | Baja a las Minas tres veces | [36](docs/capturas/36-enemigos-minas-apaisado.png) |
+| Jefe con 3 fases | Hecho: el Capataz | `command()` en `src/core/room.ts` | Llega a la sala 6 de las Minas | [37](docs/capturas/37-capataz-apaisado.png) |
+| Mapa por anillos | Hecho como pantalla para elegir zona. No es un mundo que se recorra a pie | `src/ui/map.ts` | Botón Mapa en la aldea | [34](docs/capturas/34-mapa-movil.png) |
+| Botín de zona | Hecho: 3 armas, 3 legendarias y plata ahogada para llegar a +8 | `src/core/data.ts`, `profile.ts` | Vence salas de las Minas | Sin captura propia |
+| Historia corta | Hecho: verja, Lope, dos encargos y segunda página | `src/core/story.ts`, `quests.ts` | Habla con Lope en la aldea | [38](docs/capturas/38-verja-apaisado.png) |
+| Equilibrio | Primera entrada a las Minas: el jugador artificial normal gana 82, 73 y 69 % (guerrero, mago, cazador); meta, 60 a 80 %. Sin medir con personas | `src/core/run.ts` | `npm run equilibrio` | — |
+| La partida sigue valiendo | Hecho: solo se añaden datos | `tests/minas.test.ts` | Abre el enlace con tu partida | [17](docs/capturas/17-guardado.png) |
+
+Las capturas 34 a 38 usan salas y partidas preparadas, no ganadas jugando.
 
 ## Fase RPG 3
 | Pedido | Estado | Archivo | Cómo probarlo en 1 paso | Captura |
@@ -105,12 +120,12 @@ No hay nada que rotar.
 ### Mundo
 | Sistema | Estado | Archivo | Cómo probarlo en 1 paso | Captura |
 |---|---|---|---|---|
-| Mapa: centro con anillos | No hecho. La aldea es el centro, pero no hay anillos ni pantalla de mapa | `src/view/places.ts` | — | [10, aldea](docs/capturas/10-mapa.png) |
-| Puertas | Parcial: 1 abierta y 2 cerradas sin nada detrás | `src/view/places.ts` | Camina al norte | [10](docs/capturas/10-mapa.png) |
+| Mapa: centro con anillos | Hecho como pantalla | `src/ui/map.ts` | Botón Mapa | [34](docs/capturas/34-mapa-movil.png) |
+| Puertas | Parcial: Cripta y Minas abren; el Palacio sigue cerrado | `src/view/places.ts` | Cruza el puente | [38](docs/capturas/38-verja-apaisado.png) |
 | Río de montaña al mar | Parcial: baja entre montañas hasta el mar, que solo asoma en el borde de la imagen | `river()` en `src/view/places.ts` | Sigue el río al sur | [10](docs/capturas/10-mapa.png), [21](docs/capturas/21-rio-y-playa.png) |
 | Niveles, zona 1 (Cripta) | Hecho: 6 salas | `src/core/run.ts` | Entra por la puerta morada | [12](docs/capturas/12-zona-o-nivel.png) |
 | Jefes, zona 1 (El Tesorero y la Campanera) | Hecho | `src/core/room.ts` | Llega a la sala 6 | [15, abierta con atajo de prueba](docs/capturas/15-jefe-atajo-de-prueba.png) |
-| Zona 2 (Minas): niveles y jefe | No hecho | — | — | Pendiente |
+| Zona 2 (Minas): niveles y jefe | Hecho | `src/core/run.ts`, `room.ts` | Botón Mapa → Minas | [35](docs/capturas/35-minas-agua-movil.png), [37](docs/capturas/37-capataz-apaisado.png) |
 | Zona 3 (Palacio): niveles y jefe | No hecho | — | — | Pendiente |
 
 ### Las 6 capas visuales
@@ -150,7 +165,7 @@ Hechas sobre el juego compilado. Las de partida las consigue un piloto que solo 
 | [07-cazador-femenino](docs/capturas/07-cazador-femenino.png) | Hecha |
 | [08-habilidades](docs/capturas/08-habilidades.png) | Hecha: panel de habilidades |
 | [09-equipo](docs/capturas/09-equipo.png) | Hecha, con botín ganado jugando |
-| [10-mapa](docs/capturas/10-mapa.png) | Hecha: la aldea. No hay pantalla de mapa |
+| [10-mapa](docs/capturas/10-mapa.png) | Hecha: la aldea. La pantalla de mapa es la 34 |
 | [11-combate](docs/capturas/11-combate.png) | Hecha |
 | [12-zona-o-nivel](docs/capturas/12-zona-o-nivel.png) | Hecha: sala de tesoro |
 | [13-movil-vertical](docs/capturas/13-movil-vertical.png) | Hecha, tamaño móvil simulado |
@@ -163,8 +178,8 @@ Extra: [15 jefe](docs/capturas/15-jefe-atajo-de-prueba.png), [16 regreso](docs/c
 |---|---|---|
 | `npm run build` | Pasó | |
 | `npm run types` | Pasó | Sin errores |
-| `npm test` | Pasó | 82 de 82, con partidas de 0.2.0, 0.3.0 y 0.4.0 |
-| `npm run e2e` | Pasó | 30 de 30. Una prueba nueva destapó que la barra del jefe pisaba la de carga a 667×375; corregido |
+| `npm test` | Pasó | 109 de 109, con partidas de 0.2.0 a 0.5.0 |
+| `npm run e2e` | Pasó | 36 de 36. Una prueba nueva destapó rótulos encimados en el mapa a 320×568; corregido |
 | `npm run equilibrio` | Terminó | Tabla en [docs/DATOS.md](docs/DATOS.md) |
 | CI de GitHub (`.github/workflows/ci.yml`) | Pasó | Build y tests en cada subida; las e2e no corren ahí |
 
@@ -174,24 +189,29 @@ Extra: [15 jefe](docs/capturas/15-jefe-atajo-de-prueba.png), [16 regreso](docs/c
 | Medida | Valor | Cómo |
 |---|---|---|
 | Fluidez en la aldea | 60 fps de mediana (16,7 ms); 95 % por debajo de 16,8 ms | Procesador frenado 4 veces |
-| Fluidez con 12 enemigos, los nuevos incluidos | 60 fps de mediana (16,7 ms); 95 % por debajo de 33,5 ms: hay tirones | Procesador frenado 4 veces |
-| Carga, 4G normal (9 Mb/s) | 4,6 s | Simulada, procesador frenado 4 veces |
+| Fluidez con 12 enemigos en la Cripta | 60 fps de mediana; 95 % por debajo de 33,5 ms | Procesador frenado 4 veces |
+| Fluidez con 12 enemigos en las Minas inundadas | 60 fps de mediana; 95 % por debajo de 33,4 ms | Igual |
+| Carga, 4G normal (9 Mb/s) | 4,5 s | Simulada, procesador frenado 4 veces |
 | Carga, 4G lenta (1,6 Mb/s) | 12,5 s | Igual |
 | Descarga hasta poder jugar | 2,1 a 2,6 MB | El resto llega mientras juegas |
-| Tamaño del build | 4,75 MB | |
+| Tamaño del build | 4,92 MB | |
 | Abrir la forja por primera vez, 13 iconos | Abre en unos 0,2 s y pinta los iconos en 1 s, con el juego en pausa | PC sin frenar, dos páginas a la vez |
-| Assets 3D | 3,85 MB en 13 archivos | |
-| Código | 883 kB | |
+| Assets 3D | 3,96 MB en 14 archivos | |
+| Código | 942 kB | |
 
-Equipo: Windows 11, NVIDIA GTX 750 Ti, Chrome 159, WebKit 27.2. Fluidez: 1 medición con el código final, dentro del límite. **Sin medir:** teléfonos reales, batería y calor.
+Equipo: Windows 11, NVIDIA GTX 750 Ti, Chrome 159, WebKit 27.2. Fluidez: la medición con el código final está dentro del límite. De 7 mediciones de esta fase, 5 quedaron dentro o a décimas del límite y 2 fuera, con hasta 66,8 ms en la Cripta y 50,2 ms en la aldea, mientras otro juego pesado estaba abierto en el PC. En la aldea, 7 repeticiones más no mostraron tareas largas. **Sin medir:** teléfonos reales, batería y calor.
 
 ## 6. Bugs conocidos
 | Gravedad | Bug | Estado |
 |---|---|---|
-| Medio | El idioma elegido en el título se olvida al recargar; el elegido en Pausa sí se guarda | Comprobado en la primera muestra; mismo código |
-| Leve | Al cambiar idioma en Pausa, el marcador queda vacío y dos botones siguen en español hasta cerrar | [Captura 19](docs/capturas/19-ingles.png) |
-| Leve | En vertical, el rótulo de Tomo se encima con el precio de la taberna | [Captura 13](docs/capturas/13-movil-vertical.png) |
 | Leve | El héroe puede quedar pisando el borde del río | [Captura 21](docs/capturas/21-rio-y-playa.png) |
+
+### Corregidos en 0.6.0
+| Gravedad | Bug | Arreglo |
+|---|---|---|
+| Medio | El idioma elegido en el título se olvidaba al recargar | Se guarda igual que en Pausa |
+| Leve | Al cambiar idioma en Pausa, marcador vacío y dos botones sin traducir | Se vuelven a escribir en el momento |
+| Leve | El rótulo de Tomo pisaba el precio de la taberna | Los rótulos se separan |
 
 ### Corregidos en 0.5.0
 | Gravedad | Bug | Arreglo |
@@ -222,10 +242,10 @@ Equipo: Windows 11, NVIDIA GTX 750 Ti, Chrome 159, WebKit 27.2. Fluidez: 1 medic
 ### Placeholders
 - Iconos de salas y favores: emojis; cambian según el teléfono.
 - Vecinos rescatados: la misma figura con otro color.
-- Jefes: esqueletos agrandados y teñidos, uno con monedas y otro con campanas.
+- Jefes: esqueletos agrandados y teñidos, con monedas, campanas o casco de minero.
 
 ### Se ve, pero no funciona
-- Minas Ahogadas y Palacio del Rey: puertas cerradas sin contenido.
+- Palacio del Rey: puerta cerrada sin contenido.
 - El castillo del fondo es decorado.
 
 ### Funciona, pero se ve mal
@@ -234,7 +254,7 @@ Equipo: Windows 11, NVIDIA GTX 750 Ti, Chrome 159, WebKit 27.2. Fluidez: 1 medic
 
 ### Riesgos
 - Sin prueba en teléfonos reales ni con personas.
-- Poco contenido: 9 enemigos, 2 jefes, 1 zona, 4 formas de sala.
+- Poco contenido: 12 enemigos, 3 jefes, 2 zonas.
 - El peligro se ajustó con un jugador artificial: puede resultar duro o fácil a personas.
 - El guardado vive solo en el navegador: borrar sus datos borra la partida.
 - El nombre «Valdehondo» no se ha buscado en registros de marcas.
@@ -243,7 +263,7 @@ Equipo: Windows 11, NVIDIA GTX 750 Ti, Chrome 159, WebKit 27.2. Fluidez: 1 medic
 | Pregunta | Respuesta |
 |---|---|
 | Dónde | `localStorage` del navegador, solo en ese dispositivo |
-| Nombres | `valdehondo.partida`, `valdehondo.ajustes`, `valdehondo.diario` y, si hizo falta, `valdehondo.partida.copia`. La primera muestra usa `valdehondo.v1.partida`; las carpetas de prueba `/rpg1/`, `/rpg2/` y `/rpg3/`, `valdehondo.rpgN.partida`; lo avanzado allí no pasa a la partida principal |
+| Nombres | `valdehondo.partida`, `valdehondo.ajustes`, `valdehondo.diario` y, si hizo falta, `valdehondo.partida.copia`. La primera muestra usa `valdehondo.v1.partida`; las carpetas de prueba `/rpg1/` a `/rpg4/`, `valdehondo.rpgN.partida`; lo avanzado allí no pasa a la partida principal |
 | Formato | JSON. Esquema: `Profile` en `src/core/profile.ts` |
 | Versión | `v: 1` |
 | Contenido | Personaje, habilidades, nivel, atributos, talentos, equipo, mochila, monedas, hierro, pociones, edificios, nombres rescatados, conversaciones vistas y expedición en curso |

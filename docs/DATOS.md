@@ -1,4 +1,4 @@
-# Datos del juego · `fase-rpg-3`
+# Datos del juego · `fase-rpg-4`
 
 **Todo está escrito en el código (hardcodeado)**; no hay archivos de datos aparte. Cada sección dice dónde.
 
@@ -138,6 +138,11 @@ Archivo: `BASES`, `LEGENDS`, `RARITY` y `STATS` en `src/core/data.ts`; botín en
 | Guerrero | Hacha de verdugo | 27 | 2,4 | 0,9 s | 0,18 s | Sí | — |
 | Mago | Báculo de hueso | 13,6 | 7,4 | 0,6 s | 0,12 s | No | — |
 | Cazador | Ballestas gemelas | 5,4 × 2 | 5,2 | 0,46 s | 0,1 s | No | — |
+| Guerrero | Pico de veta | 18 | 2,2 | 0,6 s | 0,1 s | No | +10 vida |
+| Mago | Farol de mina | 12,4 | 6 | 0,5 s | 0,1 s | No | +6% habilidad más rápida |
+| Cazador | Arpón de pozo | 12,4 | 6,2 | 0,76 s | 0,14 s | Sí | +8 vida |
+
+Pico, farol y arpón solo aparecen en las Minas.
 
 ### Resto del equipo
 | Objeto | Hueco | Clase | Estadísticas |
@@ -179,6 +184,9 @@ Archivo: `BASES`, `LEGENDS`, `RARITY` y `STATS` en `src/core/data.ts`; botín en
 | Manto sin luna | Cazador | Armadura | +5 defensa, +14% esquiva más rápida, +4% velocidad | Tras esquivar, tu siguiente golpe es crítico. |
 | Zurrón sin fondo | Todas | Mochila | +3 carga, +4% velocidad | La carga media no te frena. |
 | Campana partida | Todas | Amuleto | +12% habilidad más rápida | Entras en cada sala con 15 más de carga de definitiva. |
+| Resaca | Todas | Amuleto | +18 vida | Pegas un 8 % más. Con los pies en el agua, un 30 %, y no te frena. |
+| Mecha corta | Todas | Mochila | +14 carga, -3% velocidad | Al esquivar dejas una carga que estalla. |
+| Última luz | Todas | Armadura | +8 defensa, +10 vida | Cada diez golpes, un destello aturde a los cercanos. |
 
 ### Rareza
 | Rareza | Probabilidad sin suerte | Extras al azar | Daño de arma | Estadística base |
@@ -188,7 +196,7 @@ Archivo: `BASES`, `LEGENDS`, `RARITY` y `STATS` en `src/core/data.ts`; botín en
 | Épica | 13 % | 2 | ×1,24 | ×1,30 |
 | Legendaria | 3 % | 3 | ×1,36 | ×1,45 |
 
-Cada mejora (+1) suma 10 puntos porcentuales al daño del arma y 12 a la estadística base. Tope: +3, o +6 con la forja reconstruida.
+Cada mejora (+1) suma 10 puntos porcentuales al daño del arma y 12 a la estadística base. Tope: +3, o +8 con la forja reconstruida.
 
 ### Extras posibles
 | Extra | Entre |
@@ -230,7 +238,20 @@ Archivo: `ENEMIES` en `src/core/data.ts`; conducta en `src/core/room.ts`.
 - Élite: vida ×2,2, daño ×1,25, experiencia ×2,5, monedas ×2,2. Tipos: Veloz (×1,35), Blindado (recibe 35 % menos), Explosivo (estalla con 22 de daño), Gélido (su golpe frena un 35 % durante 1,6 s) y Gemelo (al caer deja dos copias con el 30 % de vida).
 - El Cobrador no pelea: persigue a quien va cargado.
 
-### Zonas 2 y 3 · Minas Ahogadas y Palacio del Rey
+### Zona 2 · Minas Ahogadas
+| Enemigo | Vida | Daño | Velocidad | Aviso antes del golpe | Experiencia | Monedas |
+| --- | --- | --- | --- | --- | --- | --- |
+| Minero | 68 | 28 | 2,3 | 0,6 s | 14 | 3 a 5 |
+| Ahogado | 64 | 23 | 2 | 0,65 s | 13 | 2 a 5 |
+| Farolero | 58 | 21 | 2,1 | 1,1 s | 16 | 3 a 6 |
+| El Capataz (**jefe**) | 1200 | 28 | 1,8 | 1 s | 190 | 40 |
+
+- La zona suma 1,7 al peligro elegido al calcular vida y daño. Su nivel de peligro es propio.
+- **Agua** (`src/core/water.ts`): 11 s en seco, 2,6 s de aviso, 1 s subiendo, 8 s alta y 1,2 s bajando. Frena al héroe y arrastra las monedas del suelo hacia el desagüe. Las tarimas quedan secas.
+- **Minero**: lanza cargas con mecha. **Ahogado**: rápido en el agua y lento en seco. **Farolero**: apaga la luz de la sala; un golpe mientras sopla lo impide y vencerlo la devuelve.
+- **El Capataz**: tres fases. Inunda la sala, manda vagonetas y rompe tarimas.
+
+### Zona 3 · Palacio del Rey
 **NO IMPLEMENTADO.** Sin enemigos, jefes ni números.
 
 ## Niveles
@@ -250,10 +271,11 @@ Archivo: `doors()` en `src/core/run.ts`; oleadas en `build()` de `room.ts`.
 | Zona | Requisito de desbloqueo |
 |---|---|
 | Cripta del Borde | Ninguno: abierta desde el inicio |
-| Minas, Palacio | Ninguno programado: siempre cerradas |
+| Minas Ahogadas | Vencer una vez a cualquier jefe de la Cripta |
+| Palacio del Rey | Ninguno programado: siempre cerrado |
 
 ## Economía
-Dos recursos: **monedas** y **hierro**. No hay moneda de pago ni compras reales.
+Tres recursos: **monedas**, **hierro** y **plata ahogada**. La plata solo sale en las Minas y solo sirve para las mejoras +6, +7 y +8. No hay moneda de pago ni compras reales.
 
 ### Fuentes
 | Fuente | Da | Archivo |
@@ -297,7 +319,7 @@ Archivo: `DANGER`, `RULES`, `danger()` y `raise()` en `src/core/run.ts`.
 | 6 | Suelo maldito | Los caídos estallan. Apártate. |
 | 8 | Doble élite | Una élite en cada combate; dos en su sala. |
 
-En peligro alto se midió aparte el perfil experto con nivel 20, equipo bueno +6 y talentos, 60 partidas: en peligro 8 gana entre 78 y 92 % según clase, y en peligro 10 entre 45 y 67 %.
+Los porcentajes en peligro 8 y 10 se midieron en la 0.5.0 con equipo +6. Con el tope nuevo de +8 no se han repetido.
 
 ## Dificultad medida
 `npm run equilibrio`, 2026-12-29: 100 partidas por casilla, 6 expediciones seguidas, siempre en el peligro más alto. Es un **jugador artificial**, no personas.
@@ -316,9 +338,25 @@ En peligro alto se midió aparte el perfil experto con nivel 20, equipo bueno +6
 
 Porcentaje de victorias sobre el jefe. Meta: perfil normal entre 60 y 80 % en la 4.ª. Con 100 partidas una casilla puede bailar unos 4 puntos; el guerrero queda 2 por encima.
 
+### Minas Ahogadas
+Seis expediciones seguidas a las Minas, con el nivel y el equipo que deja la Cripta. Meta: perfil normal entre 60 y 80 % en la primera. El peligro sube solo con cada victoria.
+
+| Clase | Perfil | 1.ª | 2.ª | 3.ª | 4.ª | 5.ª | 6.ª |
+|---|---|---|---|---|---|---|---|
+| Guerrero | Novato | 42 % | 47 % | 45 % | 43 % | 42 % | 41 % |
+| Guerrero | Normal | 82 % | 74 % | 74 % | 79 % | 48 % | 66 % |
+| Guerrero | Experto | 97 % | 84 % | 90 % | 82 % | 85 % | 77 % |
+| Mago | Novato | 22 % | 27 % | 39 % | 38 % | 39 % | 49 % |
+| Mago | Normal | 73 % | 74 % | 74 % | 65 % | 65 % | 68 % |
+| Mago | Experto | 96 % | 92 % | 93 % | 88 % | 93 % | 80 % |
+| Cazador | Novato | 13 % | 17 % | 27 % | 21 % | 23 % | 26 % |
+| Cazador | Normal | 69 % | 64 % | 53 % | 60 % | 53 % | 41 % |
+| Cazador | Experto | 96 % | 89 % | 87 % | 80 % | 83 % | 76 % |
+
+
 ### Armas comunes, nivel 5, 300 partidas
-| Clase | Arma 1 | Arma 2 | Arma 3 | Arma 4 |
-|---|---|---|---|---|
-| Guerrero | Espada y escudo 40 % | Mandoble 44 % | Hacha de leñador 41 % | Hacha de verdugo 42 % |
-| Mago | Bastón de fresno 49 % | Varita inquieta 51 % | Grimorio 49 % | Báculo de hueso 41 % |
-| Cazador | Ballesta de mano 48 % | Ballesta pesada 57 % | Cuchillos 56 % | Ballestas gemelas 58 % |
+| Clase | Arma 1 | Arma 2 | Arma 3 | Arma 4 | Arma de las Minas |
+|---|---|---|---|---|---|
+| Guerrero | Espada y escudo 40 % | Mandoble 44 % | Hacha de leñador 41 % | Hacha de verdugo 42 % | Pico de veta 55 % |
+| Mago | Bastón de fresno 49 % | Varita inquieta 51 % | Grimorio 49 % | Báculo de hueso 41 % | Farol de mina 43 % |
+| Cazador | Ballesta de mano 48 % | Ballesta pesada 57 % | Cuchillos 56 % | Ballestas gemelas 58 % | Arpón de pozo 64 % |

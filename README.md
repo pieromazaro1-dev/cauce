@@ -2,12 +2,12 @@
 RPG roguelite 3D para navegador: baja a una cripta de seis salas, carga monedas que pesan y decide cuándo volver.
 Con lo que traigas a casa mejoras tu equipo y reconstruyes la aldea.
 
-**▶ Jugar: https://pieromazaro1-dev.github.io/cauce/** (PC o móvil, sin instalar)
+**▶ Jugar esta rama: https://pieromazaro1-dev.github.io/cauce/rpg4/** (PC o móvil, sin instalar)
 
 ![Aldea de Valdehondo](docs/capturas/10-mapa.png)
 
-> **Estado: muestra, no versión final.** Tres clases, dos sexos y una sola zona. Qué está hecho y qué no: [`AUDITORIA.md`](AUDITORIA.md).
-> Rama `fase-rpg-3`, versión 0.5.0: es el juego publicado. La prueba previa sigue en https://pieromazaro1-dev.github.io/cauce/rpg3/ con su copia de la partida.
+> **Estado: muestra, no versión final.** Tres clases, dos sexos y dos zonas de tres. Qué está hecho y qué no: [`AUDITORIA.md`](AUDITORIA.md).
+> Rama `fase-rpg-4`, versión 0.6.0. Usa una copia de tu partida; la original sigue en https://pieromazaro1-dev.github.io/cauce/, versión 0.5.0.
 > La primera muestra sigue en https://pieromazaro1-dev.github.io/cauce/v1/ con su propio guardado.
 
 ## Cómo se juega
@@ -24,6 +24,7 @@ Crea tu personaje: Guerrero, Mago o Cazador. Sal del prólogo, camina hasta la p
 | Soltar monedas | Botón de la moneda con flecha | F |
 | Hablar, abrir, entrar | Botón que aparece | E o Intro |
 | Equipo / Héroe | Botones inferiores; en la cripta, 🎒 y el retrato | I / C |
+| Mapa | Botón inferior en la aldea | M |
 | Pausa y ajustes | ❚❚ | Esc |
 
 ## Requisitos
@@ -33,7 +34,7 @@ Crea tu personaje: Guerrero, Mago o Cazador. Sal del prólogo, camina hasta la p
 
 ## Comandos, en orden
 ```bash
-git clone -b fase-rpg-3 https://github.com/pieromazaro1-dev/cauce.git
+git clone -b fase-rpg-4 https://github.com/pieromazaro1-dev/cauce.git
 cd cauce
 npm ci                 # 1. instalar
 npm run dev            # 2. correr local (abre la dirección que muestra)

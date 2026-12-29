@@ -1,5 +1,20 @@
 # Cambios
 
+## 0.6.0 — 2026-12-29 · Fase RPG 4
+- Segunda zona: las Minas Ahogadas. Su verja se abre al vencer a un jefe de la Cripta; si ya lo venciste, está abierta.
+- El agua sube y baja durante el combate. Las tarimas quedan secas.
+- Tres enemigos nuevos: Minero, Ahogado y Farolero.
+- Jefe nuevo con tres fases: el Capataz. Inunda la sala y rompe las tarimas.
+- Mapa por anillos con la aldea en el centro, para elegir zona. El Palacio aparece cerrado.
+- Tres armas y tres legendarias que solo salen en las Minas.
+- Material nuevo: plata ahogada. Con la forja, el equipo llega ahora a +8.
+- Lope, un vecino nuevo, con su encargo. Ágata lee la segunda página.
+- Cada zona recuerda su propio peligro.
+- Corregido: el idioma elegido en el título ya se guarda.
+- Corregido: al cambiar de idioma en Pausa, el marcador y los botones se actualizan.
+- Corregido: el rótulo de Tomo ya no pisa el precio de la taberna.
+- La versión de prueba usa una copia de la partida.
+
 ## 0.5.0 — 2026-12-29 · Fase RPG 3
 - Cinco enemigos nuevos: Arquero, Campanero, Enterrador, Mímico y Coloso. Se presentan de uno en uno.
 - Dos rasgos de élite: Gélido y Gemelo.

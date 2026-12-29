@@ -1,12 +1,12 @@
 {
   "nombre": "Valdehondo",
-  "rama": "fase-rpg-3",
-  "commit": "19e6171",
+  "rama": "fase-rpg-4",
+  "commit": "9111efc",
   "notaCommit": "Commit de partida: un archivo no puede contener el suyo propio",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "fecha": "2026-12-29",
   "estado": "muestra, no versión final",
-  "linkJugable": "https://pieromazaro1-dev.github.io/cauce/",
+  "linkJugable": "https://pieromazaro1-dev.github.io/cauce/rpg4/",
   "primeraMuestra": "https://pieromazaro1-dev.github.io/cauce/v1/",
   "puntoDeEntrada": {
     "codigo": "src/main.ts",
@@ -27,9 +27,9 @@
   "resultados": {
     "build": "pasó",
     "typecheck": "pasó",
-    "tests": "pasó (82/82)",
-    "e2e": "pasó (30/30)",
-    "ci": "pasó (GitHub Actions)"
+    "tests": "pasó (109/109)",
+    "e2e": "pasó (36/36)",
+    "ci": "pendiente"
   },
   "consola": {
     "estado": "limpia",
@@ -39,12 +39,13 @@
     "fpsMedianaAldea": 60,
     "fpsMedianaCombate12Enemigos": 60,
     "p95CombateMs": 33.5,
-    "fiabilidadFluidez": "1 de 1 mediciones dentro del límite",
-    "cargaSegundos4GNormal": 4.6,
+    "p95MinaInundadaMs": 33.4,
+    "fiabilidadFluidez": "5 de 7 mediciones dentro o a décimas del límite; otro juego abierto en el PC",
+    "cargaSegundos4GNormal": 4.5,
     "cargaSegundos4GLenta": 12.5,
-    "buildMB": 4.75,
+    "buildMB": 4.92,
     "descargaInicialMB": 2.6,
-    "assetsMB": 3.85,
+    "assetsMB": 3.96,
     "equipo": "Windows 11, GTX 750 Ti, Chrome 159; procesador frenado 4 veces",
     "sinMedir": [
       "teléfonos reales",
@@ -53,6 +54,25 @@
     ]
   },
   "sistemas": {
+    "mapaConAnillos": {
+      "estado": "no hecho",
+      "archivo": null
+    },
+    "minasAhogadas": {
+      "estado": "hecho",
+      "archivo": "src/core/water.ts",
+      "captura": "docs/capturas/35-minas-agua-movil.png"
+    },
+    "enemigosMinas": {
+      "estado": "hecho",
+      "archivo": "src/core/room.ts",
+      "captura": "docs/capturas/36-enemigos-minas-apaisado.png"
+    },
+    "jefeCapataz": {
+      "estado": "hecho",
+      "archivo": "src/core/room.ts",
+      "captura": "docs/capturas/37-capataz-apaisado.png"
+    },
     "enemigosNuevos": {
       "estado": "hecho",
       "archivo": "src/core/room.ts",
@@ -169,10 +189,6 @@
       "estado": "hecho",
       "archivo": "src/core/profile.ts",
       "captura": "docs/capturas/09-equipo.png"
-    },
-    "mapaConAnillos": {
-      "estado": "no hecho",
-      "archivo": null
     },
     "puertas": {
       "estado": "parcial",
@@ -314,7 +330,12 @@
       "docs/capturas/30-campanera-movil.png",
       "docs/capturas/31-jefe-apaisado.png",
       "docs/capturas/32-bestiario-movil.png",
-      "docs/capturas/33-peligro-reglas-movil.png"
+      "docs/capturas/33-peligro-reglas-movil.png",
+      "docs/capturas/34-mapa-movil.png",
+      "docs/capturas/35-minas-agua-movil.png",
+      "docs/capturas/36-enemigos-minas-apaisado.png",
+      "docs/capturas/37-capataz-apaisado.png",
+      "docs/capturas/38-verja-apaisado.png"
     ],
     "pendientes": []
   },
@@ -337,18 +358,6 @@
   ],
   "bugs": [
     {
-      "gravedad": "medio",
-      "texto": "El idioma elegido en el título no se guarda"
-    },
-    {
-      "gravedad": "leve",
-      "texto": "Marcador vacío y dos botones en español al cambiar idioma en Pausa"
-    },
-    {
-      "gravedad": "leve",
-      "texto": "Rótulos encimados en vertical"
-    },
-    {
       "gravedad": "leve",
       "texto": "El héroe pisa el borde del río"
     }
@@ -357,8 +366,7 @@
     "Decidir la licencia del proyecto",
     "Probar en teléfonos reales",
     "Probar la dificultad con personas",
-    "Zonas 2 y 3",
-    "Mapa con anillos"
+    "Zona 3: Palacio del Rey"
   ],
   "herramientasPorAprobar": [],
   "instalarTu": [

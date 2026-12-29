@@ -52,6 +52,7 @@ MPL y LGPL obligan solo si se distribuyen, y aquí no se distribuyen.
 | `public/modelos/Knight.glb` | Figura 3D | 199 kB | KayKit Adventurers |
 | `public/modelos/Mage.glb` | Figura 3D | 158 kB | KayKit Adventurers |
 | `public/modelos/mazmorra.glb` | Figura 3D | 702 kB | KayKit Dungeon Remastered |
+| `public/modelos/minas.glb` | Figura 3D | 106 kB | KayKit Dungeon Remastered |
 | `public/modelos/Rogue.glb` | Figura 3D | 172 kB | KayKit Adventurers |
 | `public/modelos/Rogue_Hooded.glb` | Figura 3D | 166 kB | KayKit Adventurers |
 | `public/modelos/Skeleton_Mage.glb` | Figura 3D | 132 kB | KayKit Skeletons |
@@ -59,7 +60,7 @@ MPL y LGPL obligan solo si se distribuyen, y aquí no se distribuyen.
 | `public/modelos/Skeleton_Rogue.glb` | Figura 3D | 159 kB | KayKit Skeletons |
 | `public/modelos/Skeleton_Warrior.glb` | Figura 3D | 176 kB | KayKit Skeletons |
 | `public/modelos/LICENCIAS.txt` | Texto | 0,3 kB | Propio |
-| `docs/modelos/` | Copia idéntica de la carpeta anterior | 3.847 kB | KayKit |
+| `docs/modelos/` | Copia idéntica de la carpeta anterior | 3.960 kB | KayKit |
 | `docs/v1/modelos/` | Figuras de la primera muestra, menos comprimidas | 5.704 kB | KayKit |
 | `docs/capturas/01-creacion-personaje.png` | Imagen | 478 kB | Captura propia |
 | `docs/capturas/02-guerrero-masculino.png` | Imagen | 503 kB | Captura propia |
