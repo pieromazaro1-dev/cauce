@@ -82,7 +82,7 @@ export type Trait = 'swift' | 'armored' | 'explosive';
 export const TRAITS: Record<Trait, Tx> = { swift: ['Veloz', 'Swift'], armored: ['Blindado', 'Armoured'], explosive: ['Explosivo', 'Explosive'] };
 
 /** Nombres que susurran las monedas. */
-export const NAMES = ['Marta', 'Elías', 'Rosaura', 'Bruno', 'Inés', 'Gaspar', 'Leonor', 'Tobías', 'Candela', 'Hugo', 'Aurelia', 'Simón', 'Violeta', 'Nicanor', 'Berta', 'Matías', 'Olalla', 'Jacinto', 'Remedios', 'Fermín'];
+export const NAMES = ['Gaspar', 'Leonor', 'Tobías', 'Candela', 'Hugo', 'Aurelia', 'Simón', 'Violeta', 'Nicanor', 'Berta', 'Matías', 'Olalla', 'Jacinto', 'Remedios', 'Fermín'];
 /** Nombres perdidos de la zona 1: cada uno devuelve un vecino a la aldea. */
 export const LOST: { id: string; name: string; memory: Tx }[] = [
   { id: 'marta', name: 'Marta', memory: ['Vendía pan antes del alba. Nadie lo ha probado igual.', 'She sold bread before dawn. None has tasted like it since.'] },

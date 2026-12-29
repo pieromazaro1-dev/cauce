@@ -1,0 +1,30 @@
+# Herramientas y recursos
+
+Todo vive dentro del proyecto (`node_modules`), con versión exacta. Nada es global ni pide claves.
+
+| Herramienta | Versión | Licencia | Para qué | Instalada |
+|---|---|---|---|---|
+| three | 0.188.0 | MIT | Motor 3D (única que va dentro del juego) | 2026-12-29 |
+| @types/three | 0.188.0 | MIT | Ayuda de tipos para three; no va en el juego | 2026-12-29 |
+| @gltf-transform/core, functions, extensions | 4.5.1 | MIT | Aligerar los modelos 3D | 2026-12-29 |
+| typescript | 7.1.2 | Apache-2.0 | Comprobar tipos | 2026-12-29 |
+| vite | 8.4.6 | MIT | Servidor y empaquetado | 2026-12-29 |
+| vitest | 5.1.2 | MIT | Pruebas de reglas | 2026-12-29 |
+| @playwright/test | 1.66.1 | Apache-2.0 | Pruebas en el Chrome ya instalado, sin sonido | 2026-12-29 |
+
+Phaser se quitó de esta rama; sigue en `fase-1-prototipo`. `@types/three` no estaba en la tabla aprobada: se instaló por la regla de librerías muy conocidas del gestor oficial.
+
+**Quitar una:** `npm uninstall nombre`. **Quitar todas:** borrar `node_modules`.
+
+## Modelos 3D
+
+De Kay Lousberg (KayKit), licencia **CC0 1.0**: uso comercial permitido, sin obligación de citar.
+
+| Paquete | Origen | Versión exacta |
+|---|---|---|
+| Adventurers 1.0 | github.com/KayKit-Game-Assets | 672074b |
+| Skeletons 1.0 | github.com/KayKit-Game-Assets | 15b62b9 |
+| Dungeon Remastered 1.0 | github.com/KayKit-Game-Assets | b0ca9bd |
+| Medieval Hexagon Pack 1.0 | github.com/KayKit-Game-Assets | 84fa4e9 |
+
+Los originales (~440 MB) están en `modelos-originales/`, fuera del repositorio. `node tools/empaquetar.mjs` genera los ~5,5 MB de `public/modelos/`. Sonido y música se generan por código, sin archivos de terceros.
