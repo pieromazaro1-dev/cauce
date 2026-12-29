@@ -1,4 +1,4 @@
-# Datos del juego · `muestra-v1`
+# Datos del juego · `fase-rpg-1`
 
 **Todo está escrito en el código (hardcodeado)**; no hay archivos de datos aparte. Cada sección dice dónde.
 
@@ -17,7 +17,9 @@ La vida incluye +10 de la cota inicial. Lo común a las tres:
 |---|---|
 | Crítico | 5 % (+6 % del diente inicial); golpe ×1,8; tope 75 % |
 | Carga cómoda | 24 (+6 del saco inicial = 30) |
-| Daño recibido | Golpe × 100 / (100 + armadura × 2,2) |
+| Daño recibido | Golpe × 100 / (100 + defensa × 2,2) |
+| Velocidad mostrada | 100 % = 5,3 por segundo |
+| Daño mostrado | Un ataque completo: suma sus proyectiles |
 | Nivel máximo | 20. Experiencia por nivel: 40 + 26 × nivel (5.700 en total) |
 | Por nivel | 1 punto de atributo y 30 % de vida recuperada |
 
@@ -25,6 +27,7 @@ La vida incluye +10 de la cota inicial. Lo común a las tres:
 | --- | --- |
 | Fuerza | +6 % de daño |
 | Aguante | +10 de vida y +3 de carga |
+| Agilidad | +1 % de velocidad y +2 de defensa |
 | Astucia | +2 % de crítico y mejor botín |
 
 ## Habilidades
@@ -123,7 +126,7 @@ Archivo: `BASES`, `LEGENDS`, `RARITY` y `STATS` en `src/core/data.ts`; botín en
 ### Armas
 | Clase | Arma | Daño | Alcance | Duración del golpe | Pausa | Aturde siempre | Extra |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Guerrero | Espada y escudo | 13 | 2 | 0,42 s | 0,1 s | No | +6 armadura |
+| Guerrero | Espada y escudo | 13 | 2 | 0,42 s | 0,1 s | No | +6 defensa |
 | Guerrero | Mandoble | 22 | 2,7 | 0,78 s | 0,16 s | Sí | — |
 | Guerrero | Hacha de leñador | 17 | 2,1 | 0,56 s | 0,1 s | No | +10% crítico |
 | Mago | Bastón de fresno | 15 | 7 | 0,66 s | 0,14 s | No | +6% habilidad más rápida |
@@ -136,9 +139,9 @@ Archivo: `BASES`, `LEGENDS`, `RARITY` y `STATS` en `src/core/data.ts`; botín en
 ### Resto del equipo
 | Objeto | Hueco | Estadísticas |
 | --- | --- | --- |
-| Cota remendada | Armadura | +8 armadura, +10 vida |
-| Coraza de guardia | Armadura | +16 armadura, -4% velocidad |
-| Cuero de viajero | Armadura | +4 armadura, +6% velocidad, +8% esquiva más rápida |
+| Cota remendada | Armadura | +8 defensa, +10 vida |
+| Coraza de guardia | Armadura | +16 defensa, -4% velocidad |
+| Cuero de viajero | Armadura | +4 defensa, +6% velocidad, +8% esquiva más rápida |
 | Diente de plata | Amuleto | +6% crítico |
 | Campanilla muda | Amuleto | +12% habilidad más rápida |
 | Anillo prestado | Amuleto | +18 vida |
@@ -149,11 +152,11 @@ Archivo: `BASES`, `LEGENDS`, `RARITY` y `STATS` en `src/core/data.ts`; botín en
 ### Legendarias
 | Objeto | Clase | Hueco | Base | Efecto |
 | --- | --- | --- | --- | --- |
-| El Recaudador | Guerrero | Arma | Daño 13, +6 armadura | Cada enemigo rematado suelta una moneda más. |
+| El Recaudador | Guerrero | Arma | Daño 13, +6 defensa | Cada enemigo rematado suelta una moneda más. |
 | La Viuda | Guerrero | Arma | Daño 22 | Con carga media o pesada, rematar provoca una explosión. |
 | Cometa | Mago | Arma | Daño 15, +6% habilidad más rápida | Tus orbes estallan en un área mucho mayor. |
 | Veredicto | Cazador | Arma | Daño 15.5 | La saeta los atraviesa a todos y pega más a cada uno. |
-| Corazón de plomo | Todas | Armadura | +16 armadura, -4% velocidad | Con carga pesada recibes un 35 % menos de daño. |
+| Corazón de plomo | Todas | Armadura | +16 defensa, -4% velocidad | Con carga pesada recibes un 35 % menos de daño. |
 | Sin Nombre | Todas | Amuleto | +18 vida | Una vez por expedición, un golpe mortal te quita las monedas y no la vida. |
 
 ### Rareza
@@ -177,7 +180,7 @@ Cada mejora (+1) suma 10 puntos porcentuales al daño del arma y 12 a la estadí
 | Vida al rematar | 1 y 3 |
 | Esquiva más rápida | 6 y 14 % |
 | Habilidad más rápida | 6 y 14 % |
-| Armadura | 2 y 7 |
+| Defensa | 2 y 7 |
 | Carga | 4 y 9 |
 
 ## Enemigos y jefes
@@ -260,5 +263,18 @@ Rareza en las fórmulas: común 0, rara 1, épica 2, legendaria 3.
 | Cazador | Novato | 0 % | 10 % | 45 % | 83 % | 100 % | 100 % |
 | Cazador | Normal | 40 % | 90 % | 100 % | 100 % | 100 % | 100 % |
 | Cazador | Experto | 98 % | 100 % | 100 % | 100 % | 100 % | 100 % |
+
+Estos porcentajes son sin Agilidad, igual que en 0.2.0. Con más partidas, perfil novato, 240 por casilla:
+
+| Clase | Reparto | 1.ª | 2.ª | 3.ª | 4.ª | 5.ª | 6.ª |
+|---|---|---|---|---|---|---|---|
+| Guerrero | Fuerza y Aguante | 2 % | 26 % | 82 % | 97 % | 100 % | 100 % |
+| Guerrero | Con Agilidad | 3 % | 28 % | 77 % | 97 % | 100 % | 100 % |
+| Mago | Fuerza y Aguante | 1 % | 9 % | 59 % | 92 % | 100 % | 100 % |
+| Mago | Con Agilidad | 0 % | 8 % | 50 % | 81 % | 97 % | 100 % |
+| Cazador | Fuerza y Aguante | 1 % | 14 % | 58 % | 90 % | 98 % | 100 % |
+| Cazador | Con Agilidad | 0 % | 10 % | 54 % | 83 % | 98 % | 100 % |
+
+Agilidad no hace el juego más fácil: sube 2 puntos como mucho.
 
 Porcentaje de victorias sobre el jefe. Una expedición dura entre 1,5 y 3 minutos. **Conclusión:** la primera cuesta; desde la 3.ª o 4.ª es demasiado fácil.

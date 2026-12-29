@@ -61,26 +61,28 @@ MPL y LGPL obligan solo si se distribuyen, y aquí no se distribuyen.
 | `public/modelos/LICENCIAS.txt` | Texto | 0,3 kB | Propio |
 | `docs/modelos/` | Copia idéntica de la carpeta anterior | 3.847 kB | KayKit |
 | `docs/v1/modelos/` | Figuras de la primera muestra, menos comprimidas | 5.704 kB | KayKit |
-| `docs/capturas/01-creacion-personaje.png` | Imagen | 493 kB | Captura propia |
-| `docs/capturas/02-guerrero-masculino.png` | Imagen | 499 kB | Captura propia |
-| `docs/capturas/03-guerrero-femenino.png` | Imagen | 501 kB | Captura propia |
-| `docs/capturas/04-mago-masculino.png` | Imagen | 504 kB | Captura propia |
-| `docs/capturas/05-mago-femenino.png` | Imagen | 498 kB | Captura propia |
-| `docs/capturas/06-cazador-masculino.png` | Imagen | 491 kB | Captura propia |
-| `docs/capturas/07-cazador-femenino.png` | Imagen | 487 kB | Captura propia |
-| `docs/capturas/08-habilidades.png` | Imagen | 197 kB | Captura propia |
-| `docs/capturas/09-equipo.png` | Imagen | 191 kB | Captura propia |
-| `docs/capturas/10-mapa.png` | Imagen | 1.143 kB | Captura propia |
-| `docs/capturas/11-combate.png` | Imagen | 622 kB | Captura propia |
-| `docs/capturas/12-zona-o-nivel.png` | Imagen | 671 kB | Captura propia |
-| `docs/capturas/13-movil-vertical.png` | Imagen | 607 kB | Captura propia |
+| `docs/capturas/01-creacion-personaje.png` | Imagen | 478 kB | Captura propia |
+| `docs/capturas/02-guerrero-masculino.png` | Imagen | 503 kB | Captura propia |
+| `docs/capturas/03-guerrero-femenino.png` | Imagen | 494 kB | Captura propia |
+| `docs/capturas/04-mago-masculino.png` | Imagen | 493 kB | Captura propia |
+| `docs/capturas/05-mago-femenino.png` | Imagen | 482 kB | Captura propia |
+| `docs/capturas/06-cazador-masculino.png` | Imagen | 496 kB | Captura propia |
+| `docs/capturas/07-cazador-femenino.png` | Imagen | 482 kB | Captura propia |
+| `docs/capturas/08-habilidades.png` | Imagen | 267 kB | Captura propia |
+| `docs/capturas/09-equipo.png` | Imagen | 210 kB | Captura propia |
+| `docs/capturas/10-mapa.png` | Imagen | 1.140 kB | Captura propia |
+| `docs/capturas/11-combate.png` | Imagen | 632 kB | Captura propia |
+| `docs/capturas/12-zona-o-nivel.png` | Imagen | 663 kB | Captura propia |
+| `docs/capturas/13-movil-vertical.png` | Imagen | 608 kB | Captura propia |
 | `docs/capturas/14-movil-horizontal.png` | Imagen | 766 kB | Captura propia |
-| `docs/capturas/15-jefe-atajo-de-prueba.png` | Imagen | 597 kB | Captura propia |
-| `docs/capturas/16-regreso.png` | Imagen | 281 kB | Captura propia |
-| `docs/capturas/17-guardado.png` | Imagen | 572 kB | Captura propia |
+| `docs/capturas/15-jefe-atajo-de-prueba.png` | Imagen | 592 kB | Captura propia |
+| `docs/capturas/16-regreso.png` | Imagen | 270 kB | Captura propia |
+| `docs/capturas/17-guardado.png` | Imagen | 573 kB | Captura propia |
 | `docs/capturas/18-ajustes.png` | Imagen | 341 kB | Captura propia |
 | `docs/capturas/19-ingles.png` | Imagen | 346 kB | Captura propia |
-| `docs/capturas/21-rio-y-playa.png` | Imagen | 954 kB | Captura propia |
+| `docs/capturas/21-rio-y-playa.png` | Imagen | 952 kB | Captura propia |
+| `docs/capturas/22-heroe-antes-despues.png` | Imagen | 224 kB | Captura propia |
+| `docs/capturas/23-siluetas.png` | Imagen | 780 kB | Captura propia |
 | `muestra/1-titulo.png` | Imagen | 210 kB | Captura propia |
 | `muestra/2-aldea.png` | Imagen | 222 kB | Captura propia |
 | `muestra/3-conversacion.png` | Imagen | 217 kB | Captura propia |

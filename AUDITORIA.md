@@ -1,6 +1,23 @@
-# Auditoría · `muestra-v1`
+# Auditoría · `fase-rpg-1`
 
-Fecha: 2026-12-29, versión 0.2.0. Esta rama ya incluye las clases, los sexos, la creación de personaje, las definitivas y los talentos que antes estaban solo en `fase-4-definitiva`.
+Fecha: 2026-12-29, versión 0.3.0, fase RPG 1 de 5. Sale de `muestra-v1`. Jugar: https://pieromazaro1-dev.github.io/cauce/rpg1/
+
+## Fase RPG 1
+| Pedido | Estado | Archivo | Cómo probarlo en 1 paso | Captura |
+|---|---|---|---|---|
+| Nivel y experiencia | Hecho: ya existían; ahora con barra y «Nivel 2 / 20» | `src/core/profile.ts` | Botón Héroe | [22](docs/capturas/22-heroe-antes-despues.png) |
+| Vida, daño, defensa, velocidad, crítico y peso máximo | Hecho: un solo cálculo para todas las pantallas | `src/core/sheet.ts` | Botón Héroe | [22](docs/capturas/22-heroe-antes-despues.png) |
+| Puntos al subir de nivel | Hecho: 1 por nivel; nuevo atributo Agilidad | `src/core/data.ts` | Toca + en un atributo | [22](docs/capturas/22-heroe-antes-despues.png) |
+| Comparar antes y después | Hecho: al repartir puntos y al elegir un objeto; nada se gasta sin confirmar | `src/ui/ui.ts` | Toca + y mira `110 → 120` | [22](docs/capturas/22-heroe-antes-despues.png), [09](docs/capturas/09-equipo.png) |
+| Pantalla de héroe clara en móvil | Hecho: retrato, pestañas; probada en 4 tamaños simulados, desde 320 px | `src/ui/ui.ts` | Botón Héroe | [22](docs/capturas/22-heroe-antes-despues.png), [08](docs/capturas/08-habilidades.png) |
+| Se ve igual en aldea, cripta, equipo y marcador | Hecho: las cuatro usan la misma figura. El marcador enseña solo la cara | `shot()` y `wear()` en `src/view/stage.ts` | Cambia de arma y abre Equipo | [09](docs/capturas/09-equipo.png), [13](docs/capturas/13-movil-vertical.png), [11](docs/capturas/11-combate.png) |
+| Silueta propia por clase y sexo | Hecho: 6 cuerpos | `extras()` y `resize()` en `src/view/assets.ts` | Cambia clase y sexo al crear | [23](docs/capturas/23-siluetas.png) |
+| Animación propia por clase y sexo | Hecho en reposo, carrera y marcha: postura y balanceo por código sobre animaciones comunes. Entre sexos la diferencia es sutil. Los ataques dependen del arma, no del sexo | `GAIT` y `pose()` en `src/view/assets.ts` | Camina con cada uno | [23](docs/capturas/23-siluetas.png) |
+| La partida sigue valiendo | Hecho: Agilidad empieza en 0; lo demás no cambia | `readProfile()` en `src/core/profile.ts` | Abre el enlace con tu partida | [17](docs/capturas/17-guardado.png) |
+
+La captura 22 usa un punto ganado jugando. La 23 es una hoja de revisión hecha con las figuras del juego: reposo, dos pasos de carrera, espalda y silueta.
+
+La rama incluye las clases, los sexos, la creación de personaje, las definitivas y los talentos que antes estaban solo en `fase-4-definitiva`.
 
 ## 1. Seguridad
 | Revisión | Resultado |
@@ -111,15 +128,15 @@ Hechas sobre el juego compilado. Las de partida las consigue un piloto que solo 
 | [13-movil-vertical](docs/capturas/13-movil-vertical.png) | Hecha, tamaño móvil simulado |
 | [14-movil-horizontal](docs/capturas/14-movil-horizontal.png) | Hecha, tamaño móvil simulado |
 
-Extra: [15 jefe](docs/capturas/15-jefe-atajo-de-prueba.png), [16 regreso](docs/capturas/16-regreso.png), [17 guardado](docs/capturas/17-guardado.png), [18 ajustes](docs/capturas/18-ajustes.png), [19 inglés](docs/capturas/19-ingles.png), [21 río y mar](docs/capturas/21-rio-y-playa.png). Las [definitivas](muestra/definitivas-y-talentos.png) y los [combates por clase](muestra/combate-b.png) son de la entrega anterior; las definitivas se tomaron con la barra llena por atajo.
+Extra: [15 jefe](docs/capturas/15-jefe-atajo-de-prueba.png), [16 regreso](docs/capturas/16-regreso.png), [17 guardado](docs/capturas/17-guardado.png), [18 ajustes](docs/capturas/18-ajustes.png), [19 inglés](docs/capturas/19-ingles.png), [21 río y mar](docs/capturas/21-rio-y-playa.png). Extra de esta fase: [22 antes y después](docs/capturas/22-heroe-antes-despues.png), [23 siluetas](docs/capturas/23-siluetas.png). Las [definitivas](muestra/definitivas-y-talentos.png) y los [combates por clase](muestra/combate-b.png) son de la entrega anterior, con las siluetas antiguas; las definitivas se tomaron con la barra llena por atajo.
 
 ## 4. Pruebas reales
 | Comando | Resultado | Detalle |
 |---|---|---|
-| `npm run build` | Pasó | Sale idéntico al juego publicado |
+| `npm run build` | Pasó | Es lo publicado en `/cauce/rpg1/` |
 | `npm run types` | Pasó | Sin errores |
-| `npm test` | Pasó | 39 de 39 |
-| `npm run e2e` | Pasó, con una prueba inestable | 16 de 16 superadas. La de la definitiva falló 1 vez de 10 (sección 6) y la de rendimiento depende de lo que haya abierto en el PC (sección 5) |
+| `npm test` | Pasó | 45 de 45, con partidas sin clase, de nivel 7 y de nivel 20 |
+| `npm run e2e` | Pasó | 22 de 22. La de la definitiva, antes inestable, pasó además 5 de 5 repeticiones |
 | `npm run equilibrio` | Terminó | Tabla en [docs/DATOS.md](docs/DATOS.md) |
 | CI de GitHub (`.github/workflows/ci.yml`) | Pasó | Build y tests en cada subida; las e2e no corren ahí |
 
@@ -128,27 +145,32 @@ Extra: [15 jefe](docs/capturas/15-jefe-atajo-de-prueba.png), [16 regreso](docs/c
 ## 5. Rendimiento
 | Medida | Valor | Cómo |
 |---|---|---|
-| Fluidez en la aldea | 60 fps de mediana (16,7 ms); 95 % por debajo de 33,4 ms | Procesador frenado 4 veces |
+| Fluidez en la aldea | 60 fps de mediana (16,7 ms); 95 % por debajo de 16,8 ms | Procesador frenado 4 veces |
 | Fluidez con 12 enemigos | 60 fps de mediana (16,7 ms); 95 % por debajo de 33,4 ms: hay tirones | Procesador frenado 4 veces |
-| Carga, 4G normal (9 Mb/s) | 5,1 s (primera muestra: 8,1 s) | Simulada, procesador frenado 4 veces |
-| Carga, 4G lenta (1,6 Mb/s) | 12,7 s (primera muestra: 32,1 s) | Igual |
+| Carga, 4G normal (9 Mb/s) | 4,3 s | Simulada, procesador frenado 4 veces |
+| Carga, 4G lenta (1,6 Mb/s) | 12,3 s | Igual |
 | Descarga hasta poder jugar | 2,1 a 2,6 MB | El resto llega mientras juegas |
-| Tamaño del build | 4,71 MB | |
+| Tamaño del build | 4,72 MB | |
 | Assets 3D | 3,85 MB en 13 archivos | |
-| Código | 841 kB; 235 kB comprimido | |
+| Código | 851 kB | |
 
-Equipo: Windows 11, NVIDIA GTX 750 Ti, Chrome 159, WebKit 27.2. **Medida de fluidez poco fiable hoy:** otro juego usaba la misma tarjeta gráfica. La tabla recoge la última medición. De cinco de esta versión, dos cumplieron el límite; la versión anterior dio lo mismo (1 de 3). La mediana fue siempre de 60 fps. **Sin medir:** teléfonos reales, batería y calor.
+Equipo: Windows 11, NVIDIA GTX 750 Ti, Chrome 159, WebKit 27.2. Fluidez: 3 de 3 mediciones dentro del límite, con otro juego abierto en el PC. **Sin medir:** teléfonos reales, batería y calor.
 
 ## 6. Bugs conocidos
 | Gravedad | Bug | Estado |
 |---|---|---|
-| Medio | Una pulsación puede perderse si el juego da un tirón de más de 140 ms justo entonces | Causa probable del fallo de la prueba de la definitiva (1 de 10); no demostrada |
 | Medio | El idioma elegido en el título se olvida al recargar; el elegido en Pausa sí se guarda | Comprobado en la primera muestra; mismo código |
 | Medio | Demasiado fácil: el jugador artificial «normal» gana el 98 % o más desde la 3.ª expedición | [docs/DATOS.md](docs/DATOS.md) |
 | Leve | Al cambiar idioma en Pausa, el marcador queda vacío y dos botones siguen en español hasta cerrar | [Captura 19](docs/capturas/19-ingles.png) |
 | Leve | En horizontal, la barra del jefe pisa la de carga | [Captura 15](docs/capturas/15-jefe-atajo-de-prueba.png) |
 | Leve | En vertical, el rótulo de Tomo se encima con el precio de la taberna | [Captura 13](docs/capturas/13-movil-vertical.png) |
 | Leve | El héroe puede quedar pisando el borde del río | [Captura 21](docs/capturas/21-rio-y-playa.png) |
+
+### Corregidos en 0.3.0
+| Gravedad | Bug | Arreglo |
+|---|---|---|
+| Medio | Una pulsación se perdía si el juego daba un tirón de más de 140 ms | Espera al siguiente paso del juego. La prueba nueva falla con el código anterior y pasa con este |
+| Leve | El color de la armadura teñía también piel y pelo | Solo tiñe la ropa |
 
 ### Corregidos en 0.2.0
 | Gravedad | Bug | Arreglo |
@@ -183,7 +205,7 @@ Equipo: Windows 11, NVIDIA GTX 750 Ti, Chrome 159, WebKit 27.2. **Medida de flui
 | Pregunta | Respuesta |
 |---|---|
 | Dónde | `localStorage` del navegador, solo en ese dispositivo |
-| Nombres | `valdehondo.partida`, `valdehondo.ajustes`, `valdehondo.diario` y, si hizo falta, `valdehondo.partida.copia`. La primera muestra usa `valdehondo.v1.partida` |
+| Nombres | `valdehondo.partida`, `valdehondo.ajustes`, `valdehondo.diario` y, si hizo falta, `valdehondo.partida.copia`. La primera muestra usa `valdehondo.v1.partida`; la versión de prueba, `valdehondo.rpg1.partida`, copia de la tuya hecha la primera vez |
 | Formato | JSON. Esquema: `Profile` en `src/core/profile.ts` |
 | Versión | `v: 1` |
 | Contenido | Personaje, habilidades, nivel, atributos, talentos, equipo, mochila, monedas, hierro, pociones, edificios, nombres rescatados, conversaciones vistas y expedición en curso |

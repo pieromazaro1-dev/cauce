@@ -1,5 +1,15 @@
 # Cambios
 
+## 0.3.0 — 2026-12-29 · Fase RPG 1
+- Pantalla de héroe nueva: retrato, seis números y pestañas.
+- Antes y después al repartir puntos y al elegir equipo; se confirma antes de gastar.
+- Nuevo atributo: Agilidad, +1 % de velocidad y +2 de defensa.
+- Siluetas, reposo y carrera propios de cada clase y sexo.
+- El retrato muestra el arma y la ropa que llevas.
+- Corregido: una pulsación ya no se pierde en un tirón.
+- Corregido: la armadura ya no tiñe la piel ni el pelo.
+- La versión de prueba usa una copia de la partida.
+
 ## 0.2.0 — 2026-12-29
 - Tres clases, Guerrero, Mago y Cazador, en masculino y femenino.
 - Creación de personaje: peinado, pelo, piel, ropa, sombrero y apodo.

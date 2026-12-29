@@ -1,4 +1,4 @@
-# Arquitectura · `muestra-v1`
+# Arquitectura · `fase-rpg-1`
 
 ## Cómo fluye el juego
 ```text
@@ -39,6 +39,10 @@ La sala no conoce los gráficos: deja **eventos** (`hit`, `hurt`, `die`, `pick`�
 | Clases, sexos, pelo, piel, ropa | `src/core/hero.ts` | Los índices se guardan en la partida: añade al final, no reordenes |
 | Montaje del personaje | `src/view/assets.ts`, `dress()` en `src/view/stage.ts` | Usa el esqueleto KayKit |
 | Pantalla de creación | `createPanel()` en `src/ui/ui.ts` | |
+| Los seis números visibles y sus comparaciones | `src/core/sheet.ts` | Héroe y Equipo leen de ahí: no calcular en la pantalla |
+| Silueta de clase y sexo | `BUILD`, `extras()` en `src/view/assets.ts` | Solo mueve la piel; no cambiar huesos |
+| Reposo y carrera por clase y sexo | `GAIT`, `LIMB` en `src/view/assets.ts` | La postura se suma a la animación y se quita antes del siguiente fotograma |
+| Retrato | `shot()` en `src/view/stage.ts` | Es una imagen guardada por aspecto, arma y armadura |
 | Atributos, nivel y vida | `stats()`, `xpNeed()` en `src/core/profile.ts` | Cambia toda la dificultad |
 | Habilidades: texto y espera | `SKILLS` en `src/core/hero.ts` | El daño está en `stepSkill()` de `src/core/room.ts` |
 | Definitivas | `ULTS` en `src/core/talents.ts`; efecto en `startUlt()` y `stepUlt()` de `room.ts` | Se carga con `charge()` |
@@ -59,5 +63,6 @@ La sala no conoce los gráficos: deja **eventos** (`hit`, `hurt`, `die`, `pick`�
 1. Tras cada cambio: `npm run build`, `npm test`, `npm run e2e`.
 2. Un campo nuevo en `Profile` necesita valor inicial en `newProfile()`; `readProfile()` lo completa en partidas antiguas.
 3. `docs/` mezcla el juego compilado con estos documentos. **No borrar la carpeta entera.** Para republicar: vaciar solo `docs/assets/` y `docs/modelos/`, y copiar encima el contenido de `dist/`. `docs/v1/` es la primera muestra: no tocar.
-4. La web se sirve desde la rama `fase-4-definitiva`, con el mismo juego compilado que esta. Subir aquí no cambia el juego en línea.
+4. La web se sirve desde la rama `fase-4-definitiva`, que guarda la 0.2.0 en `docs/` y esta versión en `docs/rpg1/`. Aquí, `docs/` conserva la 0.2.0 compilada. Subir aquí no cambia el juego en línea.
 5. No cambiar el nombre `valdehondo.partida` ni escribir en él desde otra versión: así se perdían partidas.
+6. En la carpeta `/rpg1/` el juego usa `valdehondo.rpg1.partida`. Al pasar esta versión a la raíz volverá sola a `valdehondo.partida`, sin cambiar código.
