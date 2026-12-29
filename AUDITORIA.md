@@ -1,6 +1,6 @@
 # Auditoría · `muestra-v1`
 
-Fecha: 2026-12-29. Se audita **solo esta rama**. Clases, sexos, creación de personaje, definitivas y talentos por clase existen en la rama `fase-4-definitiva` (https://pieromazaro1-dev.github.io/cauce/), pero **no aquí**: por eso figuran como no hechos.
+Fecha: 2026-12-29, versión 0.2.0. Esta rama ya incluye las clases, los sexos, la creación de personaje, las definitivas y los talentos que antes estaban solo en `fase-4-definitiva`.
 
 ## 1. Seguridad
 | Revisión | Resultado |
@@ -20,41 +20,49 @@ No hay nada que rotar.
 ### Personajes
 | Sistema | Estado | Archivo | Cómo probarlo en 1 paso | Captura |
 |---|---|---|---|---|
-| Guerrero | Parcial: es el único héroe, no una clase elegible | `src/view/stage.ts` | Pulsa Jugar | [02](docs/capturas/02-guerrero-masculino.png) |
-| Mago | No hecho. Ágata lleva esa figura, pero es vecina | — | — | Pendiente |
-| Cazador | No hecho. Brasa usa la figura de pícara, pero es vecina | — | — | Pendiente |
-| Guerrero masculino | Parcial: figura fija, sin elección de sexo | `src/view/stage.ts` | Pulsa Jugar | [02](docs/capturas/02-guerrero-masculino.png) |
-| Guerrero femenino | No hecho | — | — | Pendiente |
-| Mago masculino y femenino | No hecho | — | — | Pendiente |
-| Cazador masculino y femenino | No hecho | — | — | Pendiente |
-| Personalizar pelo | No hecho | — | — | Pendiente |
-| Personalizar piel | No hecho | — | — | Pendiente |
-| Personalizar ropa | No hecho. La armadura puesta solo cambia el tono | `gear()` en `src/view/stage.ts` | — | Pendiente |
+| Guerrero | Hecho | `src/core/hero.ts` | Pulsa Guerrero en la creación | [02](docs/capturas/02-guerrero-masculino.png) |
+| Guerrero masculino | Hecho | `src/view/assets.ts` | Pulsa Masculino | [02](docs/capturas/02-guerrero-masculino.png) |
+| Guerrero femenino | Hecho | `src/view/assets.ts` | Pulsa Femenino | [03](docs/capturas/03-guerrero-femenino.png) |
+| Mago | Hecho | `src/core/hero.ts` | Pulsa Mago en la creación | [04](docs/capturas/04-mago-masculino.png) |
+| Mago masculino | Hecho | `src/view/assets.ts` | Pulsa Masculino | [04](docs/capturas/04-mago-masculino.png) |
+| Mago femenino | Hecho | `src/view/assets.ts` | Pulsa Femenino | [05](docs/capturas/05-mago-femenino.png) |
+| Cazador | Hecho | `src/core/hero.ts` | Pulsa Cazador en la creación | [06](docs/capturas/06-cazador-masculino.png) |
+| Cazador masculino | Hecho | `src/view/assets.ts` | Pulsa Masculino | [06](docs/capturas/06-cazador-masculino.png) |
+| Cazador femenino | Hecho | `src/view/assets.ts` | Pulsa Femenino | [07](docs/capturas/07-cazador-femenino.png) |
+| Personalizar pelo | Hecho: 2 peinados por sexo y 7 colores | `src/core/hero.ts` | Toca un color de Pelo | [01](docs/capturas/01-creacion-personaje.png) |
+| Personalizar piel | Hecho: 6 tonos | `src/core/hero.ts` | Toca un color de Piel | [01](docs/capturas/01-creacion-personaje.png) |
+| Personalizar ropa | Hecho: 6 colores y sombrero; sin prendas distintas | `src/core/hero.ts` | Toca un color de Ropa | [01](docs/capturas/01-creacion-personaje.png) |
 
 ### Habilidades
 | Sistema | Estado | Archivo | Cómo probarlo en 1 paso | Captura |
 |---|---|---|---|---|
 | Ataque básico, Guerrero | Hecho | `src/core/room.ts` | Acércate a un enemigo | [11](docs/capturas/11-combate.png) |
-| 3 habilidades, Guerrero | Parcial: 1 de 3 (giro) | `src/core/room.ts` | Q en combate | [08](docs/capturas/08-habilidades.png) |
-| Definitiva, Guerrero | No hecho | — | — | Pendiente |
-| Pasiva, Guerrero | Parcial: 4 talentos en parejas; ninguna pasiva propia de clase | `src/core/data.ts` | Botón Héroe, desde nivel 3 | [Héroe](muestra/4-heroe.png) |
-| Ataque, habilidades, definitiva y pasiva, Mago | No hecho | — | — | Pendiente |
-| Ataque, habilidades, definitiva y pasiva, Cazador | No hecho | — | — | Pendiente |
+| 3 habilidades, Guerrero | Hecho: Giro, Embestida, Muro. Se llevan 2; la tercera, a nivel 4 | `src/core/hero.ts`, `room.ts` | Q o X en combate | [08](docs/capturas/08-habilidades.png) |
+| Definitiva, Guerrero | Hecho | `src/core/talents.ts`, `room.ts` | V cuando brille | [definitivas](muestra/definitivas-y-talentos.png) |
+| Pasiva, Guerrero | Parcial: 12 talentos pasivos elegibles; ninguna pasiva fija de nacimiento | `src/core/talents.ts` | Botón Héroe, desde nivel 3 | [definitivas](muestra/definitivas-y-talentos.png) |
+| Ataque básico, Mago | Hecho | `src/core/room.ts` | Acércate a un enemigo | [combate](muestra/combate-b.png) |
+| 3 habilidades, Mago | Hecho: Meteoro, Escarcha, Paso arcano. Se llevan 2; la tercera, a nivel 4 | `src/core/hero.ts`, `room.ts` | Q o X en combate | [04](docs/capturas/04-mago-masculino.png) |
+| Definitiva, Mago | Hecho | `src/core/talents.ts`, `room.ts` | V cuando brille | [definitivas](muestra/definitivas-y-talentos.png) |
+| Pasiva, Mago | Parcial: 12 talentos pasivos elegibles; ninguna pasiva fija de nacimiento | `src/core/talents.ts` | Botón Héroe, desde nivel 3 | [definitivas](muestra/definitivas-y-talentos.png) |
+| Ataque básico, Cazador | Hecho | `src/core/room.ts` | Acércate a un enemigo | [combate](muestra/combate-c.png) |
+| 3 habilidades, Cazador | Hecho: Andanada, Trampa, Salto atrás. Se llevan 2; la tercera, a nivel 4 | `src/core/hero.ts`, `room.ts` | Q o X en combate | [06](docs/capturas/06-cazador-masculino.png) |
+| Definitiva, Cazador | Hecho | `src/core/talents.ts`, `room.ts` | V cuando brille | [definitivas](muestra/definitivas-y-talentos.png) |
+| Pasiva, Cazador | Parcial: 12 talentos pasivos elegibles; ninguna pasiva fija de nacimiento | `src/core/talents.ts` | Botón Héroe, desde nivel 3 | [definitivas](muestra/definitivas-y-talentos.png) |
 
 ### Equipo
 | Sistema | Estado | Archivo | Cómo probarlo en 1 paso | Captura |
 |---|---|---|---|---|
 | Equipo con imagen | Parcial: símbolos por tipo, no dibujos. El arma sí se ve en el héroe | `src/core/data.ts` | Botón Equipo | [09](docs/capturas/09-equipo.png) |
-| Variedad por clase | No hecho: 16 objetos comunes a todos | `src/core/data.ts` | — | Pendiente |
+| Variedad por clase | Parcial: 3 armas y 1 legendaria o más por clase; armadura, amuleto y mochila comunes | `src/core/data.ts` | Mira el arma de cada clase | [02](docs/capturas/02-guerrero-masculino.png), [04](docs/capturas/04-mago-masculino.png), [06](docs/capturas/06-cazador-masculino.png) |
 | Comparar | Hecho | `src/ui/ui.ts` | Toca un objeto de la mochila | [09](docs/capturas/09-equipo.png) |
-| Equipar | Hecho, solo en la aldea | `src/core/profile.ts` | Pulsa Equipar | [09](docs/capturas/09-equipo.png) |
+| Equipar | Hecho, también en la cripta | `src/core/profile.ts` | Pulsa Equipar | [09](docs/capturas/09-equipo.png) |
 
 ### Mundo
 | Sistema | Estado | Archivo | Cómo probarlo en 1 paso | Captura |
 |---|---|---|---|---|
 | Mapa: centro con anillos | No hecho. La aldea es el centro, pero no hay anillos ni pantalla de mapa | `src/view/places.ts` | — | [10, aldea](docs/capturas/10-mapa.png) |
 | Puertas | Parcial: 1 abierta y 2 cerradas sin nada detrás | `src/view/places.ts` | Camina al norte | [10](docs/capturas/10-mapa.png) |
-| Río de montaña al mar | Parcial: baja entre montañas hasta la playa; la cámara no llega a mostrar bien el mar | `river()` en `src/view/places.ts` | Sigue el río al sur | [20](docs/capturas/20-rio-y-montanas.png), [21](docs/capturas/21-rio-y-playa.png) |
+| Río de montaña al mar | Parcial: baja entre montañas hasta el mar, que solo asoma en el borde de la imagen | `river()` en `src/view/places.ts` | Sigue el río al sur | [10](docs/capturas/10-mapa.png), [21](docs/capturas/21-rio-y-playa.png) |
 | Niveles, zona 1 (Cripta) | Hecho: 6 salas | `src/core/run.ts` | Entra por la puerta morada | [12](docs/capturas/12-zona-o-nivel.png) |
 | Jefe, zona 1 (El Tesorero) | Hecho | `src/core/room.ts` | Llega a la sala 6 | [15, abierta con atajo de prueba](docs/capturas/15-jefe-atajo-de-prueba.png) |
 | Zona 2 (Minas): niveles y jefe | No hecho | — | — | Pendiente |
@@ -75,73 +83,79 @@ No hay nada que rotar.
 |---|---|---|---|---|
 | Controles móvil | Hecho; sin probar en un teléfono físico | `src/ui/input.ts` | Arrastra el dedo | [13](docs/capturas/13-movil-vertical.png), [14](docs/capturas/14-movil-horizontal.png) |
 | Controles PC | Hecho; sin mando ni cambio de teclas | `src/ui/input.ts` | WASD | [10](docs/capturas/10-mapa.png) |
-| Guardado y carga | Hecho, con un bug grave (sección 6) | `src/ui/store.ts` | Recarga y pulsa Continuar | [17](docs/capturas/17-guardado.png) |
+| Guardado y carga | Hecho | `src/ui/store.ts` | Recarga y pulsa Continuar | [17](docs/capturas/17-guardado.png) |
 | Sonido | Parcial: existe y se activa; calidad no juzgada de oído, pruebas en silencio | `src/ui/audio.ts` | Juega con volumen | [18, ajuste](docs/capturas/18-ajustes.png) |
 | Música | Parcial: por el mismo motivo | `src/ui/audio.ts` | Entra en la aldea | [18, ajuste](docs/capturas/18-ajustes.png) |
 | Español e inglés | Hecho, con un bug (sección 6) | `src/ui/store.ts` | Pausa → Español / English | [19](docs/capturas/19-ingles.png) |
-| Accesibilidad | Parcial: botones de 48 px, rareza con forma y color, quitar temblor, foco visible. Faltan texto grande, zurdos y avisos para daltonismo | `src/ui/ui.css`, `ui.ts` | Pausa → Temblor | [18](docs/capturas/18-ajustes.png) |
+| Accesibilidad | Parcial: botones de 48 px, rareza con forma y color, quitar temblor, foco visible. También zurdos y botones grandes. Faltan texto grande y avisos para daltonismo | `src/ui/ui.css`, `ui.ts` | Pausa → Temblor | [18](docs/capturas/18-ajustes.png) |
 | Monetización | No hecho | — | — | Pendiente |
-| Analítica | No hecho | — | — | Pendiente |
+| Analítica | No hecho. Hay un diario de prueba local que no se envía | `src/ui/diary.ts` | Pausa → Datos de prueba | [18](docs/capturas/18-ajustes.png) |
 
 ## 3. Capturas
-Hechas sobre el juego compilado. Las de partida las consigue un piloto que solo pulsa teclas, sin tocar vida, daño ni botín. **Única excepción:** la 15 abre la sala del jefe con un atajo.
+Hechas sobre el juego compilado. Las de partida las consigue un piloto que solo pulsa teclas, sin tocar vida, daño ni botín. **Excepción:** la 15 abre la sala del jefe con un atajo.
 
 | Pedida | Estado |
 |---|---|
-| 01-creacion-personaje | **Pendiente**: no existe en esta rama |
-| [02-guerrero-masculino](docs/capturas/02-guerrero-masculino.png) | Hecha: el héroe único |
-| 03-guerrero-femenino | **Pendiente**: no existe |
-| 04-mago-masculino, 05-mago-femenino | **Pendientes**: no existen |
-| 06-cazador-masculino, 07-cazador-femenino | **Pendientes**: no existen |
-| [08-habilidades](docs/capturas/08-habilidades.png) | Hecha: el giro, única habilidad |
+| [01-creacion-personaje](docs/capturas/01-creacion-personaje.png) | Hecha |
+| [02-guerrero-masculino](docs/capturas/02-guerrero-masculino.png) | Hecha |
+| [03-guerrero-femenino](docs/capturas/03-guerrero-femenino.png) | Hecha |
+| [04-mago-masculino](docs/capturas/04-mago-masculino.png) | Hecha |
+| [05-mago-femenino](docs/capturas/05-mago-femenino.png) | Hecha |
+| [06-cazador-masculino](docs/capturas/06-cazador-masculino.png) | Hecha |
+| [07-cazador-femenino](docs/capturas/07-cazador-femenino.png) | Hecha |
+| [08-habilidades](docs/capturas/08-habilidades.png) | Hecha: panel de habilidades |
 | [09-equipo](docs/capturas/09-equipo.png) | Hecha, con botín ganado jugando |
 | [10-mapa](docs/capturas/10-mapa.png) | Hecha: la aldea. No hay pantalla de mapa |
 | [11-combate](docs/capturas/11-combate.png) | Hecha |
 | [12-zona-o-nivel](docs/capturas/12-zona-o-nivel.png) | Hecha: sala de tesoro |
-| [13-movil-vertical](docs/capturas/13-movil-vertical.png), [14-movil-horizontal](docs/capturas/14-movil-horizontal.png) | Hechas en tamaño móvil simulado |
+| [13-movil-vertical](docs/capturas/13-movil-vertical.png) | Hecha, tamaño móvil simulado |
+| [14-movil-horizontal](docs/capturas/14-movil-horizontal.png) | Hecha, tamaño móvil simulado |
 
-Extra: [15 jefe](docs/capturas/15-jefe-atajo-de-prueba.png), [16 regreso](docs/capturas/16-regreso.png), [17 guardado](docs/capturas/17-guardado.png), [18 ajustes](docs/capturas/18-ajustes.png), [19 inglés](docs/capturas/19-ingles.png), [20](docs/capturas/20-rio-y-montanas.png) y [21 río](docs/capturas/21-rio-y-playa.png).
+Extra: [15 jefe](docs/capturas/15-jefe-atajo-de-prueba.png), [16 regreso](docs/capturas/16-regreso.png), [17 guardado](docs/capturas/17-guardado.png), [18 ajustes](docs/capturas/18-ajustes.png), [19 inglés](docs/capturas/19-ingles.png), [21 río y mar](docs/capturas/21-rio-y-playa.png). Las [definitivas](muestra/definitivas-y-talentos.png) y los [combates por clase](muestra/combate-b.png) son de la entrega anterior; las definitivas se tomaron con la barra llena por atajo.
 
 ## 4. Pruebas reales
 | Comando | Resultado | Detalle |
 |---|---|---|
-| `npm run build` | Pasó | Sale idéntico al juego publicado en `/v1/` |
+| `npm run build` | Pasó | Sale idéntico al juego publicado |
 | `npm run types` | Pasó | Sin errores |
-| `npm test` | Pasó | 16 de 16 |
-| `npm run e2e` | Pasó | 5 de 5: 4 recorridos y 1 de rendimiento |
+| `npm test` | Pasó | 39 de 39 |
+| `npm run e2e` | Pasó, con una prueba inestable | 16 de 16 superadas. La de la definitiva falló 1 vez de 10 (sección 6) y la de rendimiento depende de lo que haya abierto en el PC (sección 5) |
 | `npm run equilibrio` | Terminó | Tabla en [docs/DATOS.md](docs/DATOS.md) |
-| CI de GitHub (`.github/workflows/ci.yml`) | Pasó: primera ejecución, 28 s | Build y tests en cada subida; las e2e no corren ahí |
+| CI de GitHub (`.github/workflows/ci.yml`) | Pasó | Build y tests en cada subida; las e2e no corren ahí |
 
-**Consola limpia**, comprobado en: una expedición corta completa en Chrome (aldea, combate, tesoro, regreso, equipar y recargar), la sala del jefe, los ajustes, y el arranque del link público en Chrome y en WebKit (el motor de Safari). No se comprobó cada rincón del juego.
+**Consola limpia**, comprobado en: creación de las tres clases, prólogo, aldea, combate, tesoro, regreso, equipar, recargar, ajustes y sala del jefe. No se comprobó cada rincón del juego.
 
 ## 5. Rendimiento
 | Medida | Valor | Cómo |
 |---|---|---|
-| Fluidez en la aldea | 60 fps de mediana (16,7 ms; 95 % por debajo de 16,9) | Procesador frenado 4 veces |
-| Fluidez con 12 enemigos | 60 fps de mediana (16,7 ms); 95 % por debajo de 33,6 ms: hay tirones | Procesador frenado 4 veces |
-| Carga, 4G normal (9 Mb/s) | 8,1 s | Simulada, procesador frenado 4 veces |
-| Carga, 4G lenta (1,6 Mb/s) | **32,1 s** | Igual |
-| Carga del link público | 2,7 s en Chrome; 3,9 s en WebKit | Conexión de este PC, sin frenar |
-| Tamaño del build | 6,48 MB; 5,92 MB descargados | |
-| Assets 3D | 5,70 MB en 13 archivos | |
-| Código | 763 kB; 208 kB comprimido | |
+| Fluidez en la aldea | 60 fps de mediana (16,7 ms); 95 % por debajo de 33,4 ms | Procesador frenado 4 veces |
+| Fluidez con 12 enemigos | 60 fps de mediana (16,7 ms); 95 % por debajo de 33,4 ms: hay tirones | Procesador frenado 4 veces |
+| Carga, 4G normal (9 Mb/s) | 5,1 s (primera muestra: 8,1 s) | Simulada, procesador frenado 4 veces |
+| Carga, 4G lenta (1,6 Mb/s) | 12,7 s (primera muestra: 32,1 s) | Igual |
+| Descarga hasta poder jugar | 2,1 a 2,6 MB | El resto llega mientras juegas |
+| Tamaño del build | 4,71 MB | |
+| Assets 3D | 3,85 MB en 13 archivos | |
+| Código | 841 kB; 235 kB comprimido | |
 
-Equipo: Windows 11, NVIDIA GTX 750 Ti, Chrome 159, WebKit 27.2. **Sin medir:** teléfonos reales, batería y calor. La tarjeta gráfica no se frenó: un móvil modesto puede ir peor.
+Equipo: Windows 11, NVIDIA GTX 750 Ti, Chrome 159, WebKit 27.2. **Medida de fluidez poco fiable hoy:** otro juego usaba la misma tarjeta gráfica. La tabla recoge la última medición. De cinco de esta versión, dos cumplieron el límite; la versión anterior dio lo mismo (1 de 3). La mediana fue siempre de 60 fps. **Sin medir:** teléfonos reales, batería y calor.
 
 ## 6. Bugs conocidos
 | Gravedad | Bug | Estado |
 |---|---|---|
-| **Grave** | `/cauce/` y `/cauce/v1/` guardan con el mismo nombre. Abrir la muestra con una partida de la versión nueva que lleve arma de mago o cazador la **borra** | Comprobado: nivel 7 y 99 monedas pasaron a nivel 1 y 0. Con espada no se borró |
-| **Grave** | Si el guardado está dañado o no se reconoce, se sustituye por uno nuevo sin aviso ni copia | Mismo origen que el anterior |
-| Medio | El idioma elegido en el título se olvida al recargar; el elegido en Pausa sí se guarda | Comprobado |
-| Medio | Un botón pulsado durante un golpe se pierde pasados 140 ms | Visto en el código |
-| Medio | Armas desiguales: victorias con espada 17 %, hacha 35 %, mandoble 57 % | Medido antes en `ANALISIS_TOP.md` de `fase-1-valdehondo`; no repetido hoy |
-| Medio | El favor Avaricia supera claramente al resto | Igual |
-| Leve | Al cambiar idioma en Pausa, el marcador del fondo queda vacío hasta cerrar | Comprobado |
+| Medio | Una pulsación puede perderse si el juego da un tirón de más de 140 ms justo entonces | Causa probable del fallo de la prueba de la definitiva (1 de 10); no demostrada |
+| Medio | El idioma elegido en el título se olvida al recargar; el elegido en Pausa sí se guarda | Comprobado en la primera muestra; mismo código |
+| Medio | Demasiado fácil: el jugador artificial «normal» gana el 98 % o más desde la 3.ª expedición | [docs/DATOS.md](docs/DATOS.md) |
+| Leve | Al cambiar idioma en Pausa, el marcador queda vacío y dos botones siguen en español hasta cerrar | [Captura 19](docs/capturas/19-ingles.png) |
+| Leve | En horizontal, la barra del jefe pisa la de carga | [Captura 15](docs/capturas/15-jefe-atajo-de-prueba.png) |
 | Leve | En vertical, el rótulo de Tomo se encima con el precio de la taberna | [Captura 13](docs/capturas/13-movil-vertical.png) |
 | Leve | El héroe puede quedar pisando el borde del río | [Captura 21](docs/capturas/21-rio-y-playa.png) |
 
-Ninguno se corrigió: el encargo pide no construir y estos arreglos cambian el juego. Esperan aprobación.
+### Corregidos en 0.2.0
+| Gravedad | Bug | Arreglo |
+|---|---|---|
+| **Grave** | Abrir `/v1/` borraba partidas de mago o cazador | La primera muestra guarda con nombre propio. Comprobado en línea: la partida de nivel 7 sigue intacta |
+| **Grave** | Una partida ilegible se sustituía sin aviso | Se guarda una copia y se avisa. Tiene prueba automática |
+| Licencia | Faltaba el aviso de Three.js | Pausa → Licencias, en las dos versiones |
 
 ### Placeholders
 - Iconos de salas y favores: emojis; cambian según el teléfono.
@@ -159,31 +173,30 @@ Ninguno se corrigió: el encargo pide no construir y estos arreglos cambian el j
 - Los objetos de un mismo tipo comparten icono; se distinguen solo por nombre y color.
 
 ### Riesgos
-- Carga de 32 s en red lenta: parte de los jugadores se irá antes.
 - Sin prueba en teléfonos reales ni con personas.
-- Poco contenido: 4 enemigos, 1 jefe, 4 formas de sala.
-- Desde la 4.ª expedición el jugador artificial «normal» gana el 98 %: la dificultad se agota.
+- Poco contenido: 4 enemigos, 1 jefe, 1 zona, 4 formas de sala.
+- La dificultad se agota desde la 3.ª o 4.ª expedición.
 - El guardado vive solo en el navegador: borrar sus datos borra la partida.
 - El nombre «Valdehondo» no se ha buscado en registros de marcas.
-- El juego publicado no incluye el aviso de licencia de Three.js ([LICENCIAS.md](LICENCIAS.md)).
 
 ## 7. Guardado
 | Pregunta | Respuesta |
 |---|---|
 | Dónde | `localStorage` del navegador, solo en ese dispositivo |
-| Nombres | `valdehondo.partida` (partida) y `valdehondo.ajustes` (idioma, sonido, música, temblor) |
+| Nombres | `valdehondo.partida`, `valdehondo.ajustes`, `valdehondo.diario` y, si hizo falta, `valdehondo.partida.copia`. La primera muestra usa `valdehondo.v1.partida` |
 | Formato | JSON. Esquema: `Profile` en `src/core/profile.ts` |
 | Versión | `v: 1` |
-| Contenido | Nivel, atributos, talentos, equipo, mochila, monedas, hierro, pociones, edificios, nombres rescatados, conversaciones vistas y expedición en curso |
+| Contenido | Personaje, habilidades, nivel, atributos, talentos, equipo, mochila, monedas, hierro, pociones, edificios, nombres rescatados, conversaciones vistas y expedición en curso |
 | Cuándo guarda | Al entrar en cada sala, al volver y al cambiar algo en la aldea. Cerrar a mitad de sala la reinicia |
-| **¿Valdrá al actualizar?** | De esta muestra a `fase-4-definitiva`: preparado para ello, con prueba propia en esa rama; no repetida hoy. **Al revés, no:** puede borrarse |
-| Copia o nube | No existe |
+| **¿Valdrá al actualizar?** | Sí para lo hecho hasta hoy: las partidas anteriores a las clases se abren y piden crear personaje. Si una versión futura no pudiera abrirla, se guarda copia y se avisa |
+| Recuperar la copia | No hay botón; hay que hacerlo a mano |
+| Nube | No existe |
 
 ## 8. Privacidad
 | Dato | ¿Sí o no? |
 |---|---|
-| Datos personales | No |
-| Analítica | No |
+| Datos personales | No. El apodo es opcional y no sale del dispositivo |
+| Analítica | No. El diario de prueba queda en el dispositivo; solo sale si el jugador lo copia o comparte |
 | Cuentas | No |
 | Anuncios | No |
 | Compras | No |

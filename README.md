@@ -2,26 +2,27 @@
 RPG roguelite 3D para navegador: baja a una cripta de seis salas, carga monedas que pesan y decide cuándo volver.
 Con lo que traigas a casa mejoras tu equipo y reconstruyes la aldea.
 
-**▶ Jugar: https://pieromazaro1-dev.github.io/cauce/v1/** (PC o móvil, sin instalar)
+**▶ Jugar: https://pieromazaro1-dev.github.io/cauce/** (PC o móvil, sin instalar)
 
 ![Aldea de Valdehondo](docs/capturas/10-mapa.png)
 
-> **Estado: muestra, no versión final.** Un solo héroe y una sola zona. Qué está hecho y qué no: [`AUDITORIA.md`](AUDITORIA.md).
-> Si usas también la versión nueva (`/cauce/`), abre esta muestra en una ventana privada: comparten guardado y puede borrar tu partida.
+> **Estado: muestra, no versión final.** Tres clases, dos sexos y una sola zona. Qué está hecho y qué no: [`AUDITORIA.md`](AUDITORIA.md).
+> La primera muestra sigue en https://pieromazaro1-dev.github.io/cauce/v1/ con su propio guardado.
 
 ## Cómo se juega
-Camina hasta la puerta morada y baja. El héroe ataca solo al acercarse; tú te mueves, esquivas y usas el giro. Círculo rojo = golpe que viene. Cuantas más monedas cargas, más lento vas. Si caes, pierdes lo que llevabas y conservas el nivel. Cada sala vencida te deja volver a casa.
+Crea tu personaje: Guerrero, Mago o Cazador. Sal del prólogo, camina hasta la puerta morada y baja. El héroe ataca solo; tú te mueves, esquivas y usas dos habilidades y la definitiva. Círculo rojo = golpe que viene. Cuantas más monedas cargas, más lento vas. Si caes, pierdes lo que llevabas y conservas el nivel. Cada sala vencida te deja volver a casa.
 
 | Acción | Móvil | PC |
 |---|---|---|
 | Moverse | Arrastrar el dedo por la pantalla | WASD o flechas |
 | Atacar | Automático | Automático |
 | Esquivar | Botón azul | Espacio |
-| Giro (habilidad) | Botón dorado | Q o J |
+| Habilidad 1 / 2 | Botones dorados | Q o J / X o K |
+| Definitiva | Botón que brilla al llenarse | V o L |
 | Poción | Botón verde | R |
 | Soltar monedas | Botón de la moneda con flecha | F |
 | Hablar, abrir, entrar | Botón que aparece | E o Intro |
-| Equipo (en la aldea) / Héroe | Botones inferiores | I / C |
+| Equipo / Héroe | Botones inferiores; en la cripta, 🎒 y el retrato | I / C |
 | Pausa y ajustes | ❚❚ | Esc |
 
 ## Requisitos
@@ -66,6 +67,8 @@ tests/  e2e/  tools/       pruebas y utilidades
 | [manifiesto.json](manifiesto.json) | Este resumen, para máquinas |
 | [DISENO_RPG.md](DISENO_RPG.md) | Diseño previsto; no todo existe |
 | [INVESTIGACION.md](INVESTIGACION.md), [INVESTIGACION_V2.md](INVESTIGACION_V2.md), [IDEAS_FUTURAS.md](IDEAS_FUTURAS.md) | Estudio previo e ideas guardadas |
+| [ANALISIS_TOP.md](ANALISIS_TOP.md), [ESTUDIO_DEFINITIVA_TALENTOS.md](ESTUDIO_DEFINITIVA_TALENTOS.md) | Comparación con otros juegos |
+| [PRUEBA_MOVIL.md](PRUEBA_MOVIL.md) | Guion para probar con personas |
 | [HERRAMIENTAS.md](HERRAMIENTAS.md), [RESUMEN_FASE.md](RESUMEN_FASE.md) | Herramientas instaladas y resumen de la entrega 1 |
 
 ## Licencia
