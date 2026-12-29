@@ -27,3 +27,4 @@ button{font:inherit;font-weight:700;color:var(--text);background:#3a2f50;border:
 #boot{position:fixed;inset:0;z-index:9;background:var(--ink);display:grid;place-content:center;gap:18px;text-align:center;transition:opacity .4s}#boot h1{font-size:42px}#boot .bar{height:8px;width:220px;margin:auto;background:#3a2f50;border-radius:4px;overflow:hidden}#boot i{display:block;height:100%;background:var(--gold);transform-origin:left;transform:scaleX(0)}
 @media(orientation:landscape) and (max-height:520px){.use{bottom:calc(24px + var(--sb))}#toasts{bottom:90px}.goal{top:96px}.boss{top:12px;left:36%;right:22%}.title-in h1{font-size:40px}.say p{min-height:48px}}
 @media(prefers-reduced-motion:reduce){#banner div,.toast{animation-duration:2.5s;animation-timing-function:steps(1)}}
+.lic{display:block;text-align:center;color:var(--dim);font-size:14px;padding:12px}

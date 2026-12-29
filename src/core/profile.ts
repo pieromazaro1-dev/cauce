@@ -19,12 +19,16 @@ export function newProfile(): Profile {
     bag: [], bank: 0, iron: 0, potions: 1, meal: false, names: [], build: { forge: 0, tavern: 0, church: 0 }, seen: [], flags: {}, runs: 0, deaths: 0, best: 0, nextUid: 5, run: null,
   };
 }
+/** Dice si una partida guardada se puede abrir con esta versión. */
+export function canRead(raw: string | null): boolean {
+  try { const p = JSON.parse(raw ?? 'null'); return !!p && p.v === 1 && !!p.gear && Object.values(p.gear).every((i: unknown) => !!baseOf((i as Item)?.base)); } catch { return false; }
+}
 /** Acepta solo partidas con forma válida; ante la duda, empieza de cero sin romperse. */
 export function readProfile(raw: string | null): Profile {
   const fresh = newProfile();
   try {
-    const p = JSON.parse(raw ?? 'null');
-    if (!p || p.v !== 1 || !p.gear || !Object.values(p.gear).every((i: unknown) => baseOf((i as Item)?.base))) return fresh;
+    if (!canRead(raw)) return fresh;
+    const p = JSON.parse(raw!);
     return { ...fresh, ...p, attrs: { ...fresh.attrs, ...p.attrs }, build: { ...fresh.build, ...p.build }, bag: (p.bag ?? []).filter((i: Item) => baseOf(i.base)) };
   } catch { return fresh; }
 }
