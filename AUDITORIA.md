@@ -1,6 +1,6 @@
 # Auditoría · `fase-rpg-4`
 
-Fecha: 2026-12-29, versión 0.6.0, fase RPG 4 de 5. Sale de `fase-rpg-3`. Publicada como prueba, con copia de la partida: https://pieromazaro1-dev.github.io/cauce/rpg4/
+Fecha: 2026-12-29, versión 0.6.1, fase RPG 4 de 5. Sale de `fase-rpg-3`. Publicada como juego principal: https://pieromazaro1-dev.github.io/cauce/
 
 ## Fase RPG 4
 | Pedido | Estado | Archivo | Cómo probarlo en 1 paso | Captura |
@@ -122,7 +122,7 @@ No hay nada que rotar.
 |---|---|---|---|---|
 | Mapa: centro con anillos | Hecho como pantalla | `src/ui/map.ts` | Botón Mapa | [34](docs/capturas/34-mapa-movil.png) |
 | Puertas | Parcial: Cripta y Minas abren; el Palacio sigue cerrado | `src/view/places.ts` | Cruza el puente | [38](docs/capturas/38-verja-apaisado.png) |
-| Río de montaña al mar | Parcial: baja entre montañas hasta el mar, que solo asoma en el borde de la imagen | `river()` en `src/view/places.ts` | Sigue el río al sur | [10](docs/capturas/10-mapa.png), [21](docs/capturas/21-rio-y-playa.png) |
+| Río de montaña al mar | Parcial: baja entre montañas hasta el mar, que solo asoma en el borde de la imagen | `river()` en `src/core/village.ts` | Sigue el río al sur | [10](docs/capturas/10-mapa.png), [21](docs/capturas/21-rio-y-playa.png) |
 | Niveles, zona 1 (Cripta) | Hecho: 6 salas | `src/core/run.ts` | Entra por la puerta morada | [12](docs/capturas/12-zona-o-nivel.png) |
 | Jefes, zona 1 (El Tesorero y la Campanera) | Hecho | `src/core/room.ts` | Llega a la sala 6 | [15, abierta con atajo de prueba](docs/capturas/15-jefe-atajo-de-prueba.png) |
 | Zona 2 (Minas): niveles y jefe | Hecho | `src/core/run.ts`, `room.ts` | Botón Mapa → Minas | [35](docs/capturas/35-minas-agua-movil.png), [37](docs/capturas/37-capataz-apaisado.png) |
@@ -178,7 +178,7 @@ Extra: [15 jefe](docs/capturas/15-jefe-atajo-de-prueba.png), [16 regreso](docs/c
 |---|---|---|
 | `npm run build` | Pasó | |
 | `npm run types` | Pasó | Sin errores |
-| `npm test` | Pasó | 109 de 109, con partidas de 0.2.0 a 0.5.0 |
+| `npm test` | Pasó | 113 de 113, con partidas de 0.2.0 a 0.5.0 |
 | `npm run e2e` | Pasó | 36 de 36. Una prueba nueva destapó rótulos encimados en el mapa a 320×568; corregido |
 | `npm run equilibrio` | Terminó | Tabla en [docs/DATOS.md](docs/DATOS.md) |
 | CI de GitHub (`.github/workflows/ci.yml`) | Pasó | Build y tests en cada subida; las e2e no corren ahí |
@@ -204,7 +204,12 @@ Equipo: Windows 11, NVIDIA GTX 750 Ti, Chrome 159, WebKit 27.2. Fluidez: la medi
 ## 6. Bugs conocidos
 | Gravedad | Bug | Estado |
 |---|---|---|
-| Leve | El héroe puede quedar pisando el borde del río | [Captura 21](docs/capturas/21-rio-y-playa.png) |
+| — | Ninguno conocido ahora mismo. Ver «Funciona, pero se ve mal» y «Riesgos» | — |
+
+### Corregido en 0.6.1
+| Gravedad | Bug | Arreglo |
+|---|---|---|
+| Leve | El héroe podía quedar pisando el borde del río ([captura 21](docs/capturas/21-rio-y-playa.png), anterior al arreglo) | El límite cubre toda la orilla. La prueba nueva recorre la aldea entera; falla con el código anterior y pasa con este |
 
 ### Corregidos en 0.6.0
 | Gravedad | Bug | Arreglo |

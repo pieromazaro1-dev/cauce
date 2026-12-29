@@ -1,12 +1,12 @@
 {
   "nombre": "Valdehondo",
   "rama": "fase-rpg-4",
-  "commit": "333ed3e",
+  "commit": "f5e48cf",
   "notaCommit": "Commit de partida: un archivo no puede contener el suyo propio",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "fecha": "2026-12-29",
   "estado": "muestra, no versión final",
-  "linkJugable": "https://pieromazaro1-dev.github.io/cauce/rpg4/",
+  "linkJugable": "https://pieromazaro1-dev.github.io/cauce/",
   "primeraMuestra": "https://pieromazaro1-dev.github.io/cauce/v1/",
   "puntoDeEntrada": {
     "codigo": "src/main.ts",
@@ -27,7 +27,7 @@
   "resultados": {
     "build": "pasó",
     "typecheck": "pasó",
-    "tests": "pasó (109/109)",
+    "tests": "pasó (113/113)",
     "e2e": "pasó (36/36)",
     "ci": "pasó"
   },
@@ -356,12 +356,7 @@
     "Nombre «Valdehondo» sin buscar en registros de marcas",
     "Emojis en material de tienda"
   ],
-  "bugs": [
-    {
-      "gravedad": "leve",
-      "texto": "El héroe pisa el borde del río"
-    }
-  ],
+  "bugs": [],
   "pendientes": [
     "Decidir la licencia del proyecto",
     "Probar en teléfonos reales",

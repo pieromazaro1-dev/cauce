@@ -54,7 +54,7 @@ La sala no conoce los gráficos: deja **eventos** (`hit`, `hurt`, `die`, `pick`�
 | Aviso de «mejor» | `might()` en `src/core/sheet.ts` | Es una estimación |
 | Ventanas | `dialog()` en `src/ui/ui.ts` | Una a la vez: las demás hacen cola |
 | Botín y mejora | `makeItem()`, `upgradeCost()` en `src/core/profile.ts` | |
-| Aldea | `SPOTS`, `PEOPLE`, `river()`, `village()` en `src/view/places.ts` | Colisiones aparte, en `villageRules()` |
+| Aldea | Posiciones y colisiones: `src/core/village.ts`. Aspecto: `village()` en `src/view/places.ts` | `tests/aldea.test.ts` comprueba que todo queda al alcance |
 | Orden de salas | `doors()` y `LAST` en `src/core/run.ts` | Los precios y textos dicen «seis salas» |
 | Oleadas y obstáculos | `build()` en `src/core/room.ts` | |
 | Enemigos: números | `ENEMIES`, `TRAITS` en `src/core/data.ts` | |
@@ -76,6 +76,6 @@ La sala no conoce los gráficos: deja **eventos** (`hit`, `hurt`, `die`, `pick`�
 1. Tras cada cambio: `npm run build`, `npm test`, `npm run e2e`.
 2. Un campo nuevo en `Profile` necesita valor inicial en `newProfile()`; `readProfile()` lo completa en partidas antiguas.
 3. `docs/` mezcla el juego compilado con estos documentos. **No borrar la carpeta entera.** Para republicar: vaciar solo `docs/assets/` y `docs/modelos/`, y copiar encima el contenido de `dist/`. `docs/v1/` es la primera muestra: no tocar.
-4. La web se sirve desde la rama `fase-4-definitiva`, con la 0.5.0 compilada en `docs/`. En esta rama, `docs/` lleva la 0.6.0, publicada solo en `/rpg4/`. El código fuente de la 0.5.0 está en `fase-rpg-3`; el código de `fase-4-definitiva` es 0.2.0. Subir aquí no cambia el juego en línea.
+4. La web se sirve desde la rama `fase-4-definitiva`, con la 0.6.1 compilada en `docs/`, igual que aquí. El código fuente de la 0.6.1 está en `fase-rpg-4`; el código de `fase-4-definitiva` es 0.2.0. Subir aquí no cambia el juego en línea.
 5. No cambiar el nombre `valdehondo.partida` ni escribir en él desde otra versión: así se perdían partidas.
 6. En las carpetas `/rpg1/` a `/rpg4/` el juego usa `valdehondo.rpgN.partida`, con su número. En la raíz, el mismo código usa `valdehondo.partida`.

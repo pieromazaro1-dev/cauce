@@ -1,5 +1,9 @@
 # Cambios
 
+## 0.6.1 — 2026-12-29
+- Corregido: el héroe ya no pisa el borde del río, en ninguna de las dos orillas.
+- Publicada como juego principal con la partida de siempre. La carpeta de prueba `/rpg4/` conserva la 0.6.0 y usa una copia.
+
 ## 0.6.0 — 2026-12-29 · Fase RPG 4
 - Segunda zona: las Minas Ahogadas. Su verja se abre al vencer a un jefe de la Cripta; si ya lo venciste, está abierta.
 - El agua sube y baja durante el combate. Las tarimas quedan secas.
