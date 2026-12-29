@@ -58,7 +58,7 @@ export function dungeon(room: Room): Place {
 export function mark(u: Usable, group: T.Group, marks: Map<number, T.Object3D>, b?: Batch) {
   const g = new T.Group(); g.position.set(u.x, 0, u.z);
   const add = (o: T.Object3D, y = 0) => { o.position.y += y; g.add(o); return o; };
-  if (u.kind === 'chest') add(prop('mazmorra', 'chest'));
+  if (u.kind === 'chest') add(prop('mazmorra', 'chest')).userData.shy = u.ref === 'mimic';
   if (u.kind === 'gold') { add(prop('mazmorra', 'chest_gold')); add(glow(0xffc83c, 4, 0.35), 1); }
   if (u.kind === 'cursed') { const c = prop('mazmorra', 'chest_gold'); c.material = new T.MeshLambertMaterial({ map: (c.material as T.MeshLambertMaterial).map, color: 0xb070ff }); add(c); add(glow(0xa040ff, 4.4, 0.6), 1); }
   if (u.kind === 'altar') { add(prop('mazmorra', 'column', 1.5)); add(prop('mazmorra', 'candle_triple', 0.8), 2.05); add(beam(0x5affc0, 2.4, 5, 0.5)); add(glow(0x5affc0, 4, 0.6), 2.4); }

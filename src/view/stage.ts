@@ -1,20 +1,20 @@
 import * as T from 'three';
-import { ENEMIES, RARITY, baseOf, type EnemyKind } from '../core/data';
+import { ENEMIES, RARITY, baseOf, isBoss, type EnemyKind } from '../core/data';
 import type { Profile } from '../core/profile';
 import type { Enemy, Ev, Pickup, Room } from '../core/room';
 import type { Who } from '../core/story';
 import { defaultHero, type Hero } from '../core/hero';
 import { drawIcon } from './relics';
 import { Actor, loaded, piece, prop, type CharId } from './assets';
+import { foeActor } from './foes';
 import { Arcs, Particles, ZoneMark, beam, glow, glowTex } from './fx';
 import { dungeon, mark, village, type Place } from './places';
 
 const CAST: Partial<Record<Who, () => Actor>> = {
   brasa: () => { const a = new Actor('Rogue', { tint: 0xffc9a0 }); a.hold('r', 'axe_1handed'); return a; }, tomo: () => { const a = new Actor('Barbarian', { tint: 0xfff0d0 }); a.hold('r', 'mug_full'); return a; },
   agata: () => { const a = new Actor('Mage', { tint: 0xd0ffd0 }); a.hold('l', 'spellbook_open'); return a; }, debt: () => { const a = new Actor('Rogue_Hooded', { tint: 0x9a7ad0 }); a.hold('r', 'Skeleton_Staff'); return a; },
-  ferran: () => { const a = new Actor('Skeleton_Minion', { tint: 0xfff0cc, eyes: 0xffd166 }); a.hold('r', 'staff'); return a; }, boss: () => bossActor(),
+  ferran: () => { const a = new Actor('Skeleton_Minion', { tint: 0xfff0cc, eyes: 0xffd166 }); a.hold('r', 'staff'); return a; }, boss: () => foeActor('boss'), bell: () => foeActor('bell'),
 };
-function bossActor() { const a = new Actor('Skeleton_Warrior', { tint: 0xffcf60, eyes: 0xff5030, scale: 1.95 }); a.hold('r', 'axe_2handed', 'armas', 1.1); for (const [bone, x, y, z, s] of [['chest', 0.55, 0.55, 0, 0.42], ['chest', -0.55, 0.55, 0, 0.42], ['chest', 0, 0.2, -0.5, 0.8]] as const) { const c = prop('mazmorra', s > 0.5 ? 'coin_stack_large' : 'coin_stack_medium', s); c.position.set(x, y, z); a.bones.get(bone)!.add(c); } return a; }
 let look: Hero = defaultHero();
 const twoHanded = (m: string) => m.startsWith('sword_2') || m === 'axe_2handed';
 export function castNpc(ref: string): Actor {
@@ -22,10 +22,6 @@ export function castNpc(ref: string): Actor {
   const k = ['marta', 'elias', 'rosaura', 'bruno', 'ines'].indexOf(ref.slice(5)), id = (['Mage', 'Rogue', 'Mage', 'Barbarian', 'Rogue'] as CharId[])[k] ?? 'Rogue';
   return new Actor(id, { tint: [0xffc4d8, 0xc4dcff, 0xe4c8ff, 0xffe0b0, 0xc8fff0][k], scale: 0.92 });
 }
-const LOOK: Record<Exclude<EnemyKind, 'boss' | 'debt'>, [CharId, string | undefined, string | undefined, number]> = {
-  minion: ['Skeleton_Minion', 'Skeleton_Blade', undefined, 0.95], guard: ['Skeleton_Warrior', 'Skeleton_Axe', 'Skeleton_Shield_Large_A', 1.08], stalker: ['Skeleton_Rogue', 'dagger', 'dagger', 0.95], mage: ['Skeleton_Mage', 'Skeleton_Staff', undefined, 1],
-};
-const TRAIT_GLOW = { swift: 0x1f6fff, armored: 0x8a6a20, explosive: 0xc02a10 };
 interface Foe { a: Actor; state: string; x: number; z: number; ring?: T.Sprite; seen: boolean }
 
 export class Stage {
@@ -95,7 +91,7 @@ export class Stage {
   }
   /** Retratos sacados de las propias figuras 3D: siempre coinciden con el juego. */
   portraits(have: Record<string, string>): Record<string, string> {
-    const all = [['brasa', 0x8a3f26, 'Rogue'], ['tomo', 0x8a6420, 'Barbarian'], ['agata', 0x2f6b45, 'Mage'], ['debt', 0x3c2a63, 'Rogue_Hooded'], ['ferran', 0x4a4a58, 'Skeleton_Minion'], ['boss', 0x7a4412, 'Skeleton_Warrior']] as const, todo = all.filter(([w, , c]) => !have[w] && loaded(c)); if (!todo.length) return have;
+    const all = [['brasa', 0x8a3f26, 'Rogue'], ['tomo', 0x8a6420, 'Barbarian'], ['agata', 0x2f6b45, 'Mage'], ['debt', 0x3c2a63, 'Rogue_Hooded'], ['ferran', 0x4a4a58, 'Skeleton_Minion'], ['boss', 0x7a4412, 'Skeleton_Warrior'], ['bell', 0x1f5a58, 'Skeleton_Mage']] as const, todo = all.filter(([w, , c]) => !have[w] && loaded(c)); if (!todo.length) return have;
     const out: Record<string, string> = { ...have }, s = new T.Scene(), cam = new T.PerspectiveCamera(26, 1, 0.1, 30), c = document.createElement('canvas'); c.width = c.height = 144;
     const key = new T.DirectionalLight(0xfff0dd, 2.6); key.position.set(2, 3, 4); s.add(new T.HemisphereLight(0xffffff, 0x665577, 2), key); this.renderer.setPixelRatio(1); this.renderer.setSize(144, 144, false);
     for (const [who, bg] of todo) {
@@ -103,6 +99,15 @@ export class Stage {
       this.renderer.render(s, cam); c.getContext('2d')!.drawImage(this.renderer.domElement, 0, 0, 144, 144); out[who] = c.toDataURL('image/webp', 0.85); a.dispose();
     }
     this.resize(); return out;
+  }
+
+  /** Retratos del bestiario: se pintan la primera vez que se abre. */
+  private mugs = new Map<EnemyKind, string>();
+  mug(kind: EnemyKind): string {
+    const had = this.mugs.get(kind); if (had || kind === 'debt') return had ?? '';
+    const s = new T.Scene(), cam = new T.PerspectiveCamera(26, 1, 0.1, 30), c = document.createElement('canvas'), key = new T.DirectionalLight(0xfff0dd, 2.6), a = foeActor(kind); c.width = c.height = 144; key.position.set(2, 3, 4); s.add(new T.HemisphereLight(0xffffff, 0x665577, 2), key, a.root); s.background = new T.Color(0x33284a);
+    const aura = a.root.getObjectByName('aura'); if (aura) aura.visible = false; a.root.scale.setScalar(1); a.root.rotation.y = 0.4; a.update(0.4); cam.position.set(0, 1.6, 6); cam.lookAt(0, 1.3, 0);
+    this.renderer.setPixelRatio(1); this.renderer.setSize(144, 144, false); this.renderer.render(s, cam); c.getContext('2d')!.drawImage(this.renderer.domElement, 0, 0, 144, 144); a.dispose(); this.resize(); const out = c.toDataURL('image/webp', 0.85); this.mugs.set(kind, out); return out;
   }
 
   enter(room: Room, p: Profile) {
@@ -136,7 +141,7 @@ export class Stage {
       case 'block': this.bits.burst(e.x, 1.2, e.z, 0x9fc8ff, 7, 3.5); break;
       case 'hurt': this.hero.flash = 1; this.jolt(0.42); this.bits.burst(h.x, 1.2, h.z, 0xff4030, 14, 4); break;
       case 'guarded': this.bits.burst(h.x, 1.2, h.z, 0x9fd8ff, 20, 5); break;
-      case 'die': this.bits.burst(e.x, 1, e.z, e.kind === 'boss' ? 0xffc030 : 0xb8f0ff, e.kind === 'boss' ? 60 : 16, e.kind === 'boss' ? 8 : 3.5, { life: 0.8 }); if (e.kind === 'boss') this.jolt(1); break;
+      case 'die': this.bits.burst(e.x, 1, e.z, isBoss(e.kind) ? 0xffc030 : 0xb8f0ff, isBoss(e.kind) ? 60 : 16, isBoss(e.kind) ? 8 : 3.5, { life: 0.8 }); if (isBoss(e.kind)) this.jolt(1); break;
       case 'swing': this.swing(); break;
       case 'cast': { const [n, dur] = ({ spin: ['2H_Melee_Attack_Spin', 0.62], charge: ['1H_Melee_Attack_Stab', 0.5], ward: ['Block', 0.4], meteor: ['Spellcast_Raise', 0.7], nova: ['Spellcast_Raise', 0.6], blink: ['Dodge_Forward', 0.3], volley: ['2H_Ranged_Shoot', 0.5], trap: ['PickUp', 0.45], leap: ['Dodge_Backward', 0.4] } as const)[e.id]; this.hero.play(n, { once: true, dur, fade: 0.05, again: true }); if (e.id === 'charge') this.bits.burst(h.x, 0.4, h.z, 0xffd9a0, 16, 3); break; }
       case 'skill': { const c = { spin: 0x9fd8ff, charge: 0xffd9a0, ward: 0xffd166, meteor: 0xff7a30, nova: 0x8fe4ff, blink: 0xc07aff, volley: 0xbfffa0, trap: 0xbfffa0, leap: 0xbfffa0 }[e.id]; if (e.r) this.arcs.add(e.x, e.z, 0, e.r, 6.283, c, e.id === 'nova' ? 0.55 : 0.35, 0.2); if (e.id === 'meteor' || e.id === 'nova' || e.id === 'blink') this.bits.burst(e.x, 0.8, e.z, c, 34, e.r * 2.2, { life: 0.6 }); if (e.id === 'blink') this.bits.burst(h.x, 1, h.z, c, 18, 3); if (e.r) this.jolt(e.id === 'meteor' ? 0.45 : 0.2); break; }
@@ -150,6 +155,10 @@ export class Stage {
       case 'dodge': this.bits.burst(h.x, 0.3, h.z, 0xcfc4e8, 8, 2, { grav: 1, up: 0.8 }); break;
       case 'boom': this.arcs.add(e.x, e.z, 0, e.r, 6.283, 0xffa040, 0.4, 0.3); this.bits.burst(e.x, 1, e.z, 0xffa040, 24, 7); this.jolt(0.35); break;
       case 'land': this.arcs.add(e.x, e.z, 0, e.r, 6.283, 0xff7a50, 0.25, 0.12, 0.15); this.bits.burst(e.x, 0.3, e.z, 0xffb080, 8, 3); if (e.r > 2.5) this.jolt(0.4); break;
+      case 'arrow': for (let k = 1; k < e.len; k++) this.bits.burst(e.x + Math.sin(e.ang) * k, 1, e.z + Math.cos(e.ang) * k, 0xffe0a0, 1, 0.8, { life: 0.35, grav: 0, up: 0.3 }); break;
+      case 'phase': { const b = this.room!.boss; if (b) { this.arcs.add(b.x, b.z, 0, 4, 6.283, 0xff7a30, 0.7, 0.9, 0.3); this.bits.burst(b.x, 1.6, b.z, 0xff7a30, 50, 7, { up: 7, life: 0.9 }); } this.jolt(0.8); break; }
+      case 'raised': this.bits.burst(e.x, 0.3, e.z, 0x9a5cff, 26, 2.5, { up: 7 }); break;
+      case 'mimic': this.jolt(0.5); break;
       case 'pick': this.bits.burst(h.x, 1.3, h.z, e.kind === 'heart' ? 0x70ff90 : e.kind === 'iron' ? 0xc0d0e8 : 0xffd050, e.kind === 'coin' ? 3 : 14, 2, { up: 4 }); break;
       case 'level': this.arcs.add(h.x, h.z, 0, 2.4, 6.283, 0xffe080, 0.9, 1, 0.3); this.bits.burst(h.x, 0.4, h.z, 0xffe080, 50, 3, { up: 9, life: 1.1 }); break;
       case 'lured': { const f = this.room!.enemies.find(o => o.id === e.id); if (f) { this.arcs.add(f.x, f.z, 0, 2.2, 6.283, 0xffb52e, 0.8, 0.8, 0.2); this.bits.burst(f.x, 0.5, f.z, 0xffb52e, 30, 4, { up: 6 }); } break; }
@@ -176,7 +185,7 @@ export class Stage {
     if (h.state === 'dodge') { if (this.heroState !== 'dodge') H.play('Dodge_Forward', { once: true, dur: 0.42, fade: 0.04, again: true }); }
     else if (h.state === 'skill') { /* la animación la pone el aviso de cada habilidad */ }
     else if (h.state === 'dead') H.play('Death_A', { once: true });
-    else if (h.state === 'free') { if (h.moving > 0.05) H.move(room.burden === 2, h.moving); else if (!H.busy || H.playing.startsWith('Dodge')) H.stand(baseOf(this.weapon).weapon!.model.startsWith('sword_2')); }
+    else if (h.state === 'free') { if (h.moving > 0.05) H.move(room.burden === 2, h.moving); else if (!H.busy || H.playing.startsWith('Dodge')) H.stand(twoHanded(baseOf(this.weapon).weapon!.model)); }
     this.heroState = h.state; H.root.visible = !(h.inv > 0 && h.state === 'free' && room.type !== 'village' && Math.sin(this.time * 45) > 0.55); H.update(dt); this.coinPile(room);
 
     let bar = 0, blob = 0; const m = new T.Matrix4(), q = this.cam.quaternion, v = new T.Vector3(), sc = new T.Vector3(), c = new T.Color(), flat = new T.Quaternion();
@@ -185,18 +194,20 @@ export class Stage {
     for (const e of room.enemies) {
       const f = this.foes.get(e.id) ?? this.addFoe(e), d = ENEMIES[e.kind], moved = Math.hypot(e.x - f.x, e.z - f.z) / Math.max(dt, 0.001); f.seen = true; f.x = e.x; f.z = e.z;
       const rise = e.state === 'spawn' ? Math.min(0, -2.4 + e.t * 3.4) : e.state === 'dead' ? Math.min(0, -(e.t - 1.3) * 2.2) : 0; f.a.root.position.set(e.x, rise, e.z); f.a.root.rotation.y = e.face;
-      if (e.kind === 'stalker' && e.state === 'wind') f.a.root.position.y = Math.max(0, Math.sin(Math.min(1, Math.max(0, (e.t - 0.25) / 0.45)) * Math.PI) * 1.8);
+      if (e.move === 'leap' && e.state === 'wind') f.a.root.position.y = Math.max(0, Math.sin(Math.min(1, Math.max(0, (e.t - 0.25) / 0.45)) * Math.PI) * 1.8);
       this.animate(e, f, moved, d.wind); f.a.update(dt);
       if (e.state !== 'dead') {
         shadow(e.x, e.z, d.r * 3.6);
-        if (e.kind !== 'boss' && e.kind !== 'debt' && e.hp < e.max && bar < 38) { const y = 2.75 * (e.elite ? 1.25 : 1), w = e.elite ? 1.7 : 1.15, k = Math.max(0, e.hp / e.max); this.bars.setMatrixAt(bar, m.compose(v.set(e.x, y, e.z), q, sc.set(w + 0.12, 0.24, 1))); this.bars.setColorAt(bar++, c.set(0x1a1220)); v.set(-(1 - k) * w / 2, 0, 0.01).applyQuaternion(q); v.x += e.x; v.y += y; v.z += e.z; this.bars.setMatrixAt(bar, m.compose(v, q, sc.set(w * k, 0.13, 1))); this.bars.setColorAt(bar++, c.set(e.elite ? 0xffb52e : 0xff5a4a)); }
+        if (!isBoss(e.kind) && e.kind !== 'debt' && e.hp < e.max && bar < 38) { const y = 2.75 * (e.kind === 'colossus' ? 1.5 : e.kind === 'ringer' ? 1.15 : 1) * (e.elite ? 1.25 : 1), w = e.elite ? 1.7 : 1.15, k = Math.max(0, e.hp / e.max); this.bars.setMatrixAt(bar, m.compose(v.set(e.x, y, e.z), q, sc.set(w + 0.12, 0.24, 1))); this.bars.setColorAt(bar++, c.set(0x1a1220)); v.set(-(1 - k) * w / 2, 0, 0.01).applyQuaternion(q); v.x += e.x; v.y += y; v.z += e.z; this.bars.setMatrixAt(bar, m.compose(v, q, sc.set(w * k, 0.13, 1))); this.bars.setColorAt(bar++, c.set(e.elite ? 0xffb52e : 0xff5a4a)); }
       }
     }
     for (const [id, f] of this.foes) if (!f.seen) { f.a.dispose(); f.ring?.removeFromParent(); this.foes.delete(id); }
+    // El cofre que no es un cofre se delata: da un respingo cada poco.
+    for (const u of room.uses) if (u.ref === 'mimic') { const g = pl.marks.get(u.id); if (g) { const k = this.time % 2.6; g.visible = !u.used; g.rotation.z = k < 0.35 ? Math.sin(k * 36) * 0.1 : 0; g.position.y = k < 0.35 ? Math.abs(Math.sin(k * 18)) * 0.12 : 0; } }
     for (const u of room.uses) { const n = this.npcs.get(u.id); if (n) { const d = Math.hypot(h.x - u.x, h.z - u.z), a = d < 5 ? Math.atan2(h.x - u.x, h.z - u.z) : 0; n.root.rotation.y += Math.atan2(Math.sin(a - n.root.rotation.y), Math.cos(a - n.root.rotation.y)) * Math.min(1, dt * 5); n.update(dt); shadow(u.x, u.z, 1.9); } if (!pl.marks.has(u.id) && (u.kind === 'door' || u.kind === 'exit')) mark(u, pl.group, pl.marks); }
     this.bars.count = bar; this.bars.instanceMatrix.needsUpdate = true; if (this.bars.instanceColor) this.bars.instanceColor.needsUpdate = true; this.blobs.count = blob; this.blobs.instanceMatrix.needsUpdate = true;
 
-    for (const z of room.zones) { let k = this.zones.get(z.id); if (!k) { k = new ZoneMark(z.shape, z.r, z.len, z.ang, z.x, z.z, z.friendly); this.zones.set(z.id, k); this.scene.add(k.mesh); } k.set(z.t / z.dur); }
+    for (const z of room.zones) { let k = this.zones.get(z.id); if (!k) { k = new ZoneMark(z.shape, z.r, z.len, z.ang, z.x, z.z, z.friendly, z.inr, z.raise); this.zones.set(z.id, k); this.scene.add(k.mesh); } k.set(z.t / z.dur); }
     for (const [id, k] of this.zones) if (!room.zones.some(z => z.id === id)) { k.dispose(); this.zones.delete(id); }
     this.missiles(room);
     let n = 0; const e = new T.Euler(); const live = new Set<number>();
@@ -227,18 +238,20 @@ export class Stage {
     this.sun.position.copy(this.place!.sun[2]).add(this.focus); this.sun.target.position.copy(this.focus);
   }
   private addFoe(e: Enemy): Foe {
-    let a: Actor; if (e.kind === 'boss') a = bossActor(); else if (e.kind === 'debt') a = CAST.debt!(); else { const [id, r, l, s] = LOOK[e.kind]; a = new Actor(id, { scale: s * (e.elite ? 1.3 : 1), eyes: e.elite ? 0xff5030 : 0x7ff0ff }); a.hold('r', r); a.hold('l', l); }
-    if (e.elite) a.glow.set(TRAIT_GLOW[e.elite]).multiplyScalar(0.55);
+    const a = e.kind === 'debt' ? CAST.debt!() : foeActor(e.kind, e.elite, e.echo);
     const f: Foe = { a, state: '', x: e.x, z: e.z, seen: true }; if (e.kind === 'debt') { f.ring = glow(0xa040ff, 6, 0.5); f.ring.position.y = 1.4; a.root.add(f.ring); }
     this.scene.add(a.root); this.foes.set(e.id, f); this.bits.burst(e.x, 0.2, e.z, 0x9a8ac0, 12, 2.5, { up: 3 }); return f;
   }
   private animate(e: Enemy, f: Foe, speed: number, wind: number) {
     const a = f.a, key = e.state + (e.state === 'wind' ? e.move : ''), fresh = f.state !== key; f.state = key;
+    // Tras su golpe el Coloso queda expuesto: brilla mientras recibe más daño.
+    if (e.kind === 'colossus') a.glow.set(e.weak > 0 ? 0x8a7a20 : 0);
+    if (e.kind === 'ringer') { const o = a.root.getObjectByName('aura'); if (o) o.visible = e.state !== 'dead' && e.state !== 'spawn' && e.state !== 'stagger'; }
     if (e.kind === 'boss') a.mat.color.set(e.gold > 0 ? 0xffcf60 : 0xf0e4d4);
     if (e.state === 'dead') { if (fresh) a.play(e.id % 2 ? 'Death_A' : 'Death_B', { once: true, again: true, dur: 0.9 }); }
     else if (e.state === 'stagger') { if (fresh) a.play('Hit_A', { once: true, again: true, dur: 0.5 }); }
-    else if (e.state === 'wind') { if (fresh) { const n = { hit: e.kind === 'guard' ? '1H_Melee_Attack_Slice_Horizontal' : '1H_Melee_Attack_Chop', leap: 'Jump_Full_Short', cast: 'Spellcast_Shoot', call: 'Spellcast_Raise', rain: 'Spellcast_Raise', charge: 'Running_B', slam: '2H_Melee_Attack_Chop' }[e.move] ?? 'Idle'; a.play(n, e.move === 'charge' ? { speed: 1.8 } : { once: true, dur: wind * 1.55, again: true }); } }
-    else if (e.state === 'move' && speed > 0.4) a.play(e.kind === 'guard' || e.kind === 'boss' || e.kind === 'debt' ? 'Walking_A' : 'Running_A', { speed: e.kind === 'boss' ? 0.8 : 1 });
+    else if (e.state === 'wind') { if (fresh) { const n = { hit: e.kind === 'guard' ? '1H_Melee_Attack_Slice_Horizontal' : '1H_Melee_Attack_Chop', leap: 'Jump_Full_Short', cast: 'Spellcast_Shoot', shoot: '2H_Ranged_Shoot', raise: 'Spellcasting', toll: '2H_Melee_Attack_Chop', cross: '2H_Melee_Attack_Spin', fan: '2H_Melee_Attack_Slice', call: 'Spellcast_Raise', rain: 'Spellcast_Raise', charge: 'Running_B', slam: '2H_Melee_Attack_Chop' }[e.move] ?? 'Idle'; a.play(n, e.move === 'charge' ? { speed: 1.8 } : { once: true, dur: wind * 1.55, again: true }); } }
+    else if (e.state === 'move' && speed > 0.4) a.play(e.kind === 'guard' || e.kind === 'colossus' || isBoss(e.kind) || e.kind === 'debt' ? 'Walking_A' : 'Running_A', { speed: isBoss(e.kind) || e.kind === 'colossus' ? 0.8 : 1 });
     else if (!a.busy) a.play('Idle');
   }
   private addLoot(p: Pickup) {

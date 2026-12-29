@@ -1,9 +1,10 @@
 import './ui.css';
-import { ATTRS, BOONS, RARITY, STATS, baseOf, type AttrId, type BoonId, type StatId, type Tx } from '../core/data';
+import { ATTRS, BOONS, ENEMIES, RARITY, STATS, TIPS, baseOf, type AttrId, type BoonId, type EnemyKind, type StatId, type Tx } from '../core/data';
 import { TALENTS, TIERS, ULTS, talentsOf, type TalentId, type UltId } from '../core/talents';
 import { CLASSES, CLOTHS, HAIRS, SKILLS, SKINS, STYLES, THIRD_SKILL, cleanName, defaultHero, type ClassId, type Hero, type Sex, type SkillId } from '../core/hero';
 import { BAG, canWear, equip, itemName, itemStat, learn, maxPlus, respec, classOf, MAX_LEVEL, scrap, scrapValue, setSkill, skillOpen, sortBag, spare, talentOpen, upgrade, upgradeCost, weaponDamage, xpNeed, type Item, type Profile } from '../core/profile';
 import { SHEET, better, confirm, drafted, sheet, withItem, withPoints, type Draft, type Sheet, type SheetId } from '../core/sheet';
+import { NEWS } from '../core/run';
 import { QUESTS, questDone } from '../core/quests';
 import type { Room } from '../core/room';
 import { WHO, type Line } from '../core/story';
@@ -125,7 +126,17 @@ export function createPanel(start: Hero | null, show: (h: Hero) => void, turn: (
     }; show(h); draw(); return box;
   });
 }
-export const questPanel = (p: Profile) => dialog<void>('', done => { const b = el(`<div class="card"><div class="row"><h2>${L('Encargos', 'Quests')}</h2><button class="x" data-x aria-label="${L('Cerrar', 'Close')}">✕</button></div>${QUESTS.map(q => { const ok = questDone(p, q); return `<div class="det" style="min-height:0"><div class="st"><b>${ok ? '✔ ' : ''}${tx(q.text)}</b><b class="leg">${Math.min(q.need, q.have(p))}/${q.need}</b></div><p>${tx(q.from)} · ${tx(q.reward)}</p></div>`; }).join('')}<p>${L('Expediciones', 'Runs')}: ${p.runs} · ${L('Nombres devueltos', 'Names returned')}: ${p.names.length}/5</p></div>`); on(b, '[data-x]', () => done()); return b; });
+const BEASTS: EnemyKind[] = ['minion', 'guard', 'stalker', 'mage', ...NEWS, 'mimic', 'boss', 'bell'];
+const seenFoe = (p: Profile, k: EnemyKind) => !!p.slain[k] || !!p.flags['met-' + k];
+/** Encargos y bestiario comparten ventana: los dos cuentan lo que falta por ver. */
+export const questPanel = (p: Profile, mug: (k: EnemyKind) => string, tab: 'q' | 'b' = 'q') => dialog<void>('', done => {
+  const b = el('<div class="card"></div>'), draw = () => {
+    const quests = () => QUESTS.map(q => { const ok = questDone(p, q); return `<div class="det" style="min-height:0"><div class="st"><b>${ok ? '✔ ' : ''}${tx(q.text)}</b><b class="leg">${Math.min(q.need, q.have(p))}/${q.need}</b></div><p>${tx(q.from)} · ${tx(q.reward)}</p></div>`; }).join('') + `<p>${L('Expediciones', 'Runs')}: ${p.runs} · ${L('Nombres devueltos', 'Names returned')}: ${p.names.length}/5</p>`;
+    const beasts = () => `<p>${L('Descubiertos', 'Discovered')}: ${BEASTS.filter(k => seenFoe(p, k)).length}/${BEASTS.length}</p>` + BEASTS.map(k => seenFoe(p, k) ? `<div class="det beast"><img alt="" src="${mug(k)}"><div><div class="st"><b>${tx(ENEMIES[k].name)}</b><b class="leg">${p.slain[k] ? `× ${p.slain[k]}` : L('visto', 'seen')}</b></div><p>${tx(TIPS[k]!)}</p></div></div>` : `<div class="det beast off"><i>?</i><div><b>${L('Sin descubrir', 'Undiscovered')}</b></div></div>`).join('');
+    b.innerHTML = `<div class="row"><h2>${tab === 'q' ? L('Encargos', 'Quests') : L('Bestiario', 'Bestiary')}</h2><button class="x" data-x aria-label="${L('Cerrar', 'Close')}">✕</button></div><div class="row tabs"><button class="tab ${tab === 'q' ? 'on' : ''}" data-t="q">${L('Encargos', 'Quests')}</button><button class="tab ${tab === 'b' ? 'on' : ''}" data-t="b">${L('Bestiario', 'Bestiary')}</button></div>${tab === 'q' ? quests() : beasts()}`;
+    on(b, '[data-x]', () => done()); on(b, '[data-t]', x => { tab = x.dataset.t as 'q' | 'b'; draw(); });
+  }; draw(); return b;
+});
 export function settingsPanel(extra: { label: string; id: string }[], changed: () => void): Promise<string> {
   return dialog('', done => {
     const box = el('<div class="card"></div>'); const draw = () => {
@@ -165,7 +176,7 @@ export class Hud {
   build(village: boolean, p: Profile) {
     this.village = village; this.last = {}; hud.hidden = false;
     hud.innerHTML = `<div class="top"><button class="who" data-p="hero" style="background-image:url(${faces.hero})" aria-label="${L('Héroe', 'Hero')}"><span data-v="lvl"></span><em hidden data-v="pts">!</em></button><div class="bars">${village ? `<div class="res"><span>🪙 <b data-v="bank"></b></span><span>⛏ <b data-v="iron"></b></span></div>` : `<div class="meter"><i data-w="hp"></i><span data-v="hp"></span></div><div class="meter load" data-c="load"><i data-w="load"></i><span data-v="load"></span></div>`}<div class="meter xp"><i data-w="xp"></i></div>${village ? '' : `<div class="res"><span data-v="bits"></span></div>`}</div><button class="sq" data-p="pause" aria-label="${L('Pausa', 'Pause')}">❚❚</button></div>${village ? '' : `<div class="low" hidden data-h="low"></div><button class="sq bag" data-p="gear" aria-label="${L('Equipo', 'Gear')}" hidden data-h="bag">🎒<small data-v="bag"></small></button>`}
-    ${village ? `<div class="goal" data-v="goal"></div><div class="vil"><button data-p="gear">${L('Equipo', 'Gear')}</button><button data-p="hero">${L('Héroe', 'Hero')} <span class="dot" data-v="dot"></span></button><button data-p="quests">${L('Encargos', 'Quests')}</button></div>` : `<div class="boss" hidden data-h="boss"><h3 data-v="bname"></h3><div class="meter"><i data-w="boss"></i></div></div><div class="act"><button class="b-dodge" data-p="dodge" aria-label="${L('Esquivar', 'Dodge')}"><div class="cd" data-w="dodge"></div>${IC.dodge}</button>${p.skills.map((s, k) => `<button class="b-skill${k ? '2' : ''}" data-p="skill${k ? '2' : ''}" aria-label="${tx(SKILLS[s].name)}"><div class="cd" data-w="skill${k}"></div>${SK[s]}</button>`).join('')}<button class="b-ult" data-c="ult" data-p="ult" aria-label="${L('Definitiva', 'Ultimate')}: ${tx(ULTS[classOf(p)].name)}"><div class="cd" data-w="ult"></div>${UL[ULTS[classOf(p)].id]}</button><button class="b-pot" data-p="potion" aria-label="${L('Poción', 'Potion')}">${IC.pot}<small data-v="pot"></small></button><button class="b-drop" data-p="drop" aria-label="${L('Soltar monedas', 'Drop coins')}">${IC.drop}</button></div>`}<button class="use go" hidden data-p="use" data-h="use" data-v="use"></button>`;
+    ${village ? `<div class="goal" data-v="goal"></div><div class="vil"><button data-p="gear">${L('Equipo', 'Gear')}</button><button data-p="hero">${L('Héroe', 'Hero')} <span class="dot" data-v="dot"></span></button><button data-p="quests">${L('Encargos', 'Quests')}</button></div>` : `<div class="boss" hidden data-h="boss"><h3 data-v="bname"></h3><div class="meter"><i data-w="boss"></i><u style="left:33.3%"></u><u style="left:66.6%"></u></div></div><div class="act"><button class="b-dodge" data-p="dodge" aria-label="${L('Esquivar', 'Dodge')}"><div class="cd" data-w="dodge"></div>${IC.dodge}</button>${p.skills.map((s, k) => `<button class="b-skill${k ? '2' : ''}" data-p="skill${k ? '2' : ''}" aria-label="${tx(SKILLS[s].name)}"><div class="cd" data-w="skill${k}"></div>${SK[s]}</button>`).join('')}<button class="b-ult" data-c="ult" data-p="ult" aria-label="${L('Definitiva', 'Ultimate')}: ${tx(ULTS[classOf(p)].name)}"><div class="cd" data-w="ult"></div>${UL[ULTS[classOf(p)].id]}</button><button class="b-pot" data-p="potion" aria-label="${L('Poción', 'Potion')}">${IC.pot}<small data-v="pot"></small></button><button class="b-drop" data-p="drop" aria-label="${L('Soltar monedas', 'Drop coins')}">${IC.drop}</button></div>`}<button class="use go" hidden data-p="use" data-h="use" data-v="use"></button>`;
     hud.querySelectorAll<HTMLElement>('[data-p]').forEach(b => { const k = b.dataset.p as Press, fast = ['dodge', 'skill', 'skill2', 'ult', 'drop', 'potion', 'use'].includes(k); b.addEventListener(fast ? 'pointerdown' : 'click', e => { e.preventDefault(); this.press(k); }); });
   }
   hide() { hud.hidden = true; }
@@ -180,7 +191,7 @@ export class Hud {
     const h = r.hero, run = r.run!; this.fill('hp', h.hp / r.st.maxHp); this.text('hp', `${Math.ceil(h.hp)} / ${r.st.maxHp}`); this.fill('load', r.load); this.text('load', `🪙 ${run.coins} / ${r.st.carry}${r.burden ? ' · ' + (r.burden === 2 ? L('PESADA', 'HEAVY') : L('media', 'medium')) : ''}`); this.set('load', `t${r.burden}`, (e, v) => { e.className = 'meter load ' + v; }, 'c');
     this.text('bits', `⛏ ${run.iron}  🗝 ${run.keys}${run.names.length ? `  ✨ ${run.names.length}` : ''}`); this.text('pot', String(p.potions)); this.fill('dodge', h.dodgeCd / 0.95, 'Y'); for (const k of [0, 1]) this.fill(`skill${k}`, h.skillCd[k] / SKILLS[p.skills[k]].cd, 'Y');
     this.fill('ult', 1 - h.ult / 100, 'Y'); this.set('ult', h.ulting > 0 ? 'run' : h.ult >= 100 ? 'full' : '', (e, v) => { e.className = 'b-ult ' + v; }, 'c'); this.show('bag', run.items.length > 0); this.text('bag', String(run.items.length)); this.show('low', h.hp > 0 && h.hp < r.st.maxHp * 0.3);
-    const b = r.boss; this.show('boss', !!b); if (b) { this.text('bname', L('El Tesorero', 'The Treasurer') + (b.gold > 0 ? L(' · armadura de monedas', ' · coin armour') : '')); this.fill('boss', b.hp / b.max); }
+    const b = r.boss; this.show('boss', !!b); if (b) { this.text('bname', tx(ENEMIES[b.kind].name) + (b.gold > 0 ? L(' · armadura de monedas', ' · coin armour') : '')); this.fill('boss', b.hp / b.max); }
   }
 }
 export const say = (t: Tx) => tx(t); export { L };
