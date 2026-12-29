@@ -10,7 +10,9 @@ export interface Item { uid: number; base: string; rarity: number; plus: number;
 export type Building = 'forge' | 'tavern' | 'church';
 export interface Profile {
   v: 1; level: number; xp: number; points: number; attrs: Record<AttrId, number>; talents: TalentId[];
-  gear: Record<Slot, Item>; bag: Item[]; bank: number; iron: number; potions: number; meal: boolean; names: string[];
+  gear: Record<Slot, Item>; bag: Item[]; bank: number; iron: number;
+  /** Plata ahogada: sale de las Minas y sube el equipo por encima de +6. */
+  silver: number; potions: number; meal: boolean; names: string[];
   build: Record<Building, number>; seen: string[]; flags: Record<string, number>; runs: number; deaths: number;
   /** Enemigos vencidos, para el bestiario. */
   slain: Partial<Record<EnemyKind, number>>;
@@ -25,7 +27,7 @@ export function newProfile(): Profile {
   return {
     v: 1, level: 1, xp: 0, points: 0, attrs: { str: 0, end: 0, agi: 0, cun: 0 }, talents: [],
     gear: { weapon: starter(1, 'sword'), armor: starter(2, 'mail'), amulet: starter(3, 'tooth'), pack: starter(4, 'sack') },
-    bag: [], bank: 0, iron: 0, potions: 1, meal: false, names: [], build: { forge: 0, tavern: 0, church: 0 }, seen: [], flags: {}, slain: {}, runs: 0, deaths: 0, best: 0, nextUid: 5, run: null, hero: null, skills: ['spin', 'charge'],
+    bag: [], bank: 0, iron: 0, silver: 0, potions: 1, meal: false, names: [], build: { forge: 0, tavern: 0, church: 0 }, seen: [], flags: {}, slain: {}, runs: 0, deaths: 0, best: 0, nextUid: 5, run: null, hero: null, skills: ['spin', 'charge'],
   };
 }
 /** Dice si una partida guardada se puede abrir con esta versión. */
@@ -102,19 +104,19 @@ export function stats(p: Profile, boons: readonly BoonId[] = []): Stats {
 export const taken = (armor: number) => 100 / (100 + armor * 2.2);
 export const has = (p: Profile, legend: string) => Object.values(p.gear).some(i => i.base === legend);
 
-export function makeItem(p: Profile, rng: Rng, luck: number, minRarity = 0): Item {
+export function makeItem(p: Profile, rng: Rng, luck: number, minRarity = 0, zone?: 'crypt' | 'mines'): Item {
   const r = rng.next() - luck, rarity = Math.max(minRarity, r < 0.03 ? 3 : r < 0.16 ? 2 : r < 0.48 ? 1 : 0);
-  const pool = (rarity === 3 ? LEGENDS : BASES).filter(b => !b.cls || b.cls === classOf(p)), base = pool[rng.int(pool.length)], ids = (Object.keys(STATS) as StatId[]).filter(s => base.slot === 'weapon' || s !== 'dmg');
+  const all = (rarity === 3 ? LEGENDS : BASES).filter(b => (!b.zone || b.zone === zone) && (!b.cls || b.cls === classOf(p))), own = all.filter(b => b.zone), pool = own.length && rng.next() < 0.3 ? own : all, base = pool[rng.int(pool.length)], ids = (Object.keys(STATS) as StatId[]).filter(s => base.slot === 'weapon' || s !== 'dmg');
   const affixes: [StatId, number][] = [];
   for (let k = 0; k < Math.min(3, rarity); k++) { const s = ids.splice(rng.int(ids.length), 1)[0], [a, b] = STATS[s].roll; affixes.push([s, Math.round(rng.range(a, b))]); }
   return { uid: p.nextUid++, base: base.id, rarity, plus: 0, affixes };
 }
-export const maxPlus = (p: Profile) => p.build.forge ? 6 : 3;
-export const upgradeCost = (i: Item) => ({ coins: 6 + i.plus * 6 + i.rarity * 3, iron: 1 + i.plus });
+export const maxPlus = (p: Profile) => p.build.forge ? 8 : 3;
+export const upgradeCost = (i: Item) => ({ coins: 6 + i.plus * 6 + i.rarity * 3, iron: 1 + i.plus, silver: Math.max(0, i.plus - 5) });
 export function upgrade(p: Profile, i: Item): boolean {
   const c = upgradeCost(i);
-  if (i.plus >= maxPlus(p) || p.bank < c.coins || p.iron < c.iron) return false;
-  p.bank -= c.coins; p.iron -= c.iron; i.plus++; return true;
+  if (i.plus >= maxPlus(p) || p.bank < c.coins || p.iron < c.iron || p.silver < c.silver) return false;
+  p.bank -= c.coins; p.silver -= c.silver; p.iron -= c.iron; i.plus++; return true;
 }
 export const scrapValue = (i: Item) => 1 + i.rarity + i.plus;
 /** Orden de valor para la mochila: rareza y luego mejoras. */
@@ -135,7 +137,7 @@ export function store(p: Profile, items: Item[]) {
 }
 
 export const BUILD: Record<Building, { cost: number; name: Tx; gain: Tx }> = {
-  forge: { cost: 40, name: ['la forja', 'the forge'], gain: ['El equipo llega hasta +6', 'Gear can reach +6'] },
+  forge: { cost: 40, name: ['la forja', 'the forge'], gain: ['El equipo llega hasta +6, y con plata de las Minas hasta +8', 'Gear can reach +6, and +8 with silver from the Mines'] },
   tavern: { cost: 30, name: ['la taberna', 'the tavern'], gain: ['Comida caliente gratis: +15 de vida en cada expedición', 'Free hot meal: +15 health every run'] },
   church: { cost: 35, name: ['la botica', 'the apothecary'], gain: ['Llevas una poción más', 'Carry one more potion'] },
 };
