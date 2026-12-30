@@ -1,7 +1,7 @@
 /** Código para llevar una partida a otro navegador o teléfono. Es texto: no pasa por ningún servidor. */
 import { openProfile } from './profile';
+import { sum } from './sync';
 const LONG = 300_000, BIG = 2_000_000;
-const sum = (s: string) => { let h = 2166136261; for (let k = 0; k < s.length; k++) h = Math.imul(h ^ s.charCodeAt(k), 16777619); return (h >>> 0).toString(36); };
 const to64 = (b: Uint8Array) => { let s = ''; for (const c of b) s += String.fromCharCode(c); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
 const from64 = (s: string) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
 async function pipe(b: Uint8Array, by: CompressionStream | DecompressionStream) {

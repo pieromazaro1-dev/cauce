@@ -7,6 +7,7 @@
 |---|---|---|---|---|
 | Three.js | 0.188.0 | https://github.com/mrdoob/three.js | MIT | Sí, conservando su aviso |
 | meshoptimizer (descompresor incluido en Three.js) | El de Three.js 0.188.0 | https://github.com/zeux/meshoptimizer | MIT | Sí, conservando su aviso |
+| Firebase JS SDK (con idb, ISC) | 13.5.1 | https://github.com/firebase/firebase-js-sdk | Apache-2.0 | Sí, conservando su aviso |
 | KayKit Adventurers | 1.0 (672074b) | https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0 | CC0 1.0 | Sí |
 | KayKit Skeletons | 1.0 (15b62b9) | https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Skeletons-1.0 | CC0 1.0 | Sí |
 | KayKit Dungeon Remastered | 1.0 (b0ca9bd) | https://github.com/KayKit-Game-Assets/KayKit-Dungeon-Remastered-1.0 | CC0 1.0 | Sí |

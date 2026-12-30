@@ -18,6 +18,8 @@ import { CHAPTERS, NOTES, SHOUTS, WAKE, chapter } from './core/lore';
 import { COACH, Lesson } from './core/lesson';
 import { around, hitOf, hush, mix, nowPlaying, play, record, setMood, setNight, threat, unlock } from './ui/audio';
 import { offerFound, savesPanel } from './ui/saves';
+import { askClash } from './ui/account';
+import { resume } from './cloud/account';
 import { frameTime, note, saveFlow, summary, wipeDiary } from './ui/diary';
 import { bindInput, readInput } from './ui/input';
 import { applyControls, keepSafe, loadProfile, lost, saveProfile, saveSettings, settings, tx, voice, wipe } from './ui/store';
@@ -75,9 +77,10 @@ class Game {
     if (fresh) this.showPrologue(); else this.showVillage(); note('inicio', { s: +(performance.now() / 1000).toFixed(1) }); requestAnimationFrame(t => { this.last = t; this.frame(t); }); $('#boot').style.opacity = '0'; setTimeout(() => $('#boot').remove(), 450);
     await this.menu();
   }
-  private async menu() {
+  private async menu(): Promise<void> {
     this.hud.hide(); this.busy = true;
     if (lost.save) { lost.save = false; await choose(L('No se pudo abrir tu partida', 'Your save could not be opened'), L('Está dañada o es de otra versión. Guardamos una copia en este navegador y empiezas una nueva.', 'It is damaged or from another version. We kept a copy in this browser and you start a new one.'), [], L('Entendido', 'Got it')); }
+    if (this.first) { this.first = false; if (await resume()) { location.reload(); return new Promise(() => {}); } } await askClash();
     if (!played(this.p)) await offerFound();
     for (;;) {
       const r = await title(this.p); unlock(); if (r === 'saves') { await savesPanel(); continue; }
@@ -128,7 +131,7 @@ class Game {
   private relabel() { $('#labels').replaceChildren(); this.labels.clear(); }
   /** Cobra las misiones y encargos cumplidos. */
   private rewards() { for (const { q, item } of claim(this.p)) { play('name'); toast(`✔ ${tx(q.text)}${item ? '<br>' + itemIcon(item) : ''}`); } for (let b = claimBounty(this.p); b; b = claimBounty(this.p)) { play('name'); toast(`✔ ${tx(b.text)}<br>${tx(b.reward)}`); } const level = this.p.level; for (const c of claimWork(this.p)) { play('name'); toast(`✔ ${tx(goalText(c))}<br>🪙 ${c.coins}${c.essence ? ` · 🔮 ${c.essence}` : ''} · ${c.xp} XP`); } if (this.p.level > level) toast(`⬆ ${L('Nivel', 'Level')} ${this.p.level}`); }
-  async home(back = false) { this.p.run = null; saveProfile(this.p); await this.veil(async () => { await need('village'); this.draw(); this.showVillage(back); this.hud.build(true, this.p); }); setMood('village'); this.rewards(); board(this.p, Date.now()); this.morning(); saveProfile(this.p); await this.gate(); if (this.p.flags.chapter) this.chapter(); }
+  async home(back = false) { this.p.run = null; saveProfile(this.p); await this.veil(async () => { await need('village'); this.draw(); this.showVillage(back); this.hud.build(true, this.p); }); setMood('village'); this.rewards(); board(this.p, Date.now()); this.morning(); saveProfile(this.p); await this.gate(); if (this.p.flags.chapter) this.chapter(); await askClash(); }
   async go(run: RunState) {
     // Se guarda al entrar en cada sala: cerrar el juego nunca pierde más de una.
     this.p.run = run; saveProfile(this.p);
@@ -319,7 +322,7 @@ class Game {
     if (lost.full) { lost.full = false; if (!this.told) { this.told = true; toast(L('⚠ Este navegador no deja guardar. Si cierras, se pierde. ¿Es una pestaña privada?', '⚠ This browser is not letting the game save. If you close it, progress is lost. Is this a private tab?')); } }
     if (lost.other && !this.stale) { this.stale = true; await choose(L('Partida abierta en otra pestaña', 'Save open in another tab'), L('Allí se siguió jugando. Para no pisar ese progreso, esta pestaña ya no guarda. Al continuar se abre lo último.', 'It was played further there. To protect that progress, this tab no longer saves. Continue to load the latest.'), [], L('Abrir lo último', 'Load the latest')); location.reload(); }
   }
-  private told = false; private stale = false;
+  private first = true; private told = false; private stale = false;
   private frame = (t: number) => {
     requestAnimationFrame(this.frame); if (lost.full || lost.other) void this.trouble(); const real = Math.min(0.1, (t - this.last) / 1000); this.last = t; if (this.stage.inFilm) return this.stage.renderFilm(real); if (this.stage.inStudio) return this.stage.renderStudio(real); let dt = Math.min(0.05, real) * this.speed; const r = this.room, live = !this.busy && !paused();
     if (this.freeze > 0) { this.freeze -= real; dt *= 0.08; } else if (live && this.lesson?.room === r && this.lesson.step === 'dodge') dt *= 0.75;

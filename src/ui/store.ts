@@ -28,8 +28,10 @@ export const saveProfile = (p: Profile) => {
   if (lost.other) return; const now = read(KEY);
   // Si otra pestaña guardó después, esta es la vieja: no puede pisarla.
   if (now !== null && mine !== null && now !== mine) { lost.other = true; return; }
-  const raw = JSON.stringify(p); if (write(KEY, raw)) mine = raw; else lost.full = true;
+  const raw = JSON.stringify(p); if (write(KEY, raw)) { mine = raw; saved?.(); } else lost.full = true;
 };
+/** Quien quiera saber que se ha guardado: la copia en la cuenta. */
+let saved: (() => void) | null = null; export const onsave = (f: () => void) => { saved = f; };
 const setAside = () => { const raw = read(KEY), p = openProfile(raw); if (raw && p && played(p)) write(GONE, raw); };
 export const wipe = () => { setAside(); const p = newProfile(); saveProfile(p); return p; };
 

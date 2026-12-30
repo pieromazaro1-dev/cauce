@@ -1,0 +1,19 @@
+rules_version = '2';
+// Cada persona solo puede leer, guardar y borrar su propia partida. Todo lo demás está cerrado.
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function mine(uid) { return request.auth != null && request.auth.uid == uid; }
+    function sound() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['rev', 'id', 'code', 'level', 'at']) && d.keys().hasAll(['rev', 'id', 'code', 'level', 'at'])
+        && d.rev is int && d.level is int && d.level > 0 && d.id is string && d.id.size() <= 40
+        && d.code is string && d.code.size() <= 300000 && d.at == request.time;
+    }
+    match /saves/{uid} {
+      allow get, delete: if mine(uid);
+      allow create: if mine(uid) && sound() && request.resource.data.rev == 1;
+      // El número sube de uno en uno: un aparato atrasado no puede pisar lo nuevo.
+      allow update: if mine(uid) && sound() && request.resource.data.rev == resource.data.rev + 1;
+    }
+  }
+}

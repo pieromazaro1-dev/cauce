@@ -3,6 +3,8 @@ import { CLASSES } from '../core/hero';
 import { openProfile, played, type Profile } from '../core/profile';
 import { pack, unpack } from '../core/transfer';
 import { $, choose, dialog, el, L, on, toast } from './ui';
+import { accountPanel } from './account';
+import { accounts, state } from '../cloud/account';
 import { adopt, current, findSaves, tx } from './store';
 
 const who = (p: Profile) => `${p.hero!.name || 'Val'} · ${L('nivel', 'level')} ${p.level}`;
@@ -22,8 +24,10 @@ export async function offerFound() {
 }
 export async function savesPanel() {
   const raw = current(), p = openProfile(raw), has = !!p?.hero && played(p), found = findSaves();
-  const pick = await choose(L('Mis partidas', 'My saves'), L('Tu partida vive solo en este navegador. Guarda su código fuera del juego por si cambias de teléfono o se borran los datos.', 'Your save lives only in this browser. Keep its code somewhere else in case you change phones or the data is erased.'), [{ icon: '📤', title: L('Guardar o pasar esta partida', 'Back up or move this save'), text: has ? who(p) : L('Todavía no hay partida', 'No save yet'), off: !has }, { icon: '📥', title: L('Usar un código', 'Use a code'), text: L('Trae una partida de otro teléfono o navegador', 'Bring a save from another phone or browser') }, ...found.slice(0, 5).map(f => ({ icon: '👤', title: who(f.p), text: `${about(f.p)} · ${tx(f.from)}` }))], L('Cerrar', 'Close'));
-  if (pick === 0) return give(raw, p!); if (pick === 1) return take(); if (pick > 1) return swap(found[pick - 2].raw);
+  const cloud = accounts ? [{ icon: '☁️', title: L('Cuenta', 'Account'), text: state.user ? `${state.user.email.replace(/[<>&]/g, '')} · ${state.clash || state.error ? L('necesita atención', 'needs attention') : L('guardada en la nube', 'saved to the cloud')}` : L('Tu partida en cualquier teléfono, aunque se borre este navegador', 'Your save on any phone, even if this browser is wiped') }] : [];
+  const got = await choose(L('Mis partidas', 'My saves'), L('Tu partida vive solo en este navegador. Guarda su código fuera del juego por si cambias de teléfono o se borran los datos.', 'Your save lives only in this browser. Keep its code somewhere else in case you change phones or the data is erased.'), [...cloud, { icon: '📤', title: L('Guardar o pasar esta partida', 'Back up or move this save'), text: has ? who(p) : L('Todavía no hay partida', 'No save yet'), off: !has }, { icon: '📥', title: L('Usar un código', 'Use a code'), text: L('Trae una partida de otro teléfono o navegador', 'Bring a save from another phone or browser') }, ...found.slice(0, 5).map(f => ({ icon: '👤', title: who(f.p), text: `${about(f.p)} · ${tx(f.from)}` }))], L('Cerrar', 'Close')), pick = got - cloud.length;
+  if (got === 0 && accounts) return accountPanel(); if (got < 0) return;
+  if (pick === 0) return give(raw, p!); if (pick === 1) return take(); return swap(found[pick - 2].raw);
 }
 async function give(raw: string, p: Profile) {
   const code = await pack(raw);
