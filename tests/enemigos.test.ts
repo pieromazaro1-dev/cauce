@@ -64,7 +64,7 @@ describe('peligro con reglas', () => {
 });
 describe('partidas de la 0.4.0', () => {
   it('se abren sin perder nada y conservan su peligro', () => {
-    const p = fresh() as any; p.level = 12; p.bank = 340; p.flags = { bossKills: 5, danger: 3, bossSeen: 1 }; p.runs = 14; p.names = ['marta']; delete p.slain; const q = readProfile(JSON.stringify(p)); expect(q.slain).toEqual({}); const { slain, ...rest } = q as any; expect(rest).toEqual(p); expect(danger(q)).toBe(3);
+    const p = fresh() as any; p.level = 12; p.bank = 340; p.flags = { bossKills: 5, danger: 3, bossSeen: 1 }; p.runs = 14; p.names = ['marta']; delete p.slain; const q = readProfile(JSON.stringify(p)); expect(q.slain).toEqual({}); const { slain, ...rest } = q as any; expect(rest).toEqual({ ...p, flags: { ...p.flags, world: 1 } }); expect(danger(q)).toBe(3);
   });
   it('una expedición a medias de la 0.4.0 termina con el Tesorero y sin enemigos nuevos', () => { const { p, run } = open(); delete run.foes; delete run.boss; run.type = 'boss'; expect(new Room(p, run, 'boss').boss!.kind).toBe('boss'); run.type = 'combat'; const w = (new Room(p, run, 'combat') as any).waves.flat(); expect(w.some((x: [EnemyKind]) => NEWS.includes(x[0]))).toBe(false); });
   it('el jugador artificial nunca se queda atascado con todo lo nuevo', () => { for (const c of ['warrior', 'mage', 'hunter'] as const) for (let s = 0; s < 6; s++) { const p = fresh(c); p.level = 10; p.runs = 9; p.flags.news = 4; p.flags.danger = 8; p.flags.bossKills = 1; p.attrs.str = 8; p.attrs.end = 8; expect(playRun(p, s, 0.95).path.at(-1)).not.toBe('ATASCO'); } });

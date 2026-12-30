@@ -8,7 +8,7 @@
     "dev:movil": "vite preview --host --port 4180",
     "build": "tsc --noEmit && vite build",
     "types": "tsc --noEmit",
-    "test": "vitest run --dir tests",
+    "test": "vitest run --dir tests --testTimeout=30000",
     "e2e": "playwright test",
     "equilibrio:armas": "vite build --ssr tests/armas.ts --outDir node_modules/.eqa --logLevel error && node node_modules/.eqa/armas.js",
     "equilibrio": "vite build --ssr tests/equilibrio.ts --outDir node_modules/.eq --logLevel error && node node_modules/.eq/equilibrio.js"

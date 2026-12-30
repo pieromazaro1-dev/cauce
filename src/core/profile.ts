@@ -2,14 +2,16 @@ import { ATTRS, BASES, LEGENDS, LOST, SETS, SLOTS, STATS, baseOf, type AttrId, t
 import { MASTERY, ROUTES, TALENTS, type TalentId } from './talents';
 import { CLASSES, THIRD_SKILL, readHero, type Hero, type SkillId } from './hero';
 import { Rng } from './rng';
-import type { RunState, ZoneId } from './run';
+import type { RemedyId, RunState, ZoneId } from './run';
 
 export interface Item { uid: number; base: string; rarity: number; plus: number; affixes: [StatId, number][];
   /** Bloqueado: nunca se funde, ni a mano ni por falta de sitio. */
   lock?: boolean;
   /** Nivel que pide. Falta en los objetos anteriores a la 0.8.0: esos no piden nada. */
   need?: number }
-export type Building = 'forge' | 'tavern' | 'church';
+export type Building = 'forge' | 'tavern' | 'church' | 'tower' | 'market' | 'chapel';
+/** Lo hecho en cada zona: expediciones, sala más lejana, victorias y si su piedra de camino está encendida. */
+export interface ZoneLog { runs: number; best: number; wins: number; way?: boolean }
 export interface Profile {
   v: 1; level: number; xp: number; points: number; attrs: Record<AttrId, number>; talents: TalentId[];
   gear: Record<Slot, Item>; bag: Item[]; bank: number; iron: number;
@@ -24,6 +26,9 @@ export interface Profile {
   /** Enemigos vencidos, para el bestiario. */
   slain: Partial<Record<EnemyKind, number>>;
   best: number; nextUid: number; run: RunState | null;
+  zones: Partial<Record<ZoneId, ZoneLog>>;
+  /** Remedio preparado por Ágata para la próxima expedición, y misión que señala la flecha. */
+  remedy?: RemedyId; track?: string;
   /** Falta hasta que se crea el personaje. */
   hero: Hero | null; skills: SkillId[];
 }
@@ -38,7 +43,7 @@ export function newProfile(): Profile {
   return {
     v: 1, level: 1, xp: 0, points: 0, attrs: { str: 0, end: 0, agi: 0, cun: 0 }, talents: [],
     gear: { weapon: starter(1, 'sword'), armor: starter(2, 'mail'), amulet: starter(3, 'tooth'), pack: starter(4, 'sack'), helm: starter(5, 'hood'), boots: starter(6, 'wraps') },
-    bag: [], bank: 0, iron: 0, silver: 0, cloth: 0, essence: 0, potions: 1, meal: false, names: [], build: { forge: 0, tavern: 0, church: 0 }, seen: [], flags: {}, slain: {}, runs: 0, deaths: 0, best: 0, nextUid: 7, run: null, hero: null, skills: ['spin', 'charge', 'ward'],
+    bag: [], bank: 0, iron: 0, silver: 0, cloth: 0, essence: 0, potions: 1, meal: false, names: [], build: { forge: 0, tavern: 0, church: 0, tower: 0, market: 0, chapel: 0 }, zones: {}, seen: [], flags: { world: 1 }, slain: {}, runs: 0, deaths: 0, best: 0, nextUid: 7, run: null, hero: null, skills: ['spin', 'charge', 'ward'],
   };
 }
 /** Dice si una partida guardada se puede abrir con esta versión. */
@@ -54,7 +59,9 @@ export function readProfile(raw: string | null): Profile {
     const hero = readHero(p.hero), own = CLASSES[hero?.cls ?? 'warrior'].skills, sk = [...new Set<SkillId>([...(Array.isArray(p.skills) ? p.skills as SkillId[] : []).filter(s => own.includes(s)), ...own])];
     const talents = (Array.isArray(p.talents) ? p.talents as TalentId[] : []).filter((t, k, all) => t in TALENTS && TALENTS[t].level <= p.level && all.findIndex(o => TALENTS[o]?.cls === TALENTS[t].cls && TALENTS[o].level === TALENTS[t].level) === k);
     let uid = p.nextUid ?? 1000; fill(p.gear, () => uid++); if (p.run?.home) fill(p.run.home, () => uid++);
-    return { ...fresh, ...p, nextUid: uid, hero, talents, skills: sk, attrs: { ...fresh.attrs, ...p.attrs }, build: { ...fresh.build, ...p.build }, bag: (p.bag ?? []).filter((i: Item) => baseOf(i.base)) };
+    // Antes de la 0.9.0 el Palacio se abría desde las Minas: quien ya lo tenía abierto lo conserva.
+    const flags = { ...p.flags }; if (!flags.world) { flags.world = 1; if (flags.mineKills || flags.kingKills) flags.palaceKept = 1; }
+    return { ...fresh, ...p, flags, zones: { ...p.zones }, nextUid: uid, hero, talents, skills: sk, attrs: { ...fresh.attrs, ...p.attrs }, build: { ...fresh.build, ...p.build }, bag: (p.bag ?? []).filter((i: Item) => baseOf(i.base)) };
   } catch { return fresh; }
 }
 
@@ -134,7 +141,7 @@ export function makeItem(p: Profile, rng: Rng, luck: number, minRarity = 0, zone
 /** Con qué frecuencia sale cada hueco. */
 const SHARE: Record<Slot, number> = { weapon: 0.24, helm: 0.17, armor: 0.2, boots: 0.17, amulet: 0.14, pack: 0.08 };
 /** Nivel que pide cada rareza, y el mínimo de lo que solo sale en una zona. */
-export const NEED = { rarity: [1, 3, 6, 9], mines: 7, palace: 10 };
+export const NEED = { rarity: [1, 3, 6, 9], forest: 4, mines: 7, ruins: 8, palace: 10 };
 /** Objeto concreto. `ahead`: cuántos niveles por encima del tuyo puede pedir como mucho. */
 export function forgeItem(p: Profile, rng: Rng, base: Base, rarity: number, ahead: number): Item {
   const ids = (Object.keys(STATS) as StatId[]).filter(s => base.slot === 'weapon' || s !== 'dmg');
@@ -169,18 +176,21 @@ export function store(p: Profile, items: Item[]) {
 }
 
 // ---------- Tienda y creación ----------
-export interface Shop { /** Expedición y clase para las que se surtió. */ at: string; items: Item[]; iron: number; cloth: number }
-export const PRICE = { buy: [10, 22, 55, 0], sell: [3, 7, 16, 40], plus: 4, iron: 5, cloth: 4, potion: 12, stock: 5, potions: 4 };
+export interface Shop { /** Ya se pidió otra remesa en esta expedición. */ again?: boolean; /** Expedición y clase para las que se surtió. */ at: string; items: Item[]; iron: number; cloth: number }
+export const PRICE = { buy: [10, 22, 55, 0], sell: [3, 7, 16, 40], plus: 4, iron: 5, cloth: 4, potion: 12, stock: 5, potions: 4, again: 15 };
 export const buyPrice = (i: Item) => PRICE.buy[i.rarity];
 export const sellPrice = (i: Item) => PRICE.sell[i.rarity] + i.plus * PRICE.plus;
 /** El puesto cambia con cada expedición. Nunca vende legendarias: esas se ganan. */
-export function stock(p: Profile): Shop {
-  const at = `${p.runs}-${classOf(p)}`; if (p.shop?.at === at) return p.shop;
-  const r = new Rng(p.runs * 613 + CLASSES[classOf(p)].name.m[0].length * 31 + 7), own = BASES.filter(b => !b.zone && (!b.cls || b.cls === classOf(p)) && b.id !== 'hood' && b.id !== 'wraps'), items: Item[] = [];
+export function stock(p: Profile, again = false): Shop {
+  const at = `${p.runs}-${classOf(p)}`; if (p.shop?.at === at && !again) return p.shop;
+  const r = new Rng(p.runs * 613 + (again ? 9973 : 0) + CLASSES[classOf(p)].name.m[0].length * 31 + 7), own = BASES.filter(b => !b.zone && (!b.cls || b.cls === classOf(p)) && b.id !== 'hood' && b.id !== 'wraps'), items: Item[] = [];
   const put = (slots: Slot[], rarity: number) => { const all = own.filter(b => slots.includes(b.slot) && !items.some(i => i.base === b.id)); items.push(forgeItem(p, r, all[r.int(all.length)], rarity, 1)); };
   put(['weapon'], 1); put(['helm', 'boots'], r.next() < 0.5 ? 0 : 1); put(['armor', 'amulet', 'pack'], 1); put([...SLOTS], p.level >= 5 ? 2 : 1);
-  return p.shop = { at, items, iron: PRICE.stock, cloth: PRICE.stock };
+  if (p.build.market) put([...SLOTS], 2);
+  return p.shop = { at, items, iron: PRICE.stock, cloth: PRICE.stock, ...(again ? { again } : {}) };
 }
+/** Con el mercado en pie, Olmo cambia el género una vez por expedición. */
+export function restock(p: Profile): boolean { if (!p.build.market || stock(p).again || p.bank < PRICE.again) return false; p.bank -= PRICE.again; stock(p, true); return true; }
 export const bagFull = (p: Profile) => p.bag.length >= BAG;
 export function buy(p: Profile, uid: number): boolean {
   const s = stock(p), k = s.items.findIndex(i => i.uid === uid); if (k < 0 || bagFull(p) || p.bank < buyPrice(s.items[k])) return false;
@@ -206,12 +216,31 @@ export function craft(p: Profile, id: string): Item | null {
   const i = forgeItem(p, new Rng(p.nextUid * 131 + p.runs), b, b.set ? 2 : 1, 0); p.bag.push(i); return i;
 }
 
-export const BUILD: Record<Building, { cost: number; name: Tx; gain: Tx }> = {
+/** `mats` son los materiales además de las monedas; `when`, cuándo se puede levantar. */
+export const BUILD: Record<Building, { cost: number; name: Tx; gain: Tx; mats?: Partial<Record<'iron' | 'cloth' | 'essence', number>>; when?: (p: Profile) => boolean; wait?: Tx }> = {
   forge: { cost: 40, name: ['la forja', 'the forge'], gain: ['El equipo llega hasta +6, y con plata de las Minas hasta +8', 'Gear can reach +6, and +8 with silver from the Mines'] },
   tavern: { cost: 30, name: ['la taberna', 'the tavern'], gain: ['Comida caliente gratis: +15 de vida en cada expedición', 'Free hot meal: +15 health every run'] },
-  church: { cost: 35, name: ['la botica', 'the apothecary'], gain: ['Llevas una poción más', 'Carry one more potion'] },
+  church: { cost: 35, name: ['la botica', 'the apothecary'], gain: ['Llevas una poción más, y Ágata prepara dos remedios nuevos', 'Carry one more potion, and Agata brews two new remedies'] },
+  tower: { cost: 60, mats: { iron: 6 }, name: ['la torre de vigía', 'the watchtower'], gain: ['Empieza una expedición en la piedra de camino de cada zona', 'Start a run at each zone\'s waystone'], when: p => !!p.flags.metIria, wait: ['Hace falta alguien que conozca los caminos. Quizá en el Bosque.', 'It needs someone who knows the paths. Perhaps in the Wood.'] },
+  market: { cost: 50, mats: { cloth: 6 }, name: ['el mercado', 'the market'], gain: ['Olmo trae siempre una pieza épica y puede cambiar el género una vez por expedición', 'Olmo always brings an epic piece and can swap his goods once per run'] },
+  chapel: { cost: 80, mats: { essence: 4 }, name: ['la capilla', 'the chapel'], gain: ['Eliges un favor antes de cada expedición', 'Choose a favour before every run'], when: p => !!p.flags.metTeo, wait: ['Solo un cantero podría levantarla. Quizá quede alguno en las Ruinas.', 'Only a stonemason could raise it. Perhaps one is left in the Ruins.'] },
 };
 export const maxPotions = (p: Profile) => 2 + p.build.church;
-export function construct(p: Profile, b: Building): boolean { if (p.build[b] || p.bank < BUILD[b].cost) return false; p.bank -= BUILD[b].cost; p.build[b] = 1; return true; }
+export const canBuild = (p: Profile, b: Building) => { const q = BUILD[b]; return !p.build[b] && (!q.when || q.when(p)) && p.bank >= q.cost && Object.entries(q.mats ?? {}).every(([k, n]) => p[k as 'iron'] >= n); };
+export function construct(p: Profile, b: Building): boolean { if (!canBuild(p, b)) return false; p.bank -= BUILD[b].cost; for (const [k, n] of Object.entries(BUILD[b].mats ?? {})) p[k as 'iron'] -= n; p.build[b] = 1; return true; }
+
+// ---------- Curación ----------
+export interface Remedy { name: Tx; text: Tx; icon: string; cost: Partial<Record<'bank' | 'cloth' | 'essence', number>>; /** Pide la botica reconstruida. */ church?: boolean }
+/** Uno por expedición. Se prepara con Ágata y se gasta al salir. */
+export const REMEDIES: Record<RemedyId, Remedy> = {
+  salve: { icon: '🩹', name: ['Vendas de lino', 'Linen bandages'], text: ['Cada sala que limpies te cura un 8 % de vida.', 'Every room you clear heals 8% of your health.'], cost: { bank: 6, cloth: 2 } },
+  tonic: { icon: '⚗️', name: ['Tónico fuerte', 'Strong tonic'], text: ['Las pociones curan un 65 % de vida en vez de un 45 %.', 'Potions heal 65% of your health instead of 45%.'], cost: { bank: 10, essence: 1 }, church: true },
+  balm: { icon: '🌿', name: ['Bálsamo de corteza', 'Bark balm'], text: ['Zarzas, pinchos y el rayo del obelisco te hieren la mitad.', 'Brambles, spikes and the obelisk ray hurt you half as much.'], cost: { bank: 8, cloth: 3 }, church: true },
+};
+export const canBrew = (p: Profile, id: RemedyId) => { const r = REMEDIES[id]; return p.remedy !== id && (!r.church || !!p.build.church) && Object.entries(r.cost).every(([k, n]) => p[k as 'bank'] >= n); };
+/** Cambiar de remedio devuelve lo que costó el anterior. */
+export function brew(p: Profile, id: RemedyId): boolean { if (!canBrew(p, id)) return false; if (p.remedy) for (const [k, n] of Object.entries(REMEDIES[p.remedy].cost)) p[k as 'bank'] += n; for (const [k, n] of Object.entries(REMEDIES[id].cost)) p[k as 'bank'] -= n; p.remedy = id; return true; }
+/** Cura gratis: la mochila de pociones llena hasta donde cabe. */
+export function refill(p: Profile): number { const n = Math.max(0, maxPotions(p) - p.potions); p.potions += n; return n; }
 export const nextLost = (p: Profile) => LOST.find(l => !p.names.includes(l.id));
 export const itemName = (i: Item, l: 0 | 1) => baseOf(i.base).name[l] + (i.plus ? ` +${i.plus}` : '');

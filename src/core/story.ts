@@ -1,11 +1,11 @@
 import type { Tx } from './data';
 import type { Profile } from './profile';
 
-export type Who = 'olmo' | 'hero' | 'brasa' | 'tomo' | 'agata' | 'debt' | 'ferran' | 'boss' | 'bell' | 'foreman' | 'king' | 'brother' | 'lope' | 'voice';
+export type Who = 'olmo' | 'hero' | 'brasa' | 'tomo' | 'agata' | 'debt' | 'ferran' | 'boss' | 'bell' | 'foreman' | 'king' | 'brother' | 'lope' | 'iria' | 'teo' | 'matron' | 'archivist' | 'voice';
 export const WHO: Record<Who, { name: Tx; color: string }> = {
   hero: { name: ['Tú', 'You'], color: '#9fd0ff' }, olmo: { name: ['Olmo, buhonero', 'Olmo, pedlar'], color: '#8fd0c0' }, brasa: { name: ['Brasa, herrera', 'Brasa, smith'], color: '#ff9d5c' }, tomo: { name: ['Tomo, tabernero', 'Tomo, innkeeper'], color: '#ffd166' },
   agata: { name: ['Ágata, boticaria', 'Agata, apothecary'], color: '#9be88f' }, debt: { name: ['El Cobrador', 'The Debt Collector'], color: '#c9a0ff' }, ferran: { name: ['Peón que recuerda', 'Thrall who remembers'], color: '#e8e2cf' },
-  boss: { name: ['El Tesorero', 'The Treasurer'], color: '#ffb52e' }, bell: { name: ['La Campanera', 'The Bell Warden'], color: '#7fd8d0' }, foreman: { name: ['El Capataz', 'The Foreman'], color: '#ffa860' }, king: { name: ['El Rey sin Nombre', 'The Nameless King'], color: '#e0c8ff' }, brother: { name: ['Ferrán, hermano de Tomo', 'Ferrán, Tomo\'s brother'], color: '#ffe0a0' }, lope: { name: ['Lope, minero', 'Lope, miner'], color: '#e8c48a' }, voice: { name: ['', ''], color: '#e8e2cf' },
+  boss: { name: ['El Tesorero', 'The Treasurer'], color: '#ffb52e' }, bell: { name: ['La Campanera', 'The Bell Warden'], color: '#7fd8d0' }, foreman: { name: ['El Capataz', 'The Foreman'], color: '#ffa860' }, king: { name: ['El Rey sin Nombre', 'The Nameless King'], color: '#e0c8ff' }, brother: { name: ['Ferrán, hermano de Tomo', 'Ferrán, Tomo\'s brother'], color: '#ffe0a0' }, lope: { name: ['Lope, minero', 'Lope, miner'], color: '#e8c48a' }, iria: { name: ['Iria, guía', 'Iria, guide'], color: '#a8e07a' }, teo: { name: ['Teo, cantero', 'Teo, stonemason'], color: '#e8d09a' }, matron: { name: ['La Madre Zarza', 'The Bramble Mother'], color: '#b8e070' }, archivist: { name: ['El Archivista', 'The Archivist'], color: '#ffe0a0' }, voice: { name: ['', ''], color: '#e8e2cf' },
 };
 export interface Line { who: Who; t: Tx; opts?: { t: Tx; fx?: string; then?: Line[] }[]; fx?: string }
 interface Talk { id: string; who: Who; when: (p: Profile) => boolean; lines: Line[] }
@@ -69,9 +69,9 @@ const TALKS: Talk[] = [
   { id: 'agataTruth', who: 'agata', when: p => !!p.flags.bossKills, lines: [
     L('hero', 'En la sala del tesoro había un libro de cuentas. Con mi letra.', 'There was a ledger in the treasury. In my handwriting.'),
     L('agata', 'No recuerdas tu nombre, pero reconoces tu letra. Qué cruel es eso.', 'You can\'t recall your name, yet you know your own hand. How cruel that is.', { opts: [
-      { t: ['¿Qué firmé?', 'What did I sign?'], then: [L('agata', 'Baja a las Minas cuando se abran. La segunda hoja está allí. Yo no tengo valor para leértela.', 'Go down to the Mines when they open. The second page is there. I haven\'t the courage to read it to you.')] },
+      { t: ['¿Qué firmé?', 'What did I sign?'], then: [L('agata', 'La segunda hoja se guardó en el Archivo, al otro lado del Bosque. Hoy son ruinas. Yo no tengo valor para leértela.', 'The second page was kept in the Archive, beyond the Wood. It is all ruins now. I haven\'t the courage to read it to you.')] },
       { t: ['Dime mi nombre.', 'Tell me my name.'], then: [L('agata', 'Si te lo digo, el rey también lo oirá. Todavía no.', 'If I say it, the king will hear it too. Not yet.')] } ] }) ] },
-  { id: 'agataSecond', who: 'agata', when: p => !!p.flags.mineKills, lines: [
+  { id: 'agataSecond', who: 'agata', when: p => !!p.flags.ruinKills || !!p.flags.palaceKept, lines: [
     L('hero', 'La segunda hoja. La primera deuda del libro es la mía. Y al lado hay un nombre raspado.', 'The second page. The first debt in the ledger is mine. And next to it, a name scratched out.'),
     L('agata', 'Lo raspé yo. Era el mío.', 'I scratched it out. It was mine.'),
     L('agata', 'Me iban a cobrar a mí. Tú ofreciste tu nombre en mi lugar, y el rey descubrió que un nombre se podía pagar con otro. Así empezó todo.', 'They were going to collect me. You offered your name in my place, and the king learned that one name could pay for another. That is how it all began.', { opts: [
@@ -86,6 +86,22 @@ const TALKS: Talk[] = [
     L('agata', 'Te queda bien. Eso es lo peor de todo.', 'It suits you. That is the worst part.'),
     L('hero', 'Nadie volverá a pagar con su nombre.', 'No one will ever pay with their name again.'),
     L('agata', 'Él también empezó con una promesa. Yo te lo recordaré cada mañana. Con jarabe, si hace falta.', 'He started with a promise too. I will remind you every morning. With syrup, if need be.') ] },
+  // ----- Iria y Teo: los que volvieron por el camino -----
+  { id: 'iria1', who: 'iria', when: () => true, lines: [
+    L('iria', 'Aquí el cielo se ve entero. Se me había olvidado que era tan grande.', 'You can see the whole sky from here. I had forgotten it was this big.'),
+    L('iria', 'En mitad de cada zona hay una piedra de camino. Si llegas a ella, se enciende y no se apaga.', 'Halfway through each zone stands a waystone. Reach it and it lights up, and it stays lit.', { opts: [
+      { t: ['¿Y sirve para volver?', 'And it helps me get back?'], then: [L('iria', 'Para volver, siempre. Para ir necesito verla desde arriba. Levanta la torre y te llevo hasta la piedra que quieras.', 'To come back, always. To go, I need to see it from above. Raise the tower and I will take you to any stone you like.')] },
+      { t: ['¿Cuánto tiempo estuviste allí?', 'How long were you out there?'], then: [L('iria', 'Conté los inviernos por los nudos de una cuerda. Se me acabó la cuerda.', 'I counted winters by the knots in a rope. I ran out of rope.')] } ] }) ] },
+  { id: 'iriaTower', who: 'iria', when: p => p.build.tower > 0, lines: [L('iria', 'Desde arriba se ven todas las piedras. Elige zona y te digo por dónde atajar.', 'You can see every stone from up there. Pick a zone and I will tell you the shortcut.'), L('iria', 'Pero ojo: quien ataja llega con menos favores encima.', 'Mind you: whoever takes the shortcut arrives with fewer favours.')] },
+  { id: 'iriaMatron', who: 'iria', when: p => !!p.flags.forestKills, lines: [L('iria', 'He oído pájaros en la Umbría. Pájaros de verdad.', 'I heard birds in the Umbra. Real ones.'), L('iria', 'Nueve años callados. Hoy no había quien los hiciera callar.', 'Nine years of silence. Today nothing could shut them up.')] },
+  { id: 'teo1', who: 'teo', when: () => true, lines: [
+    L('teo', 'Nueve años tallando el mismo nombre para que no se borrara. El mío. Teo. Corto, por suerte.', 'Nine years carving the same name so it would not wear away. Mine. Teo. Short, luckily.'),
+    L('teo', 'Tenéis una capilla hecha escombros. Me ofende. Tráeme lo que falta y la levanto.', 'You have a chapel lying in rubble. It offends me. Bring me what is missing and I will raise it.', { opts: [
+      { t: ['¿Quién la usaría?', 'Who would use it?'], then: [L('teo', 'Tú. Una llama antes de salir. Elige qué favor te llevas, en vez de esperar a encontrarlo.', 'You. A flame before you set out. Choose which favour you take, instead of waiting to find one.')] },
+      { t: ['Trato… quiero decir, vale.', 'Deal… I mean, all right.'], then: [L('teo', 'Aprendes rápido.', 'You learn fast.')] } ] }) ] },
+  { id: 'teoChapel', who: 'teo', when: p => p.build.chapel > 0, lines: [L('teo', 'Recta. Ni un dedo de desvío. Lo he medido cuatro veces.', 'Straight. Not a finger off. I measured it four times.'), L('teo', 'Bueno, un dedo. Pero es mi dedo.', 'Well, one finger. But it is my finger.')] },
+  { id: 'agataMatron', who: 'agata', when: p => !!p.flags.forestKills, lines: [L('agata', 'La Madre Zarza cuidaba el huerto de la botica, antes. Le pusieron precio a su nombre y echó raíces para no pagarlo.', 'The Bramble Mother tended the apothecary garden once. They put a price on her name, and she took root rather than pay it.'), L('agata', 'He plantado un esqueje suyo. Uno pequeño. Por si se acuerda.', 'I planted a cutting of hers. A small one. In case she remembers.')] },
+  { id: 'tomoRuins', who: 'tomo', when: p => !!p.flags.gateRuins, lines: [L('tomo', 'El Archivo. Mi madre me llevaba a ver las estanterías. Decía que allí cabía el pueblo entero.', 'The Archive. My mother used to take me to see the shelves. She said the whole village fitted in there.'), L('tomo', 'Resulta que era verdad. Qué mala gracia.', 'Turns out it was true. Not very funny.')] },
   // ----- Después del Rey -----
   { id: 'ferranHome', who: 'brother', when: () => true, lines: [
     L('brother', 'Tomo dice que desafino en la misma nota de siempre.', 'Tomo says I still miss the same old note.'),
@@ -125,6 +141,8 @@ const TALKS: Talk[] = [
   { id: 'debtBoss', who: 'debt', when: p => !!p.flags.bossKills, lines: [L('debt', 'Has vaciado su tesoro. Mi señor ha preguntado por ti. Por tu nombre.', 'You emptied his treasury. My lord asked about you. By name.'), L('debt', 'Le dije que lo había olvidado. No me hagas mentir dos veces.', 'I told him I had forgotten it. Do not make me lie twice.')] },
 ];
 const BARKS: Partial<Record<Who, Tx[]>> = {
+  iria: [['El camino corto es el que ya conoces.', 'The short way is the one you already know.'], ['Si una zarza te corta el paso, córtala tú primero.', 'If a bramble bars your way, cut it first.'], ['El Ciervo no gira. Tú sí.', 'The Stag cannot turn. You can.'], ['Las piedras no se mueven. Es lo que más me gusta de ellas.', 'Stones do not move. It is what I like best about them.']],
+  teo: [['Una columna es media vida. La otra media es ponerse detrás.', 'A column is half your life. The other half is standing behind it.'], ['A las Centinelas no les des la espalda. Tampoco a los andamios.', 'Never turn your back on a Sentinel. Or on scaffolding.'], ['La piedra también se cansa. Se le nota en las esquinas.', 'Stone gets tired too. It shows at the corners.'], ['¿Has visto mi cincel? Lo tengo en la mano. Vale.', 'Have you seen my chisel? It is in my hand. Right.']],
   brother: [['Laralá, lará… ¡no, así no era!', 'Lara-la, lara… no, that wasn\'t it!'], ['Barro la taberna. Esta vez con polvo de verdad.', 'I sweep the tavern. With real dust, this time.'], ['Tomo me ha contado tres veces. Sigo siendo uno.', 'Tomo has counted me three times. I am still one.']],
   tomo: [['Baja ligero, sube {vivo|viva}.', 'Go down light, come up alive.'], ['Si oyes tararear, no pegues primero.', 'If you hear humming, don\'t swing first.'], ['Hoy hay sopa. Ayer también. Mañana, sopa.', 'Soup today. Soup yesterday. Tomorrow, soup.']],
   brasa: [['El hierro no miente. La gente sí.', 'Iron doesn\'t lie. People do.'], ['Pega cuando descansen, no cuando griten.', 'Strike when they rest, not when they roar.'], ['No toques eso. Ni eso.', 'Don\'t touch that. Or that.']],
@@ -156,8 +174,59 @@ export const LOPE: Line[] = [
 export const GATE: Line[] = [
   L('voice', 'Al otro lado del puente cruje el hierro. La verja de las Minas, sellada durante años, está abierta.', 'Across the bridge, iron groans. The gate of the Mines, sealed for years, stands open.'),
   L('tomo', 'Esa verja la cerró el sello del Tesorero. Sin quien cuente, no hay quien cierre.', 'It was the Treasurer\'s seal that shut that gate. With no one to count, there\'s no one to lock.'),
-  L('agata', 'La segunda hoja está abajo. Y el agua sube, así que mira dónde pisas.', 'The second page is down there. And the water rises, so watch your step.'),
+  L('agata', 'Ahí abajo hay gente que aún cumple turno. No hace falta que bajes. Pero si bajas, el agua sube: mira dónde pisas.', 'There are people down there still working their shift. You need not go. But if you do, the water rises: watch your step.'),
 ];
+/** La sala tranquila del Bosque. */
+export const IRIA: Line[] = [
+  L('voice', 'Un claro. En el centro, una piedra alta y, apoyada en ella, alguien que dibuja un mapa sobre corteza.', 'A clearing. In the middle, a tall stone and, leaning on it, someone drawing a map on bark.'),
+  L('iria', 'Shh. Los lobos cuentan pasos. Has dado cuarenta y uno desde el último árbol.', 'Shh. The wolves count steps. You took forty-one from the last tree.', { opts: [
+    { t: ['Olmo pregunta por ti.', 'Olmo is asking about you.'], fx: 'iria', then: [L('iria', '¿Olmo? Me debe un farol. Entonces todavía hay quien se acuerda. Iria. Soy Iria.', 'Olmo? He owes me a lantern. So someone still remembers. Iria. I am Iria.'), L('iria', 'Voy por el camino corto. Tú sigue: lo que hay al fondo no te dejará volver sin saludar.', 'I will take the short way. You go on: what waits at the end will not let you leave without a word.')] },
+    { t: ['¿Estás perdida?', 'Are you lost?'], fx: 'iria', then: [L('iria', '¿Yo? Sé dónde está cada árbol. Lo que no sabía era si quedaba algún sitio al que volver.', 'Me? I know where every tree is. What I did not know was whether there was still a place to go back to.')] } ] }),
+];
+/** La sala tranquila de las Ruinas. */
+export const TEO: Line[] = [
+  L('voice', 'Clinc. Clinc. Un hombre lleno de polvo talla tres letras en una pared que ya las tiene cien veces.', 'Clink. Clink. A dust-covered man carves three letters into a wall that already bears them a hundred times.'),
+  L('teo', 'No me distraigas. Si paro, se borra.', 'Do not distract me. If I stop, it fades.', { opts: [
+    { t: ['Te llamas Teo. Lo pone ahí.', 'Your name is Teo. It says so there.'], fx: 'teo', then: [L('teo', '…Teo. Dicho por otro suena distinto. Suena a alguien.', '…Teo. It sounds different when someone else says it. It sounds like somebody.'), L('teo', 'Guardo el cincel. Pero cuidado con el sol de ahí dentro: gira. Usa las columnas. Las hice yo, aguantan.', 'I am putting the chisel away. But mind the sun in there: it turns. Use the columns. I made them, they hold.')] },
+    { t: ['Hay una pared nueva en la aldea.', 'There is a new wall in the village.'], fx: 'teo', then: [L('teo', '¿Sin tallar? ¿Entera? No me lo digas dos veces.', 'Uncarved? A whole one? Do not say it twice.')] } ] }),
+];
+/** Se cuentan una vez, cuando cada camino se abre. */
+export const GATE_FOREST: Line[] = [
+  L('voice', 'Al oeste, las zarzas que cerraban el Bosque se han secado en una noche. Queda un arco de ramas, y detrás, verde.', 'To the west, the brambles that sealed the Wood withered overnight. An arch of branches remains and, beyond it, green.'),
+  L('agata', 'El camino del Archivo pasa por la Umbría. Si algo brota a tus pies, córtalo sin pensar.', 'The road to the Archive runs through the Umbra. If something sprouts at your feet, cut it without thinking.'),
+];
+export const GATE_RUINS: Line[] = [
+  L('voice', 'Al noreste, tras el río, asoman columnas blancas. El Bosque las había tapado durante nueve años.', 'To the north-east, across the river, white columns rise. The Wood had hidden them for nine years.'),
+  L('agata', 'Allí se guardaba cada nombre del valle. Y allí sigue quien los guardaba.', 'Every name in the valley was kept there. And the one who kept them is still there.'),
+];
+export const MATRON_IN: Line[] = [
+  L('matron', 'Otro par de pies. Pisan, pisan… y nunca preguntan a quién pisan.', 'Another pair of feet. Treading, treading… and never asking whom they tread on.'),
+  L('hero', 'Solo quiero pasar.', 'I only want to pass.'),
+  L('matron', 'Eso dijeron los que vinieron a cobrarme. Ahora son abono.', 'So said the ones who came to collect me. They are compost now.'),
+];
+export const MATRON_AGAIN: Line[] = [
+  L('matron', 'Me cortaste. He vuelto a brotar. Es lo único que sé hacer.', 'You cut me. I sprouted again. It is the only thing I know how to do.'),
+  L('matron', 'Esta vez he echado raíces más hondas.', 'This time I put down deeper roots.'),
+];
+export const MATRON_OUT: Line[] = [
+  L('matron', 'Ah… el huerto. ¿Alguien ha regado el huerto?', 'Ah… the garden. Has anyone watered the garden?'),
+  L('voice', 'Las zarzas se abren como una cortina. Entre las raíces hay un delantal de boticaria, doblado con cuidado.', 'The brambles part like a curtain. Among the roots lies an apothecary\'s apron, neatly folded.'),
+];
+export const ARCHIVIST_IN: Line[] = [
+  L('archivist', 'Silencio en la sala. Expediente setenta y siete: «Contable». Ausente desde hace nueve años.', 'Silence in the hall. File seventy-seven: "Bookkeeper". Absent these nine years.'),
+  L('hero', 'Dame la segunda hoja.', 'Give me the second page.'),
+  L('archivist', 'Nada sale del Archivo. Ni las hojas. Ni quien las pide.', 'Nothing leaves the Archive. Not the pages. Not those who ask for them.'),
+];
+export const ARCHIVIST_AGAIN: Line[] = [
+  L('archivist', 'He abierto un expediente nuevo sobre tus visitas. Ya tiene tomo segundo.', 'I opened a new file on your visits. It is already in its second volume.'),
+  L('archivist', 'Volví a colocar cada losa por orden alfabético. No toques nada.', 'I put every slab back in alphabetical order. Touch nothing.'),
+];
+export const ARCHIVIST_OUT: Line[] = [
+  L('archivist', 'Préstamo… autorizado. Devuélvase… cuando…', 'Loan… approved. To be returned… when…'),
+  L('voice', 'Bajo la máscara hay un cajón. Dentro, la segunda hoja del libro. La primera deuda lleva tu firma. A su lado, un nombre raspado con prisa.', 'Beneath the mask is a drawer. Inside, the second page of the ledger. The first debt bears your signature. Beside it, a name scratched out in a hurry.'),
+];
+/** Para quien ya tenía la segunda hoja antes de que existieran las Ruinas. */
+export const ARCHIVIST_COPY: Line[] = [ARCHIVIST_OUT[0], L('voice', 'Bajo la máscara hay un cajón. Dentro, una copia de la hoja que ya conoces. En el margen, con otra letra: «No reclamar. Pagó por amor».', 'Beneath the mask is a drawer. Inside, a copy of the page you already know. In the margin, in another hand: "Do not collect. Paid out of love."')];
 export const FOREMAN_IN: Line[] = [
   L('foreman', '¡Llegas tarde! El turno empezó hace nueve años.', 'You\'re late! The shift started nine years ago.'),
   L('hero', 'La gente de aquí ya no trabaja para ti.', 'The people here no longer work for you.'),
@@ -169,7 +238,7 @@ export const FOREMAN_AGAIN: Line[] = [
 ];
 export const FOREMAN_OUT: Line[] = [
   L('foreman', 'Fin… del turno.', 'End… of shift.'),
-  L('voice', 'En su cartera, seca y doblada en cuatro, está la segunda hoja del libro. La primera deuda lleva tu firma. A su lado, un nombre raspado con prisa.', 'In his satchel, dry and folded in four, is the second page of the ledger. The first debt bears your signature. Beside it, a name scratched out in a hurry.'),
+  L('voice', 'En su cartera, seca y doblada en cuatro, está la lista del turno. Cientos de nombres. Al lado de cada uno, la misma palabra: «presente».', 'In his satchel, dry and folded in four, is the shift list. Hundreds of names. Beside each one, the same word: "present".'),
 ];
 export const BOSS_IN: Line[] = [
   L('boss', '¡{Ladrón|Ladrona}! Cuatrocientas doce mil noventa y una. Las cuento cada noche. ¡Y hoy FALTAN!', 'Thief! Four hundred and twelve thousand and ninety-one. I count them every night. And tonight some are MISSING!'),

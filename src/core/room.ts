@@ -3,8 +3,10 @@ import { CLASSES, SKILLS, type SkillId } from './hero';
 import { ULTS, type TalentId, type UltId } from './talents';
 import { classOf, fullSet, gainXp, has, hasTalent, makeItem, skillOpen, stats, taken, type Item, type Profile, type Stats } from './profile';
 import { Rng } from './rng';
-import { DANGER, danger, LAST, NEWCOMERS, PAGES, roomSeed, steep, ZONES, type RoomType, type RunState } from './run';
+import { DANGER, danger, LAST, NEWCOMERS, WAY, PAGES, roomSeed, steep, ZONES, type RoomType, type RunState } from './run';
 import { BOSS_DECKS, MINE_ROOMS, Tide } from './water';
+import { COLUMNS, GROVES, PRICK, Spikes, Sun, Thorns, VAULTS, type SpikePhase, type SunPhase } from './wilds';
+import { WILD, assault, flinch, lunge, prowl, shelled } from './beasts';
 import { BOSS_SLABS, FEE, SLABS, TICK, Toll, type TollPhase } from './toll';
 
 export interface Input { x: number; z: number; dodge?: boolean; skill?: boolean; skill2?: boolean; skill3?: boolean; ult?: boolean; drop?: boolean; use?: boolean; potion?: boolean }
@@ -25,6 +27,16 @@ export interface Enemy {
   ward?: number;
   /** Lo que se llevó el Ladrón: un favor, o monedas si no había. */
   loot?: BoonId | 'coins';
+  /** Sentido en que rodea, o segundos hasta que pueda repetir su truco. Lo usa cada criatura a su manera. */
+  dir?: number;
+  /** Por qué lado está rodeando un sarcófago. */
+  side?: number;
+  /** Bajo tierra: no se le puede dar. */
+  hide?: boolean;
+  /** Hecho piedra mientras lo miras. */
+  stone?: boolean;
+  /** Hasta cuándo le dura la última quemadura del obelisco. */
+  burn?: number;
 }
 export interface Zone { id: number; shape: 'circle' | 'line' | 'ring' | 'flood' | 'arc'; x: number; z: number; r: number; len: number; ang: number; t: number; dur: number; dmg: number; from: number; friendly?: boolean; chill?: boolean;
   /** Hueco interior de un anillo. */
@@ -36,7 +48,13 @@ export interface Zone { id: number; shape: 'circle' | 'line' | 'ring' | 'flood' 
   /** Carga con mecha: estalla contra todos y el agua la apaga. */
   charge?: boolean;
   /** Vagoneta que cruza la sala. */
-  cart?: boolean }
+  cart?: boolean;
+  /** Al caer deja zarzas. */
+  seed?: boolean;
+  /** Camino de una embestida: el daño lo hace el cuerpo, no la marca. */
+  ram?: boolean;
+  /** Disco de piedra que recorre la línea, y estantería que cae a lo largo de la sala. */
+  disc?: boolean; row?: boolean }
 /** Proyectil del héroe. `mult` se aplica al daño del arma. */
 export interface Missile { id: number; look: Shot['look']; x: number; z: number; vx: number; vz: number; left: number; mult: number; pierce: number; splash: number; stagger: boolean; hit: number[] }
 export interface Trap { id: number; x: number; z: number; t: number }
@@ -51,7 +69,8 @@ export type Ev =
   | { t: 'pick'; kind: PickKind; name?: string; item?: Item } | { t: 'boom'; x: number; z: number; r: number } | { t: 'land'; x: number; z: number; r: number }
   | { t: 'clear' } | { t: 'level'; ups: number } | { t: 'use'; u: Usable } | { t: 'open'; u: Usable } | { t: 'dead' } | { t: 'saved' } | { t: 'debt'; on: boolean; took: number } | { t: 'potion' } | { t: 'spill'; n: number } | { t: 'goldbreak' } | { t: 'lured'; id: number } | { t: 'phase'; id: number; n: number } | { t: 'arrow'; x: number; z: number; ang: number; len: number } | { t: 'raised'; x: number; z: number } | { t: 'mimic'; id: number } | { t: 'met'; kind: EnemyKind }
   | { t: 'tide'; phase: 'warn' | 'rise' | 'high' | 'fall' | 'dry' } | { t: 'douse'; x: number; z: number } | { t: 'emerge'; x: number; z: number } | { t: 'dark'; on: boolean } | { t: 'crackdeck'; x: number; z: number } | { t: 'sink'; x: number; z: number } | { t: 'surge' } | { t: 'cart'; x: number; z: number; ang: number; len: number } | { t: 'flash'; x: number; z: number }
-  | { t: 'toll'; phase: TollPhase } | { t: 'tribute'; n: number; x: number; z: number } | { t: 'immune'; x: number; z: number } | { t: 'steal'; boon?: BoonId; id: number } | { t: 'restore'; boon?: BoonId; x: number; z: number };
+  | { t: 'toll'; phase: TollPhase } | { t: 'tribute'; n: number; x: number; z: number } | { t: 'immune'; x: number; z: number } | { t: 'steal'; boon?: BoonId; id: number } | { t: 'restore'; boon?: BoonId; x: number; z: number }
+  | { t: 'cut'; x: number; z: number; r: number } | { t: 'prick' } | { t: 'thorns'; x: number; z: number } | { t: 'crash'; x: number; z: number } | { t: 'bounce'; x: number; z: number } | { t: 'vanish'; x: number; z: number; tx: number; tz: number } | { t: 'sun'; phase: SunPhase } | { t: 'burn'; x: number; z: number } | { t: 'topple'; x: number; z: number } | { t: 'spikes'; phase: SpikePhase } | { t: 'mend'; n: number };
 
 export const HERO_R = 0.45;
 const TAU = Math.PI * 2;
@@ -74,6 +93,8 @@ export class Room {
   tide?: Tide;
   /** Solo en las salas de pelea del Palacio. */
   tax?: Toll; private tollT = 0; private tideCd = 6; private glints = 0;
+  /** Zarzas del Bosque, obelisco de las Ruinas y pinchos de la Cripta. Cada uno solo en su zona. */
+  thorns?: Thorns; sun?: Sun; spikes?: Spikes; private prickT = 0; private still = 0; private beats = 0;
   private id = 1;
   private waves: [EnemyKind, Trait?][][] = [];
   private nextWave = 0; private ambush = false;
@@ -103,6 +124,8 @@ export class Room {
   get weight() { return steep(this.danger) * (this.place === 'palace' ? 0.55 : 1) + ZONES[this.place].base; }
   /** Alguien ha apagado la luz de la sala. */
   get dark() { return this.enemies.some(e => e.kind === 'snuffer' && e.calls > 0 && e.state !== 'dead'); }
+  /** Defensa contra el suelo de la zona: el bálsamo de Ágata la da para una expedición. */
+  private get soft() { return this.run?.remedy === 'balm' ? 0.5 : 1; }
   private wet(o: { x: number; z: number }) { return !!this.tide?.wet(o.x, o.z); }
   get coins() { return this.run?.coins ?? 0; }
   get load() { return this.coins / this.st.carry; }
@@ -121,34 +144,44 @@ export class Room {
   private build() {
     const s = this.run!, r = this.rng, d = s.depth;
     const swap = r.next() < 0.5 ? 1 : -1;
-    if (this.type === 'boss') { this.hw = 7.5; this.hd = 10; }
+    const fight = ['combat', 'elite', 'boss'].includes(this.type), v = new Rng(roomSeed(s) + 77), wild = this.place === 'forest', old = this.place === 'ruins';
+    // Desde la segunda expedición la Cripta tiene salas nuevas, con sarcófagos y pinchos.
+    const vault = this.place === 'crypt' && this.foes && d && !s.prologue && this.type !== 'boss' && fight && v.next() < 0.6 ? VAULTS[v.int(VAULTS.length)] : undefined;
+    if (this.type === 'boss') { this.hw = 7.5; this.hd = 10; } else if (vault) { this.hw = vault.hw; this.hd = vault.hd; } else if (wild) { this.hw = 6.8; this.hd = 9.4; } else if (old) this.hw = 6.6;
     this.hero.z = this.hd - 1.6;
     if (['combat', 'elite', 'boss'].includes(this.type)) {
       const layouts = [[[-3, -2], [3, -2], [-3, 3], [3, 3]], [[0, 0]], [[-3.2, 0.5], [3.2, 0.5]], [[-2.5, -3], [2.5, 2.5]]];
       const l = this.type === 'boss' ? [[-5, -5.5], [5, -5.5], [-5, 4.5], [5, 4.5]] : layouts[r.int(layouts.length)];
       this.obstacles = l.map(([x, z]) => ({ x: x * swap, z, r: 0.75 }));
     }
+    if (vault) { this.obstacles = [...vault.posts.map(([x, z]) => ({ x: x * swap, z, r: 0.7 })), ...vault.tombs.map(([x, z, hw, hd]) => ({ x: x * swap, z, hw, hd }))]; this.spikes = new Spikes(vault.spikes.map(([x, z, g]) => ({ x: x * swap, z, g }))); }
+    if (wild && fight) { this.obstacles = this.type === 'boss' ? [[-5.4, -6, 0.9], [5.4, -6, 0.9], [-5.6, 3.6, 0.8], [5.6, 3.6, 0.8]].map(([x, z, r]) => ({ x, z, r })) : GROVES[v.int(GROVES.length)].map(([x, z, r]) => ({ x: x * swap, z, r })); this.thorns = new Thorns(this.type !== 'boss'); }
+    if (old && fight) { this.obstacles = [{ x: 0, z: 0, r: 0.75 }, ...(this.type === 'boss' ? [[-4.4, -4.4, 0.8], [4.4, -4.4, 0.8], [-4.4, 4.4, 0.8], [4.4, 4.4, 0.8]] : COLUMNS[v.int(COLUMNS.length)]).map(([x, z, r]) => ({ x: x * swap, z, r }))]; this.sun = new Sun(this.type !== 'boss'); }
     if (this.place === 'mines' && ['combat', 'elite', 'boss'].includes(this.type)) {
       const m = MINE_ROOMS[r.int(MINE_ROOMS.length)], big = this.type === 'boss';
       this.obstacles = big ? [] : m.posts.map(([x, z]) => ({ x: x * swap, z, r: 0.55 }));
       this.tide = new Tide((big ? BOSS_DECKS : m.decks).map(([x, z, hw, hd]) => ({ x: x * swap, z, hw, hd })), swap === 1 ? 1 : -1, !big);
     }
     if (this.place === 'palace' && ['combat', 'elite', 'boss'].includes(this.type)) this.tax = new Toll(this.type === 'boss' ? BOSS_SLABS : SLABS, this.type !== 'boss');
-    const pick = (): EnemyKind => { const n = r.next(); if (this.place === 'palace' && d) return n < 0.26 ? 'minion' : n < 0.48 ? 'stalker' : n < 0.78 ? 'guard' : 'mage'; return d === 0 ? 'minion' : n < 0.42 ? 'minion' : n < 0.62 ? 'stalker' : n < 0.82 ? 'guard' : 'mage'; };
+    const pick = (): EnemyKind => { const n = r.next(); if (wild) return d > 1 && n < 0.16 ? 'stag' : d && n < 0.36 ? 'spitter' : n < 0.7 ? 'wolf' : 'sprout'; if (old) return d && n < 0.2 ? 'seer' : d && n < 0.42 ? 'discus' : n < 0.7 ? 'statue' : 'scarab'; if (this.place === 'palace' && d) return n < 0.26 ? 'minion' : n < 0.48 ? 'stalker' : n < 0.78 ? 'guard' : 'mage'; return d === 0 ? 'minion' : n < 0.42 ? 'minion' : n < 0.62 ? 'stalker' : n < 0.82 ? 'guard' : 'mage'; };
     // Como mucho dos tipos nuevos por sala, para que se entienda la pelea.
-    const news = this.foes && d ? NEWCOMERS[this.place].slice(0, this.foes) : []; while (news.length > 2) news.splice(r.int(news.length), 1);
-    const group = (n: number): [EnemyKind, Trait?][] => { const w: EnemyKind[] = []; for (let k = 0; k < n; k++) { const x = news.length && r.next() < 0.34 ? news[r.int(news.length)] : undefined; w.push(x && w.filter(y => y === x).length < (x === 'archer' ? 2 : 1) ? x : pick()); } return w.map(x => [x]); };
+    const news = this.foes && d ? wild || old ? [] : NEWCOMERS[this.place].slice(0, this.foes) : []; while (news.length > 2) news.splice(r.int(news.length), 1);
+    const group = (n: number): [EnemyKind, Trait?][] => { const w: EnemyKind[] = []; for (let k = 0; k < n; k++) { const x = news.length && r.next() < 0.34 ? news[r.int(news.length)] : undefined; w.push(x && w.filter(y => y === x).length < (x === 'archer' ? 2 : 1) ? x : pick()); }
+      // Uno solo de los que mandan en la pelea; los Brotes vienen de dos en dos.
+      for (const [one, max, plain] of [['stag', 1, 'wolf'], ['spitter', 2, 'sprout'], ['seer', 1, 'scarab'], ['statue', 2, 'discus'], ['discus', 2, 'scarab']] as const) { let c = 0; w.forEach((x, k) => { if (x === one && ++c > max) w[k] = plain; }); }
+      return w.flatMap((x): [EnemyKind, Trait?][] => x === 'sprout' ? [[x], [x]] : [[x]]); };
+    const tough = (): EnemyKind => wild ? (['wolf', 'spitter', 'stag'] as const)[r.int(3)] : old ? (['scarab', 'statue', 'discus'] as const)[r.int(3)] : (['guard', 'stalker', 'mage'] as const)[r.int(3)], weakling: EnemyKind = wild ? 'sprout' : old ? 'scarab' : 'minion';
     const trait = (): Trait => { const all: Trait[] = ['swift', 'armored', 'explosive', 'frost', 'twin']; return all[r.int(this.foes ? 5 : 3)]; };
-    if (this.type === 'combat') this.waves = d === 0 ? [[['minion'], ['minion']], [['minion'], ['minion'], ['guard']], [['minion'], ['stalker'], ['minion']]] : [group(3 + (d >> 1)), group(4), group(3 + (d >> 1))];
+    if (this.type === 'combat') this.waves = d === 0 && wild ? [[['sprout'], ['sprout'], ['sprout']], [['wolf'], ['sprout'], ['sprout']], [['wolf'], ['wolf'], ['sprout']]] : d === 0 && old ? [[['scarab'], ['scarab']], [['statue'], ['scarab']], [['statue'], ['scarab'], ['scarab']]] : d === 0 ? [[['minion'], ['minion']], [['minion'], ['minion'], ['guard']], [['minion'], ['stalker'], ['minion']]] : [group(3 + (d >> 1)), group(4), group(3 + (d >> 1))];
     if (s.prologue) { this.obstacles = [{ x: -3.2, z: -1, r: 0.75 }, { x: 3.2, z: -1, r: 0.75 }]; this.waves = [[['minion']], [['minion'], ['minion']]]; }
-    if (this.type === 'elite') this.waves = [[[(['guard', 'stalker', 'mage'] as const)[r.int(3)], trait()], ['minion'], ['minion']], group(4)];
+    if (this.type === 'elite') this.waves = [[[tough(), trait()], [weakling], [weakling]], group(4)];
     if (this.danger >= 4 && this.waves.length && !s.prologue) for (const w of this.waves) w.push([pick()]);
-    if (this.danger >= 8) { if (this.type === 'elite') this.waves[1][0] = [(['guard', 'stalker', 'mage'] as const)[r.int(3)], trait()]; else if (this.type === 'combat') this.waves[0][0] = [this.waves[0][0][0], trait()]; }
+    if (this.danger >= 8) { if (this.type === 'elite') this.waves[1][0] = [tough(), trait()]; else if (this.type === 'combat') this.waves[0][0] = [this.waves[0][0][0], trait()]; }
     if (this.type === 'boss') this.waves = [[[s.boss ?? 'boss']]];
     if (this.type === 'treasure') { this.use('chest', -2.2, -2); this.use('cursed', 2.2, -2); if (r.next() < 0.6) this.use('gold', 0, -5); if (this.foes > 1 && this.place === 'crypt' && r.next() < 0.45) this.uses.find(u => u.kind === 'chest')!.ref = 'mimic'; }
     if (this.type === 'shrine') this.use('altar', 0, -2);
     if (this.type === 'merchant') this.use('merchant', 0, -2.4);
-    if (this.type === 'story') this.use('ferran', 0, -2, 1.7, this.place === 'mines' ? { ref: 'lope' } : this.place === 'palace' ? { ref: 'debt' } : {});
+    if (this.type === 'story') this.use('ferran', 0, -2, 1.7, { crypt: {}, mines: { ref: 'lope' }, palace: { ref: 'debt' }, forest: { ref: 'iria' }, ruins: { ref: 'teo' } }[this.place]);
     if (this.type === 'secret') { this.use('gold', 0, -4, 1.7); this.drop('key', -2.5, -2); this.drop('name', 2.5, -2); if (!this.p.flags[PAGES[this.place]]) this.drop('page', 0, 0); for (let k = 0; k < 10; k++) this.drop('coin', r.range(-3, 3), r.range(-4, 2)); }
     if (this.waves.length) { this.nextWave = 0; this.wave(); } else this.clear(true);
     if (d === s.secretAt && !s.secretDone && this.type !== 'secret') this.use('crack', (this.hw - 0.5) * swap, -1.5, 1.7);
@@ -175,13 +208,14 @@ export class Room {
   }
   private clear(quiet = false) {
     this.cleared = true;
-    const n = this.run!.next;
+    const n = this.run!.next, cure = quiet ? 0 : (has(this.p, 'evergreen') ? 0.12 : 0) + (this.run!.remedy === 'salve' ? 0.08 : 0); if (cure && this.hero.hp < this.st.maxHp) { this.heal(this.st.maxHp * cure); this.events.push({ t: 'mend', n: Math.round(this.st.maxHp * cure) }); }
     if (this.type === 'boss') { this.use('exit', 0, -this.hd + 2, 1.6); }
     else {
       n.forEach((to, k) => this.use('door', n.length === 1 ? 0 : k ? 3.5 : -3.5, -this.hd + 0.7, 1.2, { to, auto: true }));
       // Siempre se puede volver a casa desde una sala tranquila: irse también es decidir.
       if (this.run!.prologue) { this.use('exit', 0, -this.hd + 2, 1.6); this.use('chest', 0, -2, 1.7); }
-      else if (this.run!.depth > 0 || !quiet) this.use('exit', -this.hw + 1.4, this.hd - 1.6, 1.4);
+      // En la sala tranquila de la mitad la salida es una piedra de camino: por ella también se vuelve.
+      else if (this.run!.depth > 0 || !quiet) this.use('exit', -this.hw + 1.4, this.hd - 1.6, 1.4, this.run!.depth === WAY && this.type !== 'secret' ? { ref: 'way' } : {});
     }
     for (const z of this.zones) if (!z.friendly) z.dmg = 0;
     if (!quiet) this.events.push({ t: 'clear' });
@@ -193,7 +227,7 @@ export class Room {
     this.time += dt;
     this.stepHero(dt, i);
     for (const e of [...this.enemies]) this.stepEnemy(e, dt);
-    this.stepShots(dt); this.stepTraps(dt); this.stepTide(dt); this.stepToll(dt);
+    this.stepShots(dt); this.stepTraps(dt); this.stepTide(dt); this.stepToll(dt); this.stepGround(dt);
     this.stepZones(dt);
     this.stepPicks(dt);
     this.enemies = this.enemies.filter(e => e.state !== 'dead' || e.t < 2.2);
@@ -207,9 +241,9 @@ export class Room {
     this.frostCd -= dt; h.chill = Math.max(0, h.chill - dt); h.t += dt; h.inv = Math.max(0, h.inv - dt); h.atkCd -= dt; h.dodgeCd = Math.max(0, h.dodgeCd - dt); h.ward = Math.max(0, h.ward - dt); for (const k of [0, 1, 2]) h.skillCd[k] = Math.max(0, h.skillCd[k] - dt);
     h.rage = Math.max(0, h.rage - dt); h.swift = Math.max(0, h.swift - dt); h.edge = Math.max(0, h.edge - dt); h.stride = Math.max(0, h.stride - dt);
     const dirx = m > 0.1 ? i.x / m : 0, dirz = m > 0.1 ? i.z / m : 0;
-    const slow = (h.chill > 0 ? 0.65 : 1) * (this.wet(h) && !has(this.p, 'undertow') ? 0.72 : 1) * (this.burden === 2 ? 0.74 : this.burden === 1 && !this.tal('lightfoot') && !this.tal('drift') && !has(this.p, 'bottomless') ? 0.88 : 1) * (h.rage > 0 ? 1.15 : 1) * (h.swift > 0 ? 1.15 : 1) * (h.stride > 0 ? 1.25 : 1);
+    const slow = (h.chill > 0 ? 0.65 : 1) * (this.thorns?.at(h.x, h.z) && !has(this.p, 'briarheart') ? this.soft < 1 ? 0.8 : 0.6 : 1) * (this.wet(h) && !has(this.p, 'undertow') ? 0.72 : 1) * (this.burden === 2 ? 0.74 : this.burden === 1 && !this.tal('lightfoot') && !this.tal('drift') && !has(this.p, 'bottomless') ? 0.88 : 1) * (h.rage > 0 ? 1.15 : 1) * (h.swift > 0 ? 1.15 : 1) * (h.stride > 0 ? 1.25 : 1);
     h.moving = 0;
-    if (i.potion && run && this.p.potions > 0 && h.hp < this.st.maxHp && h.state !== 'dodge') { this.p.potions--; this.heal(this.st.maxHp * 0.45); this.events.push({ t: 'potion' }); }
+    if (i.potion && run && this.p.potions > 0 && h.hp < this.st.maxHp && h.state !== 'dodge') { this.p.potions--; this.heal(this.st.maxHp * (run.remedy === 'tonic' ? 0.65 : 0.45)); this.events.push({ t: 'potion' }); }
     if (i.drop && run && run.coins > 0) this.spill(Math.min(8, run.coins));
     // Una pulsación un poco adelantada se recuerda: el botón nunca parece fallar.
     this.wantDodge = i.dodge ? 0.16 : Math.max(0, this.wantDodge - dt); [i.skill, i.skill2, i.skill3].forEach((on, k) => { this.wantSkill[k] = on ? 0.16 : Math.max(0, this.wantSkill[k] - dt); });
@@ -260,22 +294,25 @@ export class Room {
     const h = this.hero, w = baseOf(this.p.gear.weapon.base).weapon!; if (h.atkCd > 0) return;
     let best: Enemy | null = null, bd = w.range - 0.15;
     for (const e of this.targets()) { const d = this.gap(e) + (this.warded(e) ? 1.5 : 0); if (d < bd && (!w.shot || this.sees(e))) { bd = d; best = e; } }
+    // Entre zarzas y sin nadie cerca, el arma abre camino.
+    if (!best && this.thorns?.at(h.x, h.z)) { h.state = 'attack'; h.t = 0; h.struck = false; this.events.push({ t: 'swing', combo: h.combo }); return; }
     if (!best) return;
     h.state = 'attack'; h.t = 0; h.struck = false; h.face = Math.atan2(best.x - h.x, best.z - h.z);
     this.events.push({ t: 'swing', combo: h.combo });
   }
   /** Entre el héroe y el enemigo no hay columnas: los disparos chocan con ellas. */
-  private sees(e: Enemy) { const h = this.hero, d = Math.hypot(e.x - h.x, e.z - h.z), n = Math.ceil(d / 0.4); for (let k = 1; k < n; k++) if (this.blocked(h.x + (e.x - h.x) * k / n, h.z + (e.z - h.z) * k / n, 0.12)) return false; return true; }
+  sees(e: Enemy) { const h = this.hero, d = Math.hypot(e.x - h.x, e.z - h.z), n = Math.ceil(d / 0.4); for (let k = 1; k < n; k++) if (this.blocked(h.x + (e.x - h.x) * k / n, h.z + (e.z - h.z) * k / n, 0.12)) return false; return true; }
   private nearest(max: number) { let best: Enemy | undefined, bd = max; for (const e of this.targets()) { const d = this.gap(e) + (this.sees(e) ? 0 : 3) + (this.warded(e) ? 4 : 0); if (d < bd) { bd = d; best = e; } } return best; }
   /** Las habilidades pegan igual con cualquier arma de la clase; mejorarla sí cuenta. */
   private power(mult: number) { return mult * (this.boon('whirl') ? 1.3 : 1) * 16 / baseOf(this.p.gear.weapon.base).weapon!.dmg; }
   private volley(s: Shot, mult: number, range: number, stagger: boolean, off = 0, back = false) {
+    this.mow(this.hero.x, this.hero.z, 0.3);
     const h = this.hero, comet = has(this.p, 'comet') && s.look === 'orb', all = has(this.p, 'verdict') && s.look === 'bolt';
     for (let k = 0; k < s.n; k++) { const a = h.face + off + (s.n > 1 ? (k / (s.n - 1) - 0.5) * s.spread : 0) + (back ? Math.PI : 0); this.shots.push({ id: this.id++, look: s.look, x: h.x + Math.sin(a) * 0.5, z: h.z + Math.cos(a) * 0.5, vx: Math.sin(a) * s.speed, vz: Math.cos(a) * s.speed, left: range / s.speed, mult, pierce: all ? 99 : s.pierce, splash: comet ? 3 : s.splash, stagger, hit: [] }); }
   }
   private stepSkill(id: SkillId, dt: number) {
     const h = this.hero, big = this.boon('whirl') ? 1.25 : 1, first = (at: number) => !h.struck && h.t >= at && (h.struck = true), done = (at: number) => { if (h.t > at) { h.state = 'free'; h.t = 0; } };
-    const area = (x: number, z: number, r: number, mult: number, freeze = 0) => { for (const e of this.targets()) if (Math.hypot(e.x - x, e.z - z) - ENEMIES[e.kind].r < r) { this.land(e, this.power(mult), true, true, Math.atan2(e.x - x, e.z - z)); if (freeze && e.state !== 'dead' && !isBoss(e.kind)) this.stagger(e, freeze); } this.events.push({ t: 'skill', id, r, x, z }); };
+    const area = (x: number, z: number, r: number, mult: number, freeze = 0) => { this.mow(x, z, r); for (const e of this.targets()) if (Math.hypot(e.x - x, e.z - z) - ENEMIES[e.kind].r < r) { this.land(e, this.power(mult), true, true, Math.atan2(e.x - x, e.z - z)); if (freeze && e.state !== 'dead' && !isBoss(e.kind)) this.stagger(e, freeze); } this.events.push({ t: 'skill', id, r, x, z }); };
     if (id === 'spin') { if (first(0.22)) area(h.x, h.z, 3.1 * big, 1.6); if (h.struck && !h.again && h.t >= 0.44 && this.tal('aftershock')) { h.again = true; area(h.x, h.z, 3.1 * big, 0.8); } done(0.6); }
     else if (id === 'nova') { if (first(0.25)) { const r = 3.6 * big * (this.tal('winter') ? 1.25 : 1); if (this.tal('deepfrost')) for (const e of this.targets()) if (this.gap(e) < r) e.weak = 3; area(h.x, h.z, r, 0.8, 1.7); } done(0.55); }
     else if (id === 'ward') { if (first(0)) { h.ward = 3 * big + (this.tal('bastion') ? 2 : 0); this.events.push({ t: 'skill', id, r: 1.6, x: h.x, z: h.z }); } done(0.25); }
@@ -317,7 +354,7 @@ export class Room {
     for (const s of [...this.shots]) {
       s.left -= dt; const n = Math.max(1, Math.ceil(Math.hypot(s.vx, s.vz) * dt / 0.3)); let gone = s.left <= 0;
       for (let k = 0; k < n && !gone; k++) {
-        s.x += s.vx * dt / n; s.z += s.vz * dt / n; const a = Math.atan2(s.vx, s.vz);
+        s.x += s.vx * dt / n; s.z += s.vz * dt / n; this.mow(s.x, s.z, 0.1); const a = Math.atan2(s.vx, s.vz);
         const e = this.targets().find(e => !s.hit.includes(e.id) && Math.hypot(e.x - s.x, e.z - s.z) < ENEMIES[e.kind].r * (e.elite ? 1.25 : 1) + 0.28);
         if (e) {
           const more = has(this.p, 'verdict') && s.look === 'bolt' ? 1 + s.hit.length * 0.25 : 1; s.hit.push(e.id);
@@ -335,11 +372,13 @@ export class Room {
       if (on || t.t > 14 || this.cleared) this.traps.splice(this.traps.indexOf(t), 1);
     }
   }
-  private targets() { return this.enemies.filter(e => e.state !== 'dead' && e.state !== 'spawn' && e.kind !== 'debt'); }
+  private targets() { return this.enemies.filter(e => e.state !== 'dead' && e.state !== 'spawn' && e.kind !== 'debt' && !e.hide); }
+  /** Corta las zarzas que toque un golpe. */
+  private mow(x: number, z: number, r: number, ok?: (dx: number, dz: number) => boolean) { if (!this.thorns?.list.length) return; for (const p of this.thorns.cut(p => Math.hypot(p.x - x, p.z - z) < p.r + r && (!ok || Math.hypot(p.x - x, p.z - z) < p.r || ok(p.x - x, p.z - z)))) { this.p.flags.cuts = (this.p.flags.cuts ?? 0) + 1; this.events.push({ t: 'cut', x: p.x, z: p.z, r: p.r }); } }
   private gap(e: Enemy) { return Math.hypot(e.x - this.hero.x, e.z - this.hero.z) - ENEMIES[e.kind].r * (e.elite ? 1.25 : 1); }
 
   private strike(range: number, arc: number, mult: number, stagger: boolean, breaks = false) {
-    const h = this.hero;
+    const h = this.hero; this.mow(h.x, h.z, range, (dx, dz) => Math.abs(wrap(Math.atan2(dx, dz) - h.face)) < arc / 2);
     for (const e of this.targets()) {
       const a = Math.atan2(e.x - h.x, e.z - h.z);
       if (this.gap(e) > range || Math.abs(wrap(a - h.face)) > arc / 2) continue;
@@ -348,14 +387,15 @@ export class Room {
   }
   /** Un golpe del héroe que llega en dirección `a`. Devuelve falso si lo para un escudo. */
   private land(e: Enemy, mult: number, stagger: boolean, breaks: boolean, a: number): boolean {
-      const shielded = e.kind === 'guard' && !breaks && (e.state === 'move' || e.state === 'wind' && e.t < 0.25) && Math.abs(wrap(a + Math.PI - e.face)) < 1.0;
-      if (shielded) { this.events.push({ t: 'block', x: e.x, z: e.z }); e.hp = Math.max(1, e.hp - 1); e.face += wrap(a + Math.PI - e.face) * 0.2; return false; }
+      const shielded = shelled(e) && !breaks || e.kind === 'guard' && !breaks && (e.state === 'move' || e.state === 'wind' && e.t < 0.25) && Math.abs(wrap(a + Math.PI - e.face)) < 1.0;
+      if (shielded) { this.events.push({ t: 'block', x: e.x, z: e.z }); e.hp = Math.max(1, e.hp - 1); if (e.kind === 'guard') e.face += wrap(a + Math.PI - e.face) * 0.2; return false; }
       const greed = this.boon('greed') ? 1 + 0.25 * Math.min(1, this.load) : 1;
       const low = this.tal('lastbreath') && this.hero.hp < this.st.maxHp * 0.3 ? 1.3 : 1, far = (this.tal('farsight') || this.tal('longshot')) && this.gap(e) > 3.4 ? 1.25 : 1;
       const crit = this.grudge || this.tal('weakspot') && e.hp >= e.max || this.rng.next() < this.st.crit; this.grudge = false;
       this.damage(e, this.st.dmg * mult * greed * (crit ? (this.boon('fortune') ? 2.3 : 1.8) : 1) * this.rng.range(0.92, 1.08) * (this.boon('ember') ? 1.25 : 1) * low * far * (has(this.p, 'headsman') && e.hp < e.max / 2 ? 1.5 : 1) * (e.weak > 0 ? 1.4 : 1) * (has(this.p, 'paidoff') ? 1 + Math.min(0.2, Math.floor(this.coins / 10) * 0.04) : 1) * (has(this.p, 'kingsbane') && (e.elite || isBoss(e.kind)) ? 1.2 : 1) * (has(this.p, 'undertow') ? this.wet(this.hero) ? 1.3 : 1.08 : 1) * (this.hero.rage > 0 ? 1.15 : 1) * (this.hero.edge > 0 ? 1.3 : 1) * (e.state === 'stagger' && fullSet(this.p, 'frost') ? 1.3 : 1) * (has(this.p, 'highbrow') && this.hero.hp > this.st.maxHp * 0.8 ? 1.15 : 1), stagger, crit);
       if (crit && fullSet(this.p, 'hunt')) for (const k of [0, 1, 2]) this.hero.skillCd[k] = Math.max(0, this.hero.skillCd[k] - 0.4);
       if (has(this.p, 'lastlight') && ++this.glints >= 10) { this.glints = 0; const h = this.hero; for (const o of this.targets()) if (!isBoss(o.kind) && this.gap(o) < 3.2) this.stagger(o, 1.2); this.events.push({ t: 'flash', x: h.x, z: h.z }); }
+      if (has(this.p, 'sundisc') && ++this.beats >= 10) { this.beats = 0; this.volley({ look: 'spark', speed: 20, n: 1, spread: 0, pierce: 9, splash: 0 }, this.power(1.4), 11, false); }
       this.charge(mult * baseOf(this.p.gear.weapon.base).weapon!.dmg / 16 * 2.6);
       if (crit && this.boon('spark')) { const o = this.targets().find(o => o !== e && Math.hypot(o.x - e.x, o.z - e.z) < 4); if (o) this.damage(o, this.st.dmg, false); }
       return true;
@@ -363,7 +403,7 @@ export class Room {
   damage(e: Enemy, n: number, stagger: boolean, crit = false) {
     if (e.state === 'dead' || e.kind === 'debt') return;
     if (n < 1e5 && this.warded(e)) { this.events.push({ t: 'immune', x: e.x, z: e.z }); return; }
-    if (e.elite === 'armored') n *= 0.65;
+    if (e.elite === 'armored') n *= 0.65; if (e.stone) n *= 0.5;
     if (this.guarded(e)) n *= 0.45;
     n = Math.max(1, Math.round(n));
     if (e.gold > 0) {
@@ -372,20 +412,23 @@ export class Room {
       n = Math.max(1, Math.round(n * 0.3)); if (e.gold <= 0) { this.stagger(e, 2.6); this.events.push({ t: 'goldbreak' }); }
     }
     e.hp -= n; this.events.push({ t: 'hit', x: e.x, z: e.z, n, crit, id: e.id });
-    if (e.hp <= 0) return this.kill(e);
+    if (e.hp <= 0) return this.kill(e); flinch(this, e);
     if (isBoss(e.kind)) { const ph = e.hp > e.max * 0.66 ? 0 : e.hp > e.max * 0.33 ? 1 : 2; if (ph > e.phase) this.turn(e, ph); }
     if (e.state === 'wind' && e.move === 'raise') this.stagger(e, 0.9);
     if (!isBoss(e.kind)) {
       const a = Math.atan2(e.x - this.hero.x, e.z - this.hero.z), big = e.kind === 'colossus', k = (stagger ? 0.55 : 0.18) * (e.elite ? 0.5 : 1) * (big ? 0.2 : 1);
       this.slide(e, Math.sin(a) * k, Math.cos(a) * k, ENEMIES[e.kind].r);
-      if (stagger && !big && !(e.elite && this.rng.next() < 0.5)) this.stagger(e, 0.55);
+      if (stagger && !big && !shelled(e) && !e.hide && !(e.elite && this.rng.next() < 0.5)) this.stagger(e, 0.55);
     }
   }
-  private stagger(e: Enemy, t: number) { e.state = 'stagger'; e.t = -t; this.zones = this.zones.filter(z => z.from !== e.id || z.friendly); }
+  stagger(e: Enemy, t: number) { e.state = 'stagger'; e.t = -t; this.zones = this.zones.filter(z => z.from !== e.id || z.friendly); }
   /** Un jefe cambia de fase: aparta al héroe, y el Tesorero vuelve a fundir su armadura al final. */
   private turn(e: Enemy, ph: number) {
     e.phase = ph; e.state = 'rest'; e.t = 0; this.zones = this.zones.filter(z => z.from !== e.id || z.friendly);
     this.zone(e.x, e.z, 3.4, 0.9, ENEMIES[e.kind].dmg * 0.6 * (1 + this.weight * DANGER.dmg), -1); if (e.kind === 'foreman') { this.tideCd = 0; this.smash(); } if (e.kind === 'boss' && ph === 2) e.gold = 60; if (e.kind === 'king') { this.tideCd = 0; if (ph === 2 && this.tax) this.tax.auto = true; }
+    if (e.kind === 'matron') for (let k = 0; k < 6; k++) this.thorns?.grow(e.x + Math.sin(k * 1.047) * 3.4, e.z + Math.cos(k * 1.047) * 3.4, 1.05, 10);
+    // En la última fase derriba dos columnas: queda menos sitio donde taparse del sol.
+    if (e.kind === 'archivist') { this.tideCd = 0; if (ph === 2) for (const o of this.obstacles.filter(o => o.z < 0).slice(0, 2)) { this.obstacles = this.obstacles.filter(q => q !== o); this.events.push({ t: 'topple', x: o.x, z: o.z }); } }
     this.events.push({ t: 'phase', id: e.id, n: ph });
   }
   private kill(e: Enemy) {
@@ -395,6 +438,7 @@ export class Room {
     this.events.push({ t: 'die', id: e.id, x: e.x, z: e.z, kind: e.kind });
     if (e.kind === 'snuffer' && e.calls) { if (!this.dark) this.events.push({ t: 'dark', on: false }); this.drop('heart', e.x, e.z); }
     if (e.loot) { const b = e.loot === 'coins' ? undefined : e.loot; if (b) { if (!this.boon(b)) this.run!.boons.push(b); this.refresh(); } else for (let k = 0; k < 4; k++) this.drop('coin', e.x, e.z); this.events.push({ t: 'restore', boon: b, x: e.x, z: e.z }); }
+    if (e.kind === 'sprout') this.thorns?.grow(e.x, e.z, 1, 5, 0.7);
     if (e.echo) return;
     this.p.slain[e.kind] = (this.p.slain[e.kind] ?? 0) + 1;
     if (!e.elite && !isBoss(e.kind) && e.kind !== 'mimic' && e.kind !== 'digger') { this.fallen.push({ kind: e.kind, x: e.x, z: e.z }); if (this.fallen.length > 4) this.fallen.shift(); }
@@ -407,7 +451,9 @@ export class Room {
     for (let k = isBoss(e.kind) ? 3 : e.elite && r.next() < 0.6 ? 1 : 0; k > 0; k--) this.drop('essence', e.x, e.z);
     if (r.next() < (this.tal('forager') ? 0.18 : 0.09)) this.drop('heart', e.x, e.z);
     if (e.elite || isBoss(e.kind) || e.kind === 'mimic' || r.next() < 0.05 + luck) this.drop('item', e.x, e.z, makeItem(this.p, r, luck + (isBoss(e.kind) ? 0.3 : e.elite ? 0.1 : 0), isBoss(e.kind) ? 2 : e.elite || e.kind === 'mimic' ? 1 : 0, this.place));
-    if (this.place !== 'crypt') for (let k = isBoss(e.kind) ? 2 : e.elite && r.next() < 0.5 ? 1 : 0; k > 0; k--) this.drop('silver', e.x, e.z);
+    const rare = isBoss(e.kind) ? 2 : e.elite && r.next() < 0.5 ? 1 : 0, find = ZONES[this.place].find; if (find) for (let k = find === 'cloth' ? rare * 2 : rare; k > 0; k--) this.drop(find, e.x, e.z);
+    // La primera victoria en el Bosque y en las Ruinas trae seguro una legendaria de allí.
+    if (isBoss(e.kind) && (e.kind === 'matron' || e.kind === 'archivist') && this.p.slain[e.kind] === 1) { let i: Item; do i = makeItem(this.p, r, 0, 3, this.place); while (baseOf(i.base).zone !== this.place); this.drop('item', e.x, e.z, i); }
     if (e.elite && r.next() < 0.7) this.drop('key', e.x, e.z);
     if (isBoss(e.kind)) { this.drop('name', e.x, e.z); for (let k = 0; k < 3; k++) this.drop('iron', e.x, e.z); for (const o of this.targets()) this.damage(o, 1e6, false); }
     if (this.st.leech) this.heal(this.st.leech);
@@ -418,17 +464,25 @@ export class Room {
   }
   private heal(n: number) { this.hero.hp = Math.min(this.st.maxHp, this.hero.hp + n); }
 
-  private hurt(n: number, from: Enemy | undefined) {
+  /** Lo que pega ahora mismo un enemigo, con la zona, la sala y el peligro. */
+  blow(e: Enemy) { return ENEMIES[e.kind].dmg * (1 + (this.run?.depth ?? 0) * 0.08) * (1 + this.weight * DANGER.dmg) * (e.elite ? 1.25 : 1); }
+  /** Choque de una embestida contra el héroe. */
+  touch(e: Enemy) { if (this.gap(e) < 0.4) { if (this.hero.state === 'dodge') { if (this.hero.t < 0.05) { this.charge(8); this.events.push({ t: 'close' }); } } else this.hurt(this.blow(e), e); } }
+  /** Distancia libre desde un punto en una dirección. */
+  reach(x: number, z: number, a: number, max: number) { let l = 0.5; while (l < max && !this.blocked(x + Math.sin(a) * l, z + Math.cos(a) * l, 0.05) && Math.abs(x + Math.sin(a) * l) < this.hw && Math.abs(z + Math.cos(a) * l) < this.hd) l += 0.25; return l; }
+  sunReady() { if (this.tideCd > 0) return false; this.tideCd = 17; return true; }
+  private hurt(n: number, from: Enemy | undefined, by = 'zona') {
     const h = this.hero; if (h.inv > 0 || n <= 0 || h.state === 'dead') return;
     if (this.vigil) { this.vigil = false; n *= 0.45; this.events.push({ t: 'guarded' }); }
     const warded = h.ward > 0; if (warded) { n *= 0.3; this.events.push({ t: 'ward', x: h.x, z: h.z }); if (from) this.land(from, this.power(1.2), true, true, Math.atan2(from.x - h.x, from.z - h.z)); }
-    n = Math.max(1, Math.round(n * taken(this.st.armor) * (has(this.p, 'leadheart') && this.burden === 2 ? 0.65 : 1) * (this.boon('thorns') ? 0.88 : 1) * (classOf(this.p) === 'warrior' ? 1 - 0.05 * Math.min(4, this.targets().filter(e => this.gap(e) < 3).length) : 1) * (this.tal('lastbreath') && h.hp < this.st.maxHp * 0.3 ? 0.8 : 1))); this.lastHit = from ? from.kind + (from.elite ? '+' : '') : 'zona';
+    n = Math.max(1, Math.round(n * taken(this.st.armor) * (has(this.p, 'leadheart') && this.burden === 2 ? 0.65 : 1) * (has(this.p, 'stoneface') && this.still > 0.8 ? 0.6 : 1) * (this.boon('thorns') ? 0.88 : 1) * (classOf(this.p) === 'warrior' ? 1 - 0.05 * Math.min(4, this.targets().filter(e => this.gap(e) < 3).length) : 1) * (this.tal('lastbreath') && h.hp < this.st.maxHp * 0.3 ? 0.8 : 1))); this.lastHit = from ? from.kind + (from.elite ? '+' : '') : by;
     h.hp -= n; h.inv = 0.7; this.charge(n / this.st.maxHp * 40); this.events.push({ t: 'hurt', n });
     if (this.frostCd <= 0 && has(this.p, 'lastwinter')) { this.frostCd = 6; for (const e of this.targets()) if (!isBoss(e.kind) && this.gap(e) < 3) this.stagger(e, 1.5); this.events.push({ t: 'skill', id: 'nova', r: 3, x: h.x, z: h.z }); }
     if (from?.kind === 'thief' && !from.loot && from.state !== 'dead') this.steal(from);
     if (from?.elite === 'frost' || from?.kind === 'drowned') h.chill = 1.6;
     if (this.tal('grudge')) this.grudge = true;
     if (from && this.boon('thorns')) this.damage(from, 35, false);
+    if (from && has(this.p, 'briarheart')) this.damage(from, this.st.dmg * 0.5, false);
     if (from && fullSet(this.p, 'siege')) this.damage(from, this.st.dmg * 0.8, false);
     if (this.run!.prologue) h.hp = Math.max(25, h.hp);
     if (h.hp > 0) return;
@@ -438,7 +492,7 @@ export class Room {
   }
 
   // ---------- Enemigos ----------
-  private zone(x: number, z: number, r: number, dur: number, dmg: number, from: number, extra: Partial<Zone> = {}) { this.zones.push({ id: this.id++, shape: 'circle', x, z, r, len: 0, ang: 0, t: 0, dur, dmg, from, ...extra }); }
+  zone(x: number, z: number, r: number, dur: number, dmg: number, from: number, extra: Partial<Zone> = {}) { this.zones.push({ id: this.id++, shape: 'circle', x, z, r, len: 0, ang: 0, t: 0, dur, dmg, from, ...extra }); }
   private steal(e: Enemy) {
     const b = this.run!.boons; if (b.length) { e.loot = b.splice(this.rng.int(b.length), 1)[0]; this.refresh(); this.events.push({ t: 'steal', boon: e.loot, id: e.id }); return; }
     if (this.coins < 1) return; e.loot = 'coins'; this.run!.coins -= Math.min(4, this.coins); this.events.push({ t: 'steal', id: e.id });
@@ -455,20 +509,22 @@ export class Room {
     const lure = isBoss(e.kind) || e.kind === 'debt' ? undefined : this.picks.find(p => p.lure && p.lure > p.age && Math.hypot(p.x - e.x, p.z - e.z) < 5);
     const gx = lure ? lure.x : h.x, gz = lure ? lure.z : h.z, dx = gx - e.x, dz = gz - e.z, dist = Math.hypot(dx, dz) || 0.01, a = Math.atan2(dx, dz);
     if (e.state === 'wind') {
+      if (WILD.has(e.kind) && lunge(this, e, dt, d.wind / fast)) return;
       if (e.move === 'leap' && e.t > 0.3) { const k = Math.min(1, (e.t - 0.3) / 0.35) * 0.35; e.x += (e.aim.x - e.x) * k; e.z += (e.aim.z - e.z) * k; }
       if (e.move === 'charge' && e.t > 0.75) this.slide(e, Math.sin(e.face) * 17 * dt, Math.cos(e.face) * 17 * dt, d.r);
       if (e.t >= (e.move === 'charge' ? 1.25 : e.move === 'raise' ? 1.6 : d.wind / fast)) { if (e.move === 'raise' && e.lift) { e.calls++; const c = this.spawn(e.lift, e.aim.x, e.aim.z); c.echo = true; c.hp = c.max = Math.max(1, Math.round(c.max * 0.5)); this.events.push({ t: 'raised', x: c.x, z: c.z }); } if (e.kind === 'colossus') e.weak = d.rest; if (e.move === 'snuff') { e.calls = 1; this.events.push({ t: 'dark', on: true }); } e.state = 'rest'; e.t = 0; }
       return;
     }
     if (e.state === 'rest') { if (e.t >= d.rest / fast * (e.phase === 2 ? 0.65 : e.phase === 1 ? 0.8 : 1)) { e.state = 'move'; e.t = 0; } return; }
-    e.face += wrap(a - e.face) * Math.min(1, dt * (e.kind === 'guard' ? 3.2 : e.kind === 'colossus' ? 2.2 : 8));
+    if (!e.stone) e.face += wrap(a - e.face) * Math.min(1, dt * (e.kind === 'guard' ? 3.2 : e.kind === 'colossus' ? 2.2 : 8));
     e.cd -= dt;
-    if (e.kind === 'debt') { this.slide(e, Math.sin(a) * d.speed * dt, Math.cos(a) * d.speed * dt, d.r); return; }
+    if (e.kind === 'debt') { const [x, z] = this.steer(e, Math.sin(a), Math.cos(a)); this.slide(e, x * d.speed * dt, z * d.speed * dt, d.r); return; }
     if (e.kind === 'digger' && !lure && e.cd <= 0 && e.calls < 2) {
       const k = this.fallen.findIndex(f => Math.hypot(f.x - e.x, f.z - e.z) < 9);
       if (k >= 0) { const [f] = this.fallen.splice(k, 1); e.aim = { x: f.x, z: f.z }; e.lift = f.kind; e.state = 'wind'; e.t = 0; e.move = 'raise'; e.cd = 1.5; e.face = Math.atan2(f.x - e.x, f.z - e.z); this.zone(f.x, f.z, 1, 1.6, 0, e.id, { raise: true }); return; }
     }
     const reach = d.reach * (e.elite ? 1.15 : 1);
+    if (WILD.has(e.kind) && e.kind !== 'sprout') { if (!prowl(this, e, dt, a, dist, fast) && dist < reach + HERO_R) this.attack(e, a, dist, fast); return; }
     if (!lure && e.cd <= 0 && !(e.kind === 'thief' && e.loot) && dist < reach + HERO_R && (e.kind !== 'archer' || this.sees(e))) { this.attack(e, a, dist, fast); return; }
     let mx = Math.sin(a), mz = Math.cos(a), v = d.speed * fast * (this.wet(e) ? e.kind === 'drowned' ? 1.7 : isBoss(e.kind) ? 1 : 0.8 : 1);
     if (e.kind === 'ringer' || e.kind === 'digger') { if (dist < 4) { mx = -mx; mz = -mz; v *= 0.8; } else if (dist < 6.5) { [mx, mz] = [mz, -mx]; v *= 0.6; } }
@@ -480,12 +536,20 @@ export class Room {
     else if (e.kind === 'mage' || e.kind === 'snuffer' || e.kind === 'herald') { if (dist < 5) { mx = -mx; mz = -mz; } else if (dist < 7.5) { [mx, mz] = [mz, -mx]; v *= 0.6; } }
     else if (dist < reach * 0.7 && e.kind !== 'stalker' && e.kind !== 'mimic' || lure && dist < 0.8) v = 0;
     for (const o of this.enemies) if (o !== e && o.state !== 'dead') { const ox = e.x - o.x, oz = e.z - o.z, od = Math.hypot(ox, oz); if (od < 1.3 && od > 0.01) { mx += ox / od * 0.7; mz += oz / od * 0.7; } }
-    this.slide(e, mx * v * dt, mz * v * dt, d.r);
+    if (v) [mx, mz] = this.steer(e, mx, mz); this.slide(e, mx * v * dt, mz * v * dt, d.r);
+  }
+  /** Los sarcófagos son rectos y en ellos no se resbala: quien los tiene delante los rodea siempre por el mismo lado. */
+  steer(e: { x: number; z: number; side?: number }, mx: number, mz: number): [number, number] {
+    if (!this.spikes) return [mx, mz]; const free = (a: number) => !this.blocked(e.x + Math.sin(a) * 0.9, e.z + Math.cos(a) * 0.9, 0.45), a = Math.atan2(mx, mz), m = Math.hypot(mx, mz);
+    if (free(a)) { if (free(a + 0.5) && free(a - 0.5)) e.side = undefined; return [mx, mz]; }
+    for (const s of e.side ? [e.side] : [1, -1]) for (let k = 1; k < 5; k++) if (free(a + s * k * 0.45)) { e.side = s; return [Math.sin(a + s * k * 0.45) * m, Math.cos(a + s * k * 0.45) * m]; }
+    e.side = undefined; return [mx, mz];
   }
   private attack(e: Enemy, a: number, dist: number, fast: number) {
-    const d = ENEMIES[e.kind], h = this.hero, dmg = d.dmg * (1 + (this.run?.depth ?? 0) * 0.08) * (1 + this.weight * DANGER.dmg) * (e.elite ? 1.25 : 1), wind = d.wind / fast;
+    const d = ENEMIES[e.kind], h = this.hero, dmg = this.blow(e), wind = d.wind / fast;
     e.state = 'wind'; e.t = 0; e.face = a; e.cd = this.rng.range(0.3, 0.9); e.move = 'hit';
     const at = (k: number) => [e.x + Math.sin(a) * k, e.z + Math.cos(a) * k] as const;
+    if (assault(this, e, a, dist, wind, dmg)) return;
     if (e.kind === 'minion') this.zone(...at(1.1), 1.05, wind, dmg, e.id);
     else if (e.kind === 'guard') this.zone(...at(1.3), 1.5, wind, dmg, e.id);
     else if (e.kind === 'digger') this.zone(...at(1.1), 1.2, wind, dmg, e.id);
@@ -568,16 +632,41 @@ export class Room {
       const h = this.hero; for (let j = 0; j < 24; j++) { const a = this.rng.range(0, TAU), r = this.rng.range(3, 5), x = h.x + Math.sin(a) * r, z = h.z + Math.cos(a) * r; if (Math.abs(x) > this.hw - 0.8 || Math.abs(z) > this.hd - 0.8 || t.onDeck(x, z) || this.blocked(x, z, 0.6)) continue; this.spawn('drowned', x, z); this.events.push({ t: 'emerge', x, z }); break; }
     }
   }
+  /** Zarzas, rayo del obelisco y pinchos. */
+  private stepGround(dt: number) {
+    const h = this.hero, on = !this.cleared && this.alive > 0, foul = 1 + this.weight * DANGER.dmg; this.still = h.moving > 0.05 || h.state === 'dodge' ? 0 : this.still + dt;
+    if (this.thorns) {
+      for (const p of this.thorns.step(dt, on, h, this.danger >= 4 ? 3 : 2, this.rng, (x, z) => Math.abs(x) < this.hw - 1 && Math.abs(z) < this.hd - 1 && !this.blocked(x, z, 0.4))) this.events.push({ t: 'thorns', x: p.x, z: p.z });
+      if (!this.thorns.at(h.x, h.z) || h.state === 'dodge' || has(this.p, 'briarheart')) this.prickT = PRICK * 0.5;
+      else if ((this.prickT += dt) >= PRICK) { this.prickT = 0; h.hp = Math.max(1, h.hp - Math.ceil(this.st.maxHp * 0.04 * this.soft)); this.events.push({ t: 'prick' }); }
+    }
+    if (this.sun) {
+      const s = this.sun; if (s.phase === 'rest') this.tideCd -= dt; const now = s.step(dt, on, h, this.rng); if (now) this.events.push({ t: 'sun', phase: now });
+      if (s.phase === 'sweep') for (const a of s.beams) {
+        const lit = (o: { x: number; z: number }, r: number) => { const dx = o.x - s.x, dz = o.z - s.z, f = dx * Math.sin(a) + dz * Math.cos(a); return f > 0.8 && Math.abs(dx * Math.cos(a) - dz * Math.sin(a)) < 0.3 + r && this.ray(a) > f - r; };
+        if (lit(h, HERO_R * 0.6) && h.state !== 'dodge') this.hurt(12 * foul * this.soft, undefined, 'sol');
+        for (const e of this.targets()) if (!isBoss(e.kind) && (e.burn ?? -9) < this.time - 1.5 && lit(e, ENEMIES[e.kind].r * 0.6)) { e.burn = this.time; this.events.push({ t: 'burn', x: e.x, z: e.z }); this.damage(e, e.max * 0.2, true); }
+      }
+    }
+    if (this.spikes) {
+      const s = this.spikes, now = s.step(dt, on); if (now) this.events.push({ t: 'spikes', phase: now });
+      if (now === 'up') for (const e of this.targets()) if (!isBoss(e.kind) && s.on(e.x, e.z)) this.damage(e, e.max * 0.3, true);
+      if (s.phase === 'up' && h.state !== 'dodge' && s.on(h.x, h.z)) this.hurt(16 * foul * this.soft, undefined, 'pinchos');
+    }
+  }
+  /** Hasta dónde llega el rayo del obelisco: las columnas lo cortan. */
+  ray(a: number) { const s = this.sun!; let l = 0.9; for (; l < 16; l += 0.2) { const x = s.x + Math.sin(a) * l, z = s.z + Math.cos(a) * l; if (Math.abs(x) > this.hw || Math.abs(z) > this.hd || this.obstacles.some(o => 'r' in o && (o.x !== s.x || o.z !== s.z) && Math.hypot(x - o.x, z - o.z) < o.r)) break; } return l; }
   private stepZones(dt: number) {
     const h = this.hero;
     for (const z of [...this.zones]) {
       z.t += dt; if (z.t < z.dur) continue;
       this.zones.splice(this.zones.indexOf(z), 1);
-      if (z.friendly) { for (const e of this.targets()) if (Math.hypot(e.x - z.x, e.z - z.z) - ENEMIES[e.kind].r < z.r) { this.land(e, z.dmg, true, true, Math.atan2(e.x - z.x, e.z - z.z)); if (z.chill && e.state !== 'dead' && !isBoss(e.kind)) this.stagger(e, 1); } this.events.push(z.charge ? { t: 'boom', x: z.x, z: z.z, r: z.r } : { t: 'skill', id: 'meteor', r: z.r, x: z.x, z: z.z }); continue; }
+      if (z.friendly) { this.mow(z.x, z.z, z.r); for (const e of this.targets()) if (Math.hypot(e.x - z.x, e.z - z.z) - ENEMIES[e.kind].r < z.r) { this.land(e, z.dmg, true, true, Math.atan2(e.x - z.x, e.z - z.z)); if (z.chill && e.state !== 'dead' && !isBoss(e.kind)) this.stagger(e, 1); } this.events.push(z.charge ? { t: 'boom', x: z.x, z: z.z, r: z.r } : { t: 'skill', id: 'meteor', r: z.r, x: z.x, z: z.z }); continue; }
       const dx = h.x - z.x, dz = h.z - z.z; const far = Math.hypot(dx, dz); let inside = far < z.r + HERO_R * 0.6 && !(z.inr && far < z.inr);
       if (z.shape === 'line') { const f = dx * Math.sin(z.ang) + dz * Math.cos(z.ang), s = Math.abs(dx * Math.cos(z.ang) - dz * Math.sin(z.ang)); inside = f > -0.5 && f < z.len && s < z.r + HERO_R * 0.6; }
       if (z.shape === 'arc' && Math.abs(wrap(Math.atan2(dx, dz) - z.ang)) > z.half!) inside = false;
       if (z.shape === 'flood') inside = !this.tide?.onDeck(h.x, h.z);
+      if (z.seed) this.thorns?.grow(z.x, z.z, 1.1, 6, 0.15);
       if (z.charge) { this.events.push({ t: 'boom', x: z.x, z: z.z, r: z.r }); for (const e of this.targets()) if (!isBoss(e.kind) && Math.hypot(e.x - z.x, e.z - z.z) < z.r) this.damage(e, e.max * 0.45, true); }
       else if (z.shape === 'flood') this.events.push({ t: 'surge' });
       else if (z.cart) this.events.push({ t: 'cart', x: z.x, z: z.z, ang: z.ang, len: z.len });
@@ -631,7 +720,7 @@ export class Room {
       for (let k = 0; k < coins; k++) this.drop('coin', u.x, u.z + 0.9);
       if (this.run!.prologue) { this.drop('item', u.x, u.z + 0.9, { uid: this.p.nextUid++, base: CLASSES[classOf(this.p)].gift, rarity: 1, plus: 0, affixes: [['crit', 5]], need: 1 }); this.events.push({ t: 'open', u }); return; }
       for (let k = 0; k < items; k++) this.drop('item', u.x, u.z + 0.9, makeItem(this.p, this.rng, luck + 0.05, min, this.place));
-      if (this.place !== 'crypt' && u.kind === 'gold') this.drop('silver', u.x, u.z + 0.9);
+      const find = ZONES[this.place].find; if (find && u.kind === 'gold') this.drop(find, u.x, u.z + 0.9);
       if (u.kind === 'chest' && this.rng.next() < 0.5) this.drop('key', u.x, u.z + 0.9);
       this.events.push({ t: 'open', u }); return;
     }
@@ -647,8 +736,8 @@ export class Room {
   }
 
   // ---------- Colisiones ----------
-  private blocked(x: number, z: number, r: number) { return this.obstacles.some(o => 'r' in o ? Math.hypot(x - o.x, z - o.z) < o.r + r : Math.abs(x - o.x) < o.hw + r && Math.abs(z - o.z) < o.hd + r); }
-  private slide(b: { x: number; z: number }, dx: number, dz: number, r: number) {
+  blocked(x: number, z: number, r: number) { return this.obstacles.some(o => 'r' in o ? Math.hypot(x - o.x, z - o.z) < o.r + r : Math.abs(x - o.x) < o.hw + r && Math.abs(z - o.z) < o.hd + r); }
+  slide(b: { x: number; z: number }, dx: number, dz: number, r: number) {
     b.x += dx; b.z += dz;
     for (const o of this.obstacles) {
       if ('r' in o) { const ox = b.x - o.x, oz = b.z - o.z, d = Math.hypot(ox, oz), m = o.r + r; if (d < m) { b.x = o.x + (d > 0.001 ? ox / d : 1) * m; b.z = o.z + (d > 0.001 ? oz / d : 0) * m; } }

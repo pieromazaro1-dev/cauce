@@ -21,12 +21,12 @@ describe('botín', () => {
     for (const id of ['sword', 'greatsword', 'axe', 'mail', 'plate', 'leather', 'tooth', 'bell', 'ring', 'sack', 'frame', 'satchel', 'staff', 'wand', 'tome', 'handbow', 'arbalest', 'knives', 'collector', 'widow', 'comet', 'verdict', 'leadheart', 'nameless']) expect(baseOf(id)?.id).toBe(id);
     expect(new Set([...BASES, ...LEGENDS].map(b => b.id)).size).toBe(BASES.length + LEGENDS.length);
   });
-  it('cada clase tiene cuatro armas y una más de las Minas y otra del Palacio, y tres armaduras propias, y solo encuentra lo que puede llevar', () => {
+  it('cada clase tiene cuatro armas y una más de cada zona, y tres armaduras propias, y solo encuentra lo que puede llevar', () => {
     for (const c of CLS) {
-      const mine = (slot: string) => BASES.filter(b => b.cls === c && b.slot === slot).length; expect([mine('weapon'), mine('armor')]).toEqual([6, 3]);
+      const mine = (slot: string) => BASES.filter(b => b.cls === c && b.slot === slot).length; expect([mine('weapon'), mine('armor')]).toEqual([8, 3]);
       const p = fresh(c), r = new Rng(3), seen = new Set<string>(); for (let k = 0; k < 1500; k++) { const i = makeItem(p, r, 0.2); expect(fits(p, i)).toBe(true); seen.add(i.base); }
       const all = [...BASES, ...LEGENDS].filter(b => !b.cls || b.cls === c); expect(seen.size).toBe(all.filter(b => !b.zone).length);
-      for (let k = 0; k < 1500; k++) { const i = makeItem(p, r, 0.2, 0, 'mines'); expect(fits(p, i)).toBe(true); seen.add(i.base); } for (let k = 0; k < 1500; k++) seen.add(makeItem(p, r, 0.2, 0, 'palace').base); expect(seen.size).toBe(all.length);
+      for (let k = 0; k < 1500; k++) { const i = makeItem(p, r, 0.2, 0, 'mines'); expect(fits(p, i)).toBe(true); seen.add(i.base); } for (const z of ['palace', 'forest', 'ruins'] as const) for (let k = 0; k < 1500; k++) seen.add(makeItem(p, r, 0.2, 0, z).base); expect(seen.size).toBe(all.length);
     }
   });
   it('al cambiar de clase la armadura propia se guarda, y vuelve al regresar', () => {

@@ -8,7 +8,7 @@ import { Rng } from '../src/core/rng';
 
 /** Jugador artificial: esquiva avisos con cierto acierto, se acerca o guarda distancia según su arma, y elige puertas. */
 /** Quien juega con soltura va antes a por quien protege o levanta a los demás. */
-const first = (k: string) => +(k === 'ringer' || k === 'digger' || k === 'snuffer' || k === 'herald' || k === 'thief');
+const first = (k: string) => +(k === 'ringer' || k === 'digger' || k === 'snuffer' || k === 'herald' || k === 'thief' || k === 'spitter');
 const onLine = (z: Zone, h: { x: number; z: number }) => { const dx = h.x - z.x, dz = h.z - z.z, f = dx * Math.sin(z.ang) + dz * Math.cos(z.ang); return f > -0.5 && f < z.len + 0.5 && Math.abs(dx * Math.cos(z.ang) - dz * Math.sin(z.ang)) < z.r + 0.6; };
 /** Reparto de puntos del jugador artificial; sin plan, Fuerza y Aguante. */
 export const plan: { attrs?: AttrId[] } = {};
@@ -17,19 +17,26 @@ export function playRun(p: Profile, seed: number, skill: number, check?: (r: Roo
   let time = 0; const path: string[] = [];
   for (;;) {
     const r = new Room(p, run, run.type); path.push(run.type);
-    const reacted = new Map<number, boolean>(); let left = false;
+    const walk: { x: number; z: number; side?: number } = r.hero && { x: r.hero.x, z: r.hero.z }; const reacted = new Map<number, boolean>(); let left = false;
     for (let k = 0; k < 30 * 200 && !left; k++) {
       const h = r.hero, i: Input = { x: 0, z: 0 };
-      const threat = r.zones.find(z => z.dmg > 0 && z.shape !== 'flood' && !z.friendly && z.dur - z.t < 0.42 && (z.shape === 'ring' ? Math.hypot(z.x - h.x, z.z - h.z) > z.inr! - 0.5 && Math.hypot(z.x - h.x, z.z - h.z) < z.r + 0.4 : z.shape === 'line' && z.r < 0.9 ? onLine(z, h) : z.shape === 'line' ? Math.hypot(z.x - h.x, z.z - h.z) < 9 : Math.hypot(z.x - h.x, z.z - h.z) < z.r + 0.6));
+      const threat = r.zones.find(z => (z.dmg > 0 || z.ram) && z.shape !== 'flood' && !z.friendly && z.dur - z.t < 0.42 && (z.shape === 'ring' ? Math.hypot(z.x - h.x, z.z - h.z) > z.inr! - 0.5 && Math.hypot(z.x - h.x, z.z - h.z) < z.r + 0.4 : z.shape === 'line' && z.r < 0.9 ? onLine(z, h) : z.shape === 'line' ? Math.hypot(z.x - h.x, z.z - h.z) < 9 : Math.hypot(z.x - h.x, z.z - h.z) < z.r + 0.6));
       // La ola del Capataz: a la tarima más cercana en cuanto se ve venir.
       const wave = r.zones.find(z => z.shape === 'flood'), deck = wave && !r.tide!.onDeck(h.x, h.z) ? [...r.tide!.decks].filter(d => !d.breaking).sort((a, b) => Math.hypot(a.x - h.x, a.z - h.z) - Math.hypot(b.x - h.x, b.z - h.z))[0] : undefined; if (wave && !reacted.has(wave.id)) reacted.set(wave.id, rng.next() < skill);
       if (threat && !reacted.has(threat.id)) reacted.set(threat.id, rng.next() < skill);
       // Losas del Palacio: quien las ve encenderse sale por el lado más corto.
       const slab = r.tax && r.tax.phase !== 'rest' ? r.tax.lit.find(s => Math.abs(h.x - s.x) < s.hw + 0.3 && Math.abs(h.z - s.z) < s.hd + 0.3) : undefined, sid = -1 - Math.floor(r.time / 12); if (slab && !reacted.has(sid)) reacted.set(sid, rng.next() < skill);
+      // Cuerpos que embisten, el rayo del obelisco y las placas de pinchos.
+      const bull = r.enemies.find(e => e.state === 'wind' && (e.move === 'gore' || e.move === 'roll') && e.t > 0.8 && Math.hypot(e.x - h.x, e.z - h.z) < 3 && Math.cos(Math.atan2(h.x - e.x, h.z - e.z) - e.face) > 0.6), bid = bull ? -1e6 - bull.id * 100 - Math.floor(r.time / 1.5) % 100 : 0; if (bull && !reacted.has(bid)) reacted.set(bid, rng.next() < skill);
+      const sun = r.sun, ray = sun?.phase === 'sweep' ? sun.beams.find(a => { const d = Math.atan2(Math.sin(Math.atan2(h.x - sun.x, h.z - sun.z) - a), Math.cos(Math.atan2(h.x - sun.x, h.z - sun.z) - a)) * sun.dir, l = Math.hypot(h.x - sun.x, h.z - sun.z); return d > -0.1 && d * l < 1.6 && r.ray(a) > l - 0.5; }) : undefined, rid = -2e6 - Math.floor(r.time / 2); if (ray !== undefined && !reacted.has(rid)) reacted.set(rid, rng.next() < skill);
+      const plate = r.spikes && r.spikes.phase !== 'rest' && r.spikes.on(h.x, h.z), pid = -3e6 - Math.floor(r.time / 3); if (plate && !reacted.has(pid)) reacted.set(pid, rng.next() < skill);
       const foe = r.enemies.filter(e => e.state !== 'dead' && e.kind !== 'debt').sort((a, b) => Math.hypot(a.x - h.x, a.z - h.z) - Math.hypot(b.x - h.x, b.z - h.z)).sort((a, b) => skill >= 0.7 ? first(b.kind) - first(a.kind) : 0)[0];
       let tx = h.x, tz = h.z;
       if (wave && reacted.get(wave.id)) { if (deck) { tx = deck.x; tz = deck.z; } }
       else if (threat && reacted.get(threat.id)) { const mid = threat.shape === 'ring' && Math.hypot(threat.x - h.x, threat.z - h.z) < (threat.inr! + threat.r) / 2, side = Math.cos(threat.ang) * (h.x - threat.x) - Math.sin(threat.ang) * (h.z - threat.z) < 0 ? -1 : 1, s = threat.shape === 'line' ? threat.ang + Math.PI / 2 * (threat.r < 0.9 ? side : 1) : mid ? Math.atan2(threat.x - h.x, threat.z - h.z) : Math.atan2(h.x - threat.x, h.z - threat.z); tx += Math.sin(s) * 3; tz += Math.cos(s) * 3; i.dodge = true; }
+      else if (bull && reacted.get(bid)) { const s = bull.face + (Math.cos(bull.face) * (h.x - bull.x) - Math.sin(bull.face) * (h.z - bull.z) < 0 ? -1 : 1) * Math.PI / 2; tx += Math.sin(s) * 3; tz += Math.cos(s) * 3; i.dodge = true; }
+      else if (ray !== undefined && reacted.get(rid)) { const s = ray - Math.PI / 2 * sun!.dir; tx += Math.sin(s) * 3; tz += Math.cos(s) * 3; i.dodge = true; }
+      else if (plate && reacted.get(pid)) { const a = Math.atan2(-h.x || 0.1, 0.3); tx += Math.sin(a) * 3; tz += Math.cos(a) * 3; }
       else if (slab && reacted.get(sid)) { const px = slab.hw - Math.abs(h.x - slab.x), pz = slab.hd - Math.abs(h.z - slab.z); if (px < pz) tx += (h.x < slab.x ? -1 : 1) * 2; else tz += (h.z < slab.z ? -1 : 1) * 2; }
       else if (foe) {
         const d = Math.hypot(foe.x - h.x, foe.z - h.z), w = baseOf(p.gear.weapon.base).weapon!, live = r.enemies.filter(e => e.state !== 'dead' && e.kind !== 'debt'), near = (n: number) => live.filter(e => Math.hypot(e.x - h.x, e.z - h.z) < n).length;
@@ -44,6 +51,7 @@ export function playRun(p: Profile, seed: number, skill: number, check?: (r: Roo
         if (loot && k % 600 < 300) { tx = loot.x; tz = loot.z; } else if (u) { tx = u.x; tz = u.z; i.use = true; }
       }
       const d = Math.hypot(tx - h.x, tz - h.z); if (d > 0.05) { i.x = (tx - h.x) / d; i.z = (tz - h.z) / d; }
+      [i.x, i.z] = r.steer(walk, i.x, i.z); walk.x = h.x; walk.z = h.z;
       if (foe && k % 90 > 75) [i.x, i.z] = [i.z, -i.x];
       r.step(dt, i); time += dt; check?.(r);
       for (const e of r.events.splice(0)) {
