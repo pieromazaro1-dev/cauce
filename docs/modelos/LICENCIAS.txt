@@ -1,6 +1,0 @@
-Modelos de Kay Lousberg (www.kaylousberg.com), licencia CC0 1.0 (dominio público, uso comercial permitido):
-- KayKit Adventurers 1.0 (672074b)
-- KayKit Skeletons 1.0 (15b62b9)
-- KayKit Dungeon Remastered 1.0 (b0ca9bd)
-- KayKit Medieval Hexagon Pack 1.0 (84fa4e9)
-Origen: https://github.com/KayKit-Game-Assets
