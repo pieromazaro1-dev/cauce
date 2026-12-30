@@ -1,5 +1,15 @@
 # Cambios
 
+## 0.15.0 — 2026-12-30 · Hora, lluvia y capas al viento (mejora 5 de 8)
+- **La luz sigue tu reloj:** mañana, día, atardecer y noche en la aldea, el Bosque y las Ruinas. Bajo techo cambian los rayos que entran.
+- **Tiempo que cambia:** despejado, nublado, lluvia, bruma y viento. En las Ruinas no llueve: se levanta arena. No altera ninguna regla del combate.
+- **Suelo mojado:** con lluvia, los caminos se oscurecen, brillan y se encharcan.
+- **Capas, faldas y pelo largo** se quedan atrás al correr y vuelven al parar.
+- **Todos respiran,** y el héroe jadea un rato después de correr. Quieto, mira alrededor.
+- **Fauna:** gallinas, conejos, lagartijas, ratas y ranas que se apartan del héroe. No estorban ni se golpean.
+- **Profundidad leve:** el fondo de la sala y el borde inferior pierden filo; el centro queda nítido.
+- **Efectos nuevos:** anillos cuando te oyen, brillo al soltar una bolsa y polvo, hojas o agua a cada zancada.
+
 ## 0.14.0 — 2026-12-30 · Lo que cargas, se oye (mejora 4 de 8)
 - **El peso se oye.** Con carga media o pesada, andar y esquivar hace ruido y puede atraer hasta a dos enemigos por sala. Quedarse quieto lo baja.
 - **Ir cargado compensa y cuesta:** más golpe (+3 % y +8 %) y más experiencia (+4 % y +10 %), pero la esquiva recorre menos.

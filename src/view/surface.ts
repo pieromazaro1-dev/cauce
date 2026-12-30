@@ -15,7 +15,7 @@ export const noiseTex = (() => {
 })();
 
 /** Lo que comparten todos los materiales del mundo: la hora, el viento y las nubes que pasan. */
-export const AIR = { time: { value: 0 }, gust: { value: 1 }, cloud: { value: 0 }, noise: { value: noiseTex }, px: { value: 900 } };
+export const AIR = { time: { value: 0 }, gust: { value: 1 }, cloud: { value: 0 }, /** Color y fuerza de los haces de luz según la hora. */ rayTint: { value: new T.Vector3(1, 1, 1) }, noise: { value: noiseTex }, px: { value: 900 } };
 
 /**
  * Viento por vértice. `life` trae tipo de material, cuánto cede y una fase propia.
@@ -65,8 +65,11 @@ const MAT = { around: { value: [0, 1, 2].map(() => new T.Color()) }, moss: { val
 export const MIST = { mist: { value: new T.Vector4() }, rise: { value: 1 } };
 export function finish(zone: keyof typeof FINISH) { AROUND[zone].forEach((h, k) => MAT.around.value[k].set(h)); const f = FINISH[zone], c = new T.Color(); c.set(f.moss[0]); MAT.moss.value.set(c.r, c.g, c.b, f.moss[1]); c.set(f.dust[0]); MAT.dust.value.set(c.r, c.g, c.b, f.dust[1]); MAT.wear.value.set(f.crack, f.wet, f.rust, f.style); const p = f.pool ?? [0, 0, false]; c.set(p[0]); MAT.pool.value.set(c.r, c.g, c.b, p[1]); MAT.ice.value = p[2] ? 1 : 0; c.set(f.mist[0]); MIST.mist.value.set(c.r, c.g, c.b, f.mist[1]); MIST.rise.value = f.mist[2]; }
 
+/** Lluvia y bruma sobre el acabado de la zona: suelo mojado, charcos en el camino y bancos más espesos. */
+export function soak(wet: number, mist: number, light = 1) { const v = MIST.mist.value; v.set(v.x * light, v.y * light, v.z * light, Math.min(0.6, v.w * mist)); if (!wet) return; MAT.wear.value.y = Math.max(MAT.wear.value.y, wet * 0.9); if (wet > 0.6 && MAT.pool.value.w < 0.6) MAT.pool.value.set(0.12, 0.16, 0.2, 0.72); }
+
 const DETAIL = `
-  vec3 an = abs(vFace); bool flatTop = an.y > max(an.x, an.z); vec2 pu = flatTop ? vRest.xz : an.x > an.z ? vRest.zy : vRest.xy; float kind = vKind, rough = .92, metal = 0., bump = 0., relief = .035, lay = flatTop && abs(vSpot.y - level) < .14 ? 1. : 0.; vec4 n = vec4(.5), m = vec4(.5);
+  vec3 an = abs(vFace); bool flatTop = an.y > max(an.x, an.z); vec2 pu = flatTop ? vRest.xz : an.x > an.z ? vRest.zy : vRest.xy; float kind = vKind, rough = .92, metal = 0., bump = 0., relief = .035, lay = flatTop && min(abs(vSpot.y - level), abs(vSpot.y - .03)) < .14 ? 1. : 0.; vec4 n = vec4(.5), m = vec4(.5);
   if (quick < .5) {
   #ifdef SOIL
     n = texture2D(noise, pu * .13); m = texture2D(noise, pu * .037 + .31); vec4 g = texture2D(noise, pu * .61); float ragged = (n.r - .5) * .9 + (g.g - .5) * .35;
@@ -124,8 +127,8 @@ export function surface(o: Paint = {}): T.MeshStandardMaterial {
   // Mismas opciones para todos: lo que cambia va en variables, no en variantes. Cada variante de más son décimas de espera al abrir el juego.
   const m = new T.MeshStandardMaterial({ map: o.map ?? WHITE, color: o.color ?? 0xffffff, vertexColors: true, side: o.both ? T.DoubleSide : T.FrontSide }), c = (o.soil ?? []).map(v => new T.Color(v));
   m.onBeforeCompile = s => {
-    bend(s); Object.assign(s.uniforms, MAT, MIST, GLASS, LAMPS, { cloud: AIR.cloud, noise: AIR.noise, settles: { value: o.body ? 0 : 1 }, facet: { value: o.flat ? 1 : 0 }, tinted: { value: o.tint === false ? 0 : 1 }, fixedKind: { value: o.kind ?? -1 } }); if (o.soil) Object.assign(s.uniforms, { soilA: { value: c[0] }, soilB: { value: c[1] }, pathA: { value: c[2] }, pathB: { value: c[3] }, sandC: { value: c[4] } });
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vSpot, vRest, vFace; flat varying float vKind; uniform float tinted, fixedKind;').replace('#include <color_vertex>', 'vColor = vec4(mix(vec3(1.), color, tinted), 1.);\n#ifdef USE_INSTANCING_COLOR\nvColor.rgb *= instanceColor.rgb;\n#endif').replace('#include <begin_vertex>', '#include <begin_vertex>\nvRest = position; vFace = normal; vKind = fixedKind < 0. ? life.x : fixedKind;').replace('#include <project_vertex>', '#include <project_vertex>\nvSpot = transpose(mat3(viewMatrix)) * (mvPosition.xyz - viewMatrix[3].xyz);');
+    bend(s); Object.assign(s.uniforms, MAT, MIST, GLASS, LAMPS, { cloud: AIR.cloud, noise: AIR.noise, settles: { value: o.body ? 0 : 1 }, facet: { value: o.flat ? 1 : 0 }, tinted: { value: o.tint === false ? 0 : 1 }, fixedKind: { value: o.kind ?? -1 }, drag: m.userData.drag }); if (o.soil) Object.assign(s.uniforms, { soilA: { value: c[0] }, soilB: { value: c[1] }, pathA: { value: c[2] }, pathB: { value: c[3] }, sandC: { value: c[4] } });
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vSpot, vRest, vFace; flat varying float vKind; uniform float tinted, fixedKind; uniform vec3 drag;').replace('#include <color_vertex>', 'vColor = vec4(mix(vec3(1.), color, tinted), 1.);\n#ifdef USE_INSTANCING_COLOR\nvColor.rgb *= instanceColor.rgb;\n#endif').replace('#include <begin_vertex>', '#include <begin_vertex>\nvRest = position; vFace = normal; vKind = fixedKind < 0. ? life.x : fixedKind; transformed += drag * life.y;').replace('#include <project_vertex>', '#include <project_vertex>\nvSpot = transpose(mat3(viewMatrix)) * (mvPosition.xyz - viewMatrix[3].xyz);');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
       varying vec3 vSpot, vRest, vFace; flat varying float vKind; uniform sampler2D noise; uniform float time, cloud, settles; uniform vec4 moss, dust, wear, pool; uniform float ice, level, power; uniform mat4 mirrorAt; uniform sampler2D mirror; uniform vec4 lampAt[3]; uniform vec3 lampHue[3], hall; uniform float lampOn, quick, rise; uniform vec4 mist; ${o.soil ? '\n#define SOIL\nuniform vec3 soilA, soilB, pathA, pathB, sandC;' : ''} ${o.dunes ? '\n#define DUNES' : ''}
       uniform float facet; uniform vec3 around[3];`)
@@ -139,7 +142,7 @@ export function surface(o: Paint = {}): T.MeshStandardMaterial {
           sum += lampHue[i] * fall * (diffuseColor.rgb * (1. - .6 * metalnessFactor) * max(nl * .85 + .15, 0.) * .3183 + mix(vec3(.25), diffuseColor.rgb, metalnessFactor) * gloss * pow(max(dot(normal, normalize(L + eye)), 0.), hard) * step(0., nl)); }
         sum *= mix(.62, 1., settles); outgoingLight += sum / (1. + max(sum.r, max(sum.g, sum.b)) * mix(1.5, .5, settles)); } if (settles < .5 && lampOn > .5) { float rim = 1. - abs(dot(normal, normalize(vViewPosition))); outgoingLight = outgoingLight * 1.08 + (diffuseColor.rgb * .7 + .14) * rim * rim * rim * .75; } outgoingLight += diffuseColor.rgb * lit;\n${FOG}\n` + 'if (shine * power > 0.) { vec4 g = mirrorAt * vec4(vSpot.x, level, vSpot.z, 1.); vec2 wob = (texture2D(noise, vSpot.xz * .19 + time * .012 * (1. - ice)).rg - .5) * .045 + (n.ga - .5) * .012; vec3 seen = textureLod(mirror, clamp(g.xy / g.w + wob, .002, .998), 1.4 + ice).rgb; float tilt = 1. - normalize(cameraPosition - vSpot).y; outgoingLight = mix(outgoingLight, seen, shine * power * (.62 + 1.1 * tilt * tilt)); }\nif (fuzz > 0.) { float edge = 1. - abs(dot(normal, normalize(vViewPosition))); outgoingLight += diffuseColor.rgb * fuzz * edge * edge * edge * .6; }\n#include <opaque_fragment>');
   };
-  const key = ['materia', o.soil ? 1 : 0, o.dunes ? 1 : 0].join(); m.customProgramCacheKey = () => key; m.userData = { flat: !!o.flat, tint: o.tint !== false }; return m;
+  const key = ['materia', o.soil ? 1 : 0, o.dunes ? 1 : 0].join(); m.customProgramCacheKey = () => key; m.userData = { drag: { value: new T.Vector3() }, flat: !!o.flat, tint: o.tint !== false }; return m;
 }
 /** La sombra se mueve con quien la da. */
 export const swayDepth = (() => { const m = new T.MeshDepthMaterial(); m.onBeforeCompile = bend; m.customProgramCacheKey = () => 'vivo'; return m; })();

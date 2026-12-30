@@ -62,12 +62,15 @@ function prepare(g: GLTF): Template {
     p.setAttribute('skinIndex', new T.BufferAttribute(si, 4)); p.setAttribute('skinWeight', new T.BufferAttribute(sw, 4)); part(m, p);
   }
   const map = (skinned.find(m => (m.material as T.MeshStandardMaterial).map)!.material as T.MeshStandardMaterial).map;
-  for (const p of body) sort(p, map, 'body');
+  for (const p of body) sort(p, map, 'body'); for (const [n, p] of parts) if (/Cape/.test(n)) loose(p, 0.24);
   const names = sk.bones.map(b => b.name), inverses = sk.boneInverses.map(m => m.clone());
   for (const m of [...skinned, ...extra]) m.removeFromParent();
   const drop: T.Object3D[] = []; g.scene.traverse(o => { if ((o as T.Mesh).isMesh) drop.push(o); }); drop.forEach(o => o.removeFromParent());
   return { rig: g.scene, names, inverses, body: mergeGeometries(body), parts, eyes, map };
 }
+
+/** La tela cuelga de arriba: cuanto más abajo, más se queda atrás al moverse. */
+function loose(g: T.BufferGeometry, most: number, top?: number) { const p = g.getAttribute('position'), l = g.getAttribute('life'); g.computeBoundingBox(); const b = g.boundingBox!, y1 = top ?? b.max.y, y0 = Math.min(b.min.y, y1 - 0.1); for (let i = 0; i < p.count; i++) { const k = Math.max(0, (y1 - p.getY(i)) / (y1 - y0)); l.setY(i, k * k * most); l.setZ(i, 0.3); } return g; }
 
 // ---------- Héroe a medida ----------
 const BODY: Record<Hero['cls'], CharId> = { warrior: 'Knight', mage: 'Mage', hunter: 'Rogue' };
@@ -181,6 +184,8 @@ function heroTemplate(h: Hero, wear: Wear): Template {
       const dye = (hex: string, ref: number) => { const k = lum(c) / ref; c.set(hex).multiplyScalar(Math.min(1.35, k)); };
       if (cx < 2 && cy < 2) { skin.add(i); life.setX(i, 0); dye(SKINS[h.skin], 0.57); } else if (head && cx < 4 && cy < 2) { life.setX(i, 0); dye(HAIRS[h.hair], { Knight: 0.47, Barbarian: 0.24, Mage: 0.014, Rogue: 0.13 }[from as 'Knight'] ?? 0.2); }
       else if (cy > 1 && cy < 4 && (cx < wide || cape)) { life.setX(i, KIND.cloth); dye(CLOTHS[h.cloth], { Knight: 0.14, Mage: cape ? 0.13 : 0.08, Rogue: 0.13 }[from as 'Knight'] ?? 0.15); }
+      // El pelo largo de la nuca también se mece.
+      if (head && !skin.has(i) && cx < 4 && cy < 2 && pos.getZ(i) < 0 && pos.getY(i) < 1.35) { life.setY(i, Math.min(0.09, (1.35 - pos.getY(i)) * 0.16)); life.setZ(i, 0.6); }
       c.toArray(col, i * 3); for (let k = 0; k < 4; k++) si.setComponent(i, k, map[si.getComponent(i, k)]);
     }
     resize(h, name, pos);
@@ -189,7 +194,7 @@ function heroTemplate(h: Hero, wear: Wear): Template {
   for (const n of ['Body', 'ArmLeft', 'ArmRight', 'LegLeft', 'LegRight', 'Cape']) add(id, n);
   add(headId, 'Head'); if (h.hat && !helm && h.cls !== 'hunter') add(id, h.cls === 'mage' ? 'Hat' : 'Helmet');
   if (h.hat && !helm && h.cls === 'hunter') geos.push(cloths(cap(base, CLOTHS[h.cloth]), () => true));
-  geos.push(...extras(base, h).map(g => cloths(g, () => true)));
+  geos.push(...extras(base, h).map(g => { g.computeBoundingBox(); return cloths(g.boundingBox!.min.y < 0.5 ? loose(g, 0.13, 0.66) : g, () => true); }));
   geos.push(...outfit(base, h, armor).map(g => cloths(g, () => false)), ...onBody(base, wear).map(g => cloths(g, () => false)));
   return { ...base, body: mergeGeometries(geos), dyed: true, eyes: undefined, map: null };
 }
@@ -273,7 +278,7 @@ export class Actor {
     const add = (g: T.BufferGeometry, m: T.Material) => { const s = new T.SkinnedMesh(g, m); s.bind(this.skeleton, new T.Matrix4()); s.frustumCulled = false; s.castShadow = true; rig.add(s); };
     add(t.body, this.mat);
     if (t.eyes) add(t.eyes, this.eyes = new T.MeshBasicMaterial({ color: o.eyes ?? 0x7ff0ff }));
-    this.root.add(rig); this.root.scale.setScalar((o.scale ?? 1) * 0.92); this.mixer = new T.AnimationMixer(rig); if (typeof id !== 'string') { this.who = id; for (const n of ['hips', 'spine', 'chest', 'head', 'upperarml', 'upperarmr', 'upperlegl', 'upperlegr']) this.learn(t, n); } this.stand();
+    this.root.add(rig); this.root.scale.setScalar((o.scale ?? 1) * 0.92); this.mixer = new T.AnimationMixer(rig); if (typeof id !== 'string') { this.who = id; for (const n of ['hips', 'spine', 'chest', 'head', 'upperarml', 'upperarmr', 'upperlegl', 'upperlegr']) this.learn(t, n); } else for (const n of ['spine', 'chest', 'head']) this.learn(t, n); this.stand();
   }
   /** Guarda hacia dónde apuntan los ejes del cuerpo vistos desde el hueso padre. */
   private learn(t: Template, name: string) {
@@ -289,9 +294,22 @@ export class Actor {
   /** Reposo y carrera de cada clase; quien no es el héroe usa los comunes. */
   stand(two = false) { this.play(two ? '2H_Melee_Idle' : this.who ? GAIT[this.who.cls].idle : 'Idle', { fade: 0.18 }); }
   move(heavy: boolean, k: number) { const g = GAIT[this.who?.cls ?? 'warrior']; this.play(heavy ? g.walk : g.run, { speed: heavy ? 1.5 : (0.75 + k * 0.4) * g.pace }); }
+  private lung = Math.random() * 6; private effort = 0; private look = 0; private drift = { x: 0, y: 0, z: 0, vx: 0, vz: 0, lx: NaN, lz: 0, la: 0 };
+  /** Respira siempre, a su ritmo; tras correr, más hondo y más deprisa hasta recuperar el aliento. */
+  private breathe(dt: number) {
+    const run = /^(Running|Walking)/.test(this.name), k = this.name.startsWith('Death') ? 0 : 1; this.effort += ((run ? 1 : 0) - this.effort) * Math.min(1, dt * (run ? 0.5 : 0.28)); this.lung += dt * (1.9 + this.effort * 3.2);
+    const s = Math.sin(this.lung) * (0.022 + this.effort * 0.035) * k * (run ? 0.4 : 1); this.bend('chest', 0, -s); this.bend('head', 0, s * 0.8); if (this.who) { this.bend('upperarml', 2, s * 0.7); this.bend('upperarmr', 2, -s * 0.7); }
+    // Quieto, la cabeza no se queda clavada.
+    this.look += dt; if (!run && !this.busy) this.bend('head', 1, (Math.sin(this.look * 0.43 + this.lung * 0.01) + Math.sin(this.look * 0.91 + 1.3) * 0.5) * 0.1 * k);
+  }
+  /** Capa, falda y pelo van detrás del cuerpo con un muelle: al frenar o girar siguen un poco. */
+  private trail(dt: number) {
+    const d = this.drift, p = this.root.position, a = this.root.rotation.y; if (Number.isNaN(d.lx) || dt <= 0 || Math.hypot(p.x - d.lx, p.z - d.lz) > 2) { d.lx = p.x; d.lz = p.z; d.la = a; return; }
+    const wx = (p.x - d.lx) / dt, wz = (p.z - d.lz) / dt, spin = Math.atan2(Math.sin(a - d.la), Math.cos(a - d.la)) / dt, c = Math.cos(a), s = Math.sin(a), most = (v: number, m: number) => Math.max(-m, Math.min(m, v)), tx = most(-(wx * c - wz * s) * 0.3 - spin * 0.12, 1.4), tz = most(-(wx * s + wz * c) * 0.3, 1.9), h = Math.min(dt, 0.033);
+    d.vx += ((tx - d.x) * 95 - d.vx * 11) * h; d.vz += ((tz - d.z) * 95 - d.vz * 11) * h; d.x += d.vx * h; d.z += d.vz * h; d.lx = p.x; d.lz = p.z; d.la = a; (this.mat.userData.drag as { value: T.Vector3 }).value.set(d.x, Math.min(0.9, (Math.abs(d.x) + Math.abs(d.z)) * 0.3), Math.min(0.25, d.z));
+  }
   private pose(dt: number) {
     const run = /^(Running|Walking)/.test(this.name), on = run || this.name.endsWith('Idle'); this.blend += ((on ? 1 : 0) - this.blend) * Math.min(1, dt * 12);
-    for (const r of this.rest.values()) r.saved.copy(r.bone.quaternion);
     const b = this.blend; if (b < 0.01) return; const h = this.who!, g = GAIT[h.cls], l = LIMB[h.sex], m = run ? 1 : 0, a = this.action!, w = a.time / a.getClip().duration * Math.PI * 2, s = Math.sin(w), hip = (l.sway[m] * s + (run ? 0 : l.tilt)) * b, arm = (g.arms[m] + l.arms) * b;
     this.bend('hips', 2, hip); this.bend('upperlegl', 2, -hip); this.bend('upperlegr', 2, -hip); this.bend('spine', 0, g.lean[m] * b); this.bend('spine', 2, -hip * 1.25); this.bend('chest', 1, l.twist[m] * s * b); this.bend('head', 0, (g.head - g.lean[m] * 0.6) * b); this.bend('upperarml', 2, arm); this.bend('upperarmr', 2, -arm);
   }
@@ -311,7 +329,7 @@ export class Actor {
   }
   update(dt: number) {
     // La mezcla solo escribe lo que cambia: antes hay que quitar la postura del fotograma anterior.
-    for (const r of this.rest.values()) r.bone.quaternion.copy(r.saved); this.mixer.update(dt); if (this.who) this.pose(dt);
+    for (const r of this.rest.values()) r.bone.quaternion.copy(r.saved); this.mixer.update(dt); for (const r of this.rest.values()) r.saved.copy(r.bone.quaternion); if (this.who) this.pose(dt); this.breathe(dt); this.trail(dt);
     this.flash = Math.max(0, this.flash - dt * 7); this.mat.emissive.copy(this.glow).lerp(WHITE, this.flash * 0.8); }
   dispose() { this.own?.dispose(); this.mixer.stopAllAction(); this.skeleton.dispose(); this.mat.dispose(); this.eyes?.dispose(); this.root.removeFromParent(); }
 }

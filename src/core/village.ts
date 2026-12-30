@@ -49,6 +49,8 @@ export const FEAST: [number, number] = [-3, -1.2];
 /** Ferrán vuelve con su hermano cuando cae el Rey. */
 const BROTHER: [number, number] = [5.6, 2.2];
 
+/** Tierra firme: ni cauce ni puente. */
+export const bridgeFree = (x: number, z: number) => Math.abs(x - river(z)) > 2.6;
 /** Puerta de cada zona. La de la Cripta está al fondo del camino central. */
 export const GATES: Record<ZoneId, [number, number]> = { crypt: [0, -12.2], forest: [-16.6, 3.6], mines: [16.4, -4], ruins: [15.4, -9.4], palace: [-15.6, -10.2] };
 /** Puesto de Olmo: figura y mostrador. */

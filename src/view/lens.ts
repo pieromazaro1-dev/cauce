@@ -10,8 +10,11 @@ void main() { gl_FragColor = vec4(texture2D(t, u).rgb * .4 + (texture2D(t, u + p
 const LARGER = `varying vec2 u; uniform sampler2D t, base; uniform vec2 px; uniform float mixing;
 void main() { vec3 c = (texture2D(t, u + px * vec2(-1., 0.)).rgb + texture2D(t, u + px * vec2(1., 0.)).rgb + texture2D(t, u + px * vec2(0., -1.)).rgb + texture2D(t, u + px * vec2(0., 1.)).rgb) * .25; gl_FragColor = vec4(c * mixing + texture2D(base, u).rgb, 1.); }`;
 /** Imagen final: suma el brillo, dobla los blancos sin quemarlos y pasa a la pantalla. */
-const FINAL = `varying vec2 u; uniform sampler2D t, bloom; uniform float power; uniform vec3 low, high, tune;
-void main() { vec3 c = texture2D(t, u).rgb + texture2D(bloom, u).rgb * power;
+const FINAL = `varying vec2 u; uniform sampler2D t, bloom; uniform float power; uniform vec3 low, high, tune; uniform vec2 px; uniform float focus;
+void main() { vec3 c = texture2D(t, u).rgb;
+  // Profundidad leve: solo el fondo de la sala y el borde de abajo pierden filo. El centro, donde se pelea, queda intacto.
+  float far = focus * max(smoothstep(.74, 1., u.y), smoothstep(.13, .0, u.y) * .8); if (far > .02) { vec2 o = px * (.6 + 1.9 * far); c = mix(c, (texture2D(t, u + o).rgb + texture2D(t, u - o).rgb + texture2D(t, u + vec2(o.x, -o.y)).rgb + texture2D(t, u + vec2(-o.x, o.y)).rgb) * .25, min(1., far * 1.4)); }
+  c += texture2D(bloom, u).rgb * power;
   // Color de la zona: sombras y luces con su tono. Lo que ya es muy vivo (avisos, héroe, enemigos) pierde menos color.
   float l = dot(c, vec3(.2126, .7152, .0722)), top = max(c.r, max(c.g, c.b)), vivid = (top - min(c.r, min(c.g, c.b))) / max(top, .001); c = max(mix(vec3(l), c, tune.x < 1. ? mix(tune.x, 1., max(smoothstep(.55, .85, vivid), smoothstep(.03, .12, c.r - max(c.g, c.b)))) : tune.x), 0.); c *= mix(low, high, smoothstep(.0, .42, l)) * tune.y;
   vec2 e = (u - .5) * vec2(1., .9); c *= 1. - tune.z * smoothstep(.18, .55, dot(e, e) * 1.4);
@@ -33,10 +36,10 @@ export class Lens {
   private rt?: T.WebGLRenderTarget; private small: T.WebGLRenderTarget[] = []; private up: T.WebGLRenderTarget[] = []; private quad = new T.Mesh(new T.PlaneGeometry(2, 2)); private cam = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1); private scene = new T.Scene();
   private pass = (f: string, u: Record<string, T.IUniform>) => new T.ShaderMaterial({ vertexShader: QUAD_V, fragmentShader: f, uniforms: u, depthTest: false, depthWrite: false, toneMapped: false });
   private bright = this.pass(BRIGHT, { t: { value: null }, px: { value: new T.Vector2() }, knee: { value: 1.05 } }); private smaller = this.pass(SMALLER, { t: { value: null }, px: { value: new T.Vector2() } }); private larger = this.pass(LARGER, { t: { value: null }, base: { value: null }, px: { value: new T.Vector2() }, mixing: { value: 0.9 } });
-  readonly final = this.pass(FINAL, { t: { value: null }, bloom: { value: null }, power: { value: 0.55 }, low: { value: new T.Vector3(1, 1, 1) }, high: { value: new T.Vector3(1, 1, 1) }, tune: { value: new T.Vector3(1, 1, 0) } });
+  readonly final = this.pass(FINAL, { t: { value: null }, bloom: { value: null }, power: { value: 0.55 }, low: { value: new T.Vector3(1, 1, 1) }, high: { value: new T.Vector3(1, 1, 1) }, tune: { value: new T.Vector3(1, 1, 0) }, px: { value: new T.Vector2() }, focus: { value: 0 } });
   grade(g?: Grade) { const u = this.final.uniforms; u.low.value.set(...(g?.low ?? [1, 1, 1])); u.high.value.set(...(g?.high ?? [1, 1, 1])); u.tune.value.set(...(g?.tune ?? [1, 1, 0])); }
   /** Se apaga si el móvil no llega. */
-  glow = true; calls = 0; tris = 0;
+  glow = true; /** Cuánto se desenfoca el fondo, de 0 a 1. */ focus = 1; calls = 0; tris = 0;
   constructor() { this.quad.frustumCulled = false; this.scene.add(this.quad); }
   resize(w: number, h: number, r: T.WebGLRenderer) {
     for (const t of [this.rt, ...this.small, ...this.up]) t?.dispose();
@@ -54,6 +57,6 @@ export class Lens {
       for (let k = 1; k < s.length; k++) { d.t.value = s[k - 1].texture; d.px.value.set(1 / s[k - 1].width, 1 / s[k - 1].height); this.draw(r, this.smaller, s[k]); }
       let from = s[2]; for (let k = 1; k >= 0; k--) { l.t.value = from.texture; l.base.value = s[k].texture; l.px.value.set(0.8 / from.width, 0.8 / from.height); this.draw(r, this.larger, this.up[k]); from = this.up[k]; }
     }
-    f.t.value = rt.texture; f.bloom.value = this.up[0].texture; f.power.value = this.glow ? 0.55 : 0; this.draw(r, this.final, null); r.autoClear = auto;
+    f.t.value = rt.texture; f.px.value.set(1 / rt.width, 1 / rt.height); f.focus.value = this.glow ? this.focus : 0; f.bloom.value = this.up[0].texture; f.power.value = this.glow ? 0.55 : 0; this.draw(r, this.final, null); r.autoClear = auto;
   }
 }

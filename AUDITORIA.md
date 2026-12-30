@@ -1,6 +1,6 @@
 # Auditoría · `fase-rpg-9`
 
-Fecha: 2026-12-30, versión 0.14.0. `fase-rpg-9` es la rama oficial y de ella sale la web; el resto, en [`RAMAS.md`](RAMAS.md). Es el juego principal: https://pieromazaro1-dev.github.io/cauce/.
+Fecha: 2026-12-30, versión 0.15.0. `fase-rpg-9` es la rama oficial y de ella sale la web; el resto, en [`RAMAS.md`](RAMAS.md). Es el juego principal: https://pieromazaro1-dev.github.io/cauce/.
 
 ## Cola de 8 mejoras
 | Mejora | Versión | Rama | Estado |
@@ -9,7 +9,7 @@ Fecha: 2026-12-30, versión 0.14.0. `fase-rpg-9` es la rama oficial y de ella sa
 | 2. Procedural y agua | 0.12.0 | `mejora-2-procedural` | Publicada |
 | 3. Progresión y atributos | 0.13.0 | `mejora-3-progresion` | Publicada |
 | 4. Peso, aldea y colección | 0.14.0 | `mejora-4-peso-aldea` | Publicada |
-| 5. Visual | — | — | Pendiente |
+| 5. Visual | 0.15.0 | `mejora-5-visual` | Publicada |
 | 6. Audio | — | — | Pendiente |
 | 7. Anuncios | — | — | Pendiente |
 | 8. Cierre | — | — | Pendiente |
@@ -123,7 +123,7 @@ Commit del juego: [`33e244f`](https://github.com/pieromazaro1-dev/cauce/commit/3
 | Aldea que reacciona a la última bajada | Hecho: seis vecinos con frases propias y dos recibimientos | `echo()` en `src/core/today.ts` | Vuelve de una expedición y habla con Tomo | [104](docs/capturas/104-aldea-y-coleccion.jpg) |
 | Precios por día | Hecho. Una prueba comprueba en 120 días que nunca se gana comprando y vendiendo | `market()` en `src/core/today.ts` | Puesto de Olmo | — |
 | Edificios que desbloquean sistemas | Hecho: taberna, torre y mercado abren algo nuevo; forja, botica y capilla ya lo hacían | `BUILD` en `src/core/profile.ts` | Reconstruye la taberna; Diario → Colección | [104](docs/capturas/104-aldea-y-coleccion.jpg) |
-| Rutinas | Hecho: cuatro momentos del día según el reloj del móvil. **La luz todavía no cambia con la hora:** es de la mejora 5 | `HOURS` en `src/core/village.ts` | Entra por la mañana y por la noche | — |
+| Rutinas | Hecho: cuatro momentos del día según el reloj del móvil. La luz cambia con la hora desde la 0.15.0 | `HOURS` en `src/core/village.ts` | Entra por la mañana y por la noche | — |
 | Cambios por historia y finales | Hecho: precios más bajos con un final, tributo diario con el otro | `factor()` y `newDay()` en `src/core/today.ts` | Termina la historia | — |
 | Bestiario y vitrina | Hecho. El bestiario ya existía; la vitrina es nueva | `questPanel` en `src/ui/ui.ts` | Diario → Colección | [104](docs/capturas/104-aldea-y-coleccion.jpg) |
 | Aspectos por logros | Hecho: nueve, solo cambian colores de ropa y adornos | `src/core/looks.ts` | Diario → Colección → Aspectos | [104](docs/capturas/104-aldea-y-coleccion.jpg) |
@@ -146,6 +146,47 @@ Cien partidas por casilla en la 0.14.0. **El Guerrero queda fuerte en Cripta y B
 **Skills usadas:** `gamedev:game-ai` (el ruido como sentido del enemigo, con tope y aviso; rutinas por estados), `gamedev:survival-crafting` (carga por tramos y alivio en la aldea), `gamedev:save-systems` (bolsas y día como datos, con valor inicial para partidas viejas), `gamedev:game-ui-ux` (medidor, colección y mapa). No hay una skill general de economía: los precios se comprobaron con pruebas propias.
 
 **Sin comprobar:** móvil real, y compartir la tarjeta desde un móvil: en este PC se comprobó que se dibuja.
+
+### Mejora 5: visual (0.15.0)
+Commit del juego: HASH5. Jugar: https://pieromazaro1-dev.github.io/cauce/
+
+Las capas 2, 4, 5 y 6 ya se hicieron a fondo en la 0.10.0 (abajo). Aquí se completa lo que faltaba. En cada captura, izquierda = 0.14.0 y derecha = 0.15.0, misma escena; donde hay cuatro imágenes se indica.
+
+| Capa | Estado | Archivo | Cómo probarlo en 1 paso | Captura |
+|---|---|---|---|---|
+| 1. Movimiento sin tics | Hecho: capa, falda y pelo largo con muelle; el resto ya se movía desde la 0.10.0 | `trail()` en `src/view/assets.ts` | Corre con la Maga y frena | [106](docs/capturas/106-m5-movimiento.jpg) |
+| 2. Materiales por zona | Ya estaban; nuevo: tierra y piedra mojadas | `soak()` en `src/view/surface.ts` | Entra cuando llueva | [107](docs/capturas/107-m5-suelo-mojado.jpg) |
+| 3. Reflejos | Ya estaban; nuevo: charcos. En el Bosque reflejan la sala; en la aldea solo el color del cielo, porque reflejarla entera costaría demasiado | `src/view/climate.ts` | Bosque con lluvia | [108](docs/capturas/108-m5-reflejos.jpg) |
+| 4. Luces y sombras | Hecho: sol, cielo y sombras de cuatro horas | `HOURS` en `src/view/climate.ts` | Entra de día y de noche | [109](docs/capturas/109-m5-luces-por-hora.jpg): 0.14.0, mañana, atardecer, noche |
+| 5. Volumen y niebla | Hecho: bancos y rayos según hora y tiempo. Donde se pelea, con tope, para no esconder enemigos | `dress()` en `src/view/climate.ts` | Bosque con bruma | [110](docs/capturas/110-m5-niebla.jpg) |
+| 6. Color por zona | Ya estaba; nuevo: la hora se mezcla encima | `src/view/climate.ts` | Bosque a horas distintas | [111](docs/capturas/111-m5-color.jpg): 0.14.0, mañana, atardecer, noche |
+| 7. Postproceso | Resplandor, viñeta y bordes suaves ya estaban; nuevo: profundidad leve arriba y abajo | `focus` en `src/view/lens.ts` | Mira la puerta del fondo | [112](docs/capturas/112-m5-profundidad.jpg) |
+| 8. Efectos legibles | Hecho: ruido, bolsa, zancadas, salpicaduras | `src/view/stage.ts` | Suelta una bolsa | [113](docs/capturas/113-m5-efectos.jpg) |
+| 9. Clima y hora | Hecho: cinco tiempos. En la aldea cambia cada tres horas; en una expedición lo fija su semilla. Solo visual | `src/core/sky.ts` | Juega a otra hora | [114](docs/capturas/114-m5-clima.jpg) |
+| 10. Vida | Hecho: respiración, jadeo, mirada y cinco clases de animales. No salen ante un jefe | `src/view/fauna.ts` | Acércate a una gallina | [115](docs/capturas/115-m5-diez-segundos.mp4) |
+
+**Nada congelado en 10 segundos, medido en vídeo.** Parte de la imagen que cambia, y el segundo más quieto:
+
+| Escena | 0.14.0 | 0.15.0 | Segundo más quieto, 0.15.0 |
+|---|---|---|---|
+| Aldea | 83 % | 82 % (95 % con lluvia) | 20 % |
+| Cripta | 57 % | 59 % | 11 % |
+| Bosque | 87 % | 86 % (93 % con lluvia) | 20 % |
+| Ruinas | 80 % | 79 % | 14 % |
+| Minas inundadas | 95 % | 95 % | 58 % |
+| Palacio | 51 % | 52 % | 11 % |
+
+Con cielo despejado el total no sube: eso ya estaba resuelto. Lo quieto en Cripta y Palacio es piedra. No es la misma medida que la tabla de la 0.10.0, así que las cifras no se comparan entre sí.
+
+**Coste en la tarjeta gráfica de este PC, 412×915 (0.14.0 → 0.15.0):** aldea 4,16 → 4,27 ms, 4,65 con lluvia; Cripta 3,69 → 3,75; Bosque 2,62 → 2,69, 2,75 con lluvia; Ruinas 2,25 → 2,29, 2,39 con viento; Minas 3,91 → 4,00; Palacio 4,28 → 4,29. **La aldea con lluvia pasa un poco del presupuesto de 4,5 ms** que nos pusimos.
+
+**Fluidez, procesador 4 veces más lento:** 60 fps de mediana en las seis escenas. En el combate de la Cripta con doce enemigos, uno de cada veinte fotogramas tarda el doble (33 ms); se repitió con la 0.14.0 y sale igual, no viene de esta mejora. El juego bajó solo la nitidez de 1,6 a 1,4 en las dos versiones.
+
+**Pruebas:** 298 reglas (5 nuevas) y 81 de navegador en Chrome y en el motor de Safari, todas bien, consola limpia.
+
+**Skills usadas:** `gamedev:game-visuals` (elegir qué cambia y comparar la misma escena), `gamedev:threejs-materials-lighting` (sol, cielo y rugosidad del suelo mojado), `gamedev:performance-optimization` (medir antes y después y repetir contra la versión vieja), `gamedev:shader-programming` (profundidad y lluvia).
+
+**Sin comprobar:** 60 fps en un móvil de gama media. Solo hay medidas de este PC.
 
 ## Lo que hay hoy
 | Parte | Estado real |

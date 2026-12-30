@@ -2,7 +2,7 @@
 
 | Rama | Commit de partida | Fecha |
 |---|---|---|
-| `fase-rpg-9` | `b51a525` | 2026-12-30 |
+| `fase-rpg-9` | `c54aed2` | 2026-12-30 |
 
 Un archivo no puede contener el código de su propio commit: se anota el inmediatamente anterior.
 
@@ -58,7 +58,7 @@ Un archivo no puede contener el código de su propio commit: se anota el inmedia
 | `e2e/` | Pruebas en navegador |
 | `tools/` | Utilidades de desarrollo |
 
-## Árbol completo (293 archivos)
+## Árbol completo (307 archivos)
 ```text
 cauce/
 ├── .github/
@@ -67,9 +67,8 @@ cauce/
 ├── docs/
 │   ├── assets/
 │   │   ├── index-8NtVJJS6.css
-│   │   ├── index-DQ5I4YQc.js
-│   │   ├── index-oBGrmxWr.css
-│   │   └── index-pkwOuCnb.js
+│   │   ├── index-B0-xsbJv.js
+│   │   └── index-DQ5I4YQc.js
 │   ├── capturas/
 │   │   ├── 01-creacion-personaje.png
 │   │   ├── 02-guerrero-masculino.png
@@ -87,7 +86,17 @@ cauce/
 │   │   ├── 103-pesadilla.jpg
 │   │   ├── 104-aldea-y-coleccion.jpg
 │   │   ├── 105-peso-y-bolsas.jpg
+│   │   ├── 106-m5-movimiento.jpg
+│   │   ├── 107-m5-suelo-mojado.jpg
+│   │   ├── 108-m5-reflejos.jpg
+│   │   ├── 109-m5-luces-por-hora.jpg
 │   │   ├── 11-combate.png
+│   │   ├── 110-m5-niebla.jpg
+│   │   ├── 111-m5-color.jpg
+│   │   ├── 112-m5-profundidad.jpg
+│   │   ├── 113-m5-efectos.jpg
+│   │   ├── 114-m5-clima.jpg
+│   │   ├── 115-m5-diez-segundos.mp4
 │   │   ├── 12-zona-o-nivel.png
 │   │   ├── 13-movil-vertical.png
 │   │   ├── 14-movil-horizontal.png
@@ -222,6 +231,7 @@ cauce/
 │   ├── index.html                           ★ ENTRADA del juego compilado
 │   └── LICENCIAS-TERCEROS.txt
 ├── e2e/
+│   ├── cielo.spec.ts                        Hora, tiempo y capa en navegador
 │   ├── historia.spec.ts                     Intro, diario, hojas y jefes en navegador
 │   ├── juego.spec.ts                        Recorridos en navegador
 │   ├── peso.spec.ts                         Colección, bolsas y primera caída en navegador
@@ -285,6 +295,7 @@ cauce/
 │   │   ├── room.ts                          Combate y reglas de sala
 │   │   ├── run.ts                           Expedición y puertas
 │   │   ├── sheet.ts                         Los seis números del héroe y sus comparaciones
+│   │   ├── sky.ts                           Qué tiempo hace en cada lugar y rato
 │   │   ├── story.ts                         Diálogos
 │   │   ├── talents.ts                       Definitivas y talentos
 │   │   ├── today.ts                         Precios del día, hora y comentarios de la última bajada
@@ -305,6 +316,8 @@ cauce/
 │   │   ├── alive.ts                         Agua, partículas, aves, vecinos que andan y haces de luz
 │   │   ├── assets.ts                        Carga de figuras
 │   │   ├── beast.ts                         Criaturas hechas por código
+│   │   ├── climate.ts                       Luz, niebla, lluvia y color según hora y tiempo
+│   │   ├── fauna.ts                         Animales pequeños de cada zona
 │   │   ├── film.ts                          Cinemática de entrada
 │   │   ├── foes.ts                          Figuras de enemigos y jefes
 │   │   ├── fx.ts                            Partículas, brillos, avisos
@@ -324,6 +337,7 @@ cauce/
 │   ├── aldea.test.ts                        Recorre la aldea: río, puente y alcance
 │   ├── armas.ts                             Compara armas y favores
 │   ├── bot.ts                               Jugador artificial
+│   ├── cielo.test.ts                        Reglas del tiempo
 │   ├── clases.test.ts                       Reglas de clases, conjuntos, tienda y creación
 │   ├── enemigos.test.ts                     Reglas de enemigos, jefes y peligro
 │   ├── equilibrio.ts                        Mide la dificultad

@@ -697,3 +697,14 @@ Al llegar al 100 % acude un enemigo, dos por sala como mucho. Parado, el ruido b
 | Vender | +25 % | −15 % |
 
 Con el trato roto, comprar cuesta un 8 % menos. Con la corona, 25 monedas de tributo al día.
+
+## Tiempo que hace
+Desde la 0.15.0. Archivo: `src/core/sky.ts`. De cada cien ratos:
+
+| Lugar | Despejado | Nublado | Lluvia | Bruma | Viento |
+|---|---|---|---|---|---|
+| Aldea | 48 | 18 | 16 | 8 | 10 |
+| Bosque | 36 | 14 | 24 | 20 | 6 |
+| Ruinas | 52 | 14 | 0 | 4 | 30 |
+
+Horas: las mismas que las rutinas de los vecinos. Solo cambia lo que se ve.

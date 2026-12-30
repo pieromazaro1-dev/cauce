@@ -231,6 +231,8 @@ export class Room {
   }
   private use(kind: UseKind, x: number, z: number, r = 1.7, extra: Partial<Usable> = {}) { const u = { id: this.id++, kind, x, z, r, used: false, ...extra }; this.uses.push(u); if (['chest', 'gold', 'cursed', 'altar', 'merchant', 'ferran', 'hoard'].includes(kind)) this.obstacles.push({ x, z, r: 0.8 }); return u; }
   addUse = this.use.bind(this);
+  /** Para lo que solo se ve: saber si un punto está ocupado. */
+  blockedAt(x: number, z: number, r: number) { return !!this.blocked(x, z, r); }
 
   private wave() {
     // Ir cargado llama a una élite por sala: más peligro, mejor botín.

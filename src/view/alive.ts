@@ -31,29 +31,32 @@ export class Flames {
 // ---------- Haces de luz ----------
 const SHAFT_V = `attribute vec3 from, to, tint; attribute vec4 side; uniform float time; varying vec2 q; varying vec4 c; varying vec2 s;
 void main() { vec3 axis = to - from, mid = mix(from, to, side.y), across = normalize(cross(axis, cameraPosition - mid)); q = side.xy; s = vec2(side.w, length(axis)); c = vec4(tint, 1.); vec3 p = mid + across * side.x * side.z * mix(.55, 1., side.y); gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.); }`;
-const SHAFT_F = `uniform sampler2D noise; uniform float time, power; varying vec2 q; varying vec4 c; varying vec2 s;
+const SHAFT_F = `uniform sampler2D noise; uniform vec3 rayTint; uniform float time, power; varying vec2 q; varying vec4 c; varying vec2 s;
 void main() { float edge = 1. - abs(q.x); edge *= edge * (3. - 2. * edge); float ends = smoothstep(0., .22, q.y) * smoothstep(1., .62, q.y);
   vec4 n = texture2D(noise, vec2(q.x * .13 + s.x * 3.7 + time * .006, q.y * .05 + time * .004)), m = texture2D(noise, vec2(q.x * .4 + s.x * 9., q.y * .35 - time * .018)); float streak = .35 + 1.1 * smoothstep(.3, .75, n.r), dusty = .7 + .6 * m.g, breath = .8 + .2 * sin(time * (.3 + s.x * .3) + s.x * 30.);
-  gl_FragColor = vec4(c.rgb * edge * ends * streak * dusty * breath * power, 1.); }`;
+  gl_FragColor = vec4(c.rgb * rayTint * edge * ends * streak * dusty * breath * power, 1.); }`;
 /** Rayos que bajan de una ventana, una copa o una grieta. Suman muy poca luz y se pintan antes que los avisos: nunca los tapan. */
 export class Shafts {
   private a = { from: [] as number[], to: [] as number[], tint: [] as number[], side: [] as number[] }; private n = 0; readonly power = { value: 1 };
   put(from: [number, number, number], to: [number, number, number], width: number, color: RGB, strength = 0.16) { const c = new T.Color(color).multiplyScalar(strength), seed = Math.abs(Math.sin(++this.n * 12.9 + from[0])); for (const [x, y] of [[-1, 0], [1, 0], [1, 1], [-1, 0], [1, 1], [-1, 1]]) { this.a.from.push(...from); this.a.to.push(...to); this.a.tint.push(c.r, c.g, c.b); this.a.side.push(x, y, width, seed); } return this; }
-  build() { const g = new T.BufferGeometry(); attr(g, 'position', this.a.from, 3); attr(g, 'from', this.a.from, 3); attr(g, 'to', this.a.to, 3); attr(g, 'tint', this.a.tint, 3); attr(g, 'side', this.a.side, 4); const m = new T.Mesh(g, new T.ShaderMaterial({ vertexShader: SHAFT_V, fragmentShader: SHAFT_F, uniforms: { time: AIR.time, noise: AIR.noise, power: this.power }, blending: T.AdditiveBlending, transparent: true, depthWrite: false, side: T.DoubleSide })); m.frustumCulled = false; m.userData.own = true; m.renderOrder = 1; return m; }
+  build() { const g = new T.BufferGeometry(); attr(g, 'position', this.a.from, 3); attr(g, 'from', this.a.from, 3); attr(g, 'to', this.a.to, 3); attr(g, 'tint', this.a.tint, 3); attr(g, 'side', this.a.side, 4); const m = new T.Mesh(g, new T.ShaderMaterial({ vertexShader: SHAFT_V, fragmentShader: SHAFT_F, uniforms: { time: AIR.time, noise: AIR.noise, power: this.power, rayTint: AIR.rayTint }, blending: T.AdditiveBlending, transparent: true, depthWrite: false, side: T.DoubleSide })); m.frustumCulled = false; m.userData.own = true; m.renderOrder = 1; return m; }
 }
 
 // ---------- Motas: cada una nace, viaja y se apaga sin que el procesador la toque ----------
-const KINDS = { ember: 0, dust: 1, leaf: 2, smoke: 3, fly: 4, drip: 5, sand: 6 } as const;
+const KINDS = { ember: 0, dust: 1, leaf: 2, smoke: 3, fly: 4, drip: 5, sand: 6, rain: 7, splash: 8 } as const;
 export type Mote = keyof typeof KINDS;
 const MOTE_V = `attribute vec3 vel, tint; attribute vec4 born; attribute float kind; uniform float time, px; varying vec3 c; varying vec3 k;
 void main() { float life = born.x, seed = born.y, t = time / life + seed, a = fract(t), turn = floor(t); vec3 p = position + vel * life * a; c = tint;
   p.x += sin(time * (.5 + seed) + seed * 40.) * born.w; p.y += sin(time * (.8 + seed * .6) + seed * 70.) * born.w * .5; p.z += cos(time * (.4 + seed * .7) + seed * 25.) * born.w;
   p.xz += (fract(vec2(sin(turn * 12.9 + seed * 78.), sin(turn * 39.3 + seed * 11.)) * 437.) - .5) * step(kind, 3.5) * .5;
   float glowing = sin(a * 3.1416), z = born.z; if (kind > 2.5 && kind < 3.5) { z *= .45 + a * 1.3; glowing = min(a * 6., 1.) * (1. - a); } if (kind > 3.5 && kind < 4.5) glowing *= .35 + .65 * pow(.5 + .5 * sin(time * (1.3 + seed * 2.) + seed * 50.), 2.); if (kind > 4.5 && kind < 5.5) { p.y = position.y - 4.9 * a * a * life * life; glowing = step(.02, p.y); }
+  if (kind > 6.5) { glowing = kind > 7.5 ? (1. - a) * .6 : .55; if (kind > 7.5) z *= .25 + a; }
   k = vec3(kind, glowing, seed * 6.28 + time * (1.4 + seed * 2.)); vec4 v = viewMatrix * vec4(p, 1.); gl_Position = projectionMatrix * v; gl_PointSize = z * projectionMatrix[1][1] * px / -v.z; }`;
 const MOTE_F = `uniform float power; varying vec3 c; varying vec3 k;
 void main() { vec2 u = gl_PointCoord * 2. - 1.; float a;
   if (k.x > 1.5 && k.x < 2.5) { float s = sin(k.z), o = cos(k.z); u = vec2(u.x * o - u.y * s, u.x * s + u.y * o); u.y /= .25 + .45 * abs(sin(k.z * .7)); a = step(length(u) + abs(u.x) * .25, .95); }
+  else if (k.x > 7.5) { float d = length(u * vec2(1., 1.9)); a = smoothstep(.55, .8, d) * (1. - smoothstep(.8, 1., d)); }
+  else if (k.x > 6.5) { u.x += u.y * .11; a = (1. - smoothstep(.0, .035, abs(u.x))) * (1. - smoothstep(.3, 1., abs(u.y))); }
   else if (k.x > 5.5) { a = (1. - smoothstep(.1, 1., abs(u.x))) * (1. - smoothstep(.0, .13, abs(u.y))); }
   else if (k.x > 4.5) a = (1. - smoothstep(.0, .22, abs(u.x))) * (1. - smoothstep(.2, 1., abs(u.y)));
   else { a = max(0., 1. - length(u)); a = k.x > 2.5 && k.x < 3.5 ? a * .55 : a * a * 1.3; }

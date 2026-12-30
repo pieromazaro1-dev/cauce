@@ -6,7 +6,7 @@ Con lo que traigas a casa mejoras tu equipo y reconstruyes la aldea.
 
 ![Aldea de Valdehondo](docs/capturas/84-final-aldea.jpg)
 
-> **Versión 0.14.0**, 2026-12-30. Rama oficial: `fase-rpg-9`; de ella sale la web. Las demás ramas: [`RAMAS.md`](RAMAS.md).
+> **Versión 0.15.0**, 2026-12-30. Rama oficial: `fase-rpg-9`; de ella sale la web. Las demás ramas: [`RAMAS.md`](RAMAS.md).
 > Se puede jugar de principio a fin. Sin probar todavía en teléfonos reales ni con personas. Estado detallado: [`AUDITORIA.md`](AUDITORIA.md).
 
 ## Qué hay hoy

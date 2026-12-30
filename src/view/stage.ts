@@ -12,6 +12,11 @@ import { foeActor } from './foes';
 import { Arcs, Particles, ZoneMark, beam, glow, glowTex } from './fx';
 import { DECK, FLOOD, SINK } from './mine';
 import { ripple } from './alive';
+import { fauna } from './fauna';
+import { dress } from './climate';
+import type { Grade } from './lens';
+import { villageSlot, weatherOf, type Climate } from '../core/sky';
+import { hourOf } from '../core/today';
 import { dungeon, groundAt, mark, RIVER_Y, village, type Place } from './places';
 import { AIR, LAMPS, plain, samples, surface } from './surface';
 import { GRADES, Lens } from './lens';
@@ -86,13 +91,13 @@ export class Stage {
     for (const x of [-12, -8, -4, 0, 4, 8, 12]) for (const z of [-2, 2]) { const f = prop('mazmorra', 'floor_tile_large'); f.position.set(x, 0, z); s.add(f); } for (const x of [-12, -8, -4, 0, 4, 8, 12]) { const w = prop('mazmorra', x ? 'wall' : 'wall_pillar'); w.position.set(x, 0, -3.4); s.add(w); } for (const x of [-2.3, 2.3]) { const p = prop('mazmorra', 'torch_mounted'); p.position.set(x, 2, -2.85); s.add(p); const g = glow(0xff9a3c, 2.2, 0.7); g.position.set(x, 2.6, -2.5); s.add(g); }
     this.studio = { scene: s, cam: new T.PerspectiveCamera(30, 1, 0.1, 40), spin: 0.3 }; s.add(this.hero.root); this.hero.root.position.set(0, 0.02, 0); this.hero.root.visible = true; this.pile.visible = false;
   }
-  closeStudio() { if (!this.studio) return; if (this.room) this.lens.grade(GRADES[this.room.type === 'village' ? 'village' : this.room.place]); this.studio = undefined; this.pile.visible = true; this.scene.add(this.hero.root); this.gearKey = ''; }
+  closeStudio() { if (!this.studio) return; if (this.room) this.lens.grade(this.tone); this.studio = undefined; this.pile.visible = true; this.scene.add(this.hero.root); this.gearKey = ''; }
   private film?: Film; private filmS = 4;
   get inFilm() { return !!this.film; }
   /** Cinemática: ocupa la pantalla entera mientras el juego espera. */
   openFilm() { this.film ??= new Film(); this.lens.grade(GRADES.crypt); this.lens.prepare(this.renderer, this.film.scene, this.film.cam); }
   cut(k: number, seconds: number) { this.film?.show(k); this.filmS = seconds; }
-  closeFilm() { this.film?.dispose(); this.film = undefined; if (this.room) this.lens.grade(GRADES[this.room.type === 'village' ? 'village' : this.room.place]); }
+  closeFilm() { this.film?.dispose(); this.film = undefined; if (this.room) this.lens.grade(this.tone); }
   renderFilm(dt: number) { const f = this.film!; f.update(dt, this.filmS, innerWidth, innerHeight); this.lens.render(this.renderer, f.scene, f.cam); }
   hold(weapon: string) { const w = baseOf(weapon).weapon!; this.hero.hold('r', w.model); this.hero.hold('l', w.shield); }
   pose(weapon: string) { this.hold(weapon); this.hero.play('Cheer', { once: true, again: true, speed: 1.1 }); }
@@ -133,10 +138,14 @@ export class Stage {
     this.renderer.setPixelRatio(2); this.renderer.setSize(144, 144, false); this.renderer.render(s, cam); c.getContext('2d')!.drawImage(this.renderer.domElement, 0, 0, 144, 144); a.dispose(); this.resize(); const out = c.toDataURL('image/webp', 0.85); this.mugs.set(kind, out); return out;
   }
 
+  /** Hora y tiempo de lo que se está viendo. `forced` los fija, para comparar capturas. */
+  climate: Climate = { hour: 'day', weather: 'clear' }; forced?: Climate; private tone?: Grade; private critters?: (t: number, dt: number) => void; private trod = 0;
+  private now(room: Room): Climate { if (this.forced) return this.forced; if (room.run?.prologue) return { hour: 'day', weather: 'clear' }; const place = room.type === 'village' ? 'village' : room.place === 'forest' || room.place === 'ruins' ? room.place : undefined; return { hour: hourOf(new Date().getHours()), weather: place ? weatherOf(place, place === 'village' ? villageSlot(Date.now()) : room.run!.seed) : 'clear' }; }
   enter(room: Room, p: Profile) {
     this.leave(); this.room = room; this.calm = 2; this.slowT = this.slowN = 0; this.resize(); const pl = this.place = room.type === 'village' ? village(room, p) : dungeon(room); this.scene.add(pl.group);
+    const spot = room.type === 'village' ? 'village' : room.place; this.climate = this.now(room); this.tone = dress(pl, this.climate, spot, GRADES[spot], [room.hw, room.hd]); { const f = fauna(room, room.run ? room.run.seed + room.run.depth : 3, (x, z) => room.type === 'village' ? groundAt(x, z) : room.tide?.onDeck(x, z) ? DECK : 0); if (f) pl.group.add(f.mesh); this.critters = f?.tick; }
     this.scene.background = new T.Color(pl.bg); const f = this.scene.fog as T.Fog; f.color.set(pl.bg); f.near = pl.fog[0]; f.far = pl.fog[1];
-    this.hemi.color.set(pl.hemi[0]); this.hemi.groundColor.set(pl.hemi[1]); this.hemi.intensity = pl.hemi[2]; this.sun.color.set(pl.sun[0]); this.sun.intensity = pl.sun[1]; LAMPS.lampHue.value[0].set(pl.hero[0]); LAMPS.lampAt.value[0].w = pl.hero[1]; LAMPS.hall.value.set(room.hw, -room.hd, room.type === 'village' ? 0 : pl.sky?.[0] ? 0.16 : 0.5); AIR.cloud.value = pl.sky?.[0] ?? 0; const zone = room.type === 'village' ? 'village' : room.place; this.lens.grade(GRADES[zone]); 
+    this.hemi.color.set(pl.hemi[0]); this.hemi.groundColor.set(pl.hemi[1]); this.hemi.intensity = pl.hemi[2]; this.sun.color.set(pl.sun[0]); this.sun.intensity = pl.sun[1]; LAMPS.lampHue.value[0].set(pl.hero[0]); LAMPS.lampAt.value[0].w = pl.hero[1]; LAMPS.hall.value.set(room.hw, -room.hd, room.type === 'village' ? 0 : pl.sky?.[0] ? 0.16 : 0.5); AIR.cloud.value = pl.sky?.[0] ?? 0; this.lens.grade(this.tone); 
     for (const u of room.uses) { const who = u.kind === 'npc' ? u.ref! : u.kind === 'ferran' ? u.ref ?? 'ferran' : u.kind === 'merchant' ? 'debt' : u.kind === 'shop' ? 'olmo' : ''; if (who) { const a = castNpc(who); a.root.position.set(u.x, 0, u.z); this.scene.add(reflectable(a.root)); this.npcs.set(u.id, a); if (who === 'ferran') a.play('Interact', { speed: 0.6 }); } }
     this.hero.play('Idle', { again: true }); this.heroState = ''; this.focus.set(room.hero.x, 0, room.hero.z); this.gear(p, true);
     // Al final, con el héroe ya vestido: si se cambia después, lo preparado se tira.
@@ -178,6 +187,9 @@ export class Stage {
       case 'wave': this.arcs.add(e.x, e.z, 0, e.r, 6.283, 0xffb52e, 0.5, 0.25, 0.25); this.arcs.add(e.x, e.z, 0, e.r * 0.7, 6.283, 0xfff0c0, 0.35, 0.4, 0.4); for (let k = 0; k < 10; k++) this.bits.burst(e.x + Math.sin(k * 0.628) * e.r * 0.8, 0.2, e.z + Math.cos(k * 0.628) * e.r * 0.8, 0xffc070, 4, 1.6, { up: 7 }); this.jolt(0.55); break;
       case 'ready': this.bits.burst(h.x, 0.4, h.z, 0xffb52e, 24, 2, { up: 6 }); break;
       case 'phoenix': this.arcs.add(h.x, h.z, 0, 3, 6.283, 0xff7a30, 0.7, 0.8, 0.4); this.bits.burst(h.x, 0.6, h.z, 0xff7a30, 70, 5, { up: 9, life: 1 }); this.jolt(0.5); break;
+      case 'noise': for (const [r, t] of [[1.6, 0.5], [3, 0.8]] as const) this.arcs.add(h.x, h.z, 0, r, 6.283, 0xffd060, t, 0.07, 0.6); this.arcs.add(e.x, e.z, 0, 1.4, 6.283, 0xff5a3c, 0.8, 0.12, 0.4); this.bits.burst(e.x, 0.5, e.z, 0xff7a50, 14, 3, { up: 3 }); break;
+      case 'stash': this.bits.burst(e.u.x, 0.5, e.u.z, 0xffd34d, 12, 2.2, { up: 3 }); break;
+      case 'bag': this.arcs.add(e.x, e.z, 0, 1.6, 6.283, 0xffd34d, 0.45, 0.1, 0.4); this.bits.burst(e.x, 0.6, e.z, 0xffd34d, 26, 3.4, { up: 5 }); break;
       case 'dodge': this.bits.burst(h.x, 0.3, h.z, 0xcfc4e8, 8, 2, { grav: 1, up: 0.8 }); break;
       case 'boom': this.arcs.add(e.x, e.z, 0, e.r, 6.283, 0xffa040, 0.4, 0.3); this.bits.burst(e.x, 1, e.z, 0xffa040, 24, 7); this.jolt(0.35); break;
       case 'land': this.arcs.add(e.x, e.z, 0, e.r, 6.283, 0xff7a50, 0.25, 0.12, 0.15); this.bits.burst(e.x, 0.3, e.z, 0xffb080, 8, 3); if (e.r > 2.5) this.jolt(0.4); break;
@@ -242,6 +254,8 @@ export class Stage {
     else if (h.state === 'dead') H.play('Death_A', { once: true });
     else if (h.state === 'free') { if (h.moving > 0.05) H.move(room.burden === 2, h.moving); else if (!H.busy || H.playing.startsWith('Dodge')) H.stand(twoHanded(baseOf(this.weapon).weapon!.model)); }
     this.heroState = h.state; H.root.visible = !(h.inv > 0 && h.state === 'free' && room.type !== 'village' && Math.sin(this.time * 45) > 0.55); H.update(dt); this.coinPile(room);
+    // Cada zancada levanta algo del suelo que pisa: polvo, arena, hojas o agua.
+    if (h.moving > 0.4 && h.state === 'free' && !wet(h.x, h.z) && this.time > this.trod) { this.trod = this.time + 0.26; const rain = this.climate.weather === 'rain' && (home || room.place === 'forest'); this.bits.burst(h.x - Math.sin(h.face) * 0.25, 0.1, h.z - Math.cos(h.face) * 0.25, rain ? 0xbcd4e8 : { crypt: 0x8f8aa8, forest: 0x7a9a5a, mines: 0x7c8a8c, ruins: 0xf0d8a0, palace: 0xcabce0 }[home ? 'ruins' : room.place], room.burden === 2 ? 5 : 2, 0.9, { up: rain ? 1.8 : 0.9, life: 0.4, grav: rain ? 9 : 1.5 }); }
 
     let bar = 0, blob = 0; const m = new T.Matrix4(), q = this.cam.quaternion, v = new T.Vector3(), sc = new T.Vector3(), c = new T.Color(), flat = new T.Quaternion();
     const shadow = (x: number, z: number, s: number) => { if (blob < 30 && !wet(x, z)) this.blobs.setMatrixAt(blob++, m.compose(v.set(x, 0.045 + (tide?.onDeck(x, z) ? DECK : home ? up(x, z) : 0), z), flat, sc.set(s, 1, s))); }; shadow(h.x, h.z, 2); if (this.wade(0, h.x, h.z, wet, home ? RIVER_Y : FLOOD, 0.5, 1)) this.onsplash();
@@ -271,7 +285,7 @@ export class Stage {
     this.coins.count = n; this.coins.instanceMatrix.needsUpdate = true; for (const [id, o] of this.loot) if (!live.has(id)) { o.removeFromParent(); this.loot.delete(id); }
 
     const near = [...pl.lights].sort((a, b) => Math.hypot(a[0] - h.x, a[2] - h.z) - Math.hypot(b[0] - h.x, b[2] - h.z)); [0, 1].forEach(k => { const s = near[k], l = LAMPS.lampAt.value[k + 1]; if (s) { l.set(s[0] * 0.88, s[1], s[2] * 0.94, (34 + Math.sin(this.time * 9 + k * 4) * 2 + Math.sin(this.time * 23 + k * 2) * 1.5) * (s[4] ? 1.25 : this.dim > 0.95 ? 1 : this.dim * 0.4)); LAMPS.lampHue.value[k + 1].set(s[3]); } else l.w = 0; });
-    { const l = LAMPS.lampAt.value[0]; l.set(h.x, 3.4, h.z + 0.6, l.w); } AIR.gust.value = (this.place!.sky?.[1] ?? 1) * (1 + 0.35 * Math.sin(this.time * 0.29) + 0.2 * Math.sin(this.time * 0.71)); pl.tick?.(this.time, dt); this.bits.update(dt); this.arcs.update(dt); this.camera(room, dt);
+    { const l = LAMPS.lampAt.value[0]; l.set(h.x, 3.4, h.z + 0.6, l.w); } AIR.gust.value = (this.place!.sky?.[1] ?? 1) * (1 + 0.35 * Math.sin(this.time * 0.29) + 0.2 * Math.sin(this.time * 0.71)); pl.tick?.(this.time, dt); this.critters?.(this.time, dt); this.bits.update(dt); this.arcs.update(dt); this.camera(room, dt);
   }
   private steps = new Map<number, { x: number; z: number; t: number }>(); onsplash = () => {};
   /** Quien anda por el agua deja un círculo a cada zancada; quieto, uno flojo de vez en cuando. */
