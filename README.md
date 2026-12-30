@@ -4,9 +4,9 @@
 RPG roguelite 3D para navegador: baja a mazmorras de seis salas, carga monedas que pesan y decide cuándo volver.
 Con lo que traigas a casa mejoras tu equipo y reconstruyes la aldea.
 
-![Aldea de Valdehondo](docs/capturas/84-final-aldea.jpg)
+![Valdehondo: aldea, combate, jefe, equipo y mapa](docs/capturas/119-m8-tienda.jpg)
 
-> **Versión 0.17.0**, 2026-12-30. Rama oficial: `fase-rpg-9`; de ella sale la web. Las demás ramas: [`RAMAS.md`](RAMAS.md).
+> **Versión 0.18.0**, 2026-12-30. Rama oficial: `fase-rpg-9`; de ella sale la web, y `main` lleva lo mismo. Las demás ramas: [`RAMAS.md`](RAMAS.md).
 > Se puede jugar de principio a fin. Sin probar todavía en teléfonos reales ni con personas. Estado detallado: [`AUDITORIA.md`](AUDITORIA.md).
 
 ## Qué hay hoy
@@ -28,7 +28,11 @@ Con lo que traigas a casa mejoras tu equipo y reconstruyes la aldea.
 | Mago | Meteoro, Escarcha, Paso arcano | Lluvia de estrellas | Resonancia |
 | Cazador | Andanada, Trampa, Salto atrás | Tormenta de saetas | Rastro |
 
-Hay 36 talentos, 12 por clase en dos rutas, y nivel máximo 20.
+Hay 36 talentos, 12 por clase en dos rutas. **No hay nivel máximo:** tras la historia siguen la maestría, el renombre, los contratos y la Pesadilla, que no tiene fondo.
+
+**Cada expedición cambia.** Las salas se generan con una semilla, que se puede compartir para jugar la misma. Las monedas pesan, hacen ruido y, si caes, tu bolsa te espera donde la dejaste.
+
+**Suena propio.** Nueve piezas de música y todos los efectos están escritos en código para este juego. El peligro añade capas a la música.
 
 **Equipo.** Seis huecos: arma, casco, armadura, botas, amuleto y mochila. Son 69 objetos normales y 24 legendarios, en cuatro rarezas, con seis conjuntos. Se comparan, mejoran, funden, crean, compran y venden solo con monedas y materiales del juego. Arma, armadura, casco y botas se ven en el personaje.
 
@@ -62,6 +66,7 @@ Crea tu personaje: Guerrero, Mago o Cazador. Sal del prólogo, camina hasta la p
 | Hablar, abrir, entrar | Botón que aparece | E o Intro |
 | Equipo / Héroe | Botones inferiores; en la cripta, 🎒 y el retrato | I / C |
 | Mapa | Botón inferior en la aldea | M |
+| Silencio | 🔊 | N |
 | Pausa y ajustes | ❚❚ | Esc |
 
 ## Requisitos
@@ -87,10 +92,13 @@ npm run types          # 7. typecheck solo
 index.html → src/main.ts   entrada y bucle del juego
 src/core/                  reglas y datos, sin gráficos
 src/view/                  mundo 3D, cámara, luces y efectos
-src/ui/                    menús, controles, sonido y guardado
+src/ui/                    menús, controles y guardado
+src/audio/                 música, efectos y ambiente
+src/ads/                   enchufe para anuncios (hoy, simulados)
 public/modelos/            figuras 3D y animaciones
 docs/                      juego compilado + documentos y capturas
 tests/  e2e/  tools/       pruebas y utilidades
+tienda/                    icono, capturas y fichas ES/EN, sin publicar
 ```
 
 ## Documentos
@@ -103,6 +111,8 @@ tests/  e2e/  tools/       pruebas y utilidades
 | [AUDITORIA.md](AUDITORIA.md) | Estado real, pruebas, bugs y privacidad |
 | [LICENCIAS.md](LICENCIAS.md) | Librerías, recursos y herramientas |
 | [CHANGELOG.md](CHANGELOG.md) | Cambios por versión |
+| [docs/ANUNCIOS.md](docs/ANUNCIOS.md) | Reglas de los anuncios simulados |
+| [tienda/LEEME.md](tienda/LEEME.md) | Material de tienda y lo que falta para publicar |
 | [MUESTRA.md](MUESTRA.md) | Histórico: guía y vídeo de la muestra 0.2.0 |
 | [manifiesto.json](manifiesto.json) | Este resumen, para máquinas |
 | [DISENO_RPG.md](DISENO_RPG.md) | Diseño previsto; no todo existe |

@@ -7,8 +7,8 @@ Archivo: `CLASSES` en `src/core/hero.ts`; cálculo en `stats()` de `src/core/pro
 
 | Clase | Vida inicial | Velocidad | Arma inicial | Regalo del prólogo |
 | --- | --- | --- | --- | --- |
-| Guerrero | 110 | 5,30 | Espada y escudo | Hacha de leñador |
-| Mago | 95 | 5,30 | Bastón de fresno | Varita inquieta |
+| Guerrero | 103 | 5,30 | Espada y escudo | Hacha de leñador |
+| Mago | 102 | 5,30 | Bastón de fresno | Varita inquieta |
 | Cazador | 102 | 5,62 | Ballesta de mano | Cuchillos |
 
 La vida incluye +10 de la cota inicial. Lo común a las tres:
@@ -602,6 +602,17 @@ Eliges la pieza exacta. Sale rara; la de conjunto sale épica. No se crean legen
 
 Rareza en las fórmulas: común 0, rara 1, épica 2, legendaria 3.
 
+### Ingreso medido (0.18.0)
+180 partidas simuladas de 24 expediciones: `tests/economia.ts`. El simulador solo reconstruye y mejora; no compra ni crea.
+
+| Expediciones | Monedas por expedición | Ahorradas |
+|---|---|---|
+| 1 a 3 | 91 | 5 |
+| 4 a 6 | 77 | 77 |
+| 7 a 12 | 158 | 291 |
+| 13 a 18 | 185 | 1.084 |
+| 19 a 24 | 181 | 1.995 |
+
 ## Peligro
 Archivo: `DANGER`, `RULES`, `danger()` y `raise()` en `src/core/run.ts`.
 
@@ -637,6 +648,17 @@ Archivo: `DANGER`, `RULES`, `danger()` y `raise()` en `src/core/run.ts`.
 
 ## Dificultad medida
 
+### 0.18.0, primera vez en cada zona
+Jugador normal simulado, 400 partidas por casilla; cada cifra baila unos 5 puntos. Es la medida vigente.
+
+| Clase | Cripta | Bosque | Minas | Ruinas | Palacio |
+|---|---|---|---|---|---|
+| Guerrero | 61 % | 75 % | 75 % | 64 % | 64 % |
+| Mago | 56 % | 65 % | 68 % | 65 % | 66 % |
+| Cazador | 72 % | 76 % | 74 % | 67 % | 64 % |
+
+Base de dificultad de las Minas: 2,75 (antes 2,1), en `ZONES` de `src/core/run.ts`.
+
 ### 0.13.0, primera vez en cada zona
 Jugador normal simulado, 60 partidas por casilla; cada cifra baila unos 12 puntos. Antes (0.12.0) → ahora.
 
@@ -646,7 +668,7 @@ Jugador normal simulado, 60 partidas por casilla; cada cifra baila unos 12 punto
 | Mago | 32 → 53 % | 40 → 60 % | 67 → 90 % | 23 → 62 % | 38 → 63 % |
 | Cazador | 69 → 58 % | 67 → 72 % | 83 → 93 % | 47 → 68 % | 45 → 70 % |
 
-### Mediciones anteriores
+### Mediciones anteriores, históricas
 `npm run equilibrio`, 2026-12-29: 60 partidas por casilla, 6 expediciones seguidas, siempre en el peligro más alto. Es un **jugador artificial**, no personas. Equipa y mejora lo que encuentra, pero no usa la tienda ni crea piezas: quien lo haga irá algo mejor.
 
 | Clase | Perfil | 1.ª | 2.ª | 3.ª | 4.ª | 5.ª | 6.ª |

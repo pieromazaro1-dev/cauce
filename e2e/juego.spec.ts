@@ -105,10 +105,10 @@ test('las licencias de terceros se abren desde Pausa', async ({ page }) => {
 const stat = (p: Page, k: string) => p.locator(`#modal [data-stat=${k}] b`).innerText();
 test('puntos: comparar antes y después, deshacer, confirmar y conservar al recargar', async ({ page }) => {
   await start(page); await page.evaluate(() => { const g = (window as any).__vh; g.p.level = 4; g.p.points = 3; }); await page.click('.vil [data-p=hero]');
-  await expect(page.locator('#modal [data-stat]')).toHaveCount(6); await expect(page.locator('#modal .fig')).toHaveAttribute('src', /^data:image/); expect(await stat(page, 'hp')).toBe('122');
-  await page.click('[data-t=end]'); expect(await stat(page, 'hp')).toMatch(/122.*132.*▲/s); expect(await val(page, '[g.p.points, g.p.attrs.end]')).toEqual([3, 0]);
-  await page.click('[data-m=end]'); expect(await stat(page, 'hp')).toBe('122'); await page.click('[data-t=end]'); await page.click('#modal [data-x]'); expect(await val(page, '[g.p.points, g.p.attrs.end]')).toEqual([3, 0]);
-  await page.click('.vil [data-p=hero]'); await page.click('[data-t=end]'); await page.click('[data-t=agi]'); await page.click('[data-t=agi]'); await expect(page.locator('[data-t=str]')).toBeDisabled(); await page.click('[data-ok]'); expect(await stat(page, 'hp')).toBe('132');
+  await expect(page.locator('#modal [data-stat]')).toHaveCount(6); await expect(page.locator('#modal .fig')).toHaveAttribute('src', /^data:image/); expect(await stat(page, 'hp')).toBe('115');
+  await page.click('[data-t=end]'); expect(await stat(page, 'hp')).toMatch(/115.*125.*▲/s); expect(await val(page, '[g.p.points, g.p.attrs.end]')).toEqual([3, 0]);
+  await page.click('[data-m=end]'); expect(await stat(page, 'hp')).toBe('115'); await page.click('[data-t=end]'); await page.click('#modal [data-x]'); expect(await val(page, '[g.p.points, g.p.attrs.end]')).toEqual([3, 0]);
+  await page.click('.vil [data-p=hero]'); await page.click('[data-t=end]'); await page.click('[data-t=agi]'); await page.click('[data-t=agi]'); await expect(page.locator('[data-t=str]')).toBeDisabled(); await page.click('[data-ok]'); expect(await stat(page, 'hp')).toBe('125');
   const now = await val(page, 'JSON.stringify(g.p.attrs) + g.p.points'); expect(now).toBe('{"str":0,"int":0,"agi":2,"end":1,"cun":0}0'); await page.reload(); await page.click('[data-e=play]'); expect(await val(page, 'JSON.stringify(g.p.attrs) + g.p.points')).toBe(now);
 });
 test('la hoja del héroe cabe: nada se corta a lo ancho y los botones miden 44 px o más', async ({ page }) => {

@@ -1,5 +1,14 @@
 # Cambios
 
+## 0.18.0 — 2026-12-30 · Cierre y equilibrio (mejora 8 de 8)
+- **Clases más parejas al empezar:** el Guerrero tiene 7 de vida menos y el Mago 7 más. También en las partidas guardadas; lo demás queda igual.
+- **Las Minas cuestan más:** eran un paseo, con un 92 a 95 % de victorias en la medida. Ahora rondan el 70 %, como las demás zonas.
+- **Arreglado: el cofre del prólogo no se veía.** Pedía «Abre el cofre» y no había cofre a la vista.
+- **Arreglado: la mochila tapaba el botón de sonido** en cuanto llevabas botín.
+- **Arreglado: con el móvil apaisado, los rótulos del mapa caían fuera de su sitio.** El Bosque aparecía en el mar.
+- **Arreglado: la flecha guía de la aldea pisaba el texto de la misión.**
+- **Icono propio,** y material de tienda en español e inglés preparado en `tienda/`, sin publicar.
+
 ## 0.17.0 — 2026-12-30 · Anuncios opcionales, de prueba (mejora 7 de 8)
 - **Un anuncio opcional cada 10 minutos,** desde 🎬 en la aldea o en Pausa. Es simulado y lo dice en pantalla. Nada del juego lo necesita y se puede quitar.
 - **Experiencia extra:** +10 % durante 5 minutos, y sube hasta +25 % y 15 minutos. No cuenta en jefes ni contratos.

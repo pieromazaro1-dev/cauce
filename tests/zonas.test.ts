@@ -24,7 +24,8 @@ describe('orden de las zonas', () => {
     p.flags.bossKills = 1; expect(list()).toEqual(['crypt', 'forest', 'mines']); p.flags.mineKills = 1; expect(list()).toEqual(['crypt', 'forest', 'mines']);
     p.flags.forestKills = 1; expect(list()).toEqual(['crypt', 'forest', 'mines', 'ruins']); p.flags.ruinKills = 1; expect(list()).toEqual(ORDER);
   });
-  it('la dificultad de partida sube con el orden', () => { const b = ORDER.map(z => ZONES[z].base); expect(b).toEqual([...b].sort((x, y) => x - y)); });
+  // Las Minas son un desvío: sus enemigos y sus tarimas son más fáciles, y por eso piden más base que las Ruinas para costar lo mismo.
+  it('la dificultad de partida sube por el camino, y las Minas quedan entre el Bosque y el Palacio', () => { const b = ORDER.filter(z => z !== 'mines').map(z => ZONES[z].base); expect(b).toEqual([...b].sort((x, y) => x - y)); expect(ZONES.mines.base).toBeGreaterThan(ZONES.forest.base); expect(ZONES.mines.base).toBeLessThan(ZONES.palace.base); });
   it('cada zona lleva su propio peligro y su propia cuenta', () => {
     const p = fresh(); for (const z of ORDER) raise(p, startRun(p, 1, 100, undefined, z)); expect(ORDER.map(z => p.flags[ZONES[z].flag])).toEqual([1, 1, 1, 1, 1]);
     const s = startRun(p, 1, 100, 0, 'forest'); s.depth = 4; logRun(p, s, false); logRun(p, { ...s, depth: 5 }, true); expect(p.zones.forest).toMatchObject({ runs: 2, best: 6, wins: 1 }); expect(p.zones.ruins).toBeUndefined();

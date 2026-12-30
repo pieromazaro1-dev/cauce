@@ -2,7 +2,7 @@
 
 | Rama | Commit de partida | Fecha |
 |---|---|---|
-| `fase-rpg-9` | `6eb8dde` | 2026-12-30 |
+| `fase-rpg-9` | `8bcbb5f` | 2026-12-30 |
 
 Un archivo no puede contener el código de su propio commit: se anota el inmediatamente anterior.
 
@@ -58,7 +58,7 @@ Un archivo no puede contener el código de su propio commit: se anota el inmedia
 | `e2e/` | Pruebas en navegador |
 | `tools/` | Utilidades de desarrollo |
 
-## Árbol completo (336 archivos)
+## Árbol completo (374 archivos)
 ```text
 cauce/
 ├── .github/
@@ -66,10 +66,10 @@ cauce/
 │       └── ci.yml                           Build y tests en cada subida
 ├── docs/
 │   ├── assets/
+│   │   ├── index-BC9FGpO7.js
+│   │   ├── index-BMfamxpi.css
 │   │   ├── index-CaOLXGzf.js
-│   │   ├── index-CnSyzfS1.css
-│   │   ├── index-CX6-0LPL.css
-│   │   └── index-HtJwGiBH.js
+│   │   └── index-CnSyzfS1.css
 │   ├── audio/
 │   │   ├── ambiente.mp3
 │   │   ├── boss.mp3
@@ -114,7 +114,9 @@ cauce/
 │   │   ├── 116-m6-volumen-y-espectro.jpg
 │   │   ├── 117-m7-flujo-anuncio.jpg
 │   │   ├── 118-m7-apaisado.jpg
+│   │   ├── 119-m8-tienda.jpg
 │   │   ├── 12-zona-o-nivel.png
+│   │   ├── 120-m8-arreglos.jpg
 │   │   ├── 13-movil-vertical.png
 │   │   ├── 14-movil-horizontal.png
 │   │   ├── 15-jefe-atajo-de-prueba.png
@@ -246,6 +248,8 @@ cauce/
 │   ├── ANUNCIOS.md                          Reglas de los anuncios y cómo conectar uno real
 │   ├── ARQUITECTURA.md                      Cómo funciona y qué tocar
 │   ├── DATOS.md                             Números del juego
+│   ├── icono-180.png
+│   ├── icono.svg
 │   ├── index.html                           ★ ENTRADA del juego compilado
 │   └── LICENCIAS-TERCEROS.txt
 ├── e2e/
@@ -295,6 +299,8 @@ cauce/
 │   │   ├── Skeleton_Minion.glb              Peón
 │   │   ├── Skeleton_Rogue.glb               Acechador
 │   │   └── Skeleton_Warrior.glb             Guardia y jefe
+│   ├── icono-180.png                        Icono para la pantalla de inicio del iPhone
+│   ├── icono.svg                            Icono de la pestaña
 │   └── LICENCIAS-TERCEROS.txt               Avisos de licencia
 ├── src/
 │   ├── ads/                                 Paso único hacia un proveedor de anuncios
@@ -371,6 +377,7 @@ cauce/
 │   ├── bot.ts                               Jugador artificial
 │   ├── cielo.test.ts                        Reglas del tiempo
 │   ├── clases.test.ts                       Reglas de clases, conjuntos, tienda y creación
+│   ├── economia.ts                          Simulación de monedas
 │   ├── enemigos.test.ts                     Reglas de enemigos, jefes y peligro
 │   ├── equilibrio.ts                        Mide la dificultad
 │   ├── equipo.test.ts                       Reglas de equipo, mochila y peligro
@@ -388,6 +395,39 @@ cauce/
 │   ├── subida.ts                            Mide la subida larga tras la historia
 │   ├── tablas.ts                            Tablas de curva y daño para DATOS.md
 │   └── zonas.test.ts                        Reglas de las zonas nuevas, misiones y aldea
+├── tienda/                                  Material de tienda, sin publicar
+│   ├── capturas/                            Capturas ES/EN en vertical y horizontal
+│   │   ├── en-ancha-1-aldea.jpg
+│   │   ├── en-ancha-2-cripta.jpg
+│   │   ├── en-ancha-3-bosque.jpg
+│   │   ├── en-ancha-4-jefe.jpg
+│   │   ├── en-ancha-5-equipo.jpg
+│   │   ├── en-ancha-6-mapa.jpg
+│   │   ├── en-movil-1-aldea.jpg
+│   │   ├── en-movil-2-cripta.jpg
+│   │   ├── en-movil-3-bosque.jpg
+│   │   ├── en-movil-4-jefe.jpg
+│   │   ├── en-movil-5-equipo.jpg
+│   │   ├── en-movil-6-mapa.jpg
+│   │   ├── es-ancha-1-aldea.jpg
+│   │   ├── es-ancha-2-cripta.jpg
+│   │   ├── es-ancha-3-bosque.jpg
+│   │   ├── es-ancha-4-jefe.jpg
+│   │   ├── es-ancha-5-equipo.jpg
+│   │   ├── es-ancha-6-mapa.jpg
+│   │   ├── es-movil-1-aldea.jpg
+│   │   ├── es-movil-2-cripta.jpg
+│   │   ├── es-movil-3-bosque.jpg
+│   │   ├── es-movil-4-jefe.jpg
+│   │   ├── es-movil-5-equipo.jpg
+│   │   └── es-movil-6-mapa.jpg
+│   ├── FICHA_EN.md                          Textos de tienda en inglés
+│   ├── FICHA_ES.md                          Textos de tienda en español
+│   ├── icono-1024.png                       Icono grande
+│   ├── icono-512.png                        Icono para Google Play
+│   ├── icono.svg                            Icono del juego
+│   ├── LEEME.md                             Qué hay y qué falta antes de publicar
+│   └── portada-1024x500.jpg                 Imagen destacada sin texto
 ├── tools/
 │   ├── capturas.mjs                         Capturas de cada escena
 │   ├── empaquetar.mjs                       Genera las figuras ligeras

@@ -57,7 +57,7 @@ export const ZONES: Record<ZoneId, { name: Tx; flag: string; base: number; luck:
   kills: string; find?: 'cloth' | 'silver' | 'essence'; open: (p: Profile) => boolean }> = {
   crypt: { name: ['Cripta del Borde', 'Border Crypt'], flag: 'danger', base: 0, luck: 0, kills: 'bossKills', open: () => true },
   forest: { name: ['Bosque de la Umbría', 'Umbra Wood'], flag: 'dangerForest', base: 1.4, luck: 0.02, kills: 'forestKills', find: 'cloth', open: p => !!p.flags.bossKills },
-  mines: { name: ['Minas Ahogadas', 'Drowned Mines'], flag: 'dangerMines', base: 2.1, luck: 0.03, kills: 'mineKills', find: 'silver', open: p => !!p.flags.bossKills },
+  mines: { name: ['Minas Ahogadas', 'Drowned Mines'], flag: 'dangerMines', base: 2.75, luck: 0.03, kills: 'mineKills', find: 'silver', open: p => !!p.flags.bossKills },
   ruins: { name: ['Ruinas del Archivo', 'Archive Ruins'], flag: 'dangerRuins', base: 2.1, luck: 0.04, kills: 'ruinKills', find: 'essence', open: p => !!p.flags.forestKills },
   // Quien ya lo tenía abierto antes de la 0.9.0, por las Minas, lo conserva.
   palace: { name: ['Palacio del Rey', 'The King\'s Palace'], flag: 'dangerPalace', base: 3.7, luck: 0.05, kills: 'kingKills', find: 'silver', open: p => !!p.flags.ruinKills || !!p.flags.palaceKept },

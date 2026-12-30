@@ -1,9 +1,9 @@
 {
   "nombre": "Valdehondo",
   "rama": "fase-rpg-9",
-  "commit": "1ff143f",
+  "commit": "8bcbb5f",
   "notaCommit": "Commit de partida: un archivo no puede contener el suyo propio",
-  "version": "0.17.0",
+  "version": "0.18.0",
   "ramaOficial": "fase-rpg-9",
   "webDesde": "fase-rpg-9:/docs",
   "ramas": "RAMAS.md",
@@ -77,7 +77,7 @@
   "estado": "muestra, no versión final",
   "linkJugable": "https://pieromazaro1-dev.github.io/cauce/",
   "linkPrueba": "https://pieromazaro1-dev.github.io/cauce/rpg9/",
-  "versionJuegoPrincipal": "0.17.0",
+  "versionJuegoPrincipal": "0.18.0",
   "juegoPrincipal": "https://pieromazaro1-dev.github.io/cauce/",
   "primeraMuestra": "https://pieromazaro1-dev.github.io/cauce/v1/",
   "puntoDeEntrada": {
@@ -100,7 +100,7 @@
     "build": "pasó",
     "typecheck": "pasó",
     "tests": "pasó (318/318)",
-    "e2e": "pasó (89/89)",
+    "e2e": "pasó (91/91)",
     "ci": "pendiente"
   },
   "consola": {
@@ -359,9 +359,9 @@
       "captura": "docs/capturas/49-equipo-conjunto-movil.png"
     },
     "tienda": {
-      "estado": "hecho",
-      "archivo": "src/core/profile.ts",
-      "captura": "docs/capturas/47-tienda-comprar-movil.png"
+      "estado": "preparada, sin publicar",
+      "archivo": "tienda/LEEME.md",
+      "captura": "docs/capturas/119-m8-tienda.jpg"
     },
     "crearEquipo": {
       "estado": "hecho",
@@ -593,7 +593,9 @@
       "docs/capturas/116-m6-volumen-y-espectro.jpg",
       "docs/capturas/117-m7-flujo-anuncio.jpg",
       "docs/capturas/118-m7-apaisado.jpg",
+      "docs/capturas/119-m8-tienda.jpg",
       "docs/capturas/12-zona-o-nivel.png",
+      "docs/capturas/120-m8-arreglos.jpg",
       "docs/capturas/13-movil-vertical.png",
       "docs/capturas/14-movil-horizontal.png",
       "docs/capturas/15-jefe-atajo-de-prueba.png",

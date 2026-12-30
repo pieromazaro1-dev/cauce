@@ -14,6 +14,8 @@
 | Fuentes | Las del dispositivo (Georgia, system-ui) | — | No se distribuye ninguna | Sí |
 | Emojis | Los del dispositivo | — | No se distribuye ninguno | Sí en el juego; ver dudas |
 | Sonido y música | Propios, por código | `src/audio/` | Del proyecto | Sí |
+| Icono y portada | Propios | `tienda/`, `public/icono.svg` | Del proyecto | Sí |
+| Capturas de tienda | Del propio juego; enseñan figuras de KayKit y emojis del sistema | `tienda/capturas/` | Del proyecto; figuras CC0 | Sí; para los emojis, ver dudas |
 | Iconos de botones, texturas de agua y brillo | Propios, por código | `src/ui/ui.ts`, `src/view/` | Del proyecto | Sí |
 
 El texto de licencia de los cuatro paquetes KayKit se leyó en su repositorio el 2026-12-29: CC0, uso comercial permitido.

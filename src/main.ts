@@ -343,7 +343,7 @@ class Game {
     const u = r.run ? undefined : r.uses.find(u => this.aims(u)); if (!u && !this.arrow) return;
     if (!this.arrow) { this.arrow = document.createElement('div'); this.arrow.className = 'arrow'; this.arrow.innerHTML = '<i>➤</i><b>❗</b>'; $('#labels').after(this.arrow); }
     if (u) this.stage.project(u.x, 1.5, u.z, this.pt); const w = innerWidth, h = innerHeight, l = 34, t = 180, b = h - 170, out = !!u && (this.pt.x < l || this.pt.x > w - l || this.pt.y < Math.min(t, h * 0.3) || this.pt.y > b); this.arrow.hidden = !out || paused() || this.busy; if (this.arrow.hidden) return;
-    const a = Math.atan2(this.pt.y - h / 2, this.pt.x - w / 2), x = Math.max(l, Math.min(w - l, this.pt.x)), y = Math.max(Math.min(t, h * 0.3), Math.min(b, this.pt.y)); this.arrow.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; (this.arrow.firstChild as HTMLElement).style.transform = `rotate(${a.toFixed(2)}rad)`;
+    const a = Math.atan2(this.pt.y - h / 2, this.pt.x - w / 2), x = Math.max(l, Math.min(w - l, this.pt.x)), goal = $('.goal')?.getBoundingClientRect(), top = goal && x < goal.right + 24 ? goal.bottom + 26 : 0, y = Math.max(Math.min(t, h * 0.3), top, Math.min(b, this.pt.y)); this.arrow.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; (this.arrow.firstChild as HTMLElement).style.transform = `rotate(${a.toFixed(2)}rad)`;
   }
   private pop(x: number, y: number, z: number, t: string, c = '') { this.stage.project(x, y, z, this.pt); number(this.pt.x, this.pt.y, t, c); }
   /** Los jefes hablan mientras pelean. Lo importante siempre se dice; las burlas, de vez en cuando. */

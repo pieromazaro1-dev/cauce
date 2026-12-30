@@ -96,6 +96,7 @@ La sala no conoce los gráficos: deja **eventos** (`hit`, `hurt`, `die`, `pick`�
 | Música | Notas en `src/audio/score.ts`; instrumentos en `synth.ts`; capas en `band.ts` | `tests/audio.test.ts` avisa si un compás no cuadra |
 | Efectos y ambiente | `src/audio/sfx.ts` y `ambience.ts`; volúmenes en `src/ui/audio.ts` | `__vhSound.record()` graba sin altavoz para medir |
 | Anuncios opcionales | Reglas en `src/core/ads.ts`, proveedor en `src/ads/provider.ts`, pantallas en `src/ui/ads.ts` | [Guía](ANUNCIOS.md) |
+| Material de tienda | `tienda/`; el icono del juego sale de `public/icono.svg` | [Guía](../tienda/LEEME.md) |
 | Hora, tiempo y luz | Qué toca: `src/core/sky.ts`. Cómo se ve: `src/view/climate.ts` | Para fijarlo en una prueba: `stage.forced = { hour, weather }` y volver a entrar |
 | Animales | `src/view/fauna.ts` | Solo miran las reglas, nunca las cambian |
 | Día, precios y frases de la aldea | `src/core/today.ts`; rutinas en `HOURS` de `src/core/village.ts` | `tests/peso.test.ts` comprueba que nadie atraviesa paredes |

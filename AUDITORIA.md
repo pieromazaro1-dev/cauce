@@ -1,6 +1,6 @@
 # Auditoría · `fase-rpg-9`
 
-Fecha: 2026-12-30, versión 0.17.0. `fase-rpg-9` es la rama oficial y de ella sale la web; el resto, en [`RAMAS.md`](RAMAS.md). Es el juego principal: https://pieromazaro1-dev.github.io/cauce/.
+Fecha: 2026-12-30, versión 0.18.0. `fase-rpg-9` es la rama oficial y de ella sale la web; el resto, en [`RAMAS.md`](RAMAS.md). Es el juego principal: https://pieromazaro1-dev.github.io/cauce/.
 
 ## Cola de 8 mejoras
 | Mejora | Versión | Rama | Estado |
@@ -12,7 +12,7 @@ Fecha: 2026-12-30, versión 0.17.0. `fase-rpg-9` es la rama oficial y de ella sa
 | 5. Visual | 0.15.0 | `mejora-5-visual` | Publicada |
 | 6. Audio | 0.16.0 | `mejora-6-audio` | Publicada |
 | 7. Anuncios | 0.17.0 | `mejora-7-anuncios` | Publicada |
-| 8. Cierre | — | — | Pendiente |
+| 8. Cierre | 0.18.0 | `mejora-8-cierre` | Publicada |
 
 ### Mejora 1: historia e intro (0.11.0)
 Commit del juego: [`071d377`](https://github.com/pieromazaro1-dev/cauce/commit/071d377). Jugar: https://pieromazaro1-dev.github.io/cauce/
@@ -252,6 +252,131 @@ Flujo completo: [117](docs/capturas/117-m7-flujo-anuncio.jpg) (aldea, elegir, ve
 
 **Sin comprobar:** ningún proveedor real. Todo se guarda en el aparato, así que quien edite su partida puede saltarse la espera.
 
+### Mejora 8: cierre (0.18.0)
+Commit del juego: HASH8. Jugar: https://pieromazaro1-dev.github.io/cauce/. Sin contenido nuevo: equilibrio, arreglos y documentos.
+
+Capturas: [119](docs/capturas/119-m8-tienda.jpg) el juego hoy · [120](docs/capturas/120-m8-arreglos.jpg) dos arreglos: el cofre del prólogo y el mapa apaisado.
+
+**Todas las cifras de equilibrio son de un jugador artificial.** Sirven para comparar, no dicen si a una persona le divierte.
+
+#### Primera entrada a cada zona, jugador normal
+Victorias, antes → ahora. 200 partidas por casilla antes y 400 ahora; una casilla puede bailar unos 5 puntos.
+
+| Clase | Cripta | Bosque | Minas | Ruinas | Palacio |
+|---|---|---|---|---|---|
+| Guerrero | 73 → 61 % | 85 → 75 % | 95 → 75 % | 70 → 64 % | 59 → 64 % |
+| Mago | 54 → 56 % | 60 → 65 % | 92 → 68 % | 57 → 65 % | 69 → 66 % |
+| Cazador | 71 → 72 % | 75 → 76 % | 88 → 74 % | 70 → 67 % | 64 → 64 % |
+
+La diferencia entre la zona más fácil y la más difícil baja de 41 puntos a 20.
+
+#### Atributos
+| Puntos puestos | Cuentan como | Daño que suman |
+|---|---|---|
+| 10 | 10 | +60 % |
+| 20 | 20 | +120 % |
+| 40 | 32,5 | +195 % |
+| 100 | 61,7 | +370 % |
+| 200 | 100,2 | +601 % |
+
+Fuerza da daño al Guerrero, Inteligencia al Mago y Agilidad al Cazador. Las tres dan además algo a todas las clases. Tabla completa en [docs/DATOS.md](docs/DATOS.md#atributos).
+
+#### Curva infinita
+| Nivel | Experiencia para el siguiente | Expediciones de Pesadilla | Piso | Nivel alcanzado | Horas de combate |
+|---|---|---|---|---|---|
+| 1 | 66 | 5 | 3 | 28 | 0,3 |
+| 20 | 560 | 10 | 7 | 33 | 0,6 |
+| 50 | 4.640 | 20 | 14 | 42 | 1,2 |
+| 100 | 23.440 | 40 | 19 | 53 | 2,8 |
+| 200 | 106.040 | 80 | 33 | 70 | 5,6 |
+
+Las dos primeras columnas son la fórmula; las otras cuatro, una partida simulada de Guerrero tras la historia. Son cosas distintas puestas juntas para compararlas.
+
+#### Economía
+180 partidas simuladas, 60 por clase, 24 expediciones cada una (`tests/economia.ts`).
+
+| Expediciones | Monedas que trae cada una (mediana) | Ahorradas después de gastar (mediana) |
+|---|---|---|
+| 1 a 3 | 91 | 5 |
+| 4 a 6 | 77 | 77 |
+| 7 a 12 | 158 | 291 |
+| 13 a 18 | 185 | 1.084 |
+| 19 a 24 | 181 | 1.995 |
+
+| Obra | Monedas | Cuándo alcanza |
+|---|---|---|
+| Forja y taberna | 40 y 30 | 1.ª expedición |
+| Botica | 35 | 2.ª |
+| Mercado | 50 | 3.ª |
+| Torre y capilla | 60 y 80 | Sin medir: piden conocer a Iria y a Teo, y el simulador no habla con nadie |
+
+**Lo que enseña:** al principio cada moneda cuenta; desde la expedición 13 sobran. El simulador no compra en el puesto, no crea piezas y no usa remedios, así que a una persona le sobrarán menos, pero seguramente le sobren. No lo toqué: arreglarlo pide un gasto nuevo, y esta mejora no añade contenido.
+
+#### Anuncios
+Cuarenta expediciones de Pesadilla, doce partidas, con y sin experiencia extra **siempre al tope**, algo que las reglas ni permiten:
+
+| | Piso | Nivel | Daño |
+|---|---|---|---|
+| Sin anuncios | 21,5 | 53,2 | 93 |
+| Con el máximo permanente | 20,8 | 55,7 | 90 |
+
+Dos niveles y medio más y ninguna ventaja: no se paga por ganar.
+
+#### Procedural
+| Comprobación | Resultado |
+|---|---|
+| 20.000 salas: 5 zonas × 8 tipos × 500 semillas | 0 errores y ninguna sala de repuesto |
+| Tiempo por sala | Unos 0,3 ms |
+| Salas distintas | 3.000 de 4.000 por zona: algunos tipos comparten planta con la misma semilla |
+| 5.000 códigos para compartir, ida y vuelta | Todos correctos |
+
+#### Jugado con teclado, sin atajos
+Un programa jugó la versión compilada pulsando teclas y botones reales, sin tocar el estado: crear personaje, prólogo, aldea, Cripta, caer ante el jefe, volver y vencerlo. Seis minutos, consola limpia. Así salieron dos fallos que las pruebas no veían.
+
+| Gravedad | Fallo | Arreglo |
+|---|---|---|
+| Medio | El cofre del prólogo no se dibujaba: había que chocar con él. Lo mismo podía pasar con cualquier cofre que apareciera a mitad de sala | `src/view/stage.ts`, con prueba |
+| Medio | La mochila tapaba el botón de silencio. Lo rompí yo en la 0.16.0 | `src/ui/ui.ts`, con prueba en 4 tamaños |
+| Leve | En apaisado, los rótulos del mapa se descolocaban | `src/ui/ui.css`, con prueba en 4 tamaños |
+| Leve | La flecha guía pisaba el texto de la misión | `guide()` en `src/main.ts` |
+
+#### Pruebas
+| Comprobación | Resultado |
+|---|---|
+| Build y tipos | Pasó |
+| Reglas | 318 de 318 |
+| Navegador | 91 de 91, en Chrome y en el motor de Safari |
+| Fluidez, procesador frenado 4 veces | 60 fps de mediana en las seis escenas. 95 % de los fotogramas por debajo de 16,8 ms en cinco; en combate lleno, 33 ms |
+| Carga, 4G normal / lenta | 4,9 s / 13,3 s. En la 0.10.1 eran 4,6 y 13,0 |
+| Consola | Limpia en todo lo anterior |
+
+**Cuatro pruebas cambiaron de valor a propósito,** porque el equilibrio cambió: vida del Guerrero (122 → 115 y 132 → 125), orden de dificultad (las Minas van aparte del camino) y victorias mínimas contra el Capataz (14 → 10 de 40).
+
+#### Qué creció desde la 0.10.1
+| | 0.10.1 | 0.18.0 |
+|---|---|---|
+| Archivos de código | 39 | 61 |
+| Pruebas de reglas | 213 | 318 |
+| Pruebas de navegador | 60 | 91 |
+| Nivel máximo | 20 | No hay |
+| Salas | Fijas | Por semilla, compartibles |
+| Después del final | Nada | Pesadilla, maestría, renombre y contratos |
+| Historia | Diálogos | Además intro, prólogo guiado y diario |
+| Aldea | Quieta | Rutinas, hora, lluvia y niebla |
+| Sonido | Básico | Nueve piezas propias, efectos por clase, tres volúmenes |
+| Anuncios | No | Opcionales y simulados |
+
+#### Qué falta
+1. **Probar en teléfonos reales y con personas.** Todo lo medido es un PC.
+2. Decidir la licencia del proyecto.
+3. Buscar «Valdehondo» en registros de marcas y tiendas.
+4. Que alguien escuche la música y confirme que no recuerda a otra conocida: yo la mido, pero no la oigo.
+5. Decidir los anuncios: quitarlos o conectar un proveedor real.
+6. Dar salida a las monedas que sobran tarde.
+7. Versión Android, cuenta de Google Play y política de privacidad.
+
+**Skills usadas:** `gamedev:web-game-playtest` (jugar con teclado real y revisar capturas; de ahí salieron los fallos), `gamedev:rpg` (metas y tablas de equilibrio), `verify-and-stop` (qué comprobar y cuándo parar), `gamedev:itch-publish` (límites y declaración de IA en la guía de tienda), `gamedev:router` (elegir las anteriores). **No hay ninguna skill de ASO para juegos;** `expo:eas-app-stores` es para subir aplicaciones compiladas y no aplica.
+
 ## Lo que hay hoy
 | Parte | Estado real |
 |---|---|
@@ -259,9 +384,15 @@ Flujo completo: [117](docs/capturas/117-m7-flujo-anuncio.jpg) (aldea, elegir, ve
 | Habilidades por clase | Tres activas a la vez, una definitiva y una pasiva para Guerrero, Mago y Cazador; 36 talentos |
 | Equipo | Seis huecos, 69 objetos normales, 24 legendarios, cuatro rarezas y seis conjuntos |
 | Personalización | Dos sexos, dos peinados por sexo, 7 colores de pelo, 6 de piel, 6 de ropa, sombrero y apodo |
-| Seis capas visuales | Las seis hechas |
+| Seis capas visuales | Las seis hechas, más hora, tiempo y suelo mojado |
+| Salas | Generadas por semilla, compartibles |
+| Tras la historia | Sin nivel máximo; Pesadilla, maestría, renombre y contratos |
+| Sonido | Nueve piezas y todos los efectos, propios |
+| Anuncios | Opcionales y simulados; ninguno real |
 
 ## Cierre (0.10.1)
+Histórico: así estaba antes de las ocho mejoras. El cierre actual es la [mejora 8](#mejora-8-cierre-0180).
+
 | Comprobación | Resultado |
 |---|---|
 | Build, tipos, reglas y navegador | Pasó todo: 213 pruebas de reglas y 61 de navegador. Detalle en la sección 4 |
@@ -562,6 +693,8 @@ De clases y equipo: 46 a 54. Del valle entero: 55 a 67. De las seis capas: 68 a 
 Extra: [15 jefe](docs/capturas/15-jefe-atajo-de-prueba.png), [16 regreso](docs/capturas/16-regreso.png), [17 guardado](docs/capturas/17-guardado.png), [18 ajustes](docs/capturas/18-ajustes.png), [19 inglés](docs/capturas/19-ingles.png), [21 río y mar](docs/capturas/21-rio-y-playa.png). De la fase RPG 1: [22 antes y después](docs/capturas/22-heroe-antes-despues.png), [23 siluetas](docs/capturas/23-siluetas.png). Fase 2, en vertical y apaisado: 24 forja, 25 legendaria, 26 peligro, 27 cripta; y [28 armaduras](docs/capturas/28-armaduras.png). Las capturas 01 a 21 son anteriores a esta fase: en la 09, los iconos eran símbolos. Las [definitivas](muestra/definitivas-y-talentos.png) y los [combates por clase](muestra/combate-b.png) son de la entrega anterior, con las siluetas antiguas; las definitivas se tomaron con la barra llena por atajo.
 
 ## 4. Pruebas reales
+De la 0.10.1. Las actuales están en la [mejora 8](#mejora-8-cierre-0180).
+
 | Comando | Resultado | Detalle |
 |---|---|---|
 | `npm run build` | Pasó | |
@@ -574,6 +707,8 @@ Extra: [15 jefe](docs/capturas/15-jefe-atajo-de-prueba.png), [16 regreso](docs/c
 **Consola limpia**, comprobado en: creación de las tres clases, prólogo, aldea, combate, tesoro, regreso, equipar, recargar, ajustes y sala del jefe. No se comprobó cada rincón del juego.
 
 ## 5. Rendimiento
+De la 0.10.1. Lo actual está en la [mejora 8](#mejora-8-cierre-0180).
+
 | Medida | Valor | Cómo |
 |---|---|---|
 | Fluidez en la aldea | 60 fps de mediana (16,7 ms); 95 % por debajo de 16,8 ms | Procesador frenado 4 veces |
@@ -684,8 +819,8 @@ Equipo: Windows 11, NVIDIA GTX 750 Ti, Chrome 159, WebKit 27.2. En la 0.6.0 dos 
 - Tienda, materiales y precios no se han probado con personas. El jugador artificial no compra ni crea.
 - Con nivel 5, el Cazador gana más que las otras clases en la medida de armas (90 a 94 %, frente a 68 a 85 %).
 - Sin prueba en teléfonos reales ni con personas. Con las seis capas es más importante que antes: la imagen cuesta más del doble.
-- Contenido: 23 enemigos, 6 jefes, 5 zonas y 2 finales. Ver todo una vez puede ser corto para algunos.
-- Las Minas, ahora opcionales, resultan fáciles en la primera entrada: 88 a 90 % de victorias del jugador artificial.
+- Contenido: 24 enemigos, 6 jefes, 5 zonas y 2 finales. Ver todo una vez puede ser corto para algunos.
+- Tarde en la partida sobran monedas. Ver la tabla de economía de la mejora 8.
 - El peligro se ajustó con un jugador artificial: puede resultar duro o fácil a personas.
 - El guardado vive solo en el navegador: borrar sus datos borra la partida.
 - El nombre «Valdehondo» no se ha buscado en registros de marcas.
