@@ -2,7 +2,7 @@
 
 | Rama | Commit de partida | Fecha |
 |---|---|---|
-| `fase-rpg-9` | `c54aed2` | 2026-12-30 |
+| `fase-rpg-9` | `dfe159a` | 2026-12-30 |
 
 Un archivo no puede contener el código de su propio commit: se anota el inmediatamente anterior.
 
@@ -58,7 +58,7 @@ Un archivo no puede contener el código de su propio commit: se anota el inmedia
 | `e2e/` | Pruebas en navegador |
 | `tools/` | Utilidades de desarrollo |
 
-## Árbol completo (307 archivos)
+## Árbol completo (328 archivos)
 ```text
 cauce/
 ├── .github/
@@ -68,7 +68,21 @@ cauce/
 │   ├── assets/
 │   │   ├── index-8NtVJJS6.css
 │   │   ├── index-B0-xsbJv.js
-│   │   └── index-DQ5I4YQc.js
+│   │   ├── index-CX6-0LPL.css
+│   │   └── index-HtJwGiBH.js
+│   ├── audio/
+│   │   ├── ambiente.mp3
+│   │   ├── boss.mp3
+│   │   ├── crypt.mp3
+│   │   ├── efectos.mp3
+│   │   ├── forest.mp3
+│   │   ├── mezcla-combate.mp3
+│   │   ├── mines.mp3
+│   │   ├── palace.mp3
+│   │   ├── ruins.mp3
+│   │   ├── title.mp3
+│   │   ├── victory.mp3
+│   │   └── village.mp3
 │   ├── capturas/
 │   │   ├── 01-creacion-personaje.png
 │   │   ├── 02-guerrero-masculino.png
@@ -97,6 +111,7 @@ cauce/
 │   │   ├── 113-m5-efectos.jpg
 │   │   ├── 114-m5-clima.jpg
 │   │   ├── 115-m5-diez-segundos.mp4
+│   │   ├── 116-m6-volumen-y-espectro.jpg
 │   │   ├── 12-zona-o-nivel.png
 │   │   ├── 13-movil-vertical.png
 │   │   ├── 14-movil-horizontal.png
@@ -231,6 +246,7 @@ cauce/
 │   ├── index.html                           ★ ENTRADA del juego compilado
 │   └── LICENCIAS-TERCEROS.txt
 ├── e2e/
+│   ├── audio.spec.ts                        Música por zona, volúmenes y silencio en navegador
 │   ├── cielo.spec.ts                        Hora, tiempo y capa en navegador
 │   ├── historia.spec.ts                     Intro, diario, hojas y jefes en navegador
 │   ├── juego.spec.ts                        Recorridos en navegador
@@ -277,6 +293,12 @@ cauce/
 │   │   └── Skeleton_Warrior.glb             Guardia y jefe
 │   └── LICENCIAS-TERCEROS.txt               Avisos de licencia
 ├── src/
+│   ├── audio/
+│   │   ├── ambience.ts                      Agua, fuego, viento, lluvia y animales
+│   │   ├── band.ts                          Toca una pieza por capas
+│   │   ├── score.ts                         Partituras originales, nota a nota
+│   │   ├── sfx.ts                           Efectos de sonido
+│   │   └── synth.ts                         Instrumentos y ruidos por código
 │   ├── core/
 │   │   ├── bags.ts                          Peso por tramos y bolsas que esperan en su sala
 │   │   ├── beasts.ts                        Conducta de criaturas y jefes de Bosque y Ruinas
@@ -336,6 +358,7 @@ cauce/
 ├── tests/
 │   ├── aldea.test.ts                        Recorre la aldea: río, puente y alcance
 │   ├── armas.ts                             Compara armas y favores
+│   ├── audio.test.ts                        Compases, acordes y efectos
 │   ├── bot.ts                               Jugador artificial
 │   ├── cielo.test.ts                        Reglas del tiempo
 │   ├── clases.test.ts                       Reglas de clases, conjuntos, tienda y creación

@@ -93,6 +93,8 @@ La sala no conoce los gráficos: deja **eventos** (`hit`, `hurt`, `die`, `pick`�
 | Piezas propias (casco, vagoneta, armas) | `src/view/tools.ts` | Su nombre empieza por `~` |
 | Reglas de peligro | `RULES` en `src/core/run.ts`; efecto en `build()`, `step()` y `kill()` de `room.ts` | Cambia los dos |
 | Peso y bolsas | `WEIGHT`, `BAGS` y `FALLEN` en `src/core/bags.ts`; ruido en `loud()` de `room.ts` | Medir con `npm run equilibrio`: un 8 % más de golpe sube mucho las victorias |
+| Música | Notas en `src/audio/score.ts`; instrumentos en `synth.ts`; capas en `band.ts` | `tests/audio.test.ts` avisa si un compás no cuadra |
+| Efectos y ambiente | `src/audio/sfx.ts` y `ambience.ts`; volúmenes en `src/ui/audio.ts` | `__vhSound.record()` graba sin altavoz para medir |
 | Hora, tiempo y luz | Qué toca: `src/core/sky.ts`. Cómo se ve: `src/view/climate.ts` | Para fijarlo en una prueba: `stage.forced = { hour, weather }` y volver a entrar |
 | Animales | `src/view/fauna.ts` | Solo miran las reglas, nunca las cambian |
 | Día, precios y frases de la aldea | `src/core/today.ts`; rutinas en `HOURS` de `src/core/village.ts` | `tests/peso.test.ts` comprueba que nadie atraviesa paredes |

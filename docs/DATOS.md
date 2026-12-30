@@ -708,3 +708,6 @@ Desde la 0.15.0. Archivo: `src/core/sky.ts`. De cada cien ratos:
 | Ruinas | 52 | 14 | 0 | 4 | 30 |
 
 Horas: las mismas que las rutinas de los vecinos. Solo cambia lo que se ve.
+
+## Ajustes de sonido
+Desde la 0.16.0, en `valdehondo.ajustes`: `vol: { music, fx, amb }`, de 0 a 10, y `mute`. Sustituyen a `sound` y `music`; si solo existen los viejos, un «no» pasa a volumen 0.

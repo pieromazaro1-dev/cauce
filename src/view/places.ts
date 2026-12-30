@@ -186,6 +186,8 @@ const PATHS: [number, number, number, number][] = [[0, 0, 0, -13], [0, 0, -7, -1
 function soil(x: number, z: number) { let path = 9; for (const [x1, z1, x2, z2] of PATHS) { const dx = x2 - x1, dz = z2 - z1, k = Math.max(0, Math.min(1, ((x - x1) * dx + (z - z1) * dz) / (dx * dx + dz * dz))); path = Math.min(path, Math.hypot(x - x1 - dx * k, z - z1 - dz * k)); } return { path, river: Math.abs(x - river(z)), shore: 17.5 + Math.sin(x * 0.4) * 0.7 }; }
 /** Altura del suelo de la aldea en cualquier punto: la misma malla que se ve, para que nadie flote ni se hunda al vadear. */
 const GX = 210, GZ = 120, heights = new Float32Array((GX + 1) * (GZ + 1));
+/** Qué suena al pisar aquí: tablas del puente, arena, camino o hierba. */
+export function footing(x: number, z: number): 'plank' | 'sand' | 'earth' | 'grass' { if (Math.abs(z - BRIDGE) < 1.5 && Math.abs(x - river(BRIDGE)) < 2.45) return 'plank'; const s = soil(x, z); return z > s.shore - 3 ? 'sand' : s.path < 1.3 || Math.hypot(x, z) < 3.4 ? 'earth' : 'grass'; }
 export function groundAt(x: number, z: number) {
   if (Math.abs(z - BRIDGE) < 1.5 && Math.abs(x - river(BRIDGE)) < 2.45) return 0.14; const u = Math.max(0, Math.min(GX - 0.001, (x + 42) / 84 * GX)), v = Math.max(0, Math.min(GZ - 0.001, (z + 44) / 72 * GZ)), i = Math.floor(u), k = Math.floor(v), a = u - i, b = v - k, at = (p: number, q: number) => heights[(k + q) * (GX + 1) + i + p];
   return (at(0, 0) * (1 - a) + at(1, 0) * a) * (1 - b) + (at(0, 1) * (1 - a) + at(1, 1) * a) * b;

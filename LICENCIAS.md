@@ -13,7 +13,7 @@
 | KayKit Medieval Hexagon | 1.0 (84fa4e9) | https://github.com/KayKit-Game-Assets/KayKit-Medieval-Hexagon-Pack-1.0 | CC0 1.0 | Sí |
 | Fuentes | Las del dispositivo (Georgia, system-ui) | — | No se distribuye ninguna | Sí |
 | Emojis | Los del dispositivo | — | No se distribuye ninguno | Sí en el juego; ver dudas |
-| Sonido y música | Propios | `src/ui/audio.ts` | Del proyecto | Sí |
+| Sonido y música | Propios, por código | `src/audio/` | Del proyecto | Sí |
 | Iconos de botones, texturas de agua y brillo | Propios, por código | `src/ui/ui.ts`, `src/view/` | Del proyecto | Sí |
 
 El texto de licencia de los cuatro paquetes KayKit se leyó en su repositorio el 2026-12-29: CC0, uso comercial permitido.
@@ -178,7 +178,27 @@ Revisado el 2026-12-29: las versiones de las tablas coinciden con `package.json`
 | `muestra/personaje-b.png` | Imagen | 119 kB | Captura propia |
 | `muestra/personaje-c.png` | Imagen | 116 kB | Captura propia |
 
-Sonidos: ningún archivo. Fuentes: ningún archivo.
+Sonidos dentro del juego: ningún archivo. Fuentes: ningún archivo.
+
+## Audio: lista y origen
+Sin muestras, grabaciones, bancos de sonido ni música generada por servicios externos. Las notas y los sonidos los escribió Claude como código para este proyecto.
+
+| Pista | Tipo y lugar | Origen | Licencia |
+|---|---|---|---|
+| «El camino de vuelta» | Música, Aldea | Compuesta para este juego; `src/audio/score.ts` | Del proyecto |
+| «Umbría» | Música, Bosque | Compuesta para este juego; `src/audio/score.ts` | Del proyecto |
+| «Archivo de arena» | Música, Ruinas | Compuesta para este juego; `src/audio/score.ts` | Del proyecto |
+| «Los sin nombre» | Música, Cripta | Compuesta para este juego; `src/audio/score.ts` | Del proyecto |
+| «Quien golpea la roca» | Música, Minas | Compuesta para este juego; `src/audio/score.ts` | Del proyecto |
+| «Vals de la deuda» | Música, Palacio | Compuesta para este juego; `src/audio/score.ts` | Del proyecto |
+| «Lo que pesa» | Música, Jefes | Compuesta para este juego; `src/audio/score.ts` | Del proyecto |
+| «Nombre recuperado» | Música, Victoria | Compuesta para este juego; `src/audio/score.ts` | Del proyecto |
+| «Cada moneda fue una persona» | Música, Cinemática | Compuesta para este juego; `src/audio/score.ts` | Del proyecto |
+| 58 efectos: armas, golpes, habilidades, pasos, botín, puertas, avisos | Efectos | Síntesis propia; `src/audio/sfx.ts` | Del proyecto |
+| Río, viento, lluvia, fuego, aves, grillos, búho, gotas | Ambiente | Síntesis propia; `src/audio/ambience.ts` | Del proyecto |
+| `docs/audio/*.mp3` | Grabaciones de lo anterior para escuchar fuera del juego | Propias | Del proyecto |
+
+No se ha buscado si alguna melodía se parece por casualidad a una obra existente.
 
 ## Herramientas y plugins
 Calificación = estrellas en GitHub el 2026-12-29. No hay un repositorio oficial de Claude con calificación para estas herramientas.

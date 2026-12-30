@@ -6,7 +6,7 @@ export const TRIAL = !!trial;
 const MAIN = 'valdehondo.partida', KEY = trial ? `valdehondo.${trial}.partida` : MAIN, COPY = KEY + '.copia', SET = 'valdehondo.ajustes';
 const read = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
 const write = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* navegación privada: se juega sin guardar */ } };
-export const settings: { lang: 0 | 1; sound: boolean; music: boolean; shake: boolean; lefty: boolean; big: boolean; test: boolean } = { lang: navigator.language.startsWith('es') ? 0 : 1, sound: true, music: true, shake: true, lefty: false, big: false, test: false, ...(() => { try { return JSON.parse(read(SET) ?? '{}'); } catch { return {}; } })() };
+export const settings: { lang: 0 | 1; /** De 0 a 10. */ vol: { music: number; fx: number; amb: number }; mute: boolean; shake: boolean; lefty: boolean; big: boolean; test: boolean } = { lang: navigator.language.startsWith('es') ? 0 : 1, vol: { music: 7, fx: 8, amb: 7 }, mute: false, shake: true, lefty: false, big: false, test: false, ...(() => { try { const s = JSON.parse(read(SET) ?? '{}'); /* Antes solo había sí o no para sonido y música. */ if (!s.vol) s.vol = { music: s.music === false ? 0 : 7, fx: s.sound === false ? 0 : 8, amb: s.sound === false ? 0 : 7 }; delete s.sound; delete s.music; return s; } catch { return {}; } })() };
 /** Abrir el juego con ?prueba activa la encuesta corta de las sesiones de prueba. */
 if (new URLSearchParams(location.search).has('prueba')) settings.test = true;
 /** Botones a la izquierda o más grandes: cada mano es distinta. */

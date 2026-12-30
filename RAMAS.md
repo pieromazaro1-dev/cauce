@@ -2,11 +2,12 @@
 
 Revisado el 2026-12-29 en GitHub, no en una copia local. Todas las ramas locales están subidas.
 
-**Rama oficial de trabajo: [`fase-rpg-9`](https://github.com/pieromazaro1-dev/cauce/tree/fase-rpg-9)**, versión 0.15.0. Tiene el juego más avanzado y de ella sale la web: **https://pieromazaro1-dev.github.io/cauce/**
+**Rama oficial de trabajo: [`fase-rpg-9`](https://github.com/pieromazaro1-dev/cauce/tree/fase-rpg-9)**, versión 0.16.0. Tiene el juego más avanzado y de ella sale la web: **https://pieromazaro1-dev.github.io/cauce/**
 
 | Rama | Último commit | Fecha | Versión | Qué contiene |
 |---|---|---|---|---|
-| [`fase-rpg-9`](https://github.com/pieromazaro1-dev/cauce/tree/fase-rpg-9) | [el último](https://github.com/pieromazaro1-dev/cauce/commits/fase-rpg-9) | 2026-12-30 | 0.15.0 | **El juego más avanzado:** todo lo anterior, cierre y auditoría. **Rama oficial** |
+| [`fase-rpg-9`](https://github.com/pieromazaro1-dev/cauce/tree/fase-rpg-9) | [el último](https://github.com/pieromazaro1-dev/cauce/commits/fase-rpg-9) | 2026-12-30 | 0.16.0 | **El juego más avanzado:** todo lo anterior, cierre y auditoría. **Rama oficial** |
+| [`mejora-6-audio`](https://github.com/pieromazaro1-dev/cauce/tree/mejora-6-audio) | [el último](https://github.com/pieromazaro1-dev/cauce/commits/mejora-6-audio) | 2026-12-30 | 0.16.0 | Mejora 6 de 8: nueve piezas, efectos por clase, ambiente y volúmenes. Ya está en la oficial |
 | [`mejora-5-visual`](https://github.com/pieromazaro1-dev/cauce/tree/mejora-5-visual) | [el último](https://github.com/pieromazaro1-dev/cauce/commits/mejora-5-visual) | 2026-12-30 | 0.15.0 | Mejora 5 de 8: hora, tiempo, suelo mojado, capas con inercia, fauna y profundidad. Ya está en la oficial |
 | [`mejora-4-peso-aldea`](https://github.com/pieromazaro1-dev/cauce/tree/mejora-4-peso-aldea) | [el último](https://github.com/pieromazaro1-dev/cauce/commits/mejora-4-peso-aldea) | 2026-12-30 | 0.14.0 | Mejora 4 de 8: ruido por peso, bolsas, aldea que reacciona, colección y tarjeta. Ya está en la oficial |
 | [`mejora-3-progresion`](https://github.com/pieromazaro1-dev/cauce/tree/mejora-3-progresion) | [el último](https://github.com/pieromazaro1-dev/cauce/commits/mejora-3-progresion) | 2026-12-30 | 0.13.0 | Mejora 3 de 8: progresión sin techo, atributos por clase, maestría, Pesadilla y contratos |

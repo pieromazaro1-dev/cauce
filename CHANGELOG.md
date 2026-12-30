@@ -1,5 +1,13 @@
 # Cambios
 
+## 0.16.0 — 2026-12-30 · Música y sonido propios (mejora 6 de 8)
+- **Nueve piezas originales:** aldea, cinco zonas, jefes, victoria y cinemática. El tema de jefe cambia de tono y de instrumentos en cada zona.
+- **El peligro se suma a la música** sin cortarla: percusión y bajo entran con el combate y se retiran al acabar.
+- **Cada habilidad, su sonido,** y cada clase su arma y su definitiva. Los golpes suenan a hueso, piedra, metal, planta o carne.
+- **Pasos por suelo y peso:** camino, hierba, arena, losa, tablas y mármol. Con la bolsa llena tintinean las monedas.
+- **Ambiente:** río y fuego por cercanía, viento, lluvia, aves de día, grillos de noche y gotas en las Minas.
+- **Tres volúmenes** en Pausa (música, efectos, ambiente) y **silencio de un toque** junto a Pausa, o con la tecla N. Quien tenía el sonido o la música apagados los conserva así.
+
 ## 0.15.0 — 2026-12-30 · Hora, lluvia y capas al viento (mejora 5 de 8)
 - **La luz sigue tu reloj:** mañana, día, atardecer y noche en la aldea, el Bosque y las Ruinas. Bajo techo cambian los rayos que entran.
 - **Tiempo que cambia:** despejado, nublado, lluvia, bruma y viento. En las Ruinas no llueve: se levanta arena. No altera ninguna regla del combate.

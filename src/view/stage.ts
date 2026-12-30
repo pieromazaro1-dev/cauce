@@ -17,7 +17,7 @@ import { dress } from './climate';
 import type { Grade } from './lens';
 import { villageSlot, weatherOf, type Climate } from '../core/sky';
 import { hourOf } from '../core/today';
-import { dungeon, groundAt, mark, RIVER_Y, village, type Place } from './places';
+import { dungeon, footing, groundAt, mark, RIVER_Y, village, type Place } from './places';
 import { AIR, LAMPS, plain, samples, surface } from './surface';
 import { GRADES, Lens } from './lens';
 import { Film } from './film';
@@ -255,7 +255,7 @@ export class Stage {
     else if (h.state === 'free') { if (h.moving > 0.05) H.move(room.burden === 2, h.moving); else if (!H.busy || H.playing.startsWith('Dodge')) H.stand(twoHanded(baseOf(this.weapon).weapon!.model)); }
     this.heroState = h.state; H.root.visible = !(h.inv > 0 && h.state === 'free' && room.type !== 'village' && Math.sin(this.time * 45) > 0.55); H.update(dt); this.coinPile(room);
     // Cada zancada levanta algo del suelo que pisa: polvo, arena, hojas o agua.
-    if (h.moving > 0.4 && h.state === 'free' && !wet(h.x, h.z) && this.time > this.trod) { this.trod = this.time + 0.26; const rain = this.climate.weather === 'rain' && (home || room.place === 'forest'); this.bits.burst(h.x - Math.sin(h.face) * 0.25, 0.1, h.z - Math.cos(h.face) * 0.25, rain ? 0xbcd4e8 : { crypt: 0x8f8aa8, forest: 0x7a9a5a, mines: 0x7c8a8c, ruins: 0xf0d8a0, palace: 0xcabce0 }[home ? 'ruins' : room.place], room.burden === 2 ? 5 : 2, 0.9, { up: rain ? 1.8 : 0.9, life: 0.4, grav: rain ? 9 : 1.5 }); }
+    if (h.moving > 0.4 && h.state === 'free' && !wet(h.x, h.z) && this.time > this.trod) { this.trod = this.time + 0.3 + room.burden * 0.04; this.onstep(home ? footing(h.x, h.z) : room.tide ? 'plank' : ({ crypt: 'slab', forest: 'grass', mines: 'slab', ruins: 'sand', palace: 'marble' } as const)[room.place], home ? 0 : room.load); const rain = this.climate.weather === 'rain' && (home || room.place === 'forest'); this.bits.burst(h.x - Math.sin(h.face) * 0.25, 0.1, h.z - Math.cos(h.face) * 0.25, rain ? 0xbcd4e8 : { crypt: 0x8f8aa8, forest: 0x7a9a5a, mines: 0x7c8a8c, ruins: 0xf0d8a0, palace: 0xcabce0 }[home ? 'ruins' : room.place], room.burden === 2 ? 5 : 2, 0.9, { up: rain ? 1.8 : 0.9, life: 0.4, grav: rain ? 9 : 1.5 }); }
 
     let bar = 0, blob = 0; const m = new T.Matrix4(), q = this.cam.quaternion, v = new T.Vector3(), sc = new T.Vector3(), c = new T.Color(), flat = new T.Quaternion();
     const shadow = (x: number, z: number, s: number) => { if (blob < 30 && !wet(x, z)) this.blobs.setMatrixAt(blob++, m.compose(v.set(x, 0.045 + (tide?.onDeck(x, z) ? DECK : home ? up(x, z) : 0), z), flat, sc.set(s, 1, s))); }; shadow(h.x, h.z, 2); if (this.wade(0, h.x, h.z, wet, home ? RIVER_Y : FLOOD, 0.5, 1)) this.onsplash();
@@ -287,7 +287,9 @@ export class Stage {
     const near = [...pl.lights].sort((a, b) => Math.hypot(a[0] - h.x, a[2] - h.z) - Math.hypot(b[0] - h.x, b[2] - h.z)); [0, 1].forEach(k => { const s = near[k], l = LAMPS.lampAt.value[k + 1]; if (s) { l.set(s[0] * 0.88, s[1], s[2] * 0.94, (34 + Math.sin(this.time * 9 + k * 4) * 2 + Math.sin(this.time * 23 + k * 2) * 1.5) * (s[4] ? 1.25 : this.dim > 0.95 ? 1 : this.dim * 0.4)); LAMPS.lampHue.value[k + 1].set(s[3]); } else l.w = 0; });
     { const l = LAMPS.lampAt.value[0]; l.set(h.x, 3.4, h.z + 0.6, l.w); } AIR.gust.value = (this.place!.sky?.[1] ?? 1) * (1 + 0.35 * Math.sin(this.time * 0.29) + 0.2 * Math.sin(this.time * 0.71)); pl.tick?.(this.time, dt); this.critters?.(this.time, dt); this.bits.update(dt); this.arcs.update(dt); this.camera(room, dt);
   }
-  private steps = new Map<number, { x: number; z: number; t: number }>(); onsplash = () => {};
+  private steps = new Map<number, { x: number; z: number; t: number }>(); onsplash = () => {}; /** Cada zancada en seco: qué suelo pisa y cuánto lleva encima. */ onstep: (on: 'earth' | 'grass' | 'sand' | 'slab' | 'plank' | 'marble', load: number) => void = () => {};
+  /** De 0 a 1: qué cerca arde algo. */
+  nearFire(x: number, z: number) { let d = 99; for (const l of this.place?.lights ?? []) d = Math.min(d, Math.hypot(l[0] - x, l[2] - z)); return Math.max(0, 1 - d / 4.5) ** 1.5 * 0.8; }
   /** Quien anda por el agua deja un círculo a cada zancada; quieto, uno flojo de vez en cuando. */
   private wade(id: number, x: number, z: number, wet: (x: number, z: number) => boolean, y: number, every: number, force: number) {
     if (!wet(x, z)) { this.steps.delete(id); return false; } const s = this.steps.get(id), far = s ? Math.hypot(x - s.x, z - s.z) : 9; if (s && far < every && this.time - s.t < 1.7) return false;

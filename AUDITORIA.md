@@ -1,6 +1,6 @@
 # Auditoría · `fase-rpg-9`
 
-Fecha: 2026-12-30, versión 0.15.0. `fase-rpg-9` es la rama oficial y de ella sale la web; el resto, en [`RAMAS.md`](RAMAS.md). Es el juego principal: https://pieromazaro1-dev.github.io/cauce/.
+Fecha: 2026-12-30, versión 0.16.0. `fase-rpg-9` es la rama oficial y de ella sale la web; el resto, en [`RAMAS.md`](RAMAS.md). Es el juego principal: https://pieromazaro1-dev.github.io/cauce/.
 
 ## Cola de 8 mejoras
 | Mejora | Versión | Rama | Estado |
@@ -10,7 +10,7 @@ Fecha: 2026-12-30, versión 0.15.0. `fase-rpg-9` es la rama oficial y de ella sa
 | 3. Progresión y atributos | 0.13.0 | `mejora-3-progresion` | Publicada |
 | 4. Peso, aldea y colección | 0.14.0 | `mejora-4-peso-aldea` | Publicada |
 | 5. Visual | 0.15.0 | `mejora-5-visual` | Publicada |
-| 6. Audio | — | — | Pendiente |
+| 6. Audio | 0.16.0 | `mejora-6-audio` | Publicada |
 | 7. Anuncios | — | — | Pendiente |
 | 8. Cierre | — | — | Pendiente |
 
@@ -187,6 +187,42 @@ Con cielo despejado el total no sube: eso ya estaba resuelto. Lo quieto en Cript
 **Skills usadas:** `gamedev:game-visuals` (elegir qué cambia y comparar la misma escena), `gamedev:threejs-materials-lighting` (sol, cielo y rugosidad del suelo mojado), `gamedev:performance-optimization` (medir antes y después y repetir contra la versión vieja), `gamedev:shader-programming` (profundidad y lluvia).
 
 **Sin comprobar:** 60 fps en un móvil de gama media. Solo hay medidas de este PC.
+
+### Mejora 6: audio (0.16.0)
+Commit del juego: HASH6. Jugar: https://pieromazaro1-dev.github.io/cauce/
+
+**Todo es propio.** Las melodías están escritas como datos y las toca el navegador con ondas y ruido calculados: el juego no descarga ni un archivo de sonido. Los MP3 de abajo son grabaciones del propio juego, solo para escucharlas aquí.
+
+| Pieza | Dónde | Tono | Instrumentos | Volumen (LUFS) | Pico (dB) |
+|---|---|---|---|---|---|
+| [El camino de vuelta](docs/audio/village.mp3) | Aldea | Re mayor, compás de tres | Flauta y arpa | -21,5 | -6,5 |
+| [Umbría](docs/audio/forest.mp3) | Bosque | Mi dórico | Flauta y lengüeta | -21,6 | -2,4 |
+| [Archivo de arena](docs/audio/ruins.mp3) | Ruinas | La frigio dominante | Lengüeta y clave | -23,5 | -2,4 |
+| [Los sin nombre](docs/audio/crypt.mp3) | Cripta | Do menor, compás de tres | Campana y órgano | -22,9 | -4,0 |
+| [Quien golpea la roca](docs/audio/mines.mp3) | Minas | Si menor | Láminas y yunque | -23,6 | -3,9 |
+| [Vals de la deuda](docs/audio/palace.mp3) | Palacio | Sol menor armónico, vals | Clave y flauta | -22,8 | -3,6 |
+| [Lo que pesa](docs/audio/boss.mp3) | Jefes | Do frigio; tono, escala y timbre propios en cada zona | Metales | -22,2 | -3,5 |
+| [Nombre recuperado](docs/audio/victory.mp3) | Victoria | Re mayor, suena una vez | Metales y arpa | -23,0 | -6,3 |
+| [Cada moneda fue una persona](docs/audio/title.mp3) | Cinemática | El tema de la aldea, lento | Campana | -24,5 | -7,0 |
+
+De la mitad en adelante, las de zona y la de jefe llevan la capa de peligro. [Todos los efectos seguidos](docs/audio/efectos.mp3) · [Ambiente](docs/audio/ambiente.mp3) · [Mezcla de un combate](docs/audio/mezcla-combate.mp3): -19,6 LUFS y pico de -1,6 dB, dentro del objetivo para móvil (−18 ± 2, pico bajo −1).
+
+| Pedido | Estado | Archivo | Cómo probarlo en 1 paso |
+|---|---|---|---|
+| Música por zona, jefe y victoria | Hecho | `TRACKS` en `src/audio/score.ts` | Entra en dos zonas distintas |
+| Capa de peligro en combate | Hecho: crece con los enemigos vivos, con poca vida y según cae el jefe | `threat()` en `src/audio/band.ts` | Entra en una sala con enemigos y acaba con ellos |
+| Monedas y pasos según peso y suelo | Hecho: seis suelos y tres pesos | `earth`…`marble`, `coin` y `jingle` en `src/audio/sfx.ts` | Cruza el puente de la aldea |
+| Habilidades por clase | Hecho: nueve habilidades, tres definitivas, cuatro tipos de arma | `src/audio/sfx.ts` | Usa cada habilidad |
+| Impactos, esquiva, legendario, puertas | Hecho: cinco materiales de golpe | `hitOf()` en `src/audio/sfx.ts` | Golpea a un guardia y a un lobo |
+| Río y fuego por cercanía, viento, aves | Hecho, y además lluvia, grillos y gotas | `src/audio/ambience.ts` | Acércate al río y a un farol |
+| Volúmenes y silencio rápido | Hecho | Pausa, y 🔊 bajo Pausa | [116](docs/capturas/116-m6-volumen-y-espectro.jpg) |
+| Mezcla ligera para móvil | Hecho: la música se aparta en los golpes fuertes, se quita lo más grave y un tope evita la saturación. Un minuto de música se calcula aquí en menos de un segundo | `Desk` en `src/ui/audio.ts` | — |
+
+**Pruebas:** 307 reglas (9 nuevas) y 85 de navegador en Chrome y en el motor de Safari, todas bien, consola limpia. Rendimiento: 60 fps de mediana en las seis escenas, igual que antes. Una prueba comprueba que cada compás de melodía se apoya en su acorde; otra, que el silencio es silencio.
+
+**Skills usadas:** `gamedev:audio-design` (grupos de volumen, capas, objetivo de volumen, apartar la música), `javascript-animation-skills:soundtrack` (escribir la música para este juego en el navegador y meter las capas sin sobresaltos). No se usó ElevenLabs ni ningún generador de pago.
+
+**Sin comprobar:** **nadie ha escuchado esto todavía.** Yo mido volumen, picos, notas y timbre, pero no oigo: si gusta, lo dices tú. Tampoco se ha probado en el altavoz de un móvil.
 
 ## Lo que hay hoy
 | Parte | Estado real |
