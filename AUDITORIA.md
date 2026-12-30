@@ -1,6 +1,6 @@
 # Auditoría · `fase-rpg-9`
 
-Fecha: 2026-12-30, versión 0.10.1: cierre y auditoría, sin contenido nuevo. Sale de `fase-rpg-8`. En prueba en https://pieromazaro1-dev.github.io/cauce/rpg9/ con una copia de la partida. El juego principal, https://pieromazaro1-dev.github.io/cauce/, es la 0.10.0 hasta que el dueño apruebe el cambio.
+Fecha: 2026-12-30, versión 0.10.1: cierre y auditoría, sin contenido nuevo. Sale de `fase-rpg-8`. Es el juego principal: https://pieromazaro1-dev.github.io/cauce/. La carpeta de prueba `/rpg9/` usa una copia de la partida.
 
 ## Cierre (0.10.1)
 | Comprobación | Resultado |

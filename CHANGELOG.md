@@ -4,6 +4,7 @@
 - Corregido: en pantallas táctiles, una ventana recién abierta podía cerrarse o elegir una opción sola al levantar el dedo.
 - Sin contenido nuevo. Las reglas, la dificultad y la partida no cambian.
 - Documentos, licencias, inventario y capturas al día.
+- Publicada como juego principal con la partida de siempre.
 
 ## 0.10.0 — 2026-12-29 · Un mundo vivo
 - **Movimiento:** hierba y árboles con viento, agua con corriente, llamas, brasas, polvo, hojas, aves y molino. Los vecinos pasean y trabajan.
