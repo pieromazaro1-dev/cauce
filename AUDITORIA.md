@@ -396,7 +396,7 @@ Commit del juego: [`cd64d6e`](https://github.com/pieromazaro1-dev/valdehondo/com
 **Skill usada:** `gamedev:save-systems` (copia de la última buena, no sustituir en silencio, ranura aparte).
 
 ### El pozo e iconos propios (0.20.0)
-Commit del juego: HASH12. Capturas: [123](docs/capturas/123-pozo-y-obras.jpg) (antes, después y la pantalla) · [124](docs/capturas/124-iconos-propios.jpg).
+Commit del juego: [`b32b56a`](https://github.com/pieromazaro1-dev/valdehondo/commit/b32b56a). Capturas: [123](docs/capturas/123-pozo-y-obras.jpg) (antes, después y la pantalla) · [124](docs/capturas/124-iconos-propios.jpg).
 
 | Qué | Estado | Dónde |
 |---|---|---|
