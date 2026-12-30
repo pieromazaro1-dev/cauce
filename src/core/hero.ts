@@ -23,7 +23,7 @@ export const SKILLS: Record<SkillId, { name: Tx; desc: Tx; cd: number }> = {
 /** La tercera habilidad se aprende a este nivel. Desde entonces se llevan las tres. */
 export const THIRD_SKILL = 4;
 export const CLASSES: Record<ClassId, { name: Record<Sex, Tx>; desc: Tx; weapon: string; gift: string; hp: number; speed: number; skills: [SkillId, SkillId, SkillId] }> = {
-  warrior: { name: { m: ['Guerrero', 'Warrior'], f: ['Guerrera', 'Warrior'] }, desc: ['De cerca. Aguanta y rompe escudos.', 'Close range. Tough, and breaks shields.'], weapon: 'sword', gift: 'axe', hp: 0, speed: 0, skills: ['spin', 'charge', 'ward'] },
+  warrior: { name: { m: ['Guerrero', 'Warrior'], f: ['Guerrera', 'Warrior'] }, desc: ['De cerca. Aguanta y rompe escudos.', 'Close range. Tough, and breaks shields.'], weapon: 'sword', gift: 'axe', hp: 12, speed: 0, skills: ['spin', 'charge', 'ward'] },
   mage: { name: { m: ['Mago', 'Mage'], f: ['Maga', 'Mage'] }, desc: ['A distancia. Explosiones y hielo; poca vida.', 'Ranged. Blasts and frost; low health.'], weapon: 'staff', gift: 'wand', hp: -15, speed: 0, skills: ['meteor', 'nova', 'blink'] },
   hunter: { name: { m: ['Cazador', 'Hunter'], f: ['Cazadora', 'Hunter'] }, desc: ['A distancia. Rápido, con saetas y trampas.', 'Ranged. Quick, with bolts and traps.'], weapon: 'handbow', gift: 'knives', hp: -8, speed: 6, skills: ['volley', 'trap', 'leap'] },
 };

@@ -1,3 +1,4 @@
+import { addRep } from './growth';
 import { ENEMIES, baseOf, type EnemyKind, type Tx } from './data';
 import { makeItem, type Building, type Item, type Profile } from './profile';
 import type { Who } from './story';
@@ -47,7 +48,7 @@ export function bounty(p: Profile): Bounty | null {
 const KINDS: EnemyKind[] = ['minion', 'guard', 'stalker', 'mage', 'archer', 'ringer', 'digger', 'colossus', 'miner', 'drowned', 'snuffer', 'halberdier', 'herald', 'thief', 'sprout', 'wolf', 'spitter', 'stag', 'scarab', 'statue', 'discus', 'seer'];
 export function claimBounty(p: Profile): Bounty | null {
   const b = bounty(p); if (!b || b.have < b.need) return null;
-  p.bank += b.coins; p.silver += b.silver; p.flags.bounties = f(p, 'bounties') + 1; delete p.flags.bountyFor; delete p.flags.bountyFrom; bounty(p); return b;
+  p.bank += b.coins; p.silver += b.silver; addRep(p, 'hearth', 4); p.flags.bounties = f(p, 'bounties') + 1; delete p.flags.bountyFor; delete p.flags.bountyFrom; bounty(p); return b;
 }
 /** Misiones a la vista y sin entregar: primero la principal. */
 export const openQuests = (p: Profile) => QUESTS.filter(q => !questDone(p, q) && (!q.when || q.when(p)));

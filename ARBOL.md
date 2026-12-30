@@ -2,7 +2,7 @@
 
 | Rama | Commit de partida | Fecha |
 |---|---|---|
-| `fase-rpg-9` | `49dbad2` | 2026-12-30 |
+| `fase-rpg-9` | `a992b4a` | 2026-12-30 |
 
 Un archivo no puede contener el código de su propio commit: se anota el inmediatamente anterior.
 
@@ -58,7 +58,7 @@ Un archivo no puede contener el código de su propio commit: se anota el inmedia
 | `e2e/` | Pruebas en navegador |
 | `tools/` | Utilidades de desarrollo |
 
-## Árbol completo (274 archivos)
+## Árbol completo (285 archivos)
 ```text
 cauce/
 ├── .github/
@@ -68,8 +68,8 @@ cauce/
 │   ├── assets/
 │   │   ├── index-CJL1jrWy.css
 │   │   ├── index-D7yFazJI.js
-│   │   ├── index-D8aiaymq.css
-│   │   └── index-Dq4FFpLx.js
+│   │   ├── index-oBGrmxWr.css
+│   │   └── index-pkwOuCnb.js
 │   ├── capturas/
 │   │   ├── 01-creacion-personaje.png
 │   │   ├── 02-guerrero-masculino.png
@@ -82,6 +82,9 @@ cauce/
 │   │   ├── 09-equipo.png
 │   │   ├── 10-mapa.png
 │   │   ├── 100-sucesos-y-semilla.jpg
+│   │   ├── 101-dano-y-maestria.jpg
+│   │   ├── 102-contratos-y-renombre.jpg
+│   │   ├── 103-pesadilla.jpg
 │   │   ├── 11-combate.png
 │   │   ├── 12-zona-o-nivel.png
 │   │   ├── 13-movil-vertical.png
@@ -219,6 +222,7 @@ cauce/
 ├── e2e/
 │   ├── historia.spec.ts                     Intro, diario, hojas y jefes en navegador
 │   ├── juego.spec.ts                        Recorridos en navegador
+│   ├── progreso.spec.ts                     Daño, maestría, Pesadilla y contratos en navegador
 │   ├── rendimiento.perf.ts                  Fluidez con 12 enemigos
 │   ├── safari.webkit.ts                     Recorrido en motor de Safari
 │   ├── semillas.spec.ts                     Semilla compartida, sucesos y vado del río en navegador
@@ -262,11 +266,14 @@ cauce/
 ├── src/
 │   ├── core/
 │   │   ├── beasts.ts                        Conducta de criaturas y jefes de Bosque y Ruinas
+│   │   ├── contracts.ts                     Contratos diarios y semanales, y marcas
 │   │   ├── data.ts                          Equipo, enemigos, favores, talentos
 │   │   ├── dungeon.ts                       Salas por semilla, códigos para compartir y camino de cada expedición
+│   │   ├── growth.ts                        Curvas sin techo, atributo por clase, maestría y renombre
 │   │   ├── hero.ts                          Clases, aspecto y habilidades
 │   │   ├── lesson.ts                        Pasos del prólogo
 │   │   ├── lore.ts                          Capítulos, misterios, hojas sueltas, historia de objetos y frases de jefes
+│   │   ├── night.ts                         Pesadilla: pisos, reglas y jefe de la semana
 │   │   ├── profile.ts                       Partida, nivel, botín, forja
 │   │   ├── quests.ts                        Encargos
 │   │   ├── rng.ts                           Azar repetible
@@ -316,12 +323,16 @@ cauce/
 │   ├── equipo.test.ts                       Reglas de equipo, mochila y peligro
 │   ├── extremo.ts                           Mide el peligro alto con equipo +8
 │   ├── historia.test.ts                     Reglas de historia, prólogo y hojas
+│   ├── hondo.ts                             Mide pisos de Pesadilla por nivel
 │   ├── minas.test.ts                        Reglas de las Minas
 │   ├── palacio.test.ts                      Reglas del Palacio, finales y encargos
 │   ├── piezas.test.js                       Comprueba que cada pieza pedida existe
+│   ├── progreso.test.ts                     Reglas de progresión, Pesadilla, contratos y partidas anteriores
 │   ├── reglas.test.ts                       45 pruebas de reglas
 │   ├── rutinas.test.ts
 │   ├── semillas.test.ts                     13 500 salas generadas, códigos y sucesos
+│   ├── subida.ts                            Mide la subida larga tras la historia
+│   ├── tablas.ts                            Tablas de curva y daño para DATOS.md
 │   └── zonas.test.ts                        Reglas de las zonas nuevas, misiones y aldea
 ├── tools/
 │   ├── capturas.mjs                         Capturas de cada escena

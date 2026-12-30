@@ -9,7 +9,7 @@ const [cls = 'warrior', only, n = '40'] = process.argv.slice(2);
 for (const zone of ORDER) {
   if (only && only !== zone) continue; const out: string[] = [];
   for (const d of [5, 8, 10]) for (const [name, skill] of [['normal', 0.7], ['experto', 0.92]] as const) {
-    let won = 0; for (let s = 0; s < +n; s++) { const p = fresh(cls as ClassId); p.level = 20; p.attrs = { str: 9, end: 9, cun: 3, agi: 3 }; p.potions = 3; p.runs = 20; Object.assign(p.build, { forge: 1, tavern: 1, church: 1 }); for (const t of talentsOf(cls as ClassId)) learn(p, t); for (const g of Object.values(p.gear)) { g.plus = 8; g.rarity = 3; } p.flags.news = 9; p.flags[ZONES[zone].flag] = d; won += +playRun(p, s * 41 + 7, skill, undefined, zone).won; }
+    let won = 0; for (let s = 0; s < +n; s++) { const p = fresh(cls as ClassId); p.level = 20; p.attrs = { int: 0, str: 9, end: 9, cun: 3, agi: 3 }; p.potions = 3; p.runs = 20; Object.assign(p.build, { forge: 1, tavern: 1, church: 1 }); for (const t of talentsOf(cls as ClassId)) learn(p, t); for (const g of Object.values(p.gear)) { g.plus = 8; g.rarity = 3; } p.flags.news = 9; p.flags[ZONES[zone].flag] = d; won += +playRun(p, s * 41 + 7, skill, undefined, zone).won; }
     out.push(`peligro ${d} ${name} ${Math.round(won / +n * 100)}%`);
   }
   console.log(cls, zone.padEnd(6), out.join(' | '));

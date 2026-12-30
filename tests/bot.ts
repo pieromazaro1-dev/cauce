@@ -1,7 +1,8 @@
 import type { AttrId } from '../src/core/data';
 import { Room, type Input, type Zone } from '../src/core/room';
-import { advance, startRun, type ZoneId, type RoomType } from '../src/core/run';
-import { newProfile, setHero, stats, store, type Profile } from '../src/core/profile';
+import { advance, startRun, type RunState, type ZoneId, type RoomType } from '../src/core/run';
+import { MAIN } from '../src/core/growth';
+import { classOf, newProfile, setHero, stats, store, type Profile } from '../src/core/profile';
 import { baseOf } from '../src/core/data';
 import { defaultHero, type ClassId, type SkillId } from '../src/core/hero';
 import { Rng } from '../src/core/rng';
@@ -12,8 +13,8 @@ const first = (k: string) => +(k === 'ringer' || k === 'digger' || k === 'snuffe
 const onLine = (z: Zone, h: { x: number; z: number }) => { const dx = h.x - z.x, dz = h.z - z.z, f = dx * Math.sin(z.ang) + dz * Math.cos(z.ang); return f > -0.5 && f < z.len + 0.5 && Math.abs(dx * Math.cos(z.ang) - dz * Math.sin(z.ang)) < z.r + 0.6; };
 /** Reparto de puntos del jugador artificial; sin plan, Fuerza y Aguante. */
 export const plan: { attrs?: AttrId[] } = {};
-export function playRun(p: Profile, seed: number, skill: number, check?: (r: Room) => void, zone: ZoneId = 'crypt') {
-  const rng = new Rng(seed ^ 0x55), run = startRun(p, seed, stats(p).maxHp, undefined, zone), dt = 1 / 30;
+export function playRun(p: Profile, seed: number, skill: number, check?: (r: Room) => void, zone: ZoneId = 'crypt', make?: (p: Profile) => RunState) {
+  const rng = new Rng(seed ^ 0x55), run = make?.(p) ?? startRun(p, seed, stats(p).maxHp, undefined, zone), dt = 1 / 30;
   let time = 0; const path: string[] = [];
   for (;;) {
     const r = new Room(p, run, run.type); path.push(run.type);
@@ -49,7 +50,7 @@ export function playRun(p: Profile, seed: number, skill: number, check?: (r: Roo
         i.skill = good(p.skills[0]); i.skill2 = good(p.skills[1]); i.skill3 = good(p.skills[2]); i.ult = near(6) > 2 || !!r.boss && d < 6 || h.hp < r.st.maxHp * 0.3; if (h.hp < r.st.maxHp * 0.35) i.potion = true;
       }
       else if (r.cleared) {
-        const loot = r.picks[0], u = r.uses.find(u => !u.used && (u.kind === 'chest' && (u.ref !== 'lamp' || !r.dark) || run.gen && (u.kind === 'hoard' || u.kind === 'altar' || u.kind === 'merchant') || u.kind === 'gold' && (run.keys > 0 || r.type === 'secret' || u.ref === 'free'))) ?? r.uses.filter(u => u.kind === 'door').sort((a, b) => run.gen ? calm(a.to!) - calm(b.to!) : 0)[0] ?? r.uses.find(u => u.kind === 'exit');
+        const loot = r.picks[0], u = r.uses.find(u => !u.used && (u.kind === 'chest' && (u.ref !== 'lamp' || !r.dark) || run.gen && (u.kind === 'hoard' || u.kind === 'altar' || u.kind === 'merchant') || u.kind === 'gold' && (run.keys > 0 || r.type === 'secret' || u.ref === 'free'))) ?? r.uses.filter(u => u.kind === 'door' && u.ref !== 'deep').sort((a, b) => run.gen ? calm(a.to!) - calm(b.to!) : 0)[0] ?? r.uses.find(u => u.kind === 'exit');
         // Los faroles: en cuanto queda tranquilo, o de paso en plena pelea si juega bien.
         const lamp = r.lamps.find(l => !l.lit); if (lamp) { tx = lamp.x; tz = lamp.z; } else if (loot && k % 600 < 300) { tx = loot.x; tz = loot.z; } else if (u) { tx = u.x; tz = u.z; i.use = true; }
       }
@@ -66,10 +67,10 @@ export function playRun(p: Profile, seed: number, skill: number, check?: (r: Roo
         if (e.t === 'use' && e.u.kind === 'merchant') { e.u.used = true; if (h.hp < max * 0.6 && run.coins >= 12) { run.coins -= 12; h.hp = Math.min(max, h.hp + max / 2); } if (run.coins >= 26) { run.coins -= 26; gift(); } if (run.coins >= 8) { run.coins -= 8; p.potions++; } }
         if (e.t === 'use' && e.u.kind === 'hoard') r.haul(skill > 0.8);
         if (e.t === 'dead') return { won: false, time, run, path };
-        if (e.t === 'use' && e.u.kind === 'door') { run.hp = r.hero.hp; advance(p, run, e.u.to!); left = true; }
+        if (e.t === 'use' && e.u.kind === 'door' && e.u.ref !== 'deep') { run.hp = r.hero.hp; advance(p, run, e.u.to!); left = true; }
         if (e.t === 'use' && e.u.kind === 'exit' && r.type === 'boss') { p.bank += run.coins; p.iron += run.iron; p.silver += run.silver ?? 0; p.cloth += run.cloth ?? 0; p.essence += run.essence ?? 0; store(p, run.items); return { won: true, time, run, path }; }
       }
-      while (p.points) { p.points--; const n = Object.values(p.attrs).reduce((x, y) => x + y, 0); p.attrs[plan.attrs ? plan.attrs[n % plan.attrs.length] : p.points % 2 ? 'str' : 'end']++; r.refresh(); }
+      while (p.points) { p.points--; const n = Object.values(p.attrs).reduce((x, y) => x + y, 0); p.attrs[plan.attrs ? plan.attrs[n % plan.attrs.length] : p.points % 2 ? MAIN[classOf(p)] : 'end']++; r.refresh(); }
     }
     if (!left) return { won: false, time, run, path: [...path, 'ATASCO'] };
   }

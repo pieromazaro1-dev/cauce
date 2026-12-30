@@ -1,5 +1,16 @@
 # Cambios
 
+## 0.13.0 — 2026-12-30 · Sin techo (mejora 3 de 8)
+- **No hay nivel máximo.** Hasta el 20 cuesta lo mismo que antes; después la cuesta crece poco a poco.
+- **Cada clase, su atributo:** Fuerza para Guerrero, Inteligencia (nueva) para Mago y Agilidad para Cazador. Todos los atributos dan además algo a cualquier clase.
+- **El daño se explica solo** en Héroe: arma + atributo = total, y lo que suman equipo y maestría.
+- **Maestría** tras vencer al Rey: cinco nodos sin final.
+- **Renombre:** zonas, tres facciones, bestiario, colección y Pesadilla suben de rango y dan una ventaja cada uno.
+- **Pesadilla:** pisos sin fondo con dos reglas por piso, enemigos de otras zonas y jefe de salida distinto cada semana. Tras cada jefe se puede volver a casa o seguir.
+- **Contratos** diarios y semanales, **semilla de la semana** y **marcas** personales.
+- **Equilibrio:** las tres clases quedan más parejas. El Guerrero empieza con 12 de vida más y el Mago ya no se queda atrás en Bosque, Ruinas y Palacio.
+- **Partidas anteriores:** los puntos de Fuerza de Magos y Cazadores pasan a su atributo. No se pierde ninguno, y lo ya hecho cuenta para el renombre.
+
 ## 0.12.0 — 2026-12-30 · Cada bajada, otra mazmorra (mejora 2 de 8)
 - **Mazmorras por semilla:** la forma de la sala, columnas, tarimas, pinchos, losas, enemigos, cofres y camino salen de un número. El jefe y lo propio de cada zona no cambian.
 - **Semilla compartible:** en la pausa y en el resumen hay un código como `DSW-SJK-DYS`. Se copia como enlace o se escribe en el mapa. Quien lo use encuentra las mismas salas; los objetos salen para su clase y nivel.

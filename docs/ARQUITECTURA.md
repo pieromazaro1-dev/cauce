@@ -47,7 +47,10 @@ La sala no conoce los gráficos: deja **eventos** (`hit`, `hurt`, `die`, `pick`�
 | Silueta de clase y sexo | `BUILD`, `extras()` en `src/view/assets.ts` | Solo mueve la piel; no cambiar huesos |
 | Reposo y carrera por clase y sexo | `GAIT`, `LIMB` en `src/view/assets.ts` | La postura se suma a la animación y se quita antes del siguiente fotograma |
 | Retrato | `shot()` en `src/view/stage.ts` | Es una imagen guardada por aspecto, arma y armadura |
-| Atributos, nivel y vida | `stats()`, `xpNeed()` en `src/core/profile.ts` | Cambia toda la dificultad |
+| Atributos, nivel y vida | `stats()` en `src/core/profile.ts`; `xpNeed()`, `MAIN` y frenos en `src/core/growth.ts` | Cambia toda la dificultad |
+| Maestría y renombre | `NODES`, `FACTIONS` y `*Track()` en `src/core/growth.ts` | Usar siempre `eff()` o `soft()`: así nada se dispara |
+| Pesadilla | `nightWeight()`, `MODS` y `weekZone()` en `src/core/night.ts` | Medir con `tests/subida.ts` |
+| Contratos y marcas | `src/core/contracts.ts` | Los textos salen de `goalText()` |
 | Habilidades: texto y espera | `SKILLS` en `src/core/hero.ts` | El daño está en `stepSkill()` de `src/core/room.ts` |
 | Definitivas | `ULTS` en `src/core/talents.ts`; efecto en `startUlt()` y `stepUlt()` de `room.ts` | Se carga con `charge()` |
 | Talentos y favores: texto | `TALENTS` en `src/core/talents.ts`, `BOONS` en `src/core/data.ts` | El efecto está en `room.ts` y `profile.ts`. Cambia los dos |

@@ -30,6 +30,10 @@ export interface RunState {
   remedy?: RemedyId;
   /** Versión del generador de salas. Sin ella, la expedición empezó antes de la 0.12.0 y sigue con las salas de entonces. */
   gen?: number;
+  /** Piso de la Pesadilla y sus reglas. */
+  night?: number; mods?: string[];
+  /** Segundos de juego, y si se saltó parte del camino: entonces no hay récord de tiempo. */
+  time?: number; cut?: boolean;
   /** Se empezó con el código de otra persona. */
   shared?: boolean;
 }
@@ -84,7 +88,7 @@ export function startRun(p: Profile, seed: number, hp: number, level?: number, z
   const s: RunState = { seed, depth: 0, type: 'combat', hp, coins: 0, iron: 0, items: [], boons: gift, keys: 0, names: [], secretAt: 1 + r.int(3), secretDone: false, spared: false, kills: 0, next: [], home: structuredClone(p.gear), danger: level, zone, foes: p.flags[MET[zone]] ?? 0, boss: zone !== 'crypt' ? BOSS[zone] : level > 0 && (p.flags.bossKills ?? 0) % 2 ? 'bell' : 'boss' };
   s.gen = GEN; if (from) { s.foes = from.foes; s.shared = true; } if (zone === 'crypt' && s.foes) s.boss = bossOf(seed, level);
   // Por la piedra de camino se empieza en la sala tranquila, con un favor en vez de los de las salas saltadas.
-  if (way && wayOpen(p, zone)) { s.depth = WAY; s.type = 'shrine'; s.secretDone = true; }
+  if (way && wayOpen(p, zone)) { s.depth = WAY; s.type = 'shrine'; s.secretDone = true; s.cut = true; }
   if (p.remedy) { s.remedy = p.remedy; delete p.remedy; }
   s.next = doors(p, s); return s;
 }
@@ -93,7 +97,7 @@ export const bossOf = (seed: number, level: number): BossKind => level > 0 && su
 /** Semilla nueva. En la Cripta se busca una que traiga al jefe que toca: así siguen turnándose. */
 export function newSeed(p: Profile, from: number, level: number, zone: ZoneId): number { let s = sub(from, 'nueva').int(SEED_MAX); if (zone === 'crypt') { const want: BossKind = level > 0 && (p.flags.bossKills ?? 0) % 2 ? 'bell' : 'boss'; for (let k = 0; k < 40 && bossOf(s, level) !== want; k++) s = (s + 1) % SEED_MAX; } return s; }
 /** Lo que hace falta para repetir esta expedición. */
-export const shareOf = (s: RunState): Shared | undefined => s.gen && !s.prologue && s.foes ? { zone: s.zone ?? 'crypt', danger: s.danger ?? 0, foes: s.foes, seed: s.seed } : undefined;
+export const shareOf = (s: RunState): Shared | undefined => s.gen && !s.prologue && !s.night && s.foes ? { zone: s.zone ?? 'crypt', danger: s.danger ?? 0, foes: s.foes, seed: s.seed } : undefined;
 /** Piedra de camino encendida: se llegó a ella, o ya se venció a su jefe antes de que existiera. */
 export const wayOpen = (p: Profile, z: ZoneId) => !!p.zones[z]?.way || !!p.flags[ZONES[z].kills];
 /** Cuenta la expedición en su zona. */
@@ -108,7 +112,10 @@ export function prologue(p: Profile, hp: number): RunState { return { ...startRu
 export const FOUND: Record<ZoneId, string> = { crypt: 'metFerran', forest: 'metIria', mines: 'metLope', ruins: 'metTeo', palace: 'metClerk' };
 /** Dos puertas por sala, siempre con un camino seguro y otro más arriesgado. */
 export function doors(p: Profile, s: RunState): RoomType[] {
-  if (s.gen && s.foes) return route(s.seed, s.depth + 1, !!p.flags[FOUND[s.zone ?? 'crypt']]);
+  if (s.gen && s.foes) {
+    const out = route(s.seed, s.depth + 1, !!s.night || !!p.flags[FOUND[s.zone ?? 'crypt']]), to: RoomType | undefined = s.mods?.includes('gloom') ? 'dark' : s.mods?.includes('deluge') ? 'flood' : undefined;
+    return to && !out.includes(to) ? out.map(t => t === 'combat' ? to : t) : out;
+  }
   const r = new Rng(s.seed + s.depth * 977 + 5);
   switch (s.depth + 1) {
     case 1: return ['combat', 'treasure'];

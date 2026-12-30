@@ -143,12 +143,13 @@ export const STATS: Record<StatId, { name: Tx; unit: string; roll: [number, numb
   armor: { name: ['Defensa', 'Defence'], unit: '', roll: [2, 7] }, carry: { name: ['Carga', 'Carry'], unit: '', roll: [4, 9] },
 };
 
-export type AttrId = 'str' | 'end' | 'agi' | 'cun';
+export type AttrId = 'str' | 'int' | 'agi' | 'end' | 'cun';
 export const ATTRS: Record<AttrId, { name: Tx; desc: Tx }> = {
-  str: { name: ['Fuerza', 'Strength'], desc: ['+6 % de daño', '+6% damage'] },
-  end: { name: ['Aguante', 'Endurance'], desc: ['+10 de vida y +3 de carga', '+10 health and +3 carry'] },
-  agi: { name: ['Agilidad', 'Agility'], desc: ['+1 % de velocidad y +2 de defensa', '+1% speed and +2 defence'] },
-  cun: { name: ['Astucia', 'Cunning'], desc: ['+2 % de crítico y mejor botín', '+2% critical and better loot'] },
+  str: { name: ['Fuerza', 'Strength'], desc: ['Guerrero: +6 % de daño. Todos: +1 de defensa y de peso', 'Warrior: +6% damage. Everyone: +1 defence and weight'] },
+  int: { name: ['Inteligencia', 'Intellect'], desc: ['Mago: +6 % de daño. Todos: habilidades y definitiva antes', 'Mage: +6% damage. Everyone: sooner skills and ultimate'] },
+  agi: { name: ['Agilidad', 'Agility'], desc: ['Cazador: +6 % de daño. Todos: velocidad y esquiva antes', 'Hunter: +6% damage. Everyone: speed and sooner dodge'] },
+  end: { name: ['Aguante', 'Endurance'], desc: ['+10 de vida y +3 de peso', '+10 health and +3 weight'] },
+  cun: { name: ['Astucia', 'Cunning'], desc: ['+2 % de crítico, críticos más fuertes y mejor botín', '+2% critical, stronger criticals and better loot'] },
 };
 export type BoonId = 'ember' | 'tornbag' | 'echo' | 'executioner' | 'greed' | 'shadow' | 'thorns' | 'spark' | 'fortune' | 'whirl';
 export const BOONS: Record<BoonId, { name: Tx; desc: Tx; icon: string }> = {

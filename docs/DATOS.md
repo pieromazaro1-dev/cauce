@@ -15,20 +15,15 @@ La vida incluye +10 de la cota inicial. Lo común a las tres:
 
 | Dato | Valor |
 |---|---|
-| Crítico | 5 % (+6 % del diente inicial); golpe ×1,8; tope 75 % |
+| Crítico | 5 % (+6 % del diente inicial); golpe ×1,8; tope 75 %. Lo que pasa del tope hace más fuerte el crítico |
 | Carga cómoda | 24 (+6 del saco inicial = 30) |
 | Daño recibido | Golpe × 100 / (100 + defensa × 2,2) |
 | Velocidad mostrada | 100 % = 5,3 por segundo |
 | Daño mostrado | Un ataque completo: suma sus proyectiles |
-| Nivel máximo | 20. Experiencia por nivel: 40 + 26 × nivel (5.700 en total) |
+| Nivel máximo | No hay. Curva en [Progresión](#progresión) |
 | Por nivel | 1 punto de atributo y 30 % de vida recuperada |
 
-| Atributo | Cada punto |
-| --- | --- |
-| Fuerza | +6 % de daño |
-| Aguante | +10 de vida y +3 de carga |
-| Agilidad | +1 % de velocidad y +2 de defensa |
-| Astucia | +2 % de crítico y mejor botín |
+Atributos, curva y daño: [Progresión](#progresión).
 
 ## Habilidades
 Texto y espera: `src/core/hero.ts`. Daño: `stepSkill()` y `stepUlt()` en `src/core/room.ts`. No hay maná: ninguna cuesta recursos. Cada clase lleva sus tres habilidades, una por botón; la tercera se abre a nivel 4. El botón enseña los segundos que faltan.
@@ -400,6 +395,148 @@ Archivo: `doors()` en `src/core/run.ts`; oleadas en `build()` de `room.ts`.
 | Ruinas del Archivo | Vencer una vez a la Madre Zarza |
 | Palacio del Rey | Vencer una vez al Archivista. Quien lo abrió antes de la 0.9.0 lo conserva |
 
+## Progresión
+Desde la 0.13.0. Archivos: `src/core/growth.ts`, `night.ts` y `contracts.ts`. Las tablas salen de `tests/tablas.ts`, con las mismas funciones que usa el juego.
+
+### Curva de experiencia
+Hasta el 20, igual que siempre: 40 + 26 × nivel. Después se suma 20 × (nivel − 20) + 3 × (nivel − 20)². No hay nivel máximo. Archivo: `xpNeed()` en `src/core/growth.ts`.
+
+| Nivel | Para el siguiente | Total acumulado |
+| --- | --- | --- |
+| 1 | 66 | 0 |
+| 5 | 170 | 420 |
+| 10 | 300 | 1.530 |
+| 20 | 560 | 5.700 |
+| 25 | 865 | 9.050 |
+| 30 | 1.320 | 14.225 |
+| 40 | 2.680 | 33.050 |
+| 50 | 4.640 | 68.175 |
+| 75 | 12.165 | 266.675 |
+| 100 | 23.440 | 698.300 |
+| 200 | 106.040 | 6.631.050 |
+
+### Atributos
+| Atributo | Cada punto |
+| --- | --- |
+| Fuerza | Guerrero: +6 % de daño. Todos: +1 de defensa y de peso |
+| Inteligencia | Mago: +6 % de daño. Todos: habilidades y definitiva antes |
+| Agilidad | Cazador: +6 % de daño. Todos: velocidad y esquiva antes |
+| Aguante | +10 de vida y +3 de peso |
+| Astucia | +2 % de crítico, críticos más fuertes y mejor botín |
+
+Un punto vale entero hasta el 20 de ese atributo. Desde ahí valen 20 × (puntos / 20)^0,7: siempre suman, cada vez menos.
+
+| Puntos puestos | Cuentan como | Daño que suman |
+| --- | --- | --- |
+| 5 | 5 | +30 % |
+| 10 | 10 | +60 % |
+| 20 | 20 | +120 % |
+| 30 | 26,6 | +159 % |
+| 40 | 32,5 | +195 % |
+| 60 | 43,2 | +259 % |
+| 100 | 61,7 | +370 % |
+| 200 | 100,2 | +601 % |
+
+### Daño: arma + atributo = total
+Con el arma inicial. El equipo, la maestría y los favores multiplican ese total. Es el mismo número que usa el combate.
+
+| Puntos | Guerrero (Fuerza) | Mago (Inteligencia) | Cazador (Agilidad) |
+| --- | --- | --- | --- |
+| 0 | 13 + 0 = **13** | 15 + 0 = **15** | 8,9 + 0 = **8,9** |
+| 5 | 13 + 3,9 = **16,9** | 15 + 4,5 = **19,5** | 8,9 + 2,7 = **11,6** |
+| 10 | 13 + 7,8 = **20,8** | 15 + 9 = **24** | 8,9 + 5,3 = **14,2** |
+| 20 | 13 + 15,6 = **28,6** | 15 + 18 = **33** | 8,9 + 10,7 = **19,6** |
+| 40 | 13 + 25,3 = **38,3** | 15 + 29,2 = **44,2** | 8,9 + 17,3 = **26,2** |
+| 80 | 13 + 41,2 = **54,2** | 15 + 47,5 = **62,5** | 8,9 + 28,2 = **37,1** |
+
+### Maestría
+Se abre al vencer al Rey. Recibe la misma experiencia que el nivel, a la vez. Cada nivel da un punto, y cada 5 de renombre, otro. Los 10 primeros puntos de cada nodo valen enteros; luego frenan igual que los atributos.
+
+| Nodo | Cada punto |
+| --- | --- |
+| Filo | +3 % de daño |
+| Temple | +3 % de vida |
+| Guardia | +3 de defensa |
+| Oficio | Habilidades y esquiva más rápidas |
+| Fortuna | +3 % de monedas y mejor botín |
+
+| Nivel de maestría | Experiencia para el siguiente |
+| --- | --- |
+| 0 | 900 |
+| 5 | 1.625 |
+| 10 | 2.500 |
+| 25 | 6.025 |
+| 50 | 14.900 |
+| 100 | 43.900 |
+
+### Renombre
+| Vía | Cómo sube | Qué da | Tope |
+| --- | --- | --- | --- |
+| Zonas (5) | Bajadas, victorias ×3 y peligro abierto ×3 | Daño en esa zona | se acerca a +30 % |
+| La Fragua | Mejorar equipo, tablón y contratos | Forja y tienda más baratas | se acerca a −30 % |
+| Los Caminantes | Vencer jefes y contratos | Más experiencia | se acerca a +60 % |
+| Los Custodios | Nombres devueltos y contratos | Mejor botín | se acerca a +10 puntos |
+| Bestiario | 10, 27, 73, 197, 532… vencidos de cada enemigo | Daño contra él | se acerca a +30 % |
+| Colección | Cada 8 piezas distintas | +2 % de monedas | todas las piezas |
+| Pesadilla | Piso más hondo vencido | Vida máxima | se acerca a +40 % |
+
+Ejemplo de freno: 10 puntos hacia un tope de 30 dan 7,5; 60 dan 20.
+
+### Pesadilla
+Se abre al vencer al Rey. Seis salas por piso. La zona de salida, y con ella el jefe, cambia cada lunes. Tres de cada diez enemigos vienen de otra zona. El botín sale con +5 % de daño, vida, defensa, peso y monedas por piso. Al cruzar «Más hondo» se recupera un 35 % de vida y se conserva lo cargado. Archivo: `src/core/night.ts`.
+
+| Piso | Vida del enemigo | Daño del enemigo | Experiencia | Botín |
+| --- | --- | --- | --- | --- |
+| 1 | ×6,6 | ×4,5 | ×1,12 | ×1,05 |
+| 3 | ×9,1 | ×5,9 | ×1,36 | ×1,15 |
+| 5 | ×11,7 | ×7,5 | ×1,6 | ×1,25 |
+| 10 | ×19 | ×12 | ×2,2 | ×1,5 |
+| 20 | ×37 | ×23 | ×3,4 | ×2 |
+| 40 | ×86,5 | ×53,3 | ×5,8 | ×3 |
+| 80 | ×239,5 | ×146,8 | ×10,6 | ×5 |
+
+| Regla (dos por piso) | Efecto |
+| --- | --- |
+| Vidrio | Tienen menos vida, pero pegan más fuerte. |
+| Correosos | Aguantan más y pegan menos. |
+| Noche cerrada | Casi todas las peleas son a oscuras. |
+| Diluvio | Casi todas las peleas son con agua. |
+| Gentío | Un enemigo más por oleada. |
+| Bolsa estrecha | Cargas un tercio menos. |
+
+Para comparar, la defensa 100 deja pasar un 31 % del golpe.
+
+### Contratos y marcas
+Se abren al vencer al primer jefe. Tres al día y dos a la semana, con hora universal. Cuentan desde que salen y se cobran solos al volver. No cambian a media expedición y faltar un día no quita nada.
+
+| Contrato | Pide | Da |
+| --- | --- | --- |
+| Diario: enemigo | 14 pequeños o 6 grandes de un tipo ya conocido | 19 a 39 monedas, 20 % de un nivel, 8 de reputación |
+| Diario: camino | Un jefe, o dos salas de un suceso | Igual |
+| Diario: peso | Monedas a casa, o 4 salas con carga media o pesada | Igual |
+| Semanal: semilla | Terminar la semilla de la semana, igual para todo el mundo | 60 monedas, 4 de esencia, 60 % de un nivel, 25 de reputación |
+| Semanal: jefe | El jefe de la semana en la Pesadilla. Antes de vencer al Rey, 12 élites | 60 a 80 monedas, 3 a 6 de esencia, 60 % de un nivel, 25 a 30 de reputación |
+
+Marcas guardadas: piso más hondo, monedas traídas de una vez, enemigos en una expedición y tiempo por zona. El tiempo solo cuenta con la expedición entera, sin atajo.
+
+### Subida medida tras la historia
+`tests/subida.ts`: jugador artificial de acierto 0,8, que empieza a nivel 18 recién vencido el Rey. Dos partidas por clase; donde no coinciden se dan las dos cifras. **Es una simulación, no personas.** Gana entre el 56 y el 70 % de los pisos que intenta.
+
+| Expediciones | Clase | Piso más hondo | Nivel | Maestría | Renombre |
+|---|---|---|---|---|---|
+| 5 | Guerrero | 4 a 5 | 28 a 29 | 8 a 9 | 14 a 15 |
+| 5 | Mago | 3 a 4 | 28 a 29 | 8 | 11 a 14 |
+| 5 | Cazador | 3 a 5 | 28 a 29 | 8 a 9 | 10 a 14 |
+| 10 | Guerrero | 7 a 9 | 33 a 34 | 11 | 19 a 25 |
+| 10 | Mago | 7 | 33 | 11 | 22 a 23 |
+| 10 | Cazador | 7 a 8 | 33 | 11 | 22 a 23 |
+| 20 | Guerrero | 16 a 18 | 42 a 43 | 17 a 18 | 37 a 38 |
+| 20 | Mago | 15 | 42 | 17 | 36 a 38 |
+| 20 | Cazador | 12 a 13 | 40 a 41 | 15 a 16 | 33 |
+| 40 | Guerrero | 26 a 27 | 55 a 56 | 27 a 29 | 53 a 54 |
+| 40 | Mago | 18 a 25 | 52 a 53 | 25 a 26 | 46 a 51 |
+| 40 | Cazador | 22 a 23 | 52 a 53 | 25 a 26 | 49 |
+
 ## Economía
 Cinco recursos: **monedas**, **hierro**, **retales**, **esencia** y **plata ahogada**. Solo las monedas pesan al cargarlas. Los retales y la esencia sirven para crear equipo. La plata sale en las Minas y en el Palacio, y solo sirve para las mejoras +6, +7 y +8. No hay moneda de pago ni compras reales.
 
@@ -460,7 +597,7 @@ Eliges la pieza exacta. Sale rara; la de conjunto sale épica. No se crean legen
 | Remedios de Ágata | Vendas 6 y 2 retales; tónico 10 y 1 de esencia; bálsamo 8 y 3 retales | `REMEDIES` en `profile.ts` |
 | Mejorar un objeto | Monedas: 6 + 6 × mejora + 3 × rareza. Hierro: 1 + mejora | `profile.ts` |
 | Mercader: poción / llave / objeto / favor | 8 / 14 / 20 / 26 monedas | `main.ts` |
-| Altar: 60 de experiencia | 15 monedas | `main.ts` |
+| Altar: 60 de experiencia, o el 15 % del nivel si es más | 15 monedas | `main.ts` |
 | Altar: un favor | 20 % de la vida máxima | `main.ts` |
 
 Rareza en las fórmulas: común 0, rara 1, épica 2, legendaria 3.
@@ -499,6 +636,17 @@ Archivo: `DANGER`, `RULES`, `danger()` y `raise()` en `src/core/run.ts`.
 | Cazador | Palacio | 7 % | 30 % | 0 % | 17 % | 0 % | 0 % |
 
 ## Dificultad medida
+
+### 0.13.0, primera vez en cada zona
+Jugador normal simulado, 60 partidas por casilla; cada cifra baila unos 12 puntos. Antes (0.12.0) → ahora.
+
+| Clase | Cripta | Bosque | Minas | Ruinas | Palacio |
+|---|---|---|---|---|---|
+| Guerrero | 40 → 48 % | 77 → 72 % | 90 → 92 % | 66 → 65 % | 55 → 63 % |
+| Mago | 32 → 53 % | 40 → 60 % | 67 → 90 % | 23 → 62 % | 38 → 63 % |
+| Cazador | 69 → 58 % | 67 → 72 % | 83 → 93 % | 47 → 68 % | 45 → 70 % |
+
+### Mediciones anteriores
 `npm run equilibrio`, 2026-12-29: 60 partidas por casilla, 6 expediciones seguidas, siempre en el peligro más alto. Es un **jugador artificial**, no personas. Equipa y mejora lo que encuentra, pero no usa la tienda ni crea piezas: quien lo haga irá algo mejor.
 
 | Clase | Perfil | 1.ª | 2.ª | 3.ª | 4.ª | 5.ª | 6.ª |

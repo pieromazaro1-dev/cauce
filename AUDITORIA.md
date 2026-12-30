@@ -1,13 +1,13 @@
 # Auditoría · `fase-rpg-9`
 
-Fecha: 2026-12-30, versión 0.12.0. `fase-rpg-9` es la rama oficial y de ella sale la web; el resto, en [`RAMAS.md`](RAMAS.md). Es el juego principal: https://pieromazaro1-dev.github.io/cauce/.
+Fecha: 2026-12-30, versión 0.13.0. `fase-rpg-9` es la rama oficial y de ella sale la web; el resto, en [`RAMAS.md`](RAMAS.md). Es el juego principal: https://pieromazaro1-dev.github.io/cauce/.
 
 ## Cola de 8 mejoras
 | Mejora | Versión | Rama | Estado |
 |---|---|---|---|
 | 1. Historia e intro | 0.11.0 | `mejora-1-historia` | Publicada |
 | 2. Procedural y agua | 0.12.0 | `mejora-2-procedural` | Publicada |
-| 3. Progresión y atributos | — | — | Pendiente |
+| 3. Progresión y atributos | 0.13.0 | `mejora-3-progresion` | Publicada |
 | 4. Peso, aldea y colección | — | — | Pendiente |
 | 5. Visual | — | — | Pendiente |
 | 6. Audio | — | — | Pendiente |
@@ -77,6 +77,40 @@ Con 100 partidas por casilla, cada cifra baila unos 10 puntos arriba o abajo. La
 **Skills usadas:** `gamedev:procedural-gen` (azar propio por sistema, barrido de semillas, salas siempre transitables), `gamedev:roguelike` (lo que cada bajada garantiza), `gamedev:shader-programming` (agua), `gamedev:performance-optimization` (coste antes y después), `gamedev:router` (elegirlas).
 
 **Sin comprobar:** móvil real, oído humano y si los sucesos divierten.
+
+### Mejora 3: progresión y atributos (0.13.0)
+Commit del juego: [`HASH3`](https://github.com/pieromazaro1-dev/cauce/commit/HASH3). Jugar: https://pieromazaro1-dev.github.io/cauce/
+
+| Pedido | Estado | Archivo | Cómo probarlo en 1 paso | Captura |
+|---|---|---|---|---|
+| Sin techo en el 20 | Hecho. Probado hasta el nivel 5.000 sin romper números | `xpNeed()` en `src/core/growth.ts` | Héroe: ya no pone «/ 20» | [101](docs/capturas/101-dano-y-maestria.jpg) |
+| Fuerza, Inteligencia y Agilidad | Hecho. Al cambiar de clase, los puntos principales van detrás | `MAIN` en `src/core/growth.ts` | Héroe → Stats | [101](docs/capturas/101-dano-y-maestria.jpg) |
+| Daño base + bono = total | Hecho, con los números del combate | `anatomy()` en `src/core/sheet.ts` | Héroe → «Tu daño» | [101](docs/capturas/101-dano-y-maestria.jpg) |
+| Sin stats muertas | Hecho: una prueba comprueba que cada atributo cambia algo en cada clase, del punto 0 al 500 | `stats()` en `src/core/profile.ts` | Suma un punto y mira | — |
+| Maestría tras la historia | Hecho: cinco nodos sin final | `NODES` en `src/core/growth.ts` | Vence al Rey; Héroe → Maestría | [101](docs/capturas/101-dano-y-maestria.jpg) |
+| Zonas, mazmorras, facciones, bestiario, colección y reputación | Hecho. Las mazmorras cuentan dentro de su zona | `renown()` en `src/core/growth.ts` | Diario → Renombre | [102](docs/capturas/102-contratos-y-renombre.jpg) |
+| Pesadilla con mezcla y profundidad | Hecho. La mezcla son reglas, enemigos de otras zonas y orden de zonas; **no hay enemigos ni jefes nuevos** | `src/core/night.ts` | Mapa → Pesadilla | [103](docs/capturas/103-pesadilla.jpg) |
+| Contratos diarios y semanales | Hecho | `src/core/contracts.ts` | Diario → Misiones | [102](docs/capturas/102-contratos-y-renombre.jpg) |
+| Marcas | Hecho, solo personales: no hay servidor ni tabla mundial | `settleRun()` en `src/core/contracts.ts` | Diario → Renombre | [102](docs/capturas/102-contratos-y-renombre.jpg) |
+| Jefe rotativo | Hecho: cambia cada lunes entre las cinco zonas | `weekZone()` en `src/core/night.ts` | Mapa → Pesadilla | [103](docs/capturas/103-pesadilla.jpg) |
+
+Tablas de curva y daño: [`docs/DATOS.md`](docs/DATOS.md#progresión).
+
+**Equilibrio, jugador normal simulado, primera vez en cada zona (0.12.0 → 0.13.0):**
+
+| Clase | Cripta | Bosque | Minas | Ruinas | Palacio |
+|---|---|---|---|---|---|
+| Guerrero | 40 → 48 % | 77 → 72 % | 90 → 92 % | 66 → 65 % | 55 → 63 % |
+| Mago | 32 → 53 % | 40 → 60 % | 67 → 90 % | 23 → 62 % | 38 → 63 % |
+| Cazador | 69 → 58 % | 67 → 72 % | 83 → 93 % | 47 → 68 % | 45 → 70 % |
+
+Con 60 partidas por casilla, cada cifra baila unos 12 puntos. Las Minas siguen siendo fáciles: se miran en la mejora 8. Tras la historia, el jugador simulado gana entre el 56 y el 70 % de los pisos de Pesadilla y sigue subiendo a las 40 expediciones.
+
+**Pruebas:** 272 reglas (31 nuevas), todas bien. Navegador: 76 pruebas en Chrome y en el motor de Safari, todas bien, consola limpia. Rendimiento en este PC: dentro del límite de 60 fps. Partidas guardadas de las versiones 0.8.0 a 0.12.0: abren y conservan todos los puntos. Un año entero de contratos simulado: todos se pueden cumplir.
+
+**Skills usadas:** `gamedev:rpg` (curva por objetivos, daño en capas y prueba de que nada se queda sin efecto), `gamedev:roguelike` (semilla por semana, dificultad que se apila tras ganar y marcas), `gamedev:router` (elegirlas). **De economía no hay ninguna general:** la única, `gamedev:roblox-simulator-economy`, es solo para Roblox y no se usó.
+
+**Sin comprobar:** móvil real, y si la subida larga engancha a una persona.
 
 ## Lo que hay hoy
 | Parte | Estado real |
