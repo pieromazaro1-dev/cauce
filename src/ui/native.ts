@@ -10,4 +10,8 @@ export async function share({ file, title, text, url }: Shared): Promise<void> {
   if (file) { const data = await new Promise<string>((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = no; r.readAsDataURL(file); }); files = [(await Filesystem.writeFile({ path: file.name, data, directory: Directory.Cache })).uri]; }
   await Share.share({ title, text, url, files }).catch(cancelled);
 }
-export function start(back: (leave: () => void) => void) { void App.addListener('backButton', () => back(() => void App.minimizeApp())); }
+export function start(back: (leave: () => void) => void, away: (off: boolean) => void) {
+  void App.addListener('backButton', () => back(() => void App.minimizeApp()));
+  // La página no siempre se entera de que la app pasó a segundo plano; Android sí.
+  void App.addListener('appStateChange', s => away(!s.isActive));
+}

@@ -75,11 +75,13 @@ class Game {
     void need(fresh ? 'film' : 'heroes').then(() => need('village')).then(() => need('foes')).catch(() => {});
     this.stage = new Stage($<HTMLCanvasElement>('#c')); applyControls(); this.stage.shaking = settings.shake; this.stage.onsplash = () => play('splash', this.room.burden / 2); this.stage.onstep = (on, load) => { play(on, this.room.burden / 2); if (load > 0.3) play('jingle', load); }; this.stage.start(this.p.hero); setPortrait(p => this.stage.shot(p).body); setIcons((b, p, paint) => this.stage.icon(b, p, paint)); this.draw();
     bindInput($('#c'), unlock); for (const e of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) addEventListener(e, unlock, { capture: true, passive: true }); addEventListener('keydown', e => this.key(e));
-    if (isApp) void import('./ui/native').then(n => n.start(leave => backKey(() => !this.busy, () => void this.press('pause'), leave)));
-    document.addEventListener('visibilitychange', () => { hush(document.hidden); if (document.hidden && !this.busy && !paused() && this.room.type !== 'village') void this.press('pause'); });
+    if (isApp) void import('./ui/native').then(n => n.start(leave => backKey(() => !this.busy, () => void this.press('pause'), leave), off => this.away(off)));
+    document.addEventListener('visibilitychange', () => this.away(document.hidden));
     if (fresh) this.showPrologue(); else this.showVillage(); note('inicio', { s: +(performance.now() / 1000).toFixed(1) }); requestAnimationFrame(t => { this.last = t; this.frame(t); }); $('#boot').style.opacity = '0'; setTimeout(() => $('#boot').remove(), 450);
     await this.menu();
   }
+  /** Al salir del juego se calla y se pausa; al volver, suena otra vez. */
+  private away(off: boolean) { hush(off); if (off && !this.busy && !paused() && this.room.type !== 'village') void this.press('pause'); }
   private async menu(): Promise<void> {
     this.hud.hide(); this.busy = true;
     if (lost.save) { lost.save = false; await choose(L('No se pudo abrir tu partida', 'Your save could not be opened'), L('Está dañada o es de otra versión. Guardamos una copia en este navegador y empiezas una nueva.', 'It is damaged or from another version. We kept a copy in this browser and you start a new one.'), [], L('Entendido', 'Got it')); }
