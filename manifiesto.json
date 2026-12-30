@@ -1,14 +1,14 @@
 {
   "nombre": "Valdehondo",
   "rama": "fase-rpg-9",
-  "commit": "d0dd921",
+  "commit": "7f4a61d",
   "notaCommit": "Commit de partida: un archivo no puede contener el suyo propio",
   "version": "0.10.1",
   "fecha": "2026-12-30",
   "estado": "muestra, no versión final",
   "linkJugable": "https://pieromazaro1-dev.github.io/cauce/",
   "linkPrueba": "https://pieromazaro1-dev.github.io/cauce/rpg9/",
-  "versionJuegoPrincipal": "0.10.0",
+  "versionJuegoPrincipal": "0.10.1",
   "juegoPrincipal": "https://pieromazaro1-dev.github.io/cauce/",
   "primeraMuestra": "https://pieromazaro1-dev.github.io/cauce/v1/",
   "puntoDeEntrada": {
