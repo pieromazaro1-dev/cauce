@@ -1,6 +1,6 @@
 import * as T from 'three';
 import { Rng } from '../core/rng';
-import { AIR, give, living } from './surface';
+import { AIR, surface } from './surface';
 
 /** Todo lo que se mueve solo: llamas, motas, hierba, aves y agua. Lo mueve la tarjeta gráfica; el procesador solo pasa la hora. */
 type RGB = number;
@@ -71,7 +71,7 @@ export function turf(seed: number, tries: number, box: [number, number, number, 
   }
   const g = new T.BufferGeometry(); attr(g, 'position', p, 3); attr(g, 'normal', n, 3); attr(g, 'color', c, 3); attr(g, 'life', l, 3); const m = new T.Mesh(g, BLADE); m.receiveShadow = true; m.userData.own = true; return m;
 }
-const BLADE = living(new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }));
+const BLADE = surface({ both: true });
 
 // ---------- Aves y mariposas ----------
 /** Bandada: cada una en su órbita, con aleteo propio. */
@@ -107,4 +107,3 @@ export function waterMat(o: Tone, clear = false) {
   return new T.ShaderMaterial({ vertexShader: WATER_V, fragmentShader: WATER_F, transparent: clear, depthWrite: !clear, fog: true, uniforms: { ...T.UniformsUtils.clone(T.UniformsLib.fog), time: AIR.time, noise: AIR.noise, alpha: { value: 1 }, alarm: { value: 0 }, scale: { value: o.scale ?? 0.11 }, pace: { value: o.pace ?? 0.3 }, deep: { value: new T.Color(o.deep) }, shallow: { value: new T.Color(o.shallow) }, foam: { value: new T.Color(o.foam) }, danger: { value: new T.Color(o.danger ?? 0) } } });
 }
 export function flowing(g: T.BufferGeometry, flow: (x: number, z: number) => [number, number, number]) { const p = g.getAttribute('position'), a: number[] = []; for (let i = 0; i < p.count; i++) a.push(...flow(p.getX(i), p.getZ(i))); attr(g, 'flow', a, 3); return g; }
-export { give };

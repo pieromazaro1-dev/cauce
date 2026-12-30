@@ -4,15 +4,15 @@ import type { Room } from '../core/room';
 import { ENEMIES } from '../core/data';
 import { FEAST } from '../core/village';
 import { glow } from './fx';
-import { living } from './surface';
+import { classify, give, surface } from './surface';
 
 /** Tinte de cada sala del Palacio, sobre las mismas luces que la mazmorra. */
 export const PALACE = { bg: 0x150d22, sky: 0xc0a8f0, tint: 0xf0e6f6, floor: 0xd6cae6, torch: 0xffd27a };
 /** Lo que hay que subir para asomar sobre las baldosas. */
 const LIFT = 0.05;
-const paint = (g: T.BufferGeometry, hex: number) => { const p = g.index ? g.toNonIndexed() : g; p.deleteAttribute('uv'); const c = new T.Color(hex), n = p.getAttribute('position').count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) c.toArray(a, i * 3); p.setAttribute('color', new T.BufferAttribute(a, 3)); return p; };
+const paint = (g: T.BufferGeometry, hex: number) => { const p = g.index ? g.toNonIndexed() : g; p.deleteAttribute('uv'); const c = new T.Color(hex), n = p.getAttribute('position').count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) c.toArray(a, i * 3); p.setAttribute('color', new T.BufferAttribute(a, 3)); return give(p, classify(p, (_, o) => o.copy(c), 'tool')); };
 const box = (w: number, h: number, d: number, x: number, y: number, z: number, hex: number) => paint(new T.BoxGeometry(w, h, d).translate(x, y, z), hex);
-const own = (parts: T.BufferGeometry[]) => { const m = new T.Mesh(mergeGeometries(parts), living(new T.MeshLambertMaterial({ vertexColors: true }))); parts.forEach(p => p.dispose()); m.userData.own = true; m.receiveShadow = true; return m; };
+const own = (parts: T.BufferGeometry[]) => { const m = new T.Mesh(mergeGeometries(parts), surface()); parts.forEach(p => p.dispose()); m.userData.own = true; m.receiveShadow = true; return m; };
 
 /** Alfombra, trono y losas del tributo. Devuelve lo que se mueve en cada fotograma. */
 export function court(room: Room, group: T.Group): (t: number, dt: number) => void {

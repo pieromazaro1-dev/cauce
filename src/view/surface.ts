@@ -26,23 +26,105 @@ const WIND = `
 type Shader = { uniforms: Record<string, T.IUniform>; vertexShader: string; fragmentShader: string };
 const bend = (s: Shader) => { s.uniforms.time = AIR.time; s.uniforms.gust = AIR.gust; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 life; uniform float time, gust;').replace('#include <begin_vertex>', '#include <begin_vertex>' + WIND); };
 
-/** Material del mundo: se mueve con el viento y le pasan por encima las sombras de las nubes. */
-export function living<M extends T.Material>(m: M): M {
+// ---------- Materiales ----------
+/** De qué está hecha cada cara. La madera guarda además hacia dónde corre la veta: 2 en x, 2.2 en y, 2.4 en z. */
+export const KIND = { plain: 0, stone: 1, wood: 2, metal: 3, cloth: 4, leaf: 5, leather: 6 } as const;
+export type Hint = 'rock' | 'tool' | 'body' | 'aldea' | 'mazmorra' | 'minas' | 'armas';
+const HSL = { h: 0, s: 0, l: 0 };
+/** Reconoce el material por el color y por la clase de pieza. */
+export function kindOf(c: T.Color, hint: Hint, iron = false): number {
+  const { h, s, l } = c.getHSL(HSL, T.SRGBColorSpace), town = hint === 'aldea', body = hint === 'body', tool = hint === 'tool' || hint === 'armas';
+  // En los trajes, el gris cálido es piel curtida, el muy oscuro es tela y solo el gris frío es metal.
+  if (body && s < 0.2 && (l < 0.2 || h < 0.16 && s > 0.045)) return l < 0.2 ? KIND.cloth : KIND.leather;
+  if (s < (body ? 0.2 : 0.17) || !body && h > 0.5 && h < 0.82 && s < 0.32) return l > 0.86 ? tool || body ? KIND.metal : KIND.stone : tool || body || iron ? KIND.metal : KIND.stone;
+  if (h > 0.19 && h < 0.48) return town || hint === 'rock' ? KIND.leaf : hint === 'tool' ? KIND.leaf : KIND.cloth;
+  if (h > (body ? 0.1 : 0.085) && h < 0.17 && s > 0.55 && l > (body ? 0.44 : 0.33) && l < 0.76) return town ? KIND.wood : hint === 'rock' && s < 0.72 ? KIND.stone : KIND.metal;
+  if (h > 0.06 && h < 0.17 && l >= 0.58) return hint === 'rock' ? KIND.stone : body ? KIND.plain : town ? s > 0.4 ? KIND.wood : KIND.stone : KIND.cloth;
+  if ((h < 0.12 || h > 0.96) && s < 0.7 && l < 0.6) return body ? KIND.leather : KIND.wood;
+  return town ? KIND.wood : hint === 'rock' ? KIND.plain : KIND.cloth;
+}
+
+/** Carácter de los materiales de cada zona. */
+export interface Finish { /** Musgo o liquen: color y cantidad. */ moss: [number, number]; /** Lo que se posa arriba: escarcha, arena, polvo. */ dust: [number, number]; /** Grietas, humedad y óxido, de 0 a 1. */ crack: number; wet: number; rust: number; /** 0 sillar, 1 arenisca por capas, 2 mármol con vetas. */ style: 0 | 1 | 2 }
+export const FINISH: Record<'village' | 'crypt' | 'mines' | 'palace' | 'forest' | 'ruins', Finish> = {
+  village: { moss: [0x6f9a3c, 0.32], dust: [0xe8d8a8, 0.1], crack: 0.5, wet: 0, rust: 0.25, style: 0 }, crypt: { moss: [0x4f8f7c, 0.26], dust: [0xbcd4f0, 0.16], crack: 0.75, wet: 0.35, rust: 0.55, style: 0 },
+  mines: { moss: [0x2f7a5c, 0.5], dust: [0x5a7a78, 0.12], crack: 0.8, wet: 1, rust: 0.95, style: 0 }, palace: { moss: [0x000000, 0], dust: [0xffffff, 0], crack: 0.15, wet: 0, rust: 0, style: 2 },
+  forest: { moss: [0x5f9a3a, 0.75], dust: [0x8aa040, 0.2], crack: 0.6, wet: 0.4, rust: 0.7, style: 0 }, ruins: { moss: [0xb09848, 0.18], dust: [0xf4dca0, 0.55], crack: 0.75, wet: 0, rust: 0.6, style: 1 },
+};
+const MAT = { moss: { value: new T.Vector4() }, dust: { value: new T.Vector4() }, wear: { value: new T.Vector4() } };
+export function finish(zone: keyof typeof FINISH) { const f = FINISH[zone], c = new T.Color(); c.set(f.moss[0]); MAT.moss.value.set(c.r, c.g, c.b, f.moss[1]); c.set(f.dust[0]); MAT.dust.value.set(c.r, c.g, c.b, f.dust[1]); MAT.wear.value.set(f.crack, f.wet, f.rust, f.style); }
+
+const DETAIL = `
+  vec3 an = abs(vFace); bool flatTop = an.y > max(an.x, an.z); vec2 pu = flatTop ? vRest.xz : an.x > an.z ? vRest.zy : vRest.xy; float kind = KINDS, rough = .92, metal = 0., bump = 0., relief = .035; vec4 n, m;
+  #ifdef SOIL
+    n = texture2D(noise, pu * .13); m = texture2D(noise, pu * .037 + .31); vec4 g = texture2D(noise, pu * .61); float ragged = (n.r - .5) * .9 + (g.g - .5) * .35;
+    vec3 grass = mix(soilA, soilB, smoothstep(.3, .7, m.r * .6 + n.g * .4)) * (.82 + .3 * g.r); vec3 dirt = mix(pathA, pathB, smoothstep(.3, .75, n.r)) * (.84 + .28 * g.g); vec3 sand = sandC * (.88 + .2 * g.r);
+    float way = smoothstep(.22, -.18, vColor.r + ragged), beach = smoothstep(.3, -.25, vColor.g + ragged * .8), pebble = smoothstep(.34, .46, texture2D(noise, pu * .9).b) * way * step(.62, n.g);
+    diffuseColor.rgb = mix(mix(grass, dirt, way), sand, beach) * vColor.b; diffuseColor.rgb *= 1. + pebble * .16; diffuseColor.rgb *= 1. - .22 * smoothstep(.0, .5, way) * smoothstep(1., .5, way);
+    bump = g.r * .5 + g.a * .25 + pebble * .5; relief = .05; rough = .96 - .5 * wear.y * way * smoothstep(.55, .7, m.g); diffuseColor.rgb *= 1. - .3 * wear.y * way * smoothstep(.55, .7, m.g);
+    #ifdef DUNES
+      float ripple = sin(dot(pu, vec2(1.6, 5.2)) + n.r * 7.); diffuseColor.rgb *= 1. + ripple * .035; bump += ripple * .55;
+    #endif
+  #else
+  if (kind > .5 && kind < 1.5) {
+    n = texture2D(noise, pu * .23); m = texture2D(noise, pu * .06 + .17); float style = wear.w, split = smoothstep(.05, .0, n.b) * smoothstep(.52, .7, m.r) * wear.x * (flatTop ? .45 : 1.);
+    if (style > 1.5) { float vein = smoothstep(.05, .0, abs(m.r - .5 + (n.g - .5) * .34)), thin = smoothstep(.03, .0, abs(m.g - .46 + (n.r - .5) * .3)); diffuseColor.rgb = mix(diffuseColor.rgb * (.94 + .12 * n.g), diffuseColor.rgb * vec3(.52, .5, .6), vein * .6 + thin * .35); rough = .34 + .22 * n.g; bump = -split * .5; }
+    else if (style > .5) { float bed = vRest.y * 5.5 + n.r * 2.2 + m.r * 3.; float line = smoothstep(.86, 1., sin(bed)); diffuseColor.rgb *= .9 + .2 * n.g + .07 * sin(bed * .5); diffuseColor.rgb *= 1. - (flatTop ? 0. : line * .24); bump = n.g * .7 + n.a * .4 - split * 1.2 - line * (flatTop ? 0. : .6); }
+    else { diffuseColor.rgb *= .8 + .3 * n.g + .1 * (n.a - .5); bump = n.g * .7 + n.a * .35 - split * 1.4; }
+    diffuseColor.rgb *= 1. - split * .5;
+    float damp = wear.y * smoothstep(.42, .7, m.g); rough -= damp * .5; diffuseColor.rgb *= 1. - damp * .24;
+    float grow = moss.a * smoothstep(.95, 1.25, m.r * .7 + n.r * .5 + (flatTop ? .02 : .0) + smoothstep(.9, .0, vSpot.y) * .24 + split * .2); diffuseColor.rgb = mix(diffuseColor.rgb, moss.rgb * (.55 + .7 * n.g), clamp(grow * 1.4, 0., .9)); bump += grow * n.a * 1.2; rough = mix(rough, 1., grow);
+  } else if (kind < 2.7 && kind > 1.5) {
+    vec3 ax = kind < 2.1 ? vec3(1., 0., 0.) : kind < 2.3 ? vec3(0., 1., 0.) : vec3(0., 0., 1.); vec3 fn = normalize(vFace), run = normalize(ax - fn * dot(ax, fn) + 1e-4); float along = dot(vRest, run), across = dot(vRest, cross(fn, run));
+    n = texture2D(noise, vec2(along * .07, across * .62)); m = texture2D(noise, vec2(along * .2, across * .12)); float ring = sin(across * 17. + n.r * 13. + m.g * 3.); diffuseColor.rgb *= .84 + .24 * n.g + .07 * ring; diffuseColor.rgb *= 1. - .3 * smoothstep(.62, .78, n.r) * smoothstep(.3, .8, m.r); bump = ring * .3 + n.g * .8; rough = .8 + .14 * n.g - wear.y * .25;
+    float grow = moss.a * smoothstep(1.02, 1.25, m.r * .75 + n.g * .3 + (flatTop ? .2 : 0.)); diffuseColor.rgb = mix(diffuseColor.rgb, moss.rgb * (.55 + .6 * n.g), clamp(grow, 0., .75));
+  } else if (kind < 3.5 && kind > 2.7) {
+    n = texture2D(noise, pu * .9); m = texture2D(noise, vec2(pu.x * .35, pu.y * 2.4)); float eaten = wear.z * (.25 + .75 * settles) * smoothstep(.56, .7, n.r * .65 + n.g * .35 + (m.r - .5) * .12); diffuseColor.rgb *= .92 + .22 * m.g; metal = .82 * (1. - eaten); rough = .3 + .22 * n.g + .1 * m.r + eaten * .5; diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(.2, .055, .018), vec3(.42, .15, .045), n.a), eaten * .85); bump = m.g * .25 + eaten * n.a * 1.6; relief = .02;
+  } else if (kind < 4.5 && kind > 3.5) {
+    n = texture2D(noise, pu * .5); float far = fwidth(pu.x) + fwidth(pu.y), knit = sin(pu.x * 70.) * sin(pu.y * 70.) * (1. - smoothstep(.012, .04, far)); m = texture2D(noise, vec2(pu.x * 1.3, pu.y * .16)); diffuseColor.rgb *= .84 + .26 * m.g + .09 * knit + .08 * (n.g - .5); bump = m.g * .9 + knit * .12; rough = 1.; fuzz = .55;
+  } else if (kind < 5.5 && kind > 4.5) {
+    n = texture2D(noise, pu * .34); m = texture2D(noise, pu * 1.1); diffuseColor.rgb *= mix(vec3(.68, .8, .72), vec3(1.2, 1.12, .82), n.r * .6 + m.g * .4); bump = m.r * 1.6; relief = .06; rough = .86; fuzz = .3;
+  } else if (kind > 5.5) {
+    n = texture2D(noise, pu * 1.1); m = texture2D(noise, pu * .3); float crease = smoothstep(.09, .0, n.b); diffuseColor.rgb *= (.84 + .26 * m.g) * (1. - crease * .2); bump = n.a * .5 - crease * .6; relief = .016; rough = .72 + .2 * m.r;
+  } else { n = texture2D(noise, pu * .5); diffuseColor.rgb *= .95 + .1 * n.g; rough = .82; relief = 0.; }
+  float settle = dust.a * smoothstep(.55, .95, vFace.y) * smoothstep(.38, .62, m.r * .5 + n.g * .5) * step(.5, kind) * settles; diffuseColor.rgb = mix(diffuseColor.rgb, dust.rgb, settle * .7); rough = mix(rough, .95, settle);
+  #endif
+`;
+export interface Paint { map?: T.Texture | null; color?: number; tint?: boolean; flat?: boolean; both?: boolean; /** Material fijo, si la geometría no lo trae en cada cara. */ kind?: number; /** Suelo mezclado: hierba dos tonos, camino dos tonos y arena. */ soil?: [number, number, number, number, number]; dunes?: boolean; /** Personaje: nada se le posa encima. */ body?: boolean }
+/**
+ * Material físico del mundo. Rugosidad, metal, vetas, grietas, musgo y óxido se calculan sobre la posición de cada cara:
+ * sin descargar una sola textura, y con una sola llamada de dibujo aunque la malla mezcle piedra, madera y tela.
+ */
+export function surface(o: Paint = {}): T.MeshStandardMaterial {
+  const m = new T.MeshStandardMaterial({ map: o.map ?? null, color: o.color ?? 0xffffff, vertexColors: o.tint ?? true, flatShading: !!o.flat, side: o.both ? T.DoubleSide : T.FrontSide }), c = (o.soil ?? []).map(v => new T.Color(v));
   m.onBeforeCompile = s => {
-    bend(s); s.uniforms.cloud = AIR.cloud; s.uniforms.noise = AIR.noise;
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vSpot;').replace('#include <project_vertex>', '#include <project_vertex>\nvSpot = (transpose(mat3(viewMatrix)) * (mvPosition.xyz - viewMatrix[3].xyz));');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vSpot; uniform sampler2D noise; uniform float time, cloud;')
-      .replace('#include <color_fragment>', '#include <color_fragment>\n{ vec4 sky = texture2D(noise, vSpot.xz * .022 + vec2(time * .011, time * .006)); diffuseColor.rgb *= 1. - cloud * smoothstep(.42, .68, sky.r); }');
+    bend(s); Object.assign(s.uniforms, MAT, { cloud: AIR.cloud, noise: AIR.noise, settles: { value: o.body ? 0 : 1 } }); if (o.soil) Object.assign(s.uniforms, { soilA: { value: c[0] }, soilB: { value: c[1] }, pathA: { value: c[2] }, pathB: { value: c[3] }, sandC: { value: c[4] } });
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vSpot, vRest, vFace; flat varying float vKind;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvRest = position; vFace = normal; vKind = life.x;').replace('#include <project_vertex>', '#include <project_vertex>\nvSpot = transpose(mat3(viewMatrix)) * (mvPosition.xyz - viewMatrix[3].xyz);');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
+      varying vec3 vSpot, vRest, vFace; flat varying float vKind; uniform sampler2D noise; uniform float time, cloud, settles; uniform vec4 moss, dust, wear; ${o.soil ? '\n#define SOIL\nuniform vec3 soilA, soilB, pathA, pathB, sandC;' : ''} ${o.dunes ? '\n#define DUNES' : ''}
+      #define KINDS ${o.kind !== undefined ? o.kind.toFixed(1) : 'vKind'}`)
+      .replace('#include <color_fragment>', (o.soil ? '' : '#include <color_fragment>\n') + 'float fuzz = 0.;' + DETAIL + `{ vec4 sky = texture2D(noise, vSpot.xz * .022 + vec2(time * .011, time * .006)); diffuseColor.rgb *= 1. - cloud * smoothstep(.42, .68, sky.r); }`)
+      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = clamp(rough, .12, 1.);').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = metal;')
+      .replace('#include <normal_fragment_maps>', `if (relief > 0.) { vec2 dH = vec2(dFdx(bump), dFdy(bump)) * relief; vec3 sx = dFdx(-vViewPosition), sy = dFdy(-vViewPosition), r1 = cross(sy, normal), r2 = cross(normal, sx); float det = dot(sx, r1); normal = normalize(abs(det) * normal - sign(det) * (dH.x * r1 + dH.y * r2)); }`)
+      .replace('#include <opaque_fragment>', 'if (fuzz > 0.) { float edge = 1. - abs(dot(normal, normalize(vViewPosition))); outgoingLight += diffuseColor.rgb * fuzz * edge * edge * edge * .6; }\n#include <opaque_fragment>');
   };
-  m.customProgramCacheKey = () => 'vivo'; return m;
+  const key = ['materia', o.soil ? 1 : 0, o.dunes ? 1 : 0, o.kind ?? ''].join(); m.customProgramCacheKey = () => key; return m;
 }
 /** La sombra se mueve con quien la da. */
 export const swayDepth = (() => { const m = new T.MeshDepthMaterial(); m.onBeforeCompile = bend; m.customProgramCacheKey = () => 'vivo'; return m; })();
 
-/** Escribe `life` en una geometría: tipo, cuánto cede cada vértice y su fase. */
-export function give(g: T.BufferGeometry, kind: number, phase = 0, sway?: (x: number, y: number, z: number) => number) {
-  const p = g.getAttribute('position'), a = new Float32Array(p.count * 3); for (let i = 0; i < p.count; i++) { a[i * 3] = kind; a[i * 3 + 1] = sway ? sway(p.getX(i), p.getY(i), p.getZ(i)) : 0; a[i * 3 + 2] = phase; }
+/** Escribe `life` en una geometría: tipo de material, cuánto cede cada vértice y su fase. Sin tipo, respeta el que hubiera. */
+export function give(g: T.BufferGeometry, kind?: number | Float32Array, phase = 0, sway?: (x: number, y: number, z: number) => number, turned = false) {
+  const p = g.getAttribute('position'), was = g.getAttribute('life'), a = new Float32Array(p.count * 3);
+  for (let i = 0; i < p.count; i++) { let k = kind === undefined ? was?.getX(i) ?? 0 : typeof kind === 'number' ? kind : kind[i]; if (turned && k > 1.9 && k < 2.5 && Math.abs(k - 2.2) > 0.1) k = 4.4 - k; a[i * 3] = k; a[i * 3 + 1] = sway ? sway(p.getX(i), p.getY(i), p.getZ(i)) : 0; a[i * 3 + 2] = phase; }
   g.setAttribute('life', new T.BufferAttribute(a, 3)); return g;
+}
+/** Material de cada vértice según su color. En la madera, la veta sigue el lado largo de cada tabla. */
+export function classify(g: T.BufferGeometry, colorAt: (i: number, out: T.Color) => T.Color, hint: Hint, iron = false) {
+  const p = g.getAttribute('position'), ix = g.index, k = new Float32Array(p.count), c = new T.Color(), n = (ix ? ix.count : p.count) / 3, v = [new T.Vector3(), new T.Vector3(), new T.Vector3()], d = [new T.Vector3(), new T.Vector3(), new T.Vector3()];
+  for (let i = 0; i < p.count; i++) k[i] = kindOf(colorAt(i, c), hint, iron);
+  for (let t = 0; t < n; t++) { const id = [0, 1, 2].map(j => ix ? ix.getX(t * 3 + j) : t * 3 + j); if (k[id[0]] < 1.9 || k[id[0]] > 2.6) continue; id.forEach((q, j) => v[j].fromBufferAttribute(p, q)); d[0].subVectors(v[1], v[0]); d[1].subVectors(v[2], v[1]); d[2].subVectors(v[0], v[2]); const e = [...d].sort((a, b) => b.lengthSq() - a.lengthSq())[1], x = Math.abs(e.x), y = Math.abs(e.y), z = Math.abs(e.z), w = y >= x && y >= z ? 2.2 : x >= z ? 2 : 2.4; for (const q of id) k[q] = w; }
+  return k;
 }
 /** Fase estable a partir del sitio: dos árboles vecinos nunca van a la par. */
 export const phaseAt = (x: number, z: number) => { const v = Math.sin(x * 12.9898 + z * 78.233) * 43758.5453; return v - Math.floor(v); };

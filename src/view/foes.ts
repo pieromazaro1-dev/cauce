@@ -3,12 +3,13 @@ import type { EnemyKind, Trait } from '../core/data';
 import { Actor, prop, type CharId } from './assets';
 import { Beast, isWild, type Figure } from './beast';
 import { glow } from './fx';
+import { KIND, surface } from './surface';
 
 /** Piezas propias, hechas con código, que dan a cada enemigo su silueta. Se comparten: nunca se liberan. */
-const paints = new Map<number, T.MeshLambertMaterial>(), paint = (color: number) => { let m = paints.get(color); if (!m) paints.set(color, m = new T.MeshLambertMaterial({ color, flatShading: true, side: T.DoubleSide })); return m; };
-const BRONZE = paint(0xc98a3c), DARK = paint(0x3a3140), WOOD = paint(0x7a4f30), IRON = paint(0x8d97a6), STONE = paint(0x8b8794), BONE = paint(0xf2ead6);
+const paints = new Map<number, T.Material>(), paint = (color: number, kind: number = KIND.cloth) => { let m = paints.get(color); if (!m) paints.set(color, m = surface({ color, kind, flat: true, both: true, tint: false, body: true })); return m; };
+const BRONZE = paint(0xc98a3c, KIND.metal), DARK = paint(0x3a3140, KIND.leather), WOOD = paint(0x7a4f30, 2.2), IRON = paint(0x8d97a6, KIND.metal), STONE = paint(0x8b8794, KIND.stone), BONE = paint(0xf2ead6, KIND.plain);
 const bellGeo = new T.LatheGeometry([[0.02, 1], [0.24, 0.98], [0.34, 0.84], [0.4, 0.5], [0.5, 0.2], [0.68, 0], [0.62, 0]].map(([x, y]) => new T.Vector2(x, y)), 14);
-const BELL_MAT = new T.MeshLambertMaterial({ color: 0xc98a3c, flatShading: true, side: T.DoubleSide });
+const BELL_MAT = BRONZE;
 const mesh = (g: T.BufferGeometry, m: T.Material, x = 0, y = 0, z = 0) => { const o = new T.Mesh(g, m); o.position.set(x, y, z); o.castShadow = true; return o; };
 export function bell(s: number) { const g = new T.Group(); g.add(mesh(bellGeo, BELL_MAT), mesh(ball, DARK, 0, 0.02), mesh(loop, BRONZE, 0, 1.05)); g.scale.setScalar(s); return g; }
 const ball = new T.IcosahedronGeometry(0.16, 1), loop = new T.TorusGeometry(0.12, 0.045, 5, 10), hat = new T.ConeGeometry(0.62, 0.5, 9), brim = new T.CylinderGeometry(0.86, 0.9, 0.07, 12), shaft = new T.CylinderGeometry(0.045, 0.045, 1.5, 6), blade = new T.BoxGeometry(0.42, 0.5, 0.06), rock = new T.DodecahedronGeometry(0.42, 0), tooth = new T.ConeGeometry(0.07, 0.2, 4), hood = new T.ConeGeometry(0.66, 0.95, 7), club = new T.CylinderGeometry(0.34, 0.16, 1.5, 7), tabard = new T.BoxGeometry(0.46, 0.8, 0.04), cape = new T.CylinderGeometry(0.42, 0.85, 1.7, 7, 1, true, 1.571, 3.1416), auraGeo = new T.RingGeometry(0.965, 1, 48).rotateX(-Math.PI / 2);
@@ -44,7 +45,7 @@ export function foeActor(kind: Exclude<EnemyKind, 'debt'>, elite?: Trait, small 
   if (kind === 'halberdier') { const c = mesh(tooth, paint(0x7a2440), 0, 1.02, -0.05); c.scale.set(2.2, 3.4, 4.5); on('head', c); on('chest', mesh(tabard, paint(0x7a2440), 0, 0.12, 0.42)); }
   if (kind === 'herald') { on('chest', mesh(tabard, paint(0xd9a640), 0, 0.1, 0.42), mesh(tabard, paint(0xd9a640), 0, 0.1, -0.42)); const g = glow(0xffe08a, 1.6, 0.5); g.position.y = 0.6; on('head', g); }
   if (kind === 'thief') { const h = mesh(hood, paint(0x3c2f58), 0, 0.72, -0.08); h.rotation.x = -0.28; const k = mesh(ball, paint(0x6b5a48), 0.1, 0.2, -0.5); k.scale.setScalar(2.4); on('head', h); on('chest', k); const g = glow(0xffd98a, 2.2, 0.9); g.name = 'loot'; g.visible = false; g.position.set(0.1, 0.4, -0.6); on('chest', g); }
-  if (kind === 'king') { const c = prop('armas', '~crown', 1.05); c.position.y = 0.98; on('head', c); const w = mesh(cape, paint(0x5a2448), 0, -0.25, -0.42); w.rotation.x = 0.16; on('chest', w); for (const s of [-1, 1]) { const m = mesh(rock, paint(0xd9a640), s * 0.56, 0.5, 0); m.scale.setScalar(0.55); on('chest', m); } a.bones.get('handslotr')!.children[0]?.scale.setScalar(1.4); }
+  if (kind === 'king') { const c = prop('armas', '~crown', 1.05); c.position.y = 0.98; on('head', c); const w = mesh(cape, paint(0x5a2448), 0, -0.25, -0.42); w.rotation.x = 0.16; on('chest', w); for (const s of [-1, 1]) { const m = mesh(rock, paint(0xd9a641, KIND.metal), s * 0.56, 0.5, 0); m.scale.setScalar(0.55); on('chest', m); } a.bones.get('handslotr')!.children[0]?.scale.setScalar(1.4); }
   if (elite) a.glow.set(TRAIT_GLOW[elite]).multiplyScalar(0.55); else if (small) a.glow.set(0x4a1f70);
   return a;
 }

@@ -5,7 +5,7 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { TOOLS } from './tools';
 import { BOOTS, fuse, helmet } from './wear';
-import { give, living, phaseAt, swayDepth } from './surface';
+import { KIND, classify, give, phaseAt, surface, swayDepth, type Hint } from './surface';
 
 export type Kit = 'mazmorra' | 'aldea' | 'armas' | 'minas';
 export type CharId = 'Knight' | 'Barbarian' | 'Mage' | 'Rogue' | 'Rogue_Hooded' | 'Skeleton_Minion' | 'Skeleton_Warrior' | 'Skeleton_Rogue' | 'Skeleton_Mage';
@@ -15,7 +15,7 @@ export const PACKS = { core: ['animaciones', 'mazmorra', 'armas', 'Knight', 'Ske
 const HIDE = /Sword|Shield|Axe|Knife|Crossbow|Throwable|Wand|Staff|Spellbook|Mug|Blade|Quiver|Arrow/i;
 
 interface Template { rig: T.Object3D; names: string[]; inverses: T.Matrix4[]; body: T.BufferGeometry; parts: Map<string, T.BufferGeometry>; dyed?: boolean; eyes?: T.BufferGeometry; map: T.Texture | null }
-const templates = new Map<CharId, Template>(), kits = new Map<Kit, GLTF>(), pieces = new Map<string, { geo: T.BufferGeometry; mat: T.MeshLambertMaterial }>();
+const templates = new Map<CharId, Template>(), kits = new Map<Kit, GLTF>(), pieces = new Map<string, { geo: T.BufferGeometry; mat: T.MeshStandardMaterial }>();
 export const clips = new Map<string, T.AnimationClip>();
 const realName = (o: T.Object3D) => (o.userData.name as string) ?? o.name;
 
@@ -60,6 +60,7 @@ function prepare(g: GLTF): Template {
     p.setAttribute('skinIndex', new T.BufferAttribute(si, 4)); p.setAttribute('skinWeight', new T.BufferAttribute(sw, 4)); part(m, p);
   }
   const map = (skinned.find(m => (m.material as T.MeshStandardMaterial).map)!.material as T.MeshStandardMaterial).map;
+  for (const p of body) sort(p, map, 'body');
   const names = sk.bones.map(b => b.name), inverses = sk.boneInverses.map(m => m.clone());
   for (const m of [...skinned, ...extra]) m.removeFromParent();
   const drop: T.Object3D[] = []; g.scene.traverse(o => { if ((o as T.Mesh).isMesh) drop.push(o); }); drop.forEach(o => o.removeFromParent());
@@ -69,27 +70,29 @@ function prepare(g: GLTF): Template {
 // ---------- Héroe a medida ----------
 const BODY: Record<Hero['cls'], CharId> = { warrior: 'Knight', mage: 'Mage', hunter: 'Rogue' };
 const HEAD: Record<Hero['sex'], [CharId, CharId]> = { m: ['Knight', 'Barbarian'], f: ['Rogue', 'Mage'] };
-const pixels = new Map<CharId, Uint8ClampedArray>(), PX = 256;
-function pixel(id: CharId, u: number, v: number, out: T.Color) {
-  let d = pixels.get(id);
-  if (!d) { const c = document.createElement('canvas'); c.width = c.height = PX; const x = c.getContext('2d', { willReadFrequently: true })!; x.drawImage(templates.get(id)!.map!.image as CanvasImageSource, 0, 0, PX, PX); pixels.set(id, d = x.getImageData(0, 0, PX, PX).data); }
+const pixels = new Map<T.Texture, Uint8ClampedArray>(), PX = 256, pixel = (id: CharId, u: number, v: number, out: T.Color) => texel(templates.get(id)!.map!, u, v, out);
+function texel(map: T.Texture, u: number, v: number, out: T.Color) {
+  let d = pixels.get(map);
+  if (!d) { const c = document.createElement('canvas'); c.width = c.height = PX; const x = c.getContext('2d', { willReadFrequently: true })!; x.drawImage(map.image as CanvasImageSource, 0, 0, PX, PX); pixels.set(map, d = x.getImageData(0, 0, PX, PX).data); }
   const k = (Math.min(PX - 1, Math.max(0, Math.floor(v * PX))) * PX + Math.min(PX - 1, Math.max(0, Math.floor(u * PX)))) * 4;
   return out.setRGB(d[k] / 255, d[k + 1] / 255, d[k + 2] / 255, T.SRGBColorSpace);
 }
+/** Anota de qué está hecha cada cara, mirando el color que le toca en la lámina del paquete. */
+function sort(g: T.BufferGeometry, map: T.Texture | null, hint: Hint, iron = false) { const uv = g.getAttribute('uv'); return give(g, map && uv ? classify(g, (i, c) => texel(map, uv.getX(i), uv.getY(i), c), hint, iron) : 0); }
 /** Gorro con pluma del cazador, hecho por código: las figuras no traen uno. */
 function cap(t: Template, cloth: string) {
   const bone = t.names.indexOf('head'), bits: [T.BufferGeometry, T.Color][] = [], main = new T.Color(cloth), dark = main.clone().multiplyScalar(0.6);
   const top = new T.CylinderGeometry(0.16, 0.6, 0.5, 9).toNonIndexed(), p = top.getAttribute('position'); for (let i = 0; i < p.count; i++) { const k = (p.getY(i) + 0.25) / 0.5; p.setZ(i, p.getZ(i) * 1.1 - k * 0.2); } bits.push([top.translate(0, 1.13, -0.06), main]);
   bits.push([new T.CylinderGeometry(0.62, 0.72, 0.13, 9).toNonIndexed().scale(1, 1, 1.14).translate(0, 0.86, -0.02), dark]);
   bits.push([new T.ConeGeometry(0.09, 0.75, 4).toNonIndexed().scale(1, 1, 0.35).rotateX(-0.75).rotateZ(-0.25).translate(0.52, 1.25, -0.28), new T.Color(0xf4e6c0)]);
-  const out = bits.map(([g, c]) => { const n = g.getAttribute('position').count, col = new Float32Array(n * 3), si = new Uint16Array(n * 4), sw = new Float32Array(n * 4); g.computeVertexNormals(); for (let i = 0; i < n; i++) { c.toArray(col, i * 3); si[i * 4] = bone; sw[i * 4] = 1; } g.deleteAttribute('uv'); g.applyMatrix4(t.inverses[bone].clone().invert()); g.setAttribute('color', new T.BufferAttribute(col, 3)); g.setAttribute('skinIndex', new T.BufferAttribute(si, 4)); g.setAttribute('skinWeight', new T.BufferAttribute(sw, 4)); g.setIndex([...Array(n).keys()]); return g; });
+  const out = bits.map(([g, c]) => { const n = g.getAttribute('position').count, col = new Float32Array(n * 3), si = new Uint16Array(n * 4), sw = new Float32Array(n * 4); g.computeVertexNormals(); for (let i = 0; i < n; i++) { c.toArray(col, i * 3); si[i * 4] = bone; sw[i * 4] = 1; } g.deleteAttribute('uv'); g.applyMatrix4(t.inverses[bone].clone().invert()); g.setAttribute('color', new T.BufferAttribute(col, 3)); give(g, KIND.cloth); g.setAttribute('skinIndex', new T.BufferAttribute(si, 4)); g.setAttribute('skinWeight', new T.BufferAttribute(sw, 4)); g.setIndex([...Array(n).keys()]); return g; });
   return mergeGeometries(out);
 }
 /** Pieza hecha por código sobre el cuerpo en reposo; `weigh` dice qué huesos la mueven. */
 function rigged(t: Template, src: T.BufferGeometry, color: T.Color, weigh: (x: number, y: number) => [string, number][]) {
   const g = src.index ? src.toNonIndexed() : src, p = g.getAttribute('position'), n = p.count, col = new Float32Array(n * 3), si = new Uint16Array(n * 4), sw = new Float32Array(n * 4); g.computeVertexNormals(); g.deleteAttribute('uv');
   for (let i = 0; i < n; i++) { color.toArray(col, i * 3); weigh(p.getX(i), p.getY(i)).forEach(([b, w], k) => { si[i * 4 + k] = Math.max(0, t.names.indexOf(b)); sw[i * 4 + k] = w; }); }
-  g.setAttribute('color', new T.BufferAttribute(col, 3)); g.setAttribute('skinIndex', new T.BufferAttribute(si, 4)); g.setAttribute('skinWeight', new T.BufferAttribute(sw, 4)); g.setIndex([...Array(n).keys()]); return g;
+  give(g, classify(g, (_, c) => c.copy(color), 'body')); g.setAttribute('color', new T.BufferAttribute(col, 3)); g.setAttribute('skinIndex', new T.BufferAttribute(si, 4)); g.setAttribute('skinWeight', new T.BufferAttribute(sw, 4)); g.setIndex([...Array(n).keys()]); return g;
 }
 /** Lo que se ve puesto, además del arma. */
 export interface Wear { armor?: string; helm?: string; boots?: string }
@@ -169,13 +172,13 @@ function heroTemplate(h: Hero, wear: Wear): Template {
   const { armor, helm } = wear;
   const id = BODY[h.cls], base = templates.get(id)!, headId = HEAD[h.sex][h.style], c = new T.Color(), geos: T.BufferGeometry[] = [];
   const add = (from: CharId, name: string) => {
-    const src = templates.get(from)!, g0 = src.parts.get(name); if (!g0) return; const g = g0.clone(), uv = g.getAttribute('uv'), pos = g.getAttribute('position') as T.BufferAttribute, si = g.getAttribute('skinIndex') as T.BufferAttribute, col = new Float32Array(pos.count * 3), skin = new Set<number>();
+    const src = templates.get(from)!, g0 = src.parts.get(name); if (!g0) return; const g = g0.clone(), uv = g.getAttribute('uv'), pos = g.getAttribute('position') as T.BufferAttribute, si = g.getAttribute('skinIndex') as T.BufferAttribute, col = new Float32Array(pos.count * 3), skin = new Set<number>(), life = g.getAttribute('life');
     const map = src.names.map(n => Math.max(0, base.names.indexOf(n))), head = name === 'Head', wide = from === 'Knight' ? 2 : 4, cape = name === 'Cape' && from === 'Mage';
     for (let i = 0; i < pos.count; i++) {
       const u = uv.getX(i), v = uv.getY(i), cx = Math.floor(u * 16), cy = Math.floor(v * 8); pixel(from, u, v, c);
       const dye = (hex: string, ref: number) => { const k = lum(c) / ref; c.set(hex).multiplyScalar(Math.min(1.35, k)); };
-      if (cx < 2 && cy < 2) { skin.add(i); dye(SKINS[h.skin], 0.57); } else if (head && cx < 4 && cy < 2) dye(HAIRS[h.hair], { Knight: 0.47, Barbarian: 0.24, Mage: 0.014, Rogue: 0.13 }[from as 'Knight'] ?? 0.2);
-      else if (cy > 1 && cy < 4 && (cx < wide || cape)) dye(CLOTHS[h.cloth], { Knight: 0.14, Mage: cape ? 0.13 : 0.08, Rogue: 0.13 }[from as 'Knight'] ?? 0.15);
+      if (cx < 2 && cy < 2) { skin.add(i); life.setX(i, 0); dye(SKINS[h.skin], 0.57); } else if (head && cx < 4 && cy < 2) { life.setX(i, 0); dye(HAIRS[h.hair], { Knight: 0.47, Barbarian: 0.24, Mage: 0.014, Rogue: 0.13 }[from as 'Knight'] ?? 0.2); }
+      else if (cy > 1 && cy < 4 && (cx < wide || cape)) { life.setX(i, KIND.cloth); dye(CLOTHS[h.cloth], { Knight: 0.14, Mage: cape ? 0.13 : 0.08, Rogue: 0.13 }[from as 'Knight'] ?? 0.15); }
       c.toArray(col, i * 3); for (let k = 0; k < 4; k++) si.setComponent(i, k, map[si.getComponent(i, k)]);
     }
     resize(h, name, pos);
@@ -197,10 +200,10 @@ export function piece(kit: Kit, name: string, skip = '') {
   if (!root) throw new Error('Falta la pieza ' + name);
   const inv = root.matrixWorld.clone().invert(), geos: T.BufferGeometry[] = []; let map: T.Texture | null = null;
   root.traverse(o => { const m = o as T.Mesh; if (!m.isMesh || skip && realName(o).includes(skip)) return; const p = plain(m.geometry, ['position', 'normal', 'uv']); p.applyMatrix4(inv.clone().multiply(m.matrixWorld)); geos.push(p); map = (m.material as T.MeshStandardMaterial).map; });
-  const made = { geo: geos.length > 1 ? mergeGeometries(geos) : geos[0], mat: material(map) }; pieces.set(key, made); return made;
+  const made = { geo: sort(geos.length > 1 ? mergeGeometries(geos) : geos[0], map, kit, /chest|barrel|keg|sword|shield|key|coin|torch|grate|gated|anvil|rack|pick/.test(name)), mat: material(map) }; pieces.set(key, made); return made;
 }
-const mats = new Map<T.Texture | null, T.MeshLambertMaterial>();
-function material(map: T.Texture | null) { let m = mats.get(map); if (!m) { m = living(new T.MeshLambertMaterial({ map, vertexColors: true })); mats.set(map, m); } return m; }
+const mats = new Map<T.Texture | null, T.MeshStandardMaterial>();
+function material(map: T.Texture | null) { let m = mats.get(map); if (!m) { m = surface({ map }); mats.set(map, m); } return m; }
 const white = (g: T.BufferGeometry, c: T.Color) => { const n = g.getAttribute('position').count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) c.toArray(a, i * 3); g.setAttribute('color', new T.BufferAttribute(a, 3)); return g; };
 export function prop(kit: Kit, name: string, scale = 1) { const p = piece(kit, name), g = p.geo.getAttribute('color') ? p.geo : white(p.geo, new T.Color(1, 1, 1)); const m = new T.Mesh(g, p.mat); m.scale.setScalar(scale); return m; }
 
@@ -208,7 +211,7 @@ export function prop(kit: Kit, name: string, scale = 1) { const p = piece(kit, n
 export function part(kit: Kit, root: string, name: string) {
   const top = kits.get(kit)!.scene.children.flatMap(c => [c, ...c.children]).find(o => realName(o) === '#' + root)!; let m!: T.Mesh; top.traverse(o => { if (realName(o) === name) m = o as T.Mesh; });
   const own = top.matrixWorld.clone().invert().multiply(m.matrixWorld), at = new T.Vector3().setFromMatrixPosition(own), g = plain(m.geometry, ['position', 'normal', 'uv']).applyMatrix4(own.setPosition(0, 0, 0));
-  return { mesh: new T.Mesh(white(g, new T.Color(1, 1, 1)), material((m.material as T.MeshStandardMaterial).map)), at };
+  sort(g, (m.material as T.MeshStandardMaterial).map, kit); return { mesh: new T.Mesh(white(g, new T.Color(1, 1, 1)), material((m.material as T.MeshStandardMaterial).map)), at };
 }
 /** Cuánto cede cada pieza al viento: copas, telas y plantas; la piedra y las casas, nada. */
 function yields(name: string, y0: number, h: number): ((x: number, y: number) => number) | undefined {
@@ -231,7 +234,7 @@ export class Batch {
   readonly wicks: T.Vector3[] = [];
   add(kit: Kit, name: string, x: number, z: number, o: { y?: number; rot?: number; s?: number; sx?: number; sy?: number; tint?: number; skip?: string } = {}) {
     const p = piece(kit, name, o.skip), g = p.geo.clone(), s = o.s ?? 1, put = new T.Matrix4().compose(new T.Vector3(x, o.y ?? 0, z), new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 1, 0), o.rot ?? 0), new T.Vector3(s * (o.sx ?? 1), s * (o.sy ?? 1), s));
-    g.applyMatrix4(put); g.computeBoundingBox(); const b = g.boundingBox!; give(g, 0, phaseAt(x, z), yields(name, b.min.y, b.max.y - b.min.y)); if (/^(candle|torch)/.test(name)) this.wicks.push(crest(kit, name).clone().applyMatrix4(put));
+    g.applyMatrix4(put); g.computeBoundingBox(); const b = g.boundingBox!; give(g, undefined, phaseAt(x, z), yields(name, b.min.y, b.max.y - b.min.y), Math.abs(Math.sin(o.rot ?? 0)) > 0.707); if (/^(candle|torch)/.test(name)) this.wicks.push(crest(kit, name).clone().applyMatrix4(put));
     white(g, new T.Color(o.tint ?? 0xffffff)); const l = this.parts.get(p.mat) ?? []; l.push(g); this.parts.set(p.mat, l); return this;
   }
   build() { const g = new T.Group(); for (const [mat, l] of this.parts) { const m = new T.Mesh(mergeGeometries(l), mat); m.receiveShadow = true; m.castShadow = true; m.customDepthMaterial = swayDepth; m.userData.own = true; g.add(m); l.forEach(x => x.dispose()); } return g; }
@@ -249,7 +252,7 @@ const AXES = [new T.Vector3(1, 0, 0), new T.Vector3(0, 1, 0), new T.Vector3(0, 0
 
 export class Actor {
   readonly root = new T.Group();
-  readonly mat: T.MeshLambertMaterial;
+  readonly mat: T.MeshStandardMaterial;
   readonly bones = new Map<string, T.Bone>();
   private mixer: T.AnimationMixer;
   private action?: T.AnimationAction;
@@ -262,7 +265,7 @@ export class Actor {
   constructor(id: CharId | Hero, o: { tint?: number; scale?: number; eyes?: number; wear?: Wear } = {}) {
     const t = typeof id === 'string' ? templates.get(id)! : heroTemplate(id, o.wear ?? {}), rig = t.rig.clone(true); rig.traverse(b => this.bones.set(b.name, b as T.Bone));
     this.skeleton = new T.Skeleton(t.names.map(n => this.bones.get(n)!), t.inverses);
-    this.mat = new T.MeshLambertMaterial({ map: t.map, color: o.tint ?? 0xffffff, vertexColors: !!t.dyed }); if (t.dyed) this.own = t.body;
+    this.mat = surface({ map: t.map, color: o.tint, tint: !!t.dyed, body: true }); if (t.dyed) this.own = t.body;
     const add = (g: T.BufferGeometry, m: T.Material) => { const s = new T.SkinnedMesh(g, m); s.bind(this.skeleton, new T.Matrix4()); s.frustumCulled = false; s.castShadow = true; rig.add(s); };
     add(t.body, this.mat);
     if (t.eyes) add(t.eyes, this.eyes = new T.MeshBasicMaterial({ color: o.eyes ?? 0x7ff0ff }));

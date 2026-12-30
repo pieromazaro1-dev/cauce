@@ -7,13 +7,13 @@ import { MAX_PATCHES, PLATE, SPROUT } from '../core/wilds';
 import { Batch } from './assets';
 import { Flames, Motes, turf } from './alive';
 import { glow } from './fx';
-import { living, swayDepth } from './surface';
+import { KIND, surface, swayDepth } from './surface';
 import type { Place } from './places';
 import { join, type Bit } from './tools';
 
 /** Bosque y Ruinas: al aire libre, con suelo, límites y luz propios. Nada de esto sale de la mazmorra. */
 const HALF = Math.PI / 2, TAU = Math.PI * 2;
-const VERTEX = living(new T.MeshLambertMaterial({ vertexColors: true, flatShading: true }));
+const VERTEX = surface({ flat: true });
 type Tone = { bg: number; sky: number; low: number; sun: number; power: number };
 const WOOD: Partial<Record<RoomType, Tone>> & { combat: Tone } = {
   combat: { bg: 0x1f4a44, sky: 0x9fe0c8, low: 0x3a5a30, sun: 0xffd08a, power: 1.7 }, elite: { bg: 0x4a2a48, sky: 0xe0a8c8, low: 0x4a4030, sun: 0xff9a70, power: 1.8 },
@@ -25,18 +25,18 @@ const DUST: Partial<Record<RoomType, Tone>> & { combat: Tone } = {
 };
 const box = (w: number, h: number, d: number, x: number, y: number, z: number) => new T.BoxGeometry(w, h, d).translate(x, y, z);
 const place = (bits: Bit[], x: number, z: number, rot = 0, s = 1, y = 0): Bit[] => bits.map(([g, c, w]) => [g.scale(s, s, s).rotateY(rot).translate(x, y, z), c, w]);
-const mesh = (bits: Bit[]) => { const m = new T.Mesh(join(bits), VERTEX); m.castShadow = m.receiveShadow = true; m.customDepthMaterial = swayDepth; m.userData.own = true; return m; };
+const mesh = (bits: Bit[]) => { const m = new T.Mesh(join(bits, 'rock'), VERTEX); m.castShadow = m.receiveShadow = true; m.customDepthMaterial = swayDepth; m.userData.own = true; return m; };
 
 function floor(room: Room, q: number, r: Rng, wood: boolean) {
   const w = room.hw * 2 + 34, d = room.hd * 2 + 34, g = new T.PlaneGeometry(w, d, 62, 70).rotateX(-HALF), p = g.getAttribute('position'), col = new Float32Array(p.count * 3), c = new T.Color();
   for (let i = 0; i < p.count; i++) {
     const x = p.getX(i), z = p.getZ(i), out = Math.max(Math.abs(x) - room.hw, -z - room.hd), n = Math.sin(x * 0.9 + q) * 0.5 + Math.sin(z * 0.8 - x * 0.35 + q) * 0.5, trail = Math.abs(x - Math.sin(z * 0.35 + q) * 1.6);
     p.setY(i, out > 0.4 ? Math.min(1.6, (out - 0.4) * (wood ? 0.24 : 0.2)) + n * 0.12 : 0);
-    if (wood) { c.set(trail + n * 0.5 < 1.5 ? 0x8a7448 : 0x5d8a42).lerp(new T.Color(trail + n * 0.5 < 1.5 ? 0x75603a : 0x47703a), n * 0.5 + 0.5); if (out > 0) c.multiplyScalar(0.72); }
-    else { c.set(0xe2c68c).lerp(new T.Color(0xcdac72), n * 0.5 + 0.5); if (out > 0) c.lerp(new T.Color(0xf0d8a0), 0.4); }
-    c.multiplyScalar(0.94 + r.next() * 0.1); c.toArray(col, i * 3);
+    // Rojo: distancia a la senda. Verde: distancia a la arena suelta. Azul: luz. El borde lo dibuja el material, sin escalones.
+    if (wood) c.setRGB((trail - 1.5) * 0.7, 2, out > 0 ? 0.74 : 1); else c.setRGB(Math.min(1.4, 1 - out) * 0.5 + n * 0.6, 2, out > 0 ? 1.06 : 1);
+    c.b *= 0.96 + r.next() * 0.06; c.toArray(col, i * 3);
   }
-  g.setAttribute('color', new T.BufferAttribute(col, 3)); g.computeVertexNormals(); const m = new T.Mesh(g, living(new T.MeshLambertMaterial({ vertexColors: true }))); m.receiveShadow = true; m.userData.own = true; return m;
+  g.setAttribute('color', new T.BufferAttribute(col, 3)); g.computeVertexNormals(); const m = new T.Mesh(g, surface({ soil: wood ? [0x5f9244, 0x3f7238, 0x86704a, 0x5e4a30, 0x86704a] : [0xe0c48a, 0xc9a566, 0xd6b87c, 0xbf9a5e, 0xe6cc94], dunes: !wood })); m.receiveShadow = true; m.userData.own = true; return m;
 }
 /** Tronco enorme, sin copa sobre la pelea para no tapar nada. */
 const trunk = (r: Rng, k: number, h = 3.4): Bit[] => [[new T.CylinderGeometry(k * 0.72, k, h, 9).translate(0, h / 2, 0), 0x6a4c36], [new T.CylinderGeometry(k * 0.6, k * 0.6, 0.06, 9).translate(0, h, 0), 0xd2ac78], [new T.IcosahedronGeometry(k * 0.75, 0).scale(1, 0.35, 1).translate(k * 0.3, h * 0.62, k * 0.55), 0x7aa24e], ...[0, 1, 2, 3, 4].map((j): Bit => { const a = j * 1.257 + r.next(); return [new T.ConeGeometry(k * 0.34, k * 1.7, 5).rotateX(HALF * 0.86).translate(0, 0.16, k * 1.05).rotateY(a), 0x5a402e]; }), [new T.ConeGeometry(k * 0.16, k * 1.4, 5).rotateZ(-0.9).translate(k * 1.05, h * 0.8, 0).rotateY(r.next() * 6), 0x6a4c36]];
@@ -98,7 +98,7 @@ type Tick = (t: number, dt: number) => void;
 export const bramble = (): Bit[] => { const r = new Rng(3); return [...Array.from({ length: 7 }, (_, k): Bit => { const a = k * 0.898; return [new T.TorusGeometry(0.42, 0.05, 4, 8, 3.1).rotateY(a).translate(Math.sin(a * 2.2) * 0.42, 0, Math.cos(a * 2.2) * 0.42), k % 2 ? 0x4a5a2c : 0x5f3f34]; }), ...Array.from({ length: 22 }, (_, k): Bit => { const a = k * 2.4, d = 0.2 + (k % 5) * 0.17; return [new T.ConeGeometry(0.05, 0.3, 4).translate(0, 0.15, 0).rotateX(r.range(-0.7, 0.7)).rotateZ(r.range(-0.7, 0.7)).translate(Math.sin(a) * d, 0.12 + (k % 3) * 0.12, Math.cos(a) * d), 0xe0b890]; }), ...Array.from({ length: 9 }, (_, k): Bit => [new T.OctahedronGeometry(0.11, 0).scale(1.4, 0.4, 0.8).rotateY(k).translate(Math.sin(k * 1.7) * 0.6, 0.3 + (k % 3) * 0.1, Math.cos(k * 1.7) * 0.6), k % 4 ? 0x7ab04a : 0xd84a68])]; };
 function thorns(room: Room, group: T.Group): Tick {
   if (!room.thorns) return () => {};
-  const body = new T.InstancedMesh(join(bramble()), VERTEX, MAX_PATCHES), ring = new T.InstancedMesh(new T.RingGeometry(0.86, 1, 28).rotateX(-HALF), new T.MeshBasicMaterial({ color: 0xff6a4a, transparent: true, opacity: 0.85, depthWrite: false, fog: false }), MAX_PATCHES); body.castShadow = true; for (const m of [body, ring]) { m.frustumCulled = false; m.count = 0; m.userData.own = true; } ring.renderOrder = 2; group.add(body, ring);
+  const body = new T.InstancedMesh(join(bramble(), 'rock'), VERTEX, MAX_PATCHES), ring = new T.InstancedMesh(new T.RingGeometry(0.86, 1, 28).rotateX(-HALF), new T.MeshBasicMaterial({ color: 0xff6a4a, transparent: true, opacity: 0.85, depthWrite: false, fog: false }), MAX_PATCHES); body.castShadow = true; for (const m of [body, ring]) { m.frustumCulled = false; m.count = 0; m.userData.own = true; } ring.renderOrder = 2; group.add(body, ring);
   const M = new T.Matrix4(), q = new T.Quaternion(), up = new T.Vector3(0, 1, 0), v = new T.Vector3(), s = new T.Vector3();
   return t => { let n = 0; for (const p of room.thorns!.list) { const grown = p.t >= 0 ? Math.min(1, 0.45 + p.t * 5) * Math.min(1, (p.life - p.t) * 2.5) : 0.12 + 0.2 * Math.max(0, 1 + p.t / SPROUT); body.setMatrixAt(n, M.compose(v.set(p.x, 0, p.z), q.setFromAxisAngle(up, p.id * 2.1), s.set(p.r, Math.max(0.05, grown) * 1.5 * (1 + Math.sin(t * 3 + p.id) * 0.03), p.r))); ring.setMatrixAt(n++, M.compose(v.set(p.x, 0.06, p.z), q.identity(), s.setScalar(p.t < 0 ? p.r * Math.max(0.2, 1 + p.t / SPROUT) : p.r))); } body.count = ring.count = n; body.instanceMatrix.needsUpdate = ring.instanceMatrix.needsUpdate = true; };
 }
@@ -119,11 +119,11 @@ function sun(room: Room, group: T.Group, _power: number): Tick {
 /** Placas de pinchos y sarcófagos de las salas nuevas de la Cripta. */
 export function vault(room: Room, group: T.Group, tint: number): Tick {
   const bits: Bit[] = []; for (const o of room.obstacles) if ('hw' in o) { const long = o.hd > o.hw, w = (long ? o.hw : o.hd) * 2, l = (long ? o.hd : o.hw) * 2; bits.push(...place([[box(w, 0.2, l, 0, 0.1, 0), 0x5d5870], [box(w * 0.86, 0.75, l * 0.92, 0, 0.55, 0), 0x857f9c], [box(w * 0.98, 0.18, l, 0, 1, 0), 0xa29cba], [box(w * 0.5, 0.12, l * 0.72, 0, 1.14, 0), 0x857f9c], [box(w * 0.14, 0.06, l * 0.5, 0, 1.22, 0), 0xc9a94a], [box(w * 0.4, 0.06, w * 0.14, 0, 1.22, -l * 0.12), 0xc9a94a]], o.x, o.z, long ? 0 : HALF)); }
-  if (bits.length) { const m = mesh(bits); (m.material as T.MeshLambertMaterial) = new T.MeshLambertMaterial({ vertexColors: true, flatShading: true, color: tint }); group.add(m); }
+  if (bits.length) { const m = mesh(bits); m.material = surface({ flat: true, color: tint }); group.add(m); }
   const s = room.spikes; if (!s) return () => {}; const n = s.cells.length;
   const holes = Array.from({ length: 9 }, (_, k) => [(k % 3 - 1) * 0.56, (Math.floor(k / 3) - 1) * 0.56]);
   const plate = mesh(s.cells.flatMap((c): Bit[] => [[box(PLATE * 2, 0.08, PLATE * 2, c.x, 0.06, c.z), 0x4a4458], [box(PLATE * 2 - 0.2, 0.1, PLATE * 2 - 0.2, c.x, 0.06, c.z), 0x6a6480], ...holes.map(([x, z]): Bit => [new T.CylinderGeometry(0.12, 0.12, 0.02, 6).translate(c.x + x, 0.115, c.z + z), 0x17121f])]));
-  const spike = mergeGeometries(holes.map(([x, z]) => new T.ConeGeometry(0.1, 1, 5).translate(x, 0.5, z))), up = new T.InstancedMesh(spike, new T.MeshLambertMaterial({ color: 0xd0d8e8, flatShading: true }), n), rim = new T.Shape([[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => new T.Vector2(a * PLATE, b * PLATE))); rim.holes.push(new T.Path([[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => new T.Vector2(a * (PLATE - 0.14), b * (PLATE - 0.14)))));
+  const spike = mergeGeometries(holes.map(([x, z]) => new T.ConeGeometry(0.1, 1, 5).translate(x, 0.5, z))), up = new T.InstancedMesh(spike, surface({ color: 0xd0d8e8, flat: true, tint: false, kind: KIND.metal }), n), rim = new T.Shape([[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => new T.Vector2(a * PLATE, b * PLATE))); rim.holes.push(new T.Path([[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => new T.Vector2(a * (PLATE - 0.14), b * (PLATE - 0.14)))));
   const edge = new T.InstancedMesh(new T.ShapeGeometry(rim).rotateX(-HALF), new T.MeshBasicMaterial({ transparent: true, depthWrite: false, fog: false }), n); edge.renderOrder = 2; for (const m of [up, edge]) { m.frustumCulled = false; m.userData.own = true; } up.castShadow = true; group.add(plate, up, edge);
   const M = new T.Matrix4(), c = new T.Color(), rise = s.cells.map(() => -1);
   return (t, dt) => { s.cells.forEach((q, k) => { const mine = q.g === s.turn, want = mine && s.phase === 'up' ? 0.05 : mine && s.phase === 'warn' ? -0.82 : -1.05; rise[k] += (want - rise[k]) * Math.min(1, dt * (want > 0 ? 30 : 8)); up.setMatrixAt(k, M.makeTranslation(q.x, rise[k], q.z)); edge.setMatrixAt(k, M.makeTranslation(q.x, 0.14, q.z)); edge.setColorAt(k, c.set(mine && s.phase !== 'rest' ? 0xff4a30 : 0x3a3448).multiplyScalar(mine && s.phase === 'warn' ? 0.6 + Math.abs(Math.sin(t * 10)) * 0.4 : 1)); }); up.instanceMatrix.needsUpdate = edge.instanceMatrix.needsUpdate = true; if (edge.instanceColor) edge.instanceColor.needsUpdate = true; };

@@ -5,7 +5,7 @@ import type { Room } from '../core/room';
 import type { Deck } from '../core/water';
 import type { Batch } from './assets';
 import { flowing, waterMat } from './alive';
-import { living } from './surface';
+import { classify, give, surface } from './surface';
 
 /** Altura de las tarimas y hasta dónde sube el agua. El suelo queda a 0 y el héroe se hunde un poco al mojarse. */
 export const DECK = 0.22, FLOOD = 0.17, SINK = 0.3;
@@ -20,9 +20,9 @@ export function flood(room: Room, group: T.Group, b: Batch): (t: number, dt: num
   for (const z of [-hd * 0.55, 0, hd * 0.55]) b.add('mazmorra', 'floor_tile_big_grate', tide.side * (hw - 0.9), z, { s: 0.42, y: 0.04, tint: 0x8fa4ac });
   const mat = waterMat({ deep: 0x0f5a68, shallow: 0x2f9aa4, foam: 0xc8f4f4, danger: 0xd04a34, scale: 0.13, pace: 0.34 }, true), edge = (x: number) => Math.max(0, Math.min(0.72, (Math.abs(x) - hw + 1.6) / 1.8)), water = new T.Mesh(flowing(new T.PlaneGeometry(hw * 2 + 0.4, hd * 2 + 14, 16, 1).rotateX(-Math.PI / 2), x => [tide.side * 0.5, 0.06, edge(x)]), mat);
   water.position.set(0, -0.3, 6.6); water.renderOrder = 1; water.userData.own = true; water.visible = false; group.add(water);
-  const wood = living(new T.MeshLambertMaterial({ vertexColors: true })), decks = new Map<Deck, { g: T.Group; rim: T.MeshBasicMaterial; gone: number }>();
+  const wood = surface(), decks = new Map<Deck, { g: T.Group; rim: T.MeshBasicMaterial; gone: number }>();
   for (const d of tide.decks) {
-    const g = new T.Group(), parts: T.BufferGeometry[] = [], col = new T.Color(), plank = (w: number, h: number, l: number, px: number, py: number, pz: number, hex: number) => { const p = new T.BoxGeometry(w, h, l).translate(px, py, pz), n = p.getAttribute('position').count, a = new Float32Array(n * 3); col.set(hex).multiplyScalar(0.88 + r.next() * 0.24); for (let i = 0; i < n; i++) col.toArray(a, i * 3); p.setAttribute('color', new T.BufferAttribute(a, 3)); parts.push(p); };
+    const g = new T.Group(), parts: T.BufferGeometry[] = [], col = new T.Color(), plank = (w: number, h: number, l: number, px: number, py: number, pz: number, hex: number) => { const p = new T.BoxGeometry(w, h, l).translate(px, py, pz), n = p.getAttribute('position').count, a = new Float32Array(n * 3); col.set(hex).multiplyScalar(0.88 + r.next() * 0.24); for (let i = 0; i < n; i++) col.toArray(a, i * 3); p.setAttribute('color', new T.BufferAttribute(a, 3)); parts.push(give(p, classify(p, (_, o) => o.set(hex), 'tool'))); };
     const n = Math.round(d.hd * 2 / 0.5), w = d.hd * 2 / n; for (let k = 0; k < n; k++) plank(d.hw * 2, 0.12, w - 0.05, r.range(-0.05, 0.05), DECK - 0.06, -d.hd + w * (k + 0.5), 0xa87548);
     for (const s of [-1, 1]) { plank(0.16, 0.16, d.hd * 2, s * (d.hw - 0.3), DECK - 0.16, 0, 0x6b4a30); for (const q of [-1, 1]) plank(0.26, 0.5, 0.26, s * d.hw, 0.25, q * d.hd, 0x7d5636); }
     const m = new T.Mesh(mergeGeometries(parts), wood); m.receiveShadow = m.castShadow = true; m.userData.own = true; parts.forEach(p => p.dispose());
