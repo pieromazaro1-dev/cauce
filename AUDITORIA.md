@@ -39,7 +39,7 @@ Commit del juego: [`071d377`](https://github.com/pieromazaro1-dev/cauce/commit/0
 **Sin comprobar:** móvil real y personas. Las capturas 94 a 97 son de tamaños simulados, con salas y partidas preparadas.
 
 ### Mejora 2: procedural y agua (0.12.0)
-Commit del juego: HASH2. Jugar: https://pieromazaro1-dev.github.io/cauce/
+Commit del juego: [`fbd2fb6`](https://github.com/pieromazaro1-dev/cauce/commit/fbd2fb6). Jugar: https://pieromazaro1-dev.github.io/cauce/
 
 | Pedido | Estado | Archivo | Cómo probarlo en 1 paso | Captura |
 |---|---|---|---|---|
