@@ -253,7 +253,7 @@ Flujo completo: [117](docs/capturas/117-m7-flujo-anuncio.jpg) (aldea, elegir, ve
 **Sin comprobar:** ningún proveedor real. Todo se guarda en el aparato, así que quien edite su partida puede saltarse la espera.
 
 ### Mejora 8: cierre (0.18.0)
-Commit del juego: HASH8. Jugar: https://pieromazaro1-dev.github.io/cauce/. Sin contenido nuevo: equilibrio, arreglos y documentos.
+Commit del juego: [`ada2126`](https://github.com/pieromazaro1-dev/cauce/commit/ada2126). Jugar: https://pieromazaro1-dev.github.io/cauce/. Sin contenido nuevo: equilibrio, arreglos y documentos.
 
 Capturas: [119](docs/capturas/119-m8-tienda.jpg) el juego hoy · [120](docs/capturas/120-m8-arreglos.jpg) dos arreglos: el cofre del prólogo y el mapa apaisado.
 
