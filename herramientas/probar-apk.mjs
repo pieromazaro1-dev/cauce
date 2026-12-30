@@ -7,19 +7,20 @@ let n = 0; const shot = name => fs.writeFileSync(`${OUT}${++n}-${name}.png`, adb
 let ws, id = 0; const calls = new Map();
 async function attach() {
   const pid = sh('pidof', ID); adb('forward', 'tcp:9333', `localabstract:webview_devtools_remote_${pid}`);
-  const page = (await (await fetch('http://localhost:9333/json')).json()).find(p => p.type === 'page'); ws?.close(); ws = new WebSocket(page.webSocketDebuggerUrl); await new Promise((ok, no) => { ws.onopen = ok; ws.onerror = no; });
+  const page = (await (await fetch('http://localhost:9333/json')).json()).find(p => p.type === 'page'); ws?.close(); ws = new WebSocket(page.webSocketDebuggerUrl); await new Promise((ok, no) => { ws.onopen = ok; ws.onerror = () => no(new Error('sin conexión')); setTimeout(() => no(new Error('sin conexión')), 8000); });
   ws.onmessage = m => { const d = JSON.parse(m.data); if (d.id) { calls.get(d.id)?.(d); calls.delete(d.id); } else if (d.method === 'Runtime.exceptionThrown') errors.push(d.params.exceptionDetails.exception?.description ?? d.params.exceptionDetails.text); else if (d.method === 'Runtime.consoleAPICalled' && d.params.type === 'error') errors.push(d.params.args.map(a => a.value ?? a.description).join(' ')); };
   await cdp('Runtime.enable');
 }
-const cdp = (method, params = {}) => new Promise(ok => { calls.set(++id, ok); ws.send(JSON.stringify({ id, method, params })); });
+const cdp = (method, params = {}) => new Promise((ok, no) => { const k = ++id, t = setTimeout(() => { calls.delete(k); no(new Error('Sin respuesta: ' + method)); }, 15000); calls.set(k, d => { clearTimeout(t); ok(d); }); ws.send(JSON.stringify({ id: k, method, params })); });
 const js = async e => { const r = (await cdp('Runtime.evaluate', { expression: e, returnByValue: true, awaitPromise: true })).result; if (r.exceptionDetails) throw new Error(e + ' → ' + (r.exceptionDetails.exception?.description ?? '')); return r.result.value; };
-async function until(what, e, ms = 60000) { for (const t = Date.now(); Date.now() - t < ms; await wait(500)) { try { if (await js(e)) return console.log('bien ·', what); } catch { /* aún cargando */ } } shot('fallo'); throw new Error('No llegó: ' + what); }
+async function until(what, e, ms = 60000) { for (const t = Date.now(); Date.now() - t < ms; await wait(500)) { try { if (await js(e)) return console.log('bien ·', what); } catch { /* aún cargando, o la página cambió: se vuelve a conectar */ if (ws.readyState !== 1) await attach().catch(() => {}); } } throw new Error('No llegó: ' + what); }
 /** Toca de verdad la pantalla, no el botón por código. */
 async function tap(sel) { const [x, y] = await js(`(()=>{const r=document.querySelector(${JSON.stringify(sel)}).getBoundingClientRect(),d=devicePixelRatio;return[(r.x+r.width/2)*d,(r.y+r.height/2)*d]})()`); sh('input', 'tap', String(Math.round(x)), String(Math.round(y))); }
 const back = () => sh('input', 'keyevent', '4'), front = () => sh('dumpsys', 'window').includes(`mCurrentFocus=Window{`) && /mCurrentFocus=.*com\.valdehondo\.juego/.test(sh('dumpsys', 'window'));
 async function open() { sh('am', 'start', '-W', '-n', `${ID}/.MainActivity`); for (let k = 0; k < 40; k++) { try { await attach(); return; } catch { await wait(1000); } } throw new Error('La app no abre'); }
 
-await open(); await until('portada', `!!document.querySelector('[data-e=play]')`, 120000); await wait(1500); shot('portada');
+process.on('uncaughtException', e => { console.error('FALLO ·', e.message); if (errors.length) console.error(errors.join('\n')); try { shot('fallo'); fs.writeFileSync(OUT + 'registro.txt', adb('logcat', '-d', '-t', '4000')); } catch { /* sin teléfono */ } process.exit(1); });
+console.log('abriendo'); await open(); console.log('conectado'); await until('portada', `!!document.querySelector('[data-e=play]')`, 120000); await wait(1500); shot('portada');
 console.log(await js(`JSON.stringify({app:Capacitor.isNativePlatform(),ancho:innerWidth,alto:innerHeight,dpr:devicePixelRatio,navegador:navigator.userAgent.match(/Chrome.[0-9]+/)[0],graficos:document.createElement('canvas').getContext('webgl2')?'webgl2':'no'})`));
 await tap('[data-e=play]'); await until('sonido en marcha tras tocar', `__vhSound.nowPlaying().state==='running'`); await wait(2500); shot('empezar');
 // Partida ya empezada, para llegar a la aldea sin repetir el prólogo.
