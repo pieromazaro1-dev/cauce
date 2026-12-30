@@ -52,7 +52,7 @@ export function claimBounty(p: Profile): Bounty | null {
 /** Misiones a la vista y sin entregar: primero la principal. */
 export const openQuests = (p: Profile) => QUESTS.filter(q => !questDone(p, q) && (!q.when || q.when(p)));
 /** La que señala la flecha: la elegida, o la principal en curso. */
-export const tracked = (p: Profile) => { const all = openQuests(p); return all.find(q => q.id === p.track) ?? all[0]; };
+export const tracked = (p: Profile) => { const all = openQuests(p), left = all.filter(q => q.have(p) < q.need); return left.find(q => q.id === p.track) ?? left[0] ?? all[0]; };
 export const questDone = (p: Profile, q: Quest) => !!p.flags['q_' + q.id];
 /** Entrega lo conseguido y dice qué misiones se acaban de cumplir. */
 export function claim(p: Profile) { return QUESTS.filter(q => !questDone(p, q) && q.have(p) >= q.need).map(q => { p.flags['q_' + q.id] = 1; return { q, item: q.give(p) || undefined }; }); }

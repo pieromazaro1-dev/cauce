@@ -1,5 +1,19 @@
 # Cambios
 
+## 0.9.0 — 2026-12-29 · El valle entero
+- Orden nuevo: Cripta, Bosque, Ruinas y Palacio. Cada jefe abre la puerta siguiente. Las Minas quedan como zona opcional.
+- Quien ya tenía abierto el Palacio lo conserva.
+- **Cripta mejorada:** salas nuevas con sarcófagos y placas de pinchos, que también hieren a los enemigos.
+- **Bosque de la Umbría:** zarzas que brotan, frenan y pinchan, y que cualquier golpe corta. Lobo, Brote, Esporón y Ciervo hueco. Jefa con tres fases: la Madre Zarza.
+- **Ruinas del Archivo:** un obelisco cuyo rayo gira; las columnas lo tapan. Escarabajo, Centinela, Vidente y Discóbolo. Jefe con tres fases: el Archivista.
+- Piedra de camino en la sala 4 de cada zona: vuelve a casa y, con la torre reconstruida, permite empezar desde ella.
+- Dos vecinos nuevos: Iria, guía, y Teo, cantero. Se encuentran en su zona y luego viven en la aldea.
+- Ágata cura: pociones gratis y un remedio por expedición.
+- Misiones principales y secundarias, con marcador, flecha en la aldea y seguimiento a elección. Antes se llamaban Encargos.
+- Reconstruir desbloquea: torre (atajos), mercado (renovar la tienda) y capilla (un favor al salir).
+- Mapa con las cinco zonas, su récord, su recompensa y su piedra de camino.
+- Las figuras de Bosque y Ruinas y sus decorados están hechos por código: no se añade ningún archivo.
+
 ## 0.8.0 — 2026-12-29 · Clases y equipo
 - Cada clase lleva sus tres habilidades a la vez, con los segundos de espera sobre el botón. La tercera se abre a nivel 4.
 - Una pasiva por clase: Temple, Resonancia y Rastro.

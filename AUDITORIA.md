@@ -1,6 +1,30 @@
-# Auditoría · `fase-rpg-6`
+# Auditoría · `fase-rpg-7`
 
-Fecha: 2026-12-29, versión 0.8.0, clases y equipo. Sale de `fase-rpg-5`. Es el juego principal desde el 2026-12-29: https://pieromazaro1-dev.github.io/cauce/
+Fecha: 2026-12-29, versión 0.9.0, el valle entero. Sale de `fase-rpg-6`. **En prueba:** https://pieromazaro1-dev.github.io/cauce/rpg7/, con una copia de la partida. El juego principal sigue en la 0.8.0.
+
+## El valle entero (0.9.0)
+| Pedido | Estado | Archivo | Cómo probarlo en 1 paso | Captura |
+|---|---|---|---|---|
+| Aldea central segura | Hecho: sin enemigos, con las cinco puertas alrededor | `src/core/village.ts`, `src/view/places.ts` | Pulsa Continuar | [55](docs/capturas/55-aldea-por-reconstruir-movil.png), [56](docs/capturas/56-aldea-reconstruida-movil.png) |
+| Zonas en orden de dificultad | Hecho: Cripta, Bosque, Ruinas y Palacio. Las Minas quedan opcionales | `ORDER` y `ZONES` en `src/core/run.ts` | Botón Mapa | [57](docs/capturas/57-mapa-cinco-zonas-movil.png) |
+| Cripta mejorada | Hecho: salas nuevas con sarcófagos y placas de pinchos | `Spikes` y `VAULTS` en `src/core/wilds.ts` | Baja a la Cripta; salen al azar | [60](docs/capturas/60-cripta-pinchos-movil.png) |
+| Bosque, sin recolorear la cripta | Hecho: suelo, árboles, troncos y luz propios | `src/view/wild.ts` | Mapa → Bosque | [61](docs/capturas/61-bosque-movil.png) |
+| Ruinas, sin recolorear la cripta | Hecho: arena, sillares, columnas y obelisco propios | `src/view/wild.ts` | Mapa → Ruinas | [63](docs/capturas/63-ruinas-obelisco-movil.png) |
+| Zona final | Hecho: el Palacio, que ahora se abre al vencer al Archivista | `src/core/run.ts` | Mapa → Palacio | [67](docs/capturas/67-palacio-movil.png) |
+| Enemigos con conducta distinta | Hecho: 8 nuevos. El Lobo espera turno, el Brote deja zarzas, el Esporón se entierra, el Ciervo se estrella, el Escarabajo rebota, la Centinela solo anda si no la miras, la Vidente se desvanece y el disco vuelve | `src/core/beasts.ts` | Entra varias veces en cada zona | [66](docs/capturas/66-criaturas-nuevas.png) |
+| Élites | Hecho: los mismos seis rasgos, también en las criaturas nuevas | `src/core/room.ts` | Sala de élite | Sin captura propia |
+| Jefe con fases por zona | Hecho: la Madre Zarza y el Archivista, tres fases cada uno. Los otros cuatro ya las tenían | `src/core/beasts.ts` | Llega a la sala 6 | [62](docs/capturas/62-madre-zarza-apaisado.png), [64](docs/capturas/64-archivista-apaisado.png) |
+| Recompensa por zona | Hecho: 3 armas y 3 legendarias propias en Bosque y en Ruinas, y un material: retales y esencia. La primera victoria da una legendaria de la zona | `src/core/data.ts`, `run.ts` | Botón Mapa → zona | [57](docs/capturas/57-mapa-cinco-zonas-movil.png) |
+| Puerta de acceso clara | Hecho: una por zona, con rótulo; cerrada, dice qué falta | `GATES` en `src/core/village.ts` | Camina al oeste de la aldea | [56](docs/capturas/56-aldea-reconstruida-movil.png) |
+| Atajo de vuelta | Hecho: piedra de camino en la sala 4; con la torre, también de ida | `WAY` en `src/core/run.ts` | Sala 4 de cualquier zona | [65](docs/capturas/65-iria-piedra-de-camino-movil.png) |
+| Vecinos con función | Hecho: Brasa forja, Olmo vende, Tomo lleva las misiones y Ágata cura. Iria y Teo abren la torre y la capilla | `src/core/story.ts`, `src/main.ts` | Habla con cada uno | [59](docs/capturas/59-botica-agata-movil.png) |
+| Misiones principales y secundarias | Hecho: 4 principales y 14 secundarias, con objetivo, marcador, flecha y recompensa. Se sigue la que elijas | `src/core/quests.ts` | Botón Misiones | [58](docs/capturas/58-misiones-movil.png) |
+| Reconstruir desbloquea juego | Hecho: forja, taberna, botica, torre (atajos), mercado (renovar la tienda) y capilla (un favor al salir) | `BUILD` en `src/core/profile.ts` | Toca un edificio con 🔨 | [55](docs/capturas/55-aldea-por-reconstruir-movil.png) |
+| Progresión y guardado por zona | Hecho: peligro, mejor sala, victorias y piedra de camino de cada zona | `zones` en `src/core/profile.ts` | Botón Mapa | [57](docs/capturas/57-mapa-cinco-zonas-movil.png) |
+| Equilibrio | Primera entrada, jugador artificial normal (80 partidas): Bosque 65 a 81 %, Ruinas 56 a 65 %, Palacio 63 a 73 %. Meta, 60 a 80 %. **Fuera de meta:** las Minas, opcionales, 88 a 90 %: se llega más fuerte que antes. Sin medir con personas | `src/core/run.ts` | `npm run equilibrio` | — |
+| La partida sigue valiendo | Hecho: no se pierde nada, y quien tenía el Palacio abierto lo conserva | `tests/zonas.test.ts`, `e2e/zonas.spec.ts` | Abre el enlace con tu partida | [17](docs/capturas/17-guardado.png) |
+
+Las capturas 55 a 67 usan partidas y salas preparadas, con mucha vida para que dé tiempo a mirar; no están ganadas jugando. La 66 es una hoja con los retratos del propio juego. Las tres páginas arrancadas salen ahora en cualquier zona, una por zona.
 
 ## Clases y equipo (0.8.0)
 | Pedido | Estado | Archivo | Cómo probarlo en 1 paso | Captura |
@@ -212,7 +236,7 @@ Hechas sobre el juego compilado. Las de partida las consigue un piloto que solo 
 | [13-movil-vertical](docs/capturas/13-movil-vertical.png) | Hecha, tamaño móvil simulado |
 | [14-movil-horizontal](docs/capturas/14-movil-horizontal.png) | Hecha, tamaño móvil simulado |
 
-De clases y equipo: 46 a 54, enlazadas arriba.
+De clases y equipo: 46 a 54. De esta fase: 55 a 67. Enlazadas arriba.
 
 Extra: [15 jefe](docs/capturas/15-jefe-atajo-de-prueba.png), [16 regreso](docs/capturas/16-regreso.png), [17 guardado](docs/capturas/17-guardado.png), [18 ajustes](docs/capturas/18-ajustes.png), [19 inglés](docs/capturas/19-ingles.png), [21 río y mar](docs/capturas/21-rio-y-playa.png). Extra de esta fase: [22 antes y después](docs/capturas/22-heroe-antes-despues.png), [23 siluetas](docs/capturas/23-siluetas.png). Fase 2, en vertical y apaisado: 24 forja, 25 legendaria, 26 peligro, 27 cripta; y [28 armaduras](docs/capturas/28-armaduras.png). Las capturas 01 a 21 son anteriores a esta fase: en la 09, los iconos eran símbolos. Las [definitivas](muestra/definitivas-y-talentos.png) y los [combates por clase](muestra/combate-b.png) son de la entrega anterior, con las siluetas antiguas; las definitivas se tomaron con la barra llena por atajo.
 
@@ -221,8 +245,8 @@ Extra: [15 jefe](docs/capturas/15-jefe-atajo-de-prueba.png), [16 regreso](docs/c
 |---|---|---|
 | `npm run build` | Pasó | |
 | `npm run types` | Pasó | Sin errores |
-| `npm test` | Pasó | 161 de 161, con partidas de 0.2.0 a 0.7.0 |
-| `npm run e2e` | Pasó | 44 de 44. Detalle en la sección 5 |
+| `npm test` | Pasó | 211 de 211, con partidas de 0.2.0 a 0.8.0 |
+| `npm run e2e` | Pasó | 58 de 58: 52 en Chrome, 5 en el motor de Safari y 1 de rendimiento. Detalle en la sección 5 |
 | `npm run equilibrio` | Terminó | Tabla en [docs/DATOS.md](docs/DATOS.md) |
 | CI de GitHub (`.github/workflows/ci.yml`) | Pasó | Build y tests en cada subida; las e2e no corren ahí |
 
@@ -231,17 +255,15 @@ Extra: [15 jefe](docs/capturas/15-jefe-atajo-de-prueba.png), [16 regreso](docs/c
 ## 5. Rendimiento
 | Medida | Valor | Cómo |
 |---|---|---|
-| Fluidez en la aldea | 60 fps de mediana (16,7 ms); 95 % por debajo de 16,8 ms; en una de tres, 33,5 ms | Procesador frenado 4 veces |
-| Fluidez con 12 enemigos en la Cripta | 60 fps de mediana; 95 % por debajo de 33,5 ms | Procesador frenado 4 veces |
-| Fluidez con 12 enemigos en las Minas inundadas | 60 fps de mediana; 95 % por debajo de 33,4 ms | Igual |
-| Fluidez con 12 enemigos en el Palacio, todas las losas encendidas | 60 fps de mediana; 95 % por debajo de 33,5 ms | Igual |
-| Carga, 4G normal (9 Mb/s) | 4,7 s | Simulada, procesador frenado 4 veces |
-| Carga, 4G lenta (1,6 Mb/s) | 12,9 s | Igual |
-| Descarga hasta poder jugar | 2,1 a 2,6 MB | El resto llega mientras juegas |
-| Tamaño del build | 4,98 MB | |
+| Fluidez en la aldea | 60 fps de mediana (16,7 ms); 95 % por debajo de 16,8 ms | Procesador frenado 4 veces |
+| Fluidez con 12 enemigos en Cripta, Minas, Palacio, Bosque y Ruinas | 60 fps de mediana en las cinco; 95 % por debajo de 16,9 ms | Igual. Bosque con doce matas y Ruinas con el rayo girando |
+| Carga, 4G normal (9 Mb/s) | 4,5 s | Simulada, procesador frenado 4 veces |
+| Carga, 4G lenta (1,6 Mb/s) | 12,8 s | Igual |
+| Descarga hasta poder jugar | 2,2 a 2,7 MB | El resto llega mientras juegas |
+| Tamaño del build | 5,1 MB | |
 | Abrir la forja por primera vez, 13 iconos | Abre en unos 0,2 s y pinta los iconos en 1 s, con el juego en pausa | PC sin frenar, dos páginas a la vez |
 | Assets 3D | 3,96 MB en 14 archivos; esta fase no añade ninguno | |
-| Código | 1.003 kB (291 kB comprimido) | |
+| Código | 1.084 kB (319 kB comprimido) | |
 
 Equipo: Windows 11, NVIDIA GTX 750 Ti, Chrome 159, WebKit 27.2. En la 0.6.0 dos de siete mediciones salieron del límite mientras otro juego pesado estaba abierto en el PC. En la 0.8.0 pasó lo mismo con otro juego 3D abierto: dos de seis mediciones de fluidez salieron del límite (50 y 67 ms), y tres arranques en el motor de Safari no llegaron a tiempo; repetidas después, pasaron todas. Aparte, dos pruebas de Safari avisaban a veces de texturas sin cargar: era la propia prueba, que recargaba la página a media carga (9 de 9 avisos salieron en ese momento; 0 en 20 vueltas sin recargar). Sin medir: teléfonos reales, batería y calor.
 
@@ -249,6 +271,14 @@ Equipo: Windows 11, NVIDIA GTX 750 Ti, Chrome 159, WebKit 27.2. En la 0.6.0 dos 
 | Gravedad | Bug | Estado |
 |---|---|---|
 | — | Ninguno conocido ahora mismo. Ver «Funciona, pero se ve mal» y «Riesgos» | — |
+
+### Corregidos en 0.9.0, encontrados al probarla
+| Gravedad | Bug | Arreglo |
+|---|---|---|
+| **Grave** | Con la torre reconstruida, la aldea no cargaba: pedía una pieza que no viene en el paquete | Pieza correcta. Una prueba nueva compara todas las piezas pedidas con las que hay |
+| Medio | Enemigos atascados contra los sarcófagos | Los rodean |
+| Leve | En 320 px los rótulos del mapa se pisaban con cinco zonas | Nombres cortos en el dibujo |
+| Leve | En apaisado, la barra tapaba a los dos jefes nuevos | La cámara mira un poco hacia ellos |
 
 ### Corregidos en 0.8.0
 | Gravedad | Bug | Arreglo |
@@ -316,7 +346,8 @@ Equipo: Windows 11, NVIDIA GTX 750 Ti, Chrome 159, WebKit 27.2. En la 0.6.0 dos 
 - Tienda, materiales y precios no se han probado con personas. El jugador artificial no compra ni crea.
 - Con nivel 5, el Cazador gana más que las otras clases en la medida de armas (90 a 94 %, frente a 68 a 85 %).
 - Sin prueba en teléfonos reales ni con personas.
-- Contenido: 15 enemigos, 4 jefes, 3 zonas y 2 finales. Ver todo una vez puede ser corto para algunos.
+- Contenido: 23 enemigos, 6 jefes, 5 zonas y 2 finales. Ver todo una vez puede ser corto para algunos.
+- Las Minas, ahora opcionales, resultan fáciles en la primera entrada: 88 a 90 % de victorias del jugador artificial.
 - El peligro se ajustó con un jugador artificial: puede resultar duro o fácil a personas.
 - El guardado vive solo en el navegador: borrar sus datos borra la partida.
 - El nombre «Valdehondo» no se ha buscado en registros de marcas.
@@ -325,7 +356,7 @@ Equipo: Windows 11, NVIDIA GTX 750 Ti, Chrome 159, WebKit 27.2. En la 0.6.0 dos 
 | Pregunta | Respuesta |
 |---|---|
 | Dónde | `localStorage` del navegador, solo en ese dispositivo |
-| Nombres | `valdehondo.partida`, `valdehondo.ajustes`, `valdehondo.diario` y, si hizo falta, `valdehondo.partida.copia`. La primera muestra usa `valdehondo.v1.partida`; las carpetas de prueba `/rpg1/` a `/rpg6/`, `valdehondo.rpgN.partida`; lo avanzado allí no pasa a la partida principal |
+| Nombres | `valdehondo.partida`, `valdehondo.ajustes`, `valdehondo.diario` y, si hizo falta, `valdehondo.partida.copia`. La primera muestra usa `valdehondo.v1.partida`; las carpetas de prueba `/rpg1/` a `/rpg7/`, `valdehondo.rpgN.partida`; lo avanzado allí no pasa a la partida principal |
 | Formato | JSON. Esquema: `Profile` en `src/core/profile.ts` |
 | Versión | `v: 1` |
 | Contenido | Personaje, habilidades, nivel, atributos, talentos, equipo, mochila, monedas, hierro, retales, esencia, género de la tienda, pociones, edificios, nombres rescatados, conversaciones vistas y expedición en curso |

@@ -272,7 +272,7 @@ export class Stage {
   }
   private camera(room: Room, dt: number) {
     const h = room.hero, w = this.dist * Math.tan(this.cam.fov * Math.PI / 360) * this.cam.aspect, lim = Math.max(0, room.hw + 1.2 - w), k = 1 - Math.exp(-dt * 6); let tx = Math.max(-lim, Math.min(lim, h.x)), tz = Math.max(-room.hd + 5, Math.min(room.hd - 3.5, h.z - 0.6));
-    if (room.boss && this.cam.aspect < 1) { tx = tx * 0.75 + room.boss.x * 0.25; tz = tz * 0.75 + room.boss.z * 0.25; }
+    if (room.boss && (this.cam.aspect < 1 || room.boss.kind === 'matron' || room.boss.kind === 'archivist')) { tx = tx * 0.75 + room.boss.x * 0.25; const q = this.cam.aspect < 1 ? 0.25 : 0.34; tz = tz * (1 - q) + room.boss.z * q; }
     this.focus.x += (tx - this.focus.x) * k; this.focus.z += (tz - this.focus.z) * k; this.shake = Math.max(0, this.shake - dt * 2.4); const s = this.shake * this.shake * 0.9;
     this.cam.position.set(this.focus.x + Math.sin(this.time * 61) * s, this.dist * 0.76, this.focus.z + this.dist * 0.65 + Math.cos(this.time * 53) * s); this.cam.lookAt(this.focus.x, 0.6, this.focus.z);
     this.sun.position.copy(this.place!.sun[2]).add(this.focus); this.sun.target.position.copy(this.focus);

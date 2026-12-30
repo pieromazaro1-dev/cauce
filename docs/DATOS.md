@@ -1,4 +1,4 @@
-# Datos del juego · `fase-rpg-6`
+# Datos del juego · `fase-rpg-7`
 
 **Todo está escrito en el código (hardcodeado)**; no hay archivos de datos aparte. Cada sección dice dónde.
 
@@ -164,6 +164,12 @@ Archivo: `BASES`, `LEGENDS`, `RARITY` y `STATS` en `src/core/data.ts`; botín en
 | Guerrero | Alabarda de corte | 21 | 3,1 | 0,76 s | 0,14 s | Sí | — |
 | Mago | Cetro sin dueño | 6,7 × 2 | 6,8 | 0,54 s | 0,1 s | No | +6% crítico |
 | Cazador | Colmillos de corte | 5,9 × 2 | 5,6 | 0,48 s | 0,1 s | No | +4% velocidad |
+| Guerrero | Podadera | 15,5 | 2,4 | 0,54 s | 0,1 s | No | +1 vida al rematar |
+| Mago | Vara viva | 10,2 × 2 | 6,6 | 0,56 s | 0,1 s | No | +10 vida |
+| Cazador | Púas de zarza | 6,6 × 2 | 5,4 | 0,46 s | 0,1 s | No | +1 vida al rematar |
+| Guerrero | Mazo de cantero | 25 | 2,4 | 0,86 s | 0,16 s | Sí | +4 defensa |
+| Mago | Gnomon | 13 | 7,8 | 0,62 s | 0,12 s | No | +5% crítico |
+| Cazador | Discos de bronce | 10,6 | 6 | 0,6 s | 0,12 s | No | +3% velocidad |
 
 Pico, farol y arpón solo aparecen en las Minas. Alabarda, cetro y colmillos, solo en el Palacio.
 
@@ -262,6 +268,10 @@ Nunca pide más de 2 niveles por encima del tuyo al encontrarla. Lo comprado pid
 | Resaca | Todas | Accesorio | +18 vida | Pegas un 8 % más. Con los pies en el agua, un 30 %, y no te frena. |
 | Mecha corta | Todas | Mochila | +14 carga, -3% velocidad | Al esquivar dejas una carga que estalla. |
 | Última luz | Todas | Armadura | +8 defensa, +10 vida | Cada diez golpes, un destello aturde a los cercanos. |
+| Hoja perenne | Todas | Accesorio | +18 vida | Al limpiar una sala recuperas un 12 % de tu vida. |
+| Corazón de zarza | Todas | Armadura | +4 defensa, +6% velocidad, +8% esquiva más rápida | Las zarzas no te frenan ni te hieren, y quien te golpea recibe la mitad de tu daño. |
+| Disco solar | Todas | Accesorio | +6% crítico | Cada diez golpes lanzas un rayo que lo atraviesa todo. |
+| Cara de piedra | Todas | Casco | +7 defensa, -1% velocidad | Si llevas casi un segundo sin moverte, recibes un 40 % menos de daño. |
 | Deuda saldada | Todas | Mochila | +3 carga, +4% velocidad | Cada 10 monedas que llevas, un 4 % más de daño. Hasta un 20 %. |
 | Azote de reyes | Todas | Accesorio | +2 vida al rematar | Pegas un 20 % más a jefes y élites. |
 | Nombre propio | Todas | Accesorio | +18% monedas extra | Empiezas cada expedición con un favor. |
@@ -318,7 +328,31 @@ Archivo: `ENEMIES` en `src/core/data.ts`; conducta en `src/core/room.ts`.
 - Élite: vida ×2,2, daño ×1,25, experiencia ×2,5, monedas ×2,2. Tipos: Veloz (×1,35), Blindado (recibe 35 % menos), Explosivo (estalla con 22 de daño), Gélido (su golpe frena un 35 % durante 1,6 s) y Gemelo (al caer deja dos copias con el 30 % de vida).
 - El Cobrador no pelea: persigue a quien va cargado.
 
-### Zona 2 · Minas Ahogadas
+### Zona 2 · Bosque de la Umbría
+| Enemigo | Vida | Daño | Velocidad | Aviso antes del golpe | Experiencia | Monedas |
+| --- | --- | --- | --- | --- | --- | --- |
+| Lobo de zarza | 54 | 21 | 4,3 | 0,65 s | 11 | 2 a 4 |
+| Brote | 22 | 13 | 3 | 0,6 s | 4 | 1 a 2 |
+| Esporón | 66 | 21 | 0 | 1,05 s | 14 | 3 a 5 |
+| Ciervo hueco | 128 | 34 | 2,3 | 1,05 s | 22 | 5 a 8 |
+| La Madre Zarza (**jefe**) | 1150 | 26 | 1,7 | 1,05 s | 170 | 36 |
+
+- La zona suma 1,4 al peligro al calcular vida y daño. Su nivel de peligro es propio.
+- Zarzas: avisan 1 s, frenan y pinchan cada 0,6 s, sin matar. Hasta 12 a la vez. Cualquier golpe las corta. Archivo: `src/core/wilds.ts`.
+
+### Zona 3 · Ruinas del Archivo
+| Enemigo | Vida | Daño | Velocidad | Aviso antes del golpe | Experiencia | Monedas |
+| --- | --- | --- | --- | --- | --- | --- |
+| Escarabajo de cuarzo | 66 | 22 | 2,1 | 0,8 s | 13 | 2 a 5 |
+| Centinela | 86 | 29 | 4,4 | 0,6 s | 17 | 3 a 6 |
+| Vidente | 60 | 22 | 2 | 1,05 s | 17 | 4 a 6 |
+| Discóbolo | 84 | 24 | 1,9 | 0,85 s | 16 | 3 a 6 |
+| El Archivista (**jefe**) | 1180 | 27 | 1,6 | 1,05 s | 220 | 45 |
+
+- La zona suma 2,1. Su nivel de peligro es propio.
+- Obelisco: avisa, y su rayo da una vuelta. Hiere 12 de base, también a los enemigos. Las columnas lo tapan y rodar lo atraviesa.
+
+### Zona opcional · Minas Ahogadas
 | Enemigo | Vida | Daño | Velocidad | Aviso antes del golpe | Experiencia | Monedas |
 | --- | --- | --- | --- | --- | --- | --- |
 | Minero | 68 | 28 | 2,3 | 0,6 s | 14 | 3 a 5 |
@@ -331,7 +365,7 @@ Archivo: `ENEMIES` en `src/core/data.ts`; conducta en `src/core/room.ts`.
 - **Minero**: lanza cargas con mecha. **Ahogado**: rápido en el agua y lento en seco. **Farolero**: apaga la luz de la sala; un golpe mientras sopla lo impide y vencerlo la devuelve.
 - **El Capataz**: tres fases. Inunda la sala, manda vagonetas y rompe tarimas.
 
-### Zona 3 · Palacio del Rey
+### Zona 4 · Palacio del Rey
 | Enemigo | Vida | Daño | Velocidad | Aviso antes del golpe | Experiencia | Monedas |
 | --- | --- | --- | --- | --- | --- | --- |
 | Alabardero | 90 | 27 | 2 | 0,9 s | 18 | 3 a 6 |
@@ -361,8 +395,10 @@ Archivo: `doors()` en `src/core/run.ts`; oleadas en `build()` de `room.ts`.
 | Zona | Requisito de desbloqueo |
 |---|---|
 | Cripta del Borde | Ninguno: abierta desde el inicio |
-| Minas Ahogadas | Vencer una vez a cualquier jefe de la Cripta |
-| Palacio del Rey | Vencer una vez al Capataz |
+| Bosque de la Umbría | Vencer una vez a cualquier jefe de la Cripta |
+| Minas Ahogadas (opcional) | Igual que el Bosque |
+| Ruinas del Archivo | Vencer una vez a la Madre Zarza |
+| Palacio del Rey | Vencer una vez al Archivista. Quien lo abrió antes de la 0.9.0 lo conserva |
 
 ## Economía
 Cinco recursos: **monedas**, **hierro**, **retales**, **esencia** y **plata ahogada**. Solo las monedas pesan al cargarlas. Los retales y la esencia sirven para crear equipo. La plata sale en las Minas y en el Palacio, y solo sirve para las mejoras +6, +7 y +8. No hay moneda de pago ni compras reales.
@@ -377,8 +413,10 @@ Cinco recursos: **monedas**, **hierro**, **retales**, **esencia** y **plata ahog
 | Cofre dorado (1 llave) | 12 monedas y 1 objeto épico o mejor | `room.ts` |
 | Cofre maldito | 80 % de tu carga en monedas (mínimo 14) y 2 objetos raros o mejores | `room.ts` |
 | Fundir un objeto | 1 de hierro + rareza + mejoras | `profile.ts` |
-| Encargo «hierro» (6) | Un arma épica | `quests.ts` |
-| Encargo «nombres» (2) | 25 monedas y 4 de hierro | `quests.ts` |
+| Primera victoria sobre la Madre Zarza / el Archivista | Una legendaria de su zona | `room.ts` |
+| Misión «hierro» (6) | Un arma épica | `quests.ts` |
+| Misión «nombres» (2) | 25 monedas y 4 de hierro | `quests.ts` |
+| Las otras 16 misiones | Su premio está escrito en cada una | `QUESTS` en `quests.ts` |
 | Tablón de Tomo, sin fin | 22 monedas; 30 y 1 de plata con las Minas abiertas; 38 y 1 de plata con el Palacio | `bounty()` en `quests.ts` |
 
 Al caer se pierde lo cargado en esa expedición; lo de la aldea queda a salvo.
@@ -417,6 +455,9 @@ Eliges la pieza exacta. Sale rara; la de conjunto sale épica. No se crean legen
 | Gasto | Precio | Archivo |
 |---|---|---|
 | Forja / taberna / botica | 40 / 30 / 35 monedas | `BUILD` en `profile.ts` |
+| Torre / mercado / capilla | 60 y 6 de hierro / 50 y 6 retales / 80 y 4 de esencia | Igual |
+| Renovar la tienda, con el mercado | 15 monedas | `PRICE` en `profile.ts` |
+| Remedios de Ágata | Vendas 6 y 2 retales; tónico 10 y 1 de esencia; bálsamo 8 y 3 retales | `REMEDIES` en `profile.ts` |
 | Mejorar un objeto | Monedas: 6 + 6 × mejora + 3 × rareza. Hierro: 1 + mejora | `profile.ts` |
 | Mercader: poción / llave / objeto / favor | 8 / 14 / 20 / 26 monedas | `main.ts` |
 | Altar: 60 de experiencia | 15 monedas | `main.ts` |
@@ -443,7 +484,7 @@ Archivo: `DANGER`, `RULES`, `danger()` y `raise()` en `src/core/run.ts`.
 | 8 | Doble élite | Una élite en cada combate; dos en su sala. |
 
 ### Peligro alto, medido
-`tests/extremo.ts`: nivel 20, todos los talentos y equipo épico +8. 30 partidas por casilla, así que cada una puede bailar unos 9 puntos.
+`tests/extremo.ts`: nivel 20, todos los talentos y equipo épico +8. **Medido en la 0.8.0**, no repetido. 30 partidas por casilla, así que cada una puede bailar unos 9 puntos.
 
 | Clase | Zona | 5 normal | 5 experto | 8 normal | 8 experto | 10 normal | 10 experto |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -462,50 +503,29 @@ Archivo: `DANGER`, `RULES`, `danger()` y `raise()` en `src/core/run.ts`.
 
 | Clase | Perfil | 1.ª | 2.ª | 3.ª | 4.ª | 5.ª | 6.ª |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Guerrero | Novato | 13 % | 52 % | 47 % | 77 % | 50 % | 52 % |
-| Guerrero | Normal | 53 % | 72 % | 77 % | 82 % | 68 % | 57 % |
-| Guerrero | Experto | 87 % | 98 % | 87 % | 100 % | 95 % | 92 % |
-| Mago | Novato | 7 % | 30 % | 62 % | 62 % | 57 % | 45 % |
-| Mago | Normal | 50 % | 70 % | 82 % | 88 % | 53 % | 68 % |
-| Mago | Experto | 93 % | 90 % | 95 % | 100 % | 93 % | 98 % |
-| Cazador | Novato | 12 % | 73 % | 47 % | 60 % | 47 % | 47 % |
-| Cazador | Normal | 63 % | 70 % | 80 % | 88 % | 67 % | 67 % |
-| Cazador | Experto | 100 % | 100 % | 93 % | 97 % | 93 % | 92 % |
+| Guerrero | Novato | 8 % | 60 % | 47 % | 68 % | 48 % | 45 % |
+| Guerrero | Normal | 52 % | 72 % | 78 % | 80 % | 70 % | 78 % |
+| Guerrero | Experto | 90 % | 98 % | 90 % | 97 % | 93 % | 82 % |
+| Mago | Novato | 7 % | 40 % | 55 % | 45 % | 53 % | 48 % |
+| Mago | Normal | 47 % | 63 % | 78 % | 82 % | 60 % | 63 % |
+| Mago | Experto | 92 % | 100 % | 95 % | 97 % | 93 % | 92 % |
+| Cazador | Novato | 15 % | 50 % | 53 % | 58 % | 42 % | 47 % |
+| Cazador | Normal | 75 % | 78 % | 68 % | 67 % | 57 % | 55 % |
+| Cazador | Experto | 98 % | 98 % | 98 % | 95 % | 93 % | 93 % |
 
 Porcentaje de victorias sobre el jefe. Meta: perfil normal entre 60 y 80 % en la 4.ª. Con 60 partidas una casilla puede bailar unos 6 puntos.
 
-### Minas Ahogadas
-Seis expediciones seguidas a las Minas, con el nivel y el equipo que deja la Cripta. Meta: perfil normal entre 60 y 80 % en la primera. El peligro sube solo con cada victoria.
+### Primera entrada a cada zona
+Perfil normal, 80 partidas por casilla, con el nivel y el equipo que dejan las zonas anteriores. Meta: entre 60 y 80 %. Las Minas, opcionales, quedan fáciles.
 
-| Clase | Perfil | 1.ª | 2.ª | 3.ª | 4.ª | 5.ª | 6.ª |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| Guerrero | Novato | 48 % | 45 % | 43 % | 57 % | 63 % | 63 % |
-| Guerrero | Normal | 77 % | 60 % | 73 % | 80 % | 72 % | 80 % |
-| Guerrero | Experto | 93 % | 95 % | 88 % | 82 % | 88 % | 93 % |
-| Mago | Novato | 35 % | 55 % | 57 % | 57 % | 57 % | 48 % |
-| Mago | Normal | 62 % | 73 % | 68 % | 82 % | 83 % | 85 % |
-| Mago | Experto | 97 % | 93 % | 93 % | 97 % | 100 % | 95 % |
-| Cazador | Novato | 40 % | 53 % | 48 % | 45 % | 43 % | 45 % |
-| Cazador | Normal | 67 % | 72 % | 78 % | 75 % | 48 % | 68 % |
-| Cazador | Experto | 90 % | 93 % | 85 % | 88 % | 92 % | 97 % |
+| Zona | Guerrero | Mago | Cazador |
+| --- | --- | --- | --- |
+| Bosque | 78 % | 65 % | 81 % |
+| Minas | 89 % | 90 % | 88 % |
+| Ruinas | 65 % | 61 % | 56 % |
+| Palacio | 63 % | 73 % | 63 % |
 
-### Palacio del Rey
-Tras la Cripta y las Minas. Meta: perfil normal entre 60 y 80 % en la primera.
-
-| Clase | Perfil | 1.ª | 2.ª | 3.ª | 4.ª | 5.ª | 6.ª |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| Guerrero | Novato | 5 % | 8 % | 12 % | 17 % | 20 % | 23 % |
-| Guerrero | Normal | 63 % | 83 % | 93 % | 92 % | 88 % | 83 % |
-| Guerrero | Experto | 90 % | 95 % | 97 % | 98 % | 97 % | 87 % |
-| Mago | Novato | 12 % | 18 % | 20 % | 40 % | 38 % | 38 % |
-| Mago | Normal | 75 % | 88 % | 95 % | 93 % | 93 % | 90 % |
-| Mago | Experto | 98 % | 98 % | 100 % | 98 % | 97 % | 100 % |
-| Cazador | Novato | 10 % | 12 % | 23 % | 18 % | 20 % | 25 % |
-| Cazador | Normal | 65 % | 75 % | 78 % | 82 % | 67 % | 70 % |
-| Cazador | Experto | 97 % | 100 % | 95 % | 95 % | 97 % | 95 % |
-
-
-### Armas comunes, nivel 5, 300 partidas
+### Armas comunes, nivel 5, 300 partidas, medido en la 0.8.0
 | Clase | Arma 1 | Arma 2 | Arma 3 | Arma 4 | Arma de las Minas | Arma del Palacio |
 | --- | --- | --- | --- | --- | --- | --- |
 | Guerrero | Espada y escudo 78 % | Mandoble 69 % | Hacha de leñador 75 % | Hacha de verdugo 68 % | Pico de veta 85 % | Alabarda de corte 76 % |

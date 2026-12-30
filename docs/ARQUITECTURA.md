@@ -1,4 +1,4 @@
-# Arquitectura · `fase-rpg-6`
+# Arquitectura · `fase-rpg-7`
 
 ## Cómo fluye el juego
 ```text
@@ -67,6 +67,14 @@ La sala no conoce los gráficos: deja **eventos** (`hit`, `hurt`, `die`, `pick`�
 | Enemigo nuevo | `EnemyKind`, `ENEMIES` y `TIPS` en `data.ts`; `NEWS` en `run.ts` si entra poco a poco | Medir con `npm run equilibrio` y dar un aviso claro |
 | Jefes | `turn()`, `attack()` y `toll()` en `src/core/room.ts` | Usar `isBoss()`, nunca comparar con `'boss'` |
 | Zonas | `ZONES`, `danger()` y `raise()` en `src/core/run.ts` | `place` es la zona de la sala. El peligro de las Minas es `flags.dangerMines` |
+| Orden de las zonas y puertas | `ORDER` y `ZONES` en `run.ts`; `GATES` en `village.ts`; escena de apertura en `OPENS` de `main.ts` | `palaceKept` guarda el Palacio de partidas anteriores a la 0.9.0 |
+| Zarzas, obelisco, pinchos y formas de sala nuevas | `src/core/wilds.ts` | Los obstáculos de `GROVES`, `COLUMNS` y `VAULTS` son también lo que se dibuja |
+| Conducta de criaturas y jefes de Bosque y Ruinas | `src/core/beasts.ts` | `ram` en un aviso significa que el cuerpo embiste al cumplirse |
+| Aspecto de esas criaturas | `SHAPES` y `update()` en `src/view/beast.ts` | No tienen esqueleto: la postura sale del estado en cada fotograma |
+| Decorado de Bosque y Ruinas | `src/view/wild.ts` | Sin muros al sur: la cámara mira desde ahí |
+| Misiones y marcador | `QUESTS` y `tracked()` en `quests.ts`; `aims()` y `guide()` en `main.ts` | Se cobran solas al volver o al construir |
+| Remedios y pociones | `REMEDIES` en `profile.ts`; `carePanel()` en `ui.ts` | |
+| Piedra de camino | `WAY` y `wayOpen()` en `run.ts` | Está en la sala 4; el atajo pide la torre |
 | Agua y tarimas | `src/core/water.ts`; aspecto en `src/view/mine.ts` | Las tarimas de `MINE_ROOMS` y `BOSS_DECKS` son también lo que se dibuja |
 | Losas del tributo | `src/core/toll.ts`; aspecto en `src/view/palace.ts` | En la sala son `tax`; el cobro está en `stepToll()` de `room.ts` |
 | Rey | `decree()` en `src/core/room.ts` | Sus losas las enciende él; en la última fase, también solas |
@@ -84,6 +92,6 @@ La sala no conoce los gráficos: deja **eventos** (`hit`, `hurt`, `die`, `pick`�
 1. Tras cada cambio: `npm run build`, `npm test`, `npm run e2e`.
 2. Un campo nuevo en `Profile` necesita valor inicial en `newProfile()`; `readProfile()` lo completa en partidas antiguas.
 3. `docs/` mezcla el juego compilado con estos documentos. **No borrar la carpeta entera.** Para republicar: vaciar solo `docs/assets/` y `docs/modelos/`, y copiar encima el contenido de `dist/`. `docs/v1/` es la primera muestra: no tocar.
-4. La web se sirve desde la rama `fase-4-definitiva`, con la 0.8.0 compilada en `docs/`, la misma que lleva esta rama. La 0.6.1 anterior está en `fase-rpg-4`; el código de `fase-4-definitiva` es 0.2.0. Subir aquí no cambia el juego en línea.
+4. La web se sirve desde la rama `fase-4-definitiva`, con la 0.8.0 compilada en `docs/` y la 0.9.0 de prueba en `docs/rpg7/`. Esta rama lleva la 0.9.0 en `docs/`. La 0.6.1 anterior está en `fase-rpg-4`; el código de `fase-4-definitiva` es 0.2.0. Subir aquí no cambia el juego en línea.
 5. No cambiar el nombre `valdehondo.partida` ni escribir en él desde otra versión: así se perdían partidas.
-6. En las carpetas `/rpg1/` a `/rpg6/` el juego usa `valdehondo.rpgN.partida`, con su número. En la raíz, el mismo código usa `valdehondo.partida`.
+6. En las carpetas `/rpg1/` a `/rpg7/` el juego usa `valdehondo.rpgN.partida`, con su número. En la raíz, el mismo código usa `valdehondo.partida`.
