@@ -79,7 +79,7 @@ Con 100 partidas por casilla, cada cifra baila unos 10 puntos arriba o abajo. La
 **Sin comprobar:** móvil real, oído humano y si los sucesos divierten.
 
 ### Mejora 3: progresión y atributos (0.13.0)
-Commit del juego: [`HASH3`](https://github.com/pieromazaro1-dev/cauce/commit/HASH3). Jugar: https://pieromazaro1-dev.github.io/cauce/
+Commit del juego: [`[`134b227`](https://github.com/pieromazaro1-dev/cauce/commit/134b227)`](https://github.com/pieromazaro1-dev/cauce/commit/HASH3). Jugar: https://pieromazaro1-dev.github.io/cauce/
 
 | Pedido | Estado | Archivo | Cómo probarlo en 1 paso | Captura |
 |---|---|---|---|---|
