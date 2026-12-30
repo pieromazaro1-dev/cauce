@@ -35,6 +35,8 @@ Dependencias indirectas (`package-lock.json`): MIT, Apache-2.0, ISC, BSD-3-Claus
 
 MPL y LGPL obligan solo si se distribuyen, y aquí no se distribuyen.
 
+Revisado el 2026-12-30: las versiones de las tablas coinciden con `package.json`. Las criaturas, los decorados del Bosque y las Ruinas, los materiales y la luz están hechos por código.
+
 ## Dudoso o pendiente
 | Asunto | Qué falta |
 |---|---|
@@ -84,6 +86,80 @@ MPL y LGPL obligan solo si se distribuyen, y aquí no se distribuyen.
 | `docs/capturas/21-rio-y-playa.png` | Imagen | 952 kB | Captura propia |
 | `docs/capturas/22-heroe-antes-despues.png` | Imagen | 224 kB | Captura propia |
 | `docs/capturas/23-siluetas.png` | Imagen | 780 kB | Captura propia |
+| `docs/capturas/24-forja-apaisado.png` | Imagen | 373 kB | Captura propia |
+| `docs/capturas/24-forja-movil.png` | Imagen | 424 kB | Captura propia |
+| `docs/capturas/25-legendaria-apaisado.png` | Imagen | 356 kB | Captura propia |
+| `docs/capturas/25-legendaria-movil.png` | Imagen | 318 kB | Captura propia |
+| `docs/capturas/26-peligro-apaisado.png` | Imagen | 405 kB | Captura propia |
+| `docs/capturas/26-peligro-movil.png` | Imagen | 276 kB | Captura propia |
+| `docs/capturas/27-cripta-apaisado.png` | Imagen | 529 kB | Captura propia |
+| `docs/capturas/27-cripta-movil.png` | Imagen | 556 kB | Captura propia |
+| `docs/capturas/28-armaduras.png` | Imagen | 685 kB | Captura propia |
+| `docs/capturas/29-enemigos-nuevos.png` | Imagen | 678 kB | Captura propia |
+| `docs/capturas/30-campanera-movil.png` | Imagen | 553 kB | Captura propia |
+| `docs/capturas/31-jefe-apaisado.png` | Imagen | 603 kB | Captura propia |
+| `docs/capturas/32-bestiario-movil.png` | Imagen | 207 kB | Captura propia |
+| `docs/capturas/33-peligro-reglas-movil.png` | Imagen | 284 kB | Captura propia |
+| `docs/capturas/34-mapa-movil.png` | Imagen | 178 kB | Captura propia |
+| `docs/capturas/35-minas-agua-movil.png` | Imagen | 245 kB | Captura propia |
+| `docs/capturas/36-enemigos-minas-apaisado.png` | Imagen | 317 kB | Captura propia |
+| `docs/capturas/37-capataz-apaisado.png` | Imagen | 357 kB | Captura propia |
+| `docs/capturas/38-verja-apaisado.png` | Imagen | 512 kB | Captura propia |
+| `docs/capturas/39-losas-movil.png` | Imagen | 316 kB | Captura propia |
+| `docs/capturas/40-palacio-enemigos-movil.png` | Imagen | 348 kB | Captura propia |
+| `docs/capturas/41-rey-movil.png` | Imagen | 373 kB | Captura propia |
+| `docs/capturas/42-eleccion-final-movil.png` | Imagen | 208 kB | Captura propia |
+| `docs/capturas/43-aldea-tras-final.png` | Imagen | 834 kB | Captura propia |
+| `docs/capturas/44-encargos-movil.png` | Imagen | 134 kB | Captura propia |
+| `docs/capturas/45-mapa-tres-zonas-movil.png` | Imagen | 163 kB | Captura propia |
+| `docs/capturas/46-puesto-olmo-movil.png` | Imagen | 93 kB | Captura propia |
+| `docs/capturas/47-tienda-comprar-movil.png` | Imagen | 56 kB | Captura propia |
+| `docs/capturas/48-crear-equipo-movil.png` | Imagen | 60 kB | Captura propia |
+| `docs/capturas/49-equipo-conjunto-movil.png` | Imagen | 73 kB | Captura propia |
+| `docs/capturas/50-habilidades-movil.png` | Imagen | 63 kB | Captura propia |
+| `docs/capturas/51-rutas-talentos-movil.png` | Imagen | 69 kB | Captura propia |
+| `docs/capturas/52-tres-habilidades-apaisado.png` | Imagen | 109 kB | Captura propia |
+| `docs/capturas/53-tres-habilidades-320.png` | Imagen | 81 kB | Captura propia |
+| `docs/capturas/54-seis-conjuntos.png` | Imagen | 92 kB | Captura propia |
+| `docs/capturas/55-aldea-por-reconstruir-movil.png` | Imagen | 235 kB | Captura propia |
+| `docs/capturas/56-aldea-reconstruida-movil.png` | Imagen | 237 kB | Captura propia |
+| `docs/capturas/57-mapa-cinco-zonas-movil.png` | Imagen | 98 kB | Captura propia |
+| `docs/capturas/58-misiones-movil.png` | Imagen | 62 kB | Captura propia |
+| `docs/capturas/59-botica-agata-movil.png` | Imagen | 117 kB | Captura propia |
+| `docs/capturas/60-cripta-pinchos-movil.png` | Imagen | 204 kB | Captura propia |
+| `docs/capturas/61-bosque-movil.png` | Imagen | 161 kB | Captura propia |
+| `docs/capturas/62-madre-zarza-apaisado.png` | Imagen | 280 kB | Captura propia |
+| `docs/capturas/63-ruinas-obelisco-movil.png` | Imagen | 161 kB | Captura propia |
+| `docs/capturas/64-archivista-apaisado.png` | Imagen | 222 kB | Captura propia |
+| `docs/capturas/65-iria-piedra-de-camino-movil.png` | Imagen | 168 kB | Captura propia |
+| `docs/capturas/66-criaturas-nuevas.png` | Imagen | 254 kB | Captura propia |
+| `docs/capturas/67-palacio-movil.png` | Imagen | 207 kB | Captura propia |
+| `docs/capturas/68-auditoria-1-movimiento.jpg` | Imagen | 206 kB | Captura propia |
+| `docs/capturas/69-auditoria-2-materiales.jpg` | Imagen | 118 kB | Captura propia |
+| `docs/capturas/70-auditoria-3-reflejos.jpg` | Imagen | 123 kB | Captura propia |
+| `docs/capturas/71-auditoria-4-luces.jpg` | Imagen | 145 kB | Captura propia |
+| `docs/capturas/72-auditoria-5-aire.jpg` | Imagen | 104 kB | Captura propia |
+| `docs/capturas/73-auditoria-6-color.jpg` | Imagen | 212 kB | Captura propia |
+| `docs/capturas/74-capa1-movimiento.jpg` | Imagen | 387 kB | Captura propia |
+| `docs/capturas/75-capa1-mapa-de-movimiento.jpg` | Imagen | 192 kB | Captura propia |
+| `docs/capturas/76-capa2-materiales.jpg` | Imagen | 427 kB | Captura propia |
+| `docs/capturas/77-capa3-reflejos.jpg` | Imagen | 432 kB | Captura propia |
+| `docs/capturas/78-capa4-luces.jpg` | Imagen | 475 kB | Captura propia |
+| `docs/capturas/79-capa5-volumen.jpg` | Imagen | 516 kB | Captura propia |
+| `docs/capturas/80-capa6-color.jpg` | Imagen | 510 kB | Captura propia |
+| `docs/capturas/81-las-seis-zonas-10s.mp4` | Vídeo | 853 kB | Captura propia |
+| `docs/capturas/82-final-titulo.jpg` | Imagen | 92 kB | Captura propia |
+| `docs/capturas/83-final-creacion.jpg` | Imagen | 152 kB | Captura propia |
+| `docs/capturas/84-final-aldea.jpg` | Imagen | 209 kB | Captura propia |
+| `docs/capturas/85-final-rio.jpg` | Imagen | 196 kB | Captura propia |
+| `docs/capturas/86-final-cripta.jpg` | Imagen | 155 kB | Captura propia |
+| `docs/capturas/87-final-bosque.jpg` | Imagen | 143 kB | Captura propia |
+| `docs/capturas/88-final-ruinas.jpg` | Imagen | 181 kB | Captura propia |
+| `docs/capturas/89-final-minas.jpg` | Imagen | 164 kB | Captura propia |
+| `docs/capturas/90-final-palacio-jefe.jpg` | Imagen | 164 kB | Captura propia |
+| `docs/capturas/91-final-apaisado-jefa.jpg` | Imagen | 181 kB | Captura propia |
+| `docs/capturas/92-final-equipo.jpg` | Imagen | 123 kB | Captura propia |
+| `docs/capturas/93-final-mapa.jpg` | Imagen | 64 kB | Captura propia |
 | `muestra/1-titulo.png` | Imagen | 210 kB | Captura propia |
 | `muestra/2-aldea.png` | Imagen | 222 kB | Captura propia |
 | `muestra/3-conversacion.png` | Imagen | 217 kB | Captura propia |

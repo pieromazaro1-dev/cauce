@@ -1,12 +1,14 @@
 {
   "nombre": "Valdehondo",
-  "rama": "fase-rpg-8",
-  "commit": "02af04d",
+  "rama": "fase-rpg-9",
+  "commit": "56a7313",
   "notaCommit": "Commit de partida: un archivo no puede contener el suyo propio",
-  "version": "0.10.0",
-  "fecha": "2026-12-29",
+  "version": "0.10.1",
+  "fecha": "2026-12-30",
   "estado": "muestra, no versión final",
   "linkJugable": "https://pieromazaro1-dev.github.io/cauce/",
+  "linkPrueba": "https://pieromazaro1-dev.github.io/cauce/rpg9/",
+  "versionJuegoPrincipal": "0.10.0",
   "juegoPrincipal": "https://pieromazaro1-dev.github.io/cauce/",
   "primeraMuestra": "https://pieromazaro1-dev.github.io/cauce/v1/",
   "puntoDeEntrada": {
@@ -29,37 +31,22 @@
     "build": "pasó",
     "typecheck": "pasó",
     "tests": "pasó (213/213)",
-    "e2e": "pasó (60/60)",
+    "e2e": "pasó (61/61)",
     "ci": "pendiente"
   },
   "consola": {
     "estado": "limpia",
-    "alcance": "creación, prólogo, expedición corta, jefe y ajustes"
+    "alcance": "título, equipo, aldea, cinco zonas, creación, prólogo, expedición corta, jefe y ajustes"
   },
   "rendimiento": {
     "fpsMedianaAldea": 60,
     "fpsMedianaCombate12Enemigos": 60,
-    "p95CombateMs": [
-      16.8,
-      50.2
-    ],
-    "p95MinaInundadaMs": [
-      16.8,
-      33.5
-    ],
-    "p95PalacioLlenoMs": [
-      16.8,
-      50.2
-    ],
-    "p95BosqueMs": [
-      16.8,
-      33.4
-    ],
-    "p95RuinasMs": [
-      16.8,
-      33.5
-    ],
-    "notaP95": "mínimo y máximo de siete mediciones con otros programas usando la tarjeta gráfica",
+    "p95CombateMs": 16.8,
+    "p95MinaInundadaMs": 16.8,
+    "p95PalacioLlenoMs": 16.8,
+    "p95BosqueMs": 16.8,
+    "p95RuinasMs": 16.8,
+    "notaP95": "tres mediciones de tres con el PC libre",
     "graficaMs": {
       "aldea": 4.1,
       "cripta": 3.5,
@@ -68,7 +55,7 @@
       "bosque": 2.6,
       "ruinas": 2.2
     },
-    "cargaSegundos4GNormal": 4.7,
+    "cargaSegundos4GNormal": 4.6,
     "cargaSegundos4GLenta": 13,
     "buildMB": 5,
     "descargaInicialMB": 2.7,
@@ -343,10 +330,10 @@
       "captura": "docs/capturas/09-equipo.png"
     },
     "puertas": {
-      "estado": "parcial",
-      "archivo": "src/view/places.ts",
-      "captura": "docs/capturas/10-mapa.png",
-      "nota": "tres, una por zona; abren por progreso"
+      "estado": "hecho",
+      "archivo": "src/core/village.ts",
+      "captura": "docs/capturas/93-final-mapa.jpg",
+      "nota": "cinco, una por zona; abren por progreso"
     },
     "rio": {
       "estado": "parcial",
@@ -501,7 +488,19 @@
       "docs/capturas/78-capa4-luces.jpg",
       "docs/capturas/79-capa5-volumen.jpg",
       "docs/capturas/80-capa6-color.jpg",
-      "docs/capturas/81-las-seis-zonas-10s.mp4"
+      "docs/capturas/81-las-seis-zonas-10s.mp4",
+      "docs/capturas/82-final-titulo.jpg",
+      "docs/capturas/83-final-creacion.jpg",
+      "docs/capturas/84-final-aldea.jpg",
+      "docs/capturas/85-final-rio.jpg",
+      "docs/capturas/86-final-cripta.jpg",
+      "docs/capturas/87-final-bosque.jpg",
+      "docs/capturas/88-final-ruinas.jpg",
+      "docs/capturas/89-final-minas.jpg",
+      "docs/capturas/90-final-palacio-jefe.jpg",
+      "docs/capturas/91-final-apaisado-jefa.jpg",
+      "docs/capturas/92-final-equipo.jpg",
+      "docs/capturas/93-final-mapa.jpg"
     ],
     "pendientes": []
   },
