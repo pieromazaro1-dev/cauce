@@ -113,7 +113,7 @@ Con 60 partidas por casilla, cada cifra baila unos 12 puntos. Las Minas siguen s
 **Sin comprobar:** móvil real, y si la subida larga engancha a una persona.
 
 ### Mejora 4: peso, aldea y colección (0.14.0)
-Commit del juego: HASH4. Jugar: https://pieromazaro1-dev.github.io/cauce/
+Commit del juego: [`33e244f`](https://github.com/pieromazaro1-dev/cauce/commit/33e244f). Jugar: https://pieromazaro1-dev.github.io/cauce/
 
 | Pedido | Estado | Archivo | Cómo probarlo en 1 paso | Captura |
 |---|---|---|---|---|
