@@ -256,7 +256,7 @@ Extra: [15 jefe](docs/capturas/15-jefe-atajo-de-prueba.png), [16 regreso](docs/c
 | Medida | Valor | Cómo |
 |---|---|---|
 | Fluidez en la aldea | 60 fps de mediana (16,7 ms); 95 % por debajo de 16,8 ms | Procesador frenado 4 veces |
-| Fluidez con 12 enemigos en Cripta, Minas, Palacio, Bosque y Ruinas | 60 fps de mediana en las cinco; 95 % por debajo de 16,9 ms | Igual. Bosque con doce matas y Ruinas con el rayo girando |
+| Fluidez con 12 enemigos en Cripta, Minas, Palacio, Bosque y Ruinas | 60 fps de mediana en las cinco; 95 % por debajo de 16,9 ms | Igual. Bosque con doce matas y Ruinas con el rayo girando. En una de dos mediciones el juego bajó solo la nitidez de 1,75 a 1,4 para mantenerla |
 | Carga, 4G normal (9 Mb/s) | 4,5 s | Simulada, procesador frenado 4 veces |
 | Carga, 4G lenta (1,6 Mb/s) | 12,8 s | Igual |
 | Descarga hasta poder jugar | 2,2 a 2,7 MB | El resto llega mientras juegas |
