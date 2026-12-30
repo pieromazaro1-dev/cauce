@@ -396,7 +396,7 @@ Commit del juego: [`cd64d6e`](https://github.com/pieromazaro1-dev/cauce/commit/c
 **Skill usada:** `gamedev:save-systems` (copia de la última buena, no sustituir en silencio, ranura aparte).
 
 ### Cuentas (0.19.0)
-Commit del juego: HASH10. Jugar: https://pieromazaro1-dev.github.io/cauce/. Captura: [122](docs/capturas/122-cuenta.jpg). Guía: [docs/CUENTAS.md](docs/CUENTAS.md).
+Commit del juego: [`93187a6`](https://github.com/pieromazaro1-dev/cauce/commit/93187a6). Jugar: https://pieromazaro1-dev.github.io/cauce/. Captura: [122](docs/capturas/122-cuenta.jpg). Guía: [docs/CUENTAS.md](docs/CUENTAS.md).
 
 | Comprobado en el proyecto real de Firebase | Resultado |
 |---|---|
