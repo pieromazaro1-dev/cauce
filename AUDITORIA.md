@@ -396,7 +396,7 @@ Commit del juego: [`cd64d6e`](https://github.com/pieromazaro1-dev/valdehondo/com
 **Skill usada:** `gamedev:save-systems` (copia de la última buena, no sustituir en silencio, ranura aparte).
 
 ### Toques perdidos en la app (0.22.1)
-Commit del juego: HASH16.
+Commit del juego: [`45cf2c7`](https://github.com/pieromazaro1-dev/valdehondo/commit/45cf2c7).
 
 En el emulador, a veces hacían falta varios toques en «Jugar», y una tanda falló con seis. Medido: con fotogramas de 2 a 4 segundos, Android tomaba el toque breve por una pulsación larga y no hacía clic. Ahora, en la app, una pulsación larga sobre un botón también lo pulsa (`longPress()` en `src/ui/native.ts`).
 
