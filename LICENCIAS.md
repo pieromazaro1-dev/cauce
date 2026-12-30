@@ -8,6 +8,7 @@
 | Three.js | 0.188.0 | https://github.com/mrdoob/three.js | MIT | Sí, conservando su aviso |
 | meshoptimizer (descompresor incluido en Three.js) | El de Three.js 0.188.0 | https://github.com/zeux/meshoptimizer | MIT | Sí, conservando su aviso |
 | Firebase JS SDK (con idb, ISC) | 13.5.1 | https://github.com/firebase/firebase-js-sdk | Apache-2.0 | Sí, conservando su aviso |
+| Iconos del juego (`src/ui/fuente/iconos.woff`) | — | Hechos para este juego con `herramientas/iconos.py` | Propios | Sí |
 | KayKit Adventurers | 1.0 (672074b) | https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0 | CC0 1.0 | Sí |
 | KayKit Skeletons | 1.0 (15b62b9) | https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Skeletons-1.0 | CC0 1.0 | Sí |
 | KayKit Dungeon Remastered | 1.0 (b0ca9bd) | https://github.com/KayKit-Game-Assets/KayKit-Dungeon-Remastered-1.0 | CC0 1.0 | Sí |
@@ -43,8 +44,7 @@ Revisado el 2026-12-29: las versiones de las tablas coinciden con `package.json`
 ## Dudoso o pendiente
 | Asunto | Qué falta |
 |---|---|
-| Nombre «Valdehondo» | No se ha buscado en registros de marcas |
-| Emojis en capturas o material de tienda | El dibujo pertenece a cada fabricante. Conviene usar iconos propios antes de publicar en tiendas |
+| Nombre «Valdehondo» | Ninguna coincidencia exacta en Steam, App Store, itch.io ni en los primeros resultados de Google Play (2026-12-30). Falta consultar los registros de marcas: [TMview](https://www.tmdn.org/tmview/) y [OMPI](https://branddb.wipo.int/). No es un consejo legal |
 | Licencia del proyecto | Pendiente de mi decisión |
 
 ## Inventario de assets

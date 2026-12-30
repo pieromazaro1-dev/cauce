@@ -1,5 +1,12 @@
 # Cambios
 
+## 0.20.0 — 2026-12-30 · El pozo
+- **Las monedas que sobran ya sirven.** Con forja, taberna, botica y mercado en pie, el pozo de la plaza se abre.
+- **Cinco obras que se ven:** jardín, farolillos, cerezos, piedras de los nombres y arco dorado.
+- **Devolver monedas al río,** sin tope: bajan al mar hechas luz y abren tres colores de ropa.
+- **Todo es adorno:** nada de esto da fuerza.
+- **Iconos propios** en lugar de los emojis de cada teléfono, en los 41 más usados.
+
 ## 0.19.1 — 2026-12-30 · Sonido en móvil
 - **El sonido arranca al primer toque en el móvil.** Antes se pedía permiso en un momento del toque que el navegador no acepta.
 - **Vuelve solo al tocar** después de una llamada o de bloquear la pantalla.

@@ -2,7 +2,7 @@
 
 | Rama | Commit de partida | Fecha |
 |---|---|---|
-| `fase-rpg-9` | `867ca43` | 2026-12-30 |
+| `fase-rpg-9` | `c487902` | 2026-12-30 |
 
 Un archivo no puede contener el código de su propio commit: se anota el inmediatamente anterior.
 
@@ -58,7 +58,7 @@ Un archivo no puede contener el código de su propio commit: se anota el inmedia
 | `e2e/` | Pruebas en navegador |
 | `tools/` | Utilidades de desarrollo |
 
-## Árbol completo (393 archivos)
+## Árbol completo (403 archivos)
 ```text
 cauce/
 ├── .github/
@@ -66,10 +66,12 @@ cauce/
 │       └── ci.yml                           Build y tests en cada subida
 ├── docs/
 │   ├── assets/
+│   │   ├── firebase-6ogYj7Vh.js
 │   │   ├── firebase-BGdy3LFd.js
-│   │   ├── firebase-BSHCkBx-.js
-│   │   ├── index-BVEFHYQ5.js
+│   │   ├── iconos-BOd42zng.woff
+│   │   ├── index-oItPPJqk.js
 │   │   ├── index-sonyBTrK.css
+│   │   ├── index-UiztNHk8.css
 │   │   └── index-ZE3TeyXV.js
 │   ├── audio/
 │   │   ├── ambiente.mp3
@@ -120,6 +122,8 @@ cauce/
 │   │   ├── 120-m8-arreglos.jpg
 │   │   ├── 121-mis-partidas.jpg
 │   │   ├── 122-cuenta.jpg
+│   │   ├── 123-pozo-y-obras.jpg
+│   │   ├── 124-iconos-propios.jpg
 │   │   ├── 13-movil-vertical.png
 │   │   ├── 14-movil-horizontal.png
 │   │   ├── 15-jefe-atajo-de-prueba.png
@@ -265,12 +269,15 @@ cauce/
 │   ├── historia.spec.ts                     Intro, diario, hojas y jefes en navegador
 │   ├── juego.spec.ts                        Recorridos en navegador
 │   ├── nube.spec.ts                         Cuentas en navegador con nube simulada
+│   ├── obras.spec.ts                        El pozo en navegador e iconos propios
 │   ├── peso.spec.ts                         Colección, bolsas y primera caída en navegador
 │   ├── progreso.spec.ts                     Daño, maestría, Pesadilla y contratos en navegador
 │   ├── rendimiento.perf.ts                  Fluidez con 12 enemigos
 │   ├── safari.webkit.ts                     Recorrido en motor de Safari
 │   ├── semillas.spec.ts                     Semilla compartida, sucesos y vado del río en navegador
 │   └── zonas.spec.ts                        Zonas nuevas en navegador
+├── herramientas/
+│   └── iconos.py                            Fabrica la fuente de iconos
 ├── muestra/
 │   ├── 1-titulo.png
 │   ├── 2-aldea.png
@@ -352,8 +359,11 @@ cauce/
 │   │   ├── transfer.ts                      Código para pasar la partida
 │   │   ├── village.ts                       Posiciones y colisiones de la aldea
 │   │   ├── water.ts                         Agua que sube y formas de sala de las Minas
-│   │   └── wilds.ts                         Zarzas, obelisco, pinchos y formas de sala nuevas
+│   │   ├── wilds.ts                         Zarzas, obelisco, pinchos y formas de sala nuevas
+│   │   └── works.ts                         Obras de adorno y monedas devueltas
 │   ├── ui/
+│   │   ├── fuente/
+│   │   │   └── iconos.woff                  Fuente de iconos propia
 │   │   ├── account.ts                       Pantallas de la cuenta
 │   │   ├── ads.ts                           Pantallas y anuncio simulado
 │   │   ├── audio.ts                         Sonido y música
@@ -384,7 +394,8 @@ cauce/
 │   │   ├── surface.ts                       Material físico único, viento y acabado por zona
 │   │   ├── tools.ts                         Piezas propias hechas por código
 │   │   ├── wear.ts                          Cascos y botas hechos por código
-│   │   └── wild.ts                          Decorado de Bosque y Ruinas
+│   │   ├── wild.ts                          Decorado de Bosque y Ruinas
+│   │   └── works.ts                         Dibujo de las obras de la aldea
 │   └── main.ts                              ★ ENTRADA del código
 ├── tests/
 │   ├── aldea.test.ts                        Recorre la aldea: río, puente y alcance
@@ -404,6 +415,7 @@ cauce/
 │   ├── hondo.ts                             Mide pisos de Pesadilla por nivel
 │   ├── minas.test.ts                        Reglas de las Minas
 │   ├── nube.test.ts                         Decisión entre partidas
+│   ├── obras.test.ts                        El pozo y las obras
 │   ├── palacio.test.ts                      Reglas del Palacio, finales y encargos
 │   ├── peso.test.ts                         Reglas de peso, bolsas, aldea y colección
 │   ├── piezas.test.js                       Comprueba que cada pieza pedida existe

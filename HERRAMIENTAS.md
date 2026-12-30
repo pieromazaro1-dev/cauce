@@ -22,6 +22,8 @@ Phaser se quitó de esta rama; sigue en `fase-1-prototipo`. `@types/three` no es
 
 **Firebase** 13.5.1 (`firebase`, npm, Apache-2.0, 2026-12-30): cuentas y partida en la nube. Aprobada por el dueño. Npm bloqueó los scripts de instalación de `@firebase/util` y `protobufjs`; no hacen falta y no se ejecutaron. Quitar: `npm uninstall firebase` y borrar `src/cloud/`.
 
+**fonttools** 4.60.1 (`pip`, MIT, 2026-12-30): fabrica la fuente de iconos. Solo se usa en el PC; el juego no lo lleva. Quitar: `pip uninstall fonttools`.
+
 ## Figuras 3D
 
 De Kay Lousberg (KayKit), licencia **CC0 1.0**: uso comercial permitido, sin obligación de citar.

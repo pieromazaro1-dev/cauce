@@ -1,6 +1,6 @@
 # Auditoría · `fase-rpg-9`
 
-Fecha: 2026-12-30, versión 0.19.1. `fase-rpg-9` es la rama oficial y de ella sale la web; el resto, en [`RAMAS.md`](RAMAS.md). Es el juego principal: https://pieromazaro1-dev.github.io/valdehondo/.
+Fecha: 2026-12-30, versión 0.20.0. `fase-rpg-9` es la rama oficial y de ella sale la web; el resto, en [`RAMAS.md`](RAMAS.md). Es el juego principal: https://pieromazaro1-dev.github.io/valdehondo/.
 
 ## Cola de 8 mejoras
 | Mejora | Versión | Rama | Estado |
@@ -394,6 +394,24 @@ Commit del juego: [`cd64d6e`](https://github.com/pieromazaro1-dev/valdehondo/com
 **Pruebas:** 321 reglas (3 nuevas) y 96 de navegador (5 nuevas), todas bien. Fluidez: con el PC ocupado por otros programas, 4 de 5 mediciones de la 0.18.1 se salieron del límite (95 % por debajo de 34 ms). Alternada con la 0.18.0 con el PC tranquilo, las dos dieron lo mismo y pasaron. **Límite:** si se borran los datos del navegador y no hay código guardado, no se puede recuperar. Eso solo lo resuelven las cuentas.
 
 **Skill usada:** `gamedev:save-systems` (copia de la última buena, no sustituir en silencio, ranura aparte).
+
+### El pozo e iconos propios (0.20.0)
+Commit del juego: HASH12. Capturas: [123](docs/capturas/123-pozo-y-obras.jpg) (antes, después y la pantalla) · [124](docs/capturas/124-iconos-propios.jpg).
+
+| Qué | Estado | Dónde |
+|---|---|---|
+| Gasto para monedas que sobran | Hecho: cinco obras por 2.420 en total, y devolver al río sin tope | `src/core/works.ts`, `src/view/works.ts` |
+| No dar ventaja | Hecho; una prueba compara fuerza y renombre antes y después: iguales | `tests/obras.test.ts` |
+| No estorbar al principio | Hecho: se abre con las cuatro casas básicas | `wellOpen` |
+| Iconos propios | Hecho en 41; quedan emojis del sistema en pantallas secundarias. Las 24 capturas de tienda se rehicieron | `herramientas/iconos.py` |
+
+**Por qué esos precios:** en la simulación, tras 24 expediciones sobran unas 1.995 monedas y cada una trae unas 181. Las obras absorben ese sobrante y el río, lo que venga después. No se ha medido con personas.
+
+**Nombre «Valdehondo»:** ninguna coincidencia exacta en una búsqueda web, Steam, App Store (EE. UU., España, México y Argentina), itch.io y los primeros resultados de Google Play. Los registros de marcas siguen sin consultar.
+
+**Pruebas:** 332 reglas y 107 de navegador, todas bien. 60 fps de mediana en las seis escenas; la aldea con todas las obras y 60 luces mide lo mismo que sin ellas (95 % por debajo de 17 ms, dos mediciones de cada una).
+
+**Skills usadas:** `gamedev:rpg` (gasto calculado sobre lo que gana el jugador, sin tocar la fuerza) y `gamedev:game-visuals` (mirar antes y después; así se vieron los cerezos oscuros y las piedras tapadas).
 
 ### Sonido en móvil (0.19.1)
 Commit del juego: [`868a375`](https://github.com/pieromazaro1-dev/valdehondo/commit/868a375). El dueño avisó de que en su móvil no se oía nada.
@@ -867,7 +885,6 @@ Equipo: Windows 11, NVIDIA GTX 750 Ti, Chrome 159, WebKit 27.2. En la 0.6.0 dos 
 - Con nivel 5, el Cazador gana más que las otras clases en la medida de armas (90 a 94 %, frente a 68 a 85 %).
 - Sin prueba en teléfonos reales ni con personas. Con las seis capas es más importante que antes: la imagen cuesta más del doble.
 - Contenido: 24 enemigos, 6 jefes, 5 zonas y 2 finales. Ver todo una vez puede ser corto para algunos.
-- Tarde en la partida sobran monedas. Ver la tabla de economía de la mejora 8.
 - El peligro se ajustó con un jugador artificial: puede resultar duro o fácil a personas.
 - Sin cuenta, el guardado vive solo en el navegador: borrar sus datos borra la partida.
 - El nombre «Valdehondo» no se ha buscado en registros de marcas.

@@ -13,3 +13,4 @@ test('el pozo: obra que se ve, monedas al río, color nuevo, y se conserva', asy
   await near(); await page.locator('.use').tap(); await page.locator('.card .pick', { hasText: '500' }).tap(); await expect(page.locator('#toasts')).toContainText('Agua clara'); await expect(page.locator('.card')).toContainText('500'); expect(await P('[p.bank, p.flags.returned]')).toEqual([550, 500]);
   await page.locator('.card [data-k="-1"]').tap(); expect(await page.evaluate(() => { const p = JSON.parse(localStorage.getItem('valdehondo.partida')!); return [p.bank, p.flags.returned, p.flags['work:lights']]; })).toEqual([550, 500, 1]);
 });
+test('los iconos salen de la fuente propia', async ({ page }) => { await page.goto('/'); await page.waitForSelector('[data-e=play]'); expect(await page.evaluate(async () => { const f = await document.fonts.load('16px Iconos', '🪙'); return [f.length, document.fonts.check('16px Iconos', '🪙⛏🧵🔮💧')]; })).toEqual([1, true]); });
