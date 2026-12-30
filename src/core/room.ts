@@ -68,7 +68,7 @@ export interface Missile { id: number; look: Shot['look']; x: number; z: number;
 export interface Trap { id: number; x: number; z: number; t: number }
 export type PickKind = 'coin' | 'iron' | 'silver' | 'cloth' | 'essence' | 'heart' | 'item' | 'key' | 'name' | 'page';
 export interface Pickup { id: number; kind: PickKind; x: number; z: number; y: number; vx: number; vz: number; vy: number; age: number; item?: Item; name?: string; lure?: number }
-export type UseKind = 'chest' | 'gold' | 'cursed' | 'altar' | 'merchant' | 'crack' | 'ferran' | 'exit' | 'door' | 'npc' | 'crypt' | 'closed' | 'site' | 'shop' | 'note' | 'hoard' | 'stab' | 'bag';
+export type UseKind = 'chest' | 'gold' | 'cursed' | 'altar' | 'merchant' | 'crack' | 'ferran' | 'exit' | 'door' | 'npc' | 'crypt' | 'closed' | 'site' | 'shop' | 'note' | 'hoard' | 'stab' | 'bag' | 'well';
 export interface Usable { id: number; kind: UseKind; x: number; z: number; r: number; used: boolean; ref?: string; to?: RoomType; auto?: boolean }
 export type Ev =
   | { t: 'noise'; x: number; z: number; left: number } | { t: 'stash'; u: Usable; coins: number; lost: number } | { t: 'bag'; coins: number; x: number; z: number }

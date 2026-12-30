@@ -15,6 +15,8 @@ import { anchors, beam, glow } from './fx';
 import { FLOOD, MINE, flood } from './mine';
 import { PALACE, court, feast } from './palace';
 import { chapter } from '../core/lore';
+import { hasWork, riverLights, wellOpen } from '../core/works';
+import { petals, works } from './works';
 import { ZONES } from '../core/run';
 import { gateways, lamps, massif, vault, waystone, wilderness } from './wild';
 
@@ -165,6 +167,10 @@ export function village(room: Room, p: Profile): Place {
   const smoke = (x: number, y: number, z: number, n = 9) => air.put('smoke', n, [x - 0.1, x + 0.1, y, y + 0.2, z - 0.1, z + 0.1], { life: 5.5, size: 1.15, color: [0xe8e4ee, 0xcfcad8], vel: [0.42, 0.62, 0.12], wander: 0.12 });
   if (p.build.forge) smoke(-10.4, 4.6, -6.3, 12); if (p.build.tavern) smoke(5.4, 5, -7.4); HOMES.forEach(([x, z, n], k) => { if (k < p.names.length && n.includes('home')) smoke(x + 0.4, 3.4, z - 0.5, 6); });
   air.put('leaf', 34, [-18, 16, 3, 6.5, -14, 12], { life: 8, size: 0.2, color: [0xa8c850, 0xe0b040, 0xd88a3a], vel: [0.85, -0.55, 0.35], wander: 0.5 }).put('dust', 40, [-17, 18, 0.5, 3.5, -13, 14], { life: 10, size: 0.08, color: [0xfff0c0], vel: [0.25, 0.08, 0.1], wander: 0.6 });
+  works(group, p, ROPES); if (hasWork(p, 'cherry')) petals(air);
+  if (wellOpen(p)) { const g = glow(0x9fe3ea, 3.2, 0.4); g.position.set(0, 1.5, 0); group.add(g); air.put('ember', 8, [-0.5, 0.5, 0.9, 1.3, -0.5, 0.5], { life: 3, size: 0.12, color: [0x9fe3ea, 0xffe9a8], vel: [0, 0.5, 0], wander: 0.3 }); }
+  // Las monedas devueltas bajan al mar hechas luz.
+  for (let k = riverLights(p); k > 0; k--) { const z = r.range(-13, 13); air.put('ember', 1, [river(z) - 0.8, river(z) + 0.8, -0.1, 0.35, z, z], { life: 7, size: 0.34, color: [0xffe9a8, 0xffd070, 0xbff2ff], vel: [0, 0.03, 0.22], wander: 0.25 }); }
   group.add(anchors([...POSTS.map(([x, z]): [number, number, number] => [x, z, 0.6]), ...HOMES.map(([x, z]): [number, number, number] => [x, z, 3.1]), [0, 0, 2.1], ...Object.values(SPOTS).map((s): [number, number, number] => [s.x, s.z, (s.hw ?? 2) * 1.75])], 0.05, 0.5));
   group.add(reflectable(b.build()), ground(), water(), fire.build(), air.build(), turf(21, 2600, [-18, 21, -13, 16.5], (x, z, q) => { const s = soil(x, z); if (s.path < 1.45 || s.river < 2.7 || z > s.shore - 2.2 || Math.hypot(x, z) < 3.7) return; return { color: q.next() < 0.5 ? 0x7cbc50 : 0x68a844, h: 0.24 + q.next() * 0.22, flower: q.next() < 0.02 + at * 0.035 ? [0xffe07a, 0xfff4f0, 0xf09ab0][q.int(3)] : undefined }; }));
   // Rayos de tarde entre los árboles del borde y luz que sale de la fragua y la taberna.

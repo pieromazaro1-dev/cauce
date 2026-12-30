@@ -5,7 +5,7 @@ export type Sex = 'm' | 'f';
 export interface Hero { cls: ClassId; sex: Sex; name: string; style: number; skin: number; hair: number; cloth: number; hat: boolean }
 export const SKINS = ['#ffd9bd', '#f3bd96', '#d99a6c', '#b06f45', '#84502f', '#5a3522'];
 export const HAIRS = ['#2b2320', '#6b3f26', '#a8552c', '#e0b064', '#c9c4bd', '#8c2f39', '#4d6fa8'];
-export const CLOTHS = ['#b4303c', '#3f66b0', '#2f8f5b', '#7a4fb0', '#d08a2c', '#4a4d5c', /* Los que se ganan: ver looks.ts */ '#ece6d6', '#23202f', '#e3b22e', '#6fd3e6', '#c2386f', '#d6b56a', '#6b1f93', '#35c98a', '#ff7a3c'];
+export const CLOTHS = ['#b4303c', '#3f66b0', '#2f8f5b', '#7a4fb0', '#d08a2c', '#4a4d5c', /* Los que se ganan: ver looks.ts */ '#ece6d6', '#23202f', '#e3b22e', '#6fd3e6', '#c2386f', '#d6b56a', '#6b1f93', '#35c98a', '#ff7a3c', '#9fe3ea', '#f6d9a8', '#fbf7ff'];
 export const STYLES: Record<Sex, Tx[]> = { m: [['Pelo corto', 'Short hair'], ['Barba', 'Beard']], f: [['Melena', 'Long hair'], ['Moño', 'Bun']] };
 
 export type SkillId = 'spin' | 'charge' | 'ward' | 'meteor' | 'nova' | 'blink' | 'volley' | 'trap' | 'leap';

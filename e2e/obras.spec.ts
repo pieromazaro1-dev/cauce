@@ -1,0 +1,15 @@
+import { expect, test } from '@playwright/test';
+const errors: string[] = [];
+test.beforeEach(({ page }) => { errors.length = 0; page.on('pageerror', e => errors.push(e.message)); page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); }); });
+test.afterEach(() => expect(errors).toEqual([]));
+test('el pozo: obra que se ve, monedas al río, color nuevo, y se conserva', async ({ page }) => {
+  test.setTimeout(80000); await page.goto('/'); await page.waitForSelector('[data-e=play]');
+  await page.evaluate(() => { const p = (window as any).__vh.p; p.hero = { cls: 'hunter', sex: 'f', name: '', style: 0, skin: 1, hair: 3, cloth: 0, hat: false }; Object.assign(p.flags, { intro: 1, world: 1, bossKills: 2, bossSeen: 1, tipDodge: 1, metFerran: 1, gate: 1, gateForest: 1, gateRuins: 1, gate2: 1, chapter: 0 }); Object.assign(p.build, { forge: 1, tavern: 1, church: 1, market: 1 }); Object.assign(p, { level: 20, runs: 20, bank: 1300, names: ['nil', 'ada'].slice(0, 0) }); localStorage.setItem('valdehondo.partida', JSON.stringify(p)); });
+  await page.reload(); await page.locator('[data-e=play]').tap(); await expect(page.locator('.vil')).toBeVisible(); for (let k = 0; k < 8 && await page.locator('[data-skip]').count(); k++) { await page.locator('[data-skip]').first().click({ timeout: 800 }).catch(() => {}); await page.waitForTimeout(200); }
+  const near = () => page.evaluate(() => { const h = (window as any).__vh.room.hero; h.x = 0; h.z = 2.1; }), P = (js: string) => page.evaluate(js => new Function('p', 'return ' + js)((window as any).__vh.p), js);
+  await near(); await expect(page.locator('.use')).toContainText('pozo'); await page.locator('.use').tap(); await expect(page.locator('.card')).toContainText('no te hace más fuerte');
+  for (const [width, height] of [[320, 568], [844, 390], [390, 844]]) { await page.setViewportSize({ width, height }); await page.waitForTimeout(150); const x = page.locator('.card [data-k="-1"]'); await x.scrollIntoViewIfNeeded(); await expect(x).toBeInViewport(); expect(await page.evaluate(() => [...document.querySelectorAll('.card, .card *')].every(e => e.getBoundingClientRect().right <= innerWidth + 1))).toBe(true); }
+  await page.locator('.card [data-k="1"]').tap(); await expect.poll(() => P('p.flags["work:lights"]')).toBe(1); expect(await P('p.bank')).toBe(1050); await expect.poll(() => page.evaluate(() => (window as any).__vh.busy || !!document.querySelector('.card'))).toBe(false);
+  await near(); await page.locator('.use').tap(); await page.locator('.card .pick', { hasText: '500' }).tap(); await expect(page.locator('#toasts')).toContainText('Agua clara'); await expect(page.locator('.card')).toContainText('500'); expect(await P('[p.bank, p.flags.returned]')).toEqual([550, 500]);
+  await page.locator('.card [data-k="-1"]').tap(); expect(await page.evaluate(() => { const p = JSON.parse(localStorage.getItem('valdehondo.partida')!); return [p.bank, p.flags.returned, p.flags['work:lights']]; })).toEqual([550, 500, 1]);
+});

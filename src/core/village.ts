@@ -1,4 +1,5 @@
 /** Dónde está cada cosa de la aldea y por dónde se puede andar. Sin gráficos. */
+import { hasWork, wellOpen } from './works';
 import { Rng } from './rng';
 import type { Building, Profile } from './profile';
 import type { Room } from './room';
@@ -53,6 +54,8 @@ const BROTHER: [number, number] = [5.6, 2.2];
 export const bridgeFree = (x: number, z: number) => Math.abs(x - river(z)) > 2.6;
 /** Puerta de cada zona. La de la Cripta está al fondo del camino central. */
 export const GATES: Record<ZoneId, [number, number]> = { crypt: [0, -12.2], forest: [-16.6, 3.6], mines: [16.4, -4], ruins: [15.4, -9.4], palace: [-15.6, -10.2] };
+/** Arco dorado, camino de la Cripta: medio ancho y sitio. */
+export const ARCH: [number, number] = [2.2, -8.6];
 /** Puesto de Olmo: figura y mostrador. */
 export const STALL: [number, number] = [-3.6, -6.2];
 
@@ -68,6 +71,7 @@ export function villageRules(room: Room, p: Profile, hour: Hour = 'day', fresh =
   for (let z = -14; z < 16; z += 0.5) if (Math.abs(z - BRIDGE) > 1.6) box(river(z), z, DEEP, 0.3);
   for (const s of [-1, 1]) box(river(BRIDGE), BRIDGE + s * 1.75, 2.4, 0.25);
   for (const [who, spot] of Object.entries(PEOPLE)) { const [x, z] = late && DUSK[who] || spot; if (who === 'debt' && !p.deaths && !p.flags.ending || who === 'lope' && !p.flags.metLope || who === 'iria' && !p.flags.metIria || who === 'teo' && !p.flags.metTeo) continue; room.addUse('npc', x, z, 2, { ref: who }); room.obstacles.push({ x, z, r: 0.5 }); }
+  if (wellOpen(p)) room.addUse('well', 0, 0, 2.4); if (hasWork(p, 'arch')) for (const s of [-1, 1]) room.obstacles.push({ x: s * ARCH[0], z: ARCH[1], r: 0.35 });
   room.addUse('shop', ...STALL, 2); room.obstacles.push({ x: STALL[0], z: STALL[1], r: 0.5 }, { x: STALL[0] - 0.1, z: STALL[1] - 1.7, hw: 1.5, hd: 0.8 });
   p.names.forEach((n, k) => { const at = mood ? MOOD[mood][k] : HOURS[hour]?.at[k] ?? FOLK[k]; if (at) room.addUse('npc', at[0], at[1], 1.6, { ref: 'lost:' + n }); });
   room.folk = routines(room, hour, mood);

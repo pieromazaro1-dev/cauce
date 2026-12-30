@@ -17,6 +17,9 @@ export const LOOKS: Look[] = [
   { color: '#6b1f93', trim: '#ffd34d', name: ['Púrpura', 'Purple'], how: ['Vence al Rey', 'Beat the King'], need: 1, have: f('kingKills') },
   { color: '#35c98a', trim: '#142a2a', name: ['Abismo', 'Abyss'], how: ['Vence el piso 10 de la Pesadilla', 'Beat floor 10 of the Nightmare'], need: 10, have: p => p.records.deep ?? 0 },
   { color: '#ff7a3c', trim: '#3a1410', name: ['Brasa viva', 'Live ember'], how: ['Encuentra 12 legendarias distintas', 'Find 12 different legendaries'], need: 12, have: legendsFound },
+  { color: '#9fe3ea', trim: '#ffffff', name: ['Agua clara', 'Clear water'], how: ['Devuelve 500 monedas al pozo', 'Return 500 coins to the well'], need: 500, have: f('returned') },
+  { color: '#f6d9a8', trim: '#e0663a', name: ['Farol', 'Lantern'], how: ['Devuelve 2.500 monedas al pozo', 'Return 2,500 coins to the well'], need: 2500, have: f('returned') },
+  { color: '#fbf7ff', trim: '#8f7bff', name: ['Nombre propio', 'A name of your own'], how: ['Devuelve 10.000 monedas al pozo', 'Return 10,000 coins to the well'], need: 10000, have: f('returned') },
 ];
 export const lookOpen = (p: Profile, k: number) => k < PLAIN || !!LOOKS[k - PLAIN] && LOOKS[k - PLAIN].have(p) >= LOOKS[k - PLAIN].need;
 export const trimOf = (cloth: number) => LOOKS[cloth - PLAIN]?.trim ?? '#d9a640';
