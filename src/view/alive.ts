@@ -1,6 +1,7 @@
 import * as T from 'three';
 import { Rng } from '../core/rng';
 import { AIR, surface } from './surface';
+import { GLASS } from './mirror';
 
 /** Todo lo que se mueve solo: llamas, motas, hierba, aves y agua. Lo mueve la tarjeta gráfica; el procesador solo pasa la hora. */
 type RGB = number;
@@ -87,7 +88,7 @@ const WATER_V = `attribute vec3 flow; varying vec3 f; varying vec2 w;
 void main() { f = flow; vec4 p = modelMatrix * vec4(position, 1.); w = p.xz; vec4 mvPosition = viewMatrix * p; gl_Position = projectionMatrix * mvPosition;
 #include <fog_vertex>
 }`;
-const WATER_F = `uniform sampler2D noise; uniform float time, alpha, alarm, scale, pace; uniform vec3 deep, shallow, foam, danger; varying vec3 f; varying vec2 w;
+const WATER_F = `uniform sampler2D noise; uniform float time, alpha, alarm, scale, pace; uniform vec3 sun; uniform vec3 deep, shallow, foam, danger, sunny; uniform sampler2D mirror; uniform mat4 mirrorAt; uniform float power, level; varying vec3 f; varying vec2 w;
 #include <fog_pars_fragment>
 void main() {
   // Dos corrientes desfasadas que se relevan: el agua avanza sin estirarse ni saltar.
@@ -96,14 +97,18 @@ void main() {
   // Los brillos del fondo: una red deformada por la propia corriente, que aparece y se borra a manchas.
   vec2 bent = p * 1.7 + (n.rg - .5) * .42 + vec2(-time * .012, time * .009); float web = smoothstep(.17, .0, texture2D(noise, bent).b) * smoothstep(.35, .75, m.r), swell = n.r * .6 + m.g * .4, edge = f.z + (swell - .5) * .55;
   vec3 col = mix(deep, shallow, clamp(f.z * .75 + (swell - .5) * .9, 0., 1.)); col += foam * web * .15;
-  col = mix(col, foam, smoothstep(.78, .95, edge) * .8); col = mix(col, danger, alarm * (.75 + .25 * swell)); col += foam * smoothstep(.7, .86, m.r * .5 + n.g * .5) * .16;
+  // Reflejo roto por las ondas: más fuerte cuanto más rasante es la mirada, y nada bajo la espuma.
+  vec3 V = normalize(cameraPosition - vec3(w.x, level, w.y)); float froth = smoothstep(.78, .95, edge), tilt = 1. - V.y; vec2 wave = (vec2(n.r, m.g) - .5) + (m.rg - .5) * .6;
+  if (power > 0.) { vec4 g = mirrorAt * vec4(w.x, level, w.y, 1.); vec3 seen = textureLod(mirror, clamp(g.xy / g.w + wave * vec2(.05, .085), .002, .998), 1.).rgb; col = mix(col, seen, power * (1. - froth) * clamp(.3 + 1.6 * tilt * tilt, 0., .72)); }
+  vec3 N = normalize(vec3(wave.x * .9, 1., wave.y * .9)), H = normalize(V + normalize(sun)); col += sunny * pow(max(dot(N, H), 0.), 240.) * 1.6;
+  col = mix(col, foam, froth * .8); col = mix(col, danger, alarm * (.75 + .25 * swell)); col += foam * smoothstep(.7, .86, m.r * .5 + n.g * .5) * .16;
   gl_FragColor = vec4(col, alpha);
   #include <colorspace_fragment>
   #include <fog_fragment>
 }`;
-export interface Tone { deep: RGB; shallow: RGB; foam: RGB; danger?: RGB; scale?: number; pace?: number }
+export interface Tone { deep: RGB; shallow: RGB; foam: RGB; danger?: RGB; sun?: [RGB, number, number, number]; scale?: number; pace?: number }
 /** Agua que corre. Cada vértice trae hacia dónde va la corriente y lo cerca que está la orilla. */
 export function waterMat(o: Tone, clear = false) {
-  return new T.ShaderMaterial({ vertexShader: WATER_V, fragmentShader: WATER_F, transparent: clear, depthWrite: !clear, fog: true, uniforms: { ...T.UniformsUtils.clone(T.UniformsLib.fog), time: AIR.time, noise: AIR.noise, alpha: { value: 1 }, alarm: { value: 0 }, scale: { value: o.scale ?? 0.11 }, pace: { value: o.pace ?? 0.3 }, deep: { value: new T.Color(o.deep) }, shallow: { value: new T.Color(o.shallow) }, foam: { value: new T.Color(o.foam) }, danger: { value: new T.Color(o.danger ?? 0) } } });
+  return new T.ShaderMaterial({ vertexShader: WATER_V, fragmentShader: WATER_F, transparent: clear, depthWrite: !clear, fog: true, uniforms: { ...T.UniformsUtils.clone(T.UniformsLib.fog), ...GLASS, sunny: { value: new T.Color(o.sun?.[0] ?? 0) }, sun: { value: new T.Vector3(...(o.sun?.slice(1) ?? [0, 1, 0]) as [number, number, number]) }, time: AIR.time, noise: AIR.noise, alpha: { value: 1 }, alarm: { value: 0 }, scale: { value: o.scale ?? 0.11 }, pace: { value: o.pace ?? 0.3 }, deep: { value: new T.Color(o.deep) }, shallow: { value: new T.Color(o.shallow) }, foam: { value: new T.Color(o.foam) }, danger: { value: new T.Color(o.danger ?? 0) } } });
 }
 export function flowing(g: T.BufferGeometry, flow: (x: number, z: number) => [number, number, number]) { const p = g.getAttribute('position'), a: number[] = []; for (let i = 0; i < p.count; i++) a.push(...flow(p.getX(i), p.getZ(i))); attr(g, 'flow', a, 3); return g; }

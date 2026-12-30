@@ -7,6 +7,7 @@ import { MAX_PATCHES, PLATE, SPROUT } from '../core/wilds';
 import { Batch } from './assets';
 import { Flames, Motes, turf } from './alive';
 import { glow } from './fx';
+import { reflectable } from './mirror';
 import { KIND, surface, swayDepth } from './surface';
 import type { Place } from './places';
 import { join, type Bit } from './tools';
@@ -85,10 +86,10 @@ export function wilderness(room: Room): Place {
     group.add(turf(s.seed + s.depth, 1500, [-hw - 1.5, hw + 1.5, -hd - 1, hd + 3], (x, z, q) => { if (Math.abs(x - bend(z)) < 1.6 + q.next() * 0.8) return undefined; const edge = Math.abs(x) > hw - 1.2; return { color: [0x5f9a44, 0x74ac4c, 0x4f8a48][q.int(3)], h: edge ? 0.4 + q.next() * 0.25 : 0.16 + q.next() * 0.14, y: Math.abs(x) > hw + 0.4 ? 0.1 : 0, flower: q.next() < 0.03 ? [0xf0e8ff, 0x9ad8ff][q.int(2)] : undefined }; })); }
   else { air.put('sand', 60, [-hw - 6, hw, 0.12, 1.6, -hd - 2, hd + 2], { life: 2.6, size: 0.95, color: [0xffe8b8, 0xf0c888], vel: [3.4, 0.12, 0.9], wander: 0.25 }).put('dust', 46, [-hw, hw, 0.4, 4, -hd, hd], { life: 8, size: 0.09, color: [0xfff0c8], vel: [0.5, 0.06, 0.15], wander: 0.4 });
     group.add(turf(s.seed + s.depth, 420, [-hw - 1, hw + 1, -hd - 1, hd + 2], (x, _z, q) => q.next() < (Math.abs(x) > hw - 1.6 ? 0.9 : 0.35) ? { color: [0xc0a850, 0xa89848, 0xd0b868][q.int(3)], h: 0.2 + q.next() * 0.24 } : undefined)); }
-  group.add(mesh(bits), b.build(), air.build(), fire.build());
+  group.add(reflectable(mesh(bits)), reflectable(b.build()), air.build(), fire.build());
 
   const ticks = [thorns(room, group), sun(room, group, t.power)];
-  return { group, bg: t.bg, fog: wood ? [24, 46] : [30, 62], hemi: [t.sky, t.low, wood ? 1.9 : 1.75], sun: [t.sun, t.power, wood ? new T.Vector3(-7, 11, 5) : new T.Vector3(6, 14, 7)], hero: [0xffe6c0, wood ? 9 : 0], lights, marks, sky: wood ? [0.42, 0.9] : [0.24, 1.5], tick: (now, dt) => {
+  return { group, bg: t.bg, fog: wood ? [24, 46] : [30, 62], hemi: [t.sky, t.low, wood ? 1.9 : 1.75], sun: [t.sun, t.power, wood ? new T.Vector3(-7, 11, 5) : new T.Vector3(6, 14, 7)], hero: [0xffe6c0, wood ? 9 : 0], lights, marks, sky: wood ? [0.42, 0.9] : [0.24, 1.5], mirror: () => wood ? 0 : undefined, tick: (now, dt) => {
     for (const f of ticks) f(now, dt);
     for (const c of loose) if (c.t || !room.obstacles.includes(c.o)) { c.t += dt; const k = Math.min(1, c.t / 0.8); c.m.rotation.x = -k * k * 1.5; c.m.position.y = -Math.max(0, c.t - 1.4) * 1.4; if (c.t > 3) c.m.visible = false; }
   } };

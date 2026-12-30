@@ -8,14 +8,15 @@ import { Rng } from '../core/rng';
 import { LOST } from '../core/data';
 import { Flames, Motes, flock, flowing, turf, waterMat } from './alive';
 import { Batch, part, prop } from './assets';
+import { reflectable } from './mirror';
 import { KIND, finish, surface } from './surface';
 import { beam, glow } from './fx';
-import { MINE, flood } from './mine';
+import { FLOOD, MINE, flood } from './mine';
 import { PALACE, court, feast } from './palace';
 import { ZONES } from '../core/run';
 import { gateways, vault, waystone, wilderness } from './wild';
 
-export interface Place { group: T.Group; bg: number; fog: [number, number]; hemi: [number, number, number]; sun: [number, number, T.Vector3]; hero: [number, number]; lights: [number, number, number, number][]; tick?: (t: number, dt: number) => void; marks: Map<number, T.Object3D>; /** Cuánta sombra de nube pasa por encima y con qué fuerza sopla. */ sky?: [number, number] }
+export interface Place { group: T.Group; bg: number; fog: [number, number]; hemi: [number, number, number]; sun: [number, number, T.Vector3]; hero: [number, number]; lights: [number, number, number, number][]; tick?: (t: number, dt: number) => void; marks: Map<number, T.Object3D>; /** Cuánta sombra de nube pasa por encima y con qué fuerza sopla. */ sky?: [number, number]; /** Altura del agua o suelo que refleja, si ahora se ve. */ mirror?: () => number | undefined }
 const HALF = Math.PI / 2, FIRE = [FEAST[0], 0.5, FEAST[1]] as const;
 
 const THEMES: Record<Exclude<RoomType, 'village'>, { bg: number; torch: number; tint: number; floor: number; sky: number; banner: string }> = {
@@ -68,9 +69,9 @@ export function dungeon(room: Room): Place {
   motes.put('dust', 46, [-hw, hw, 0.4, 4, -hd, hd], { life: 9, size: 0.09, color: [deep ? 0x9fd8d8 : royal ? 0xffe0a0 : 0xb8c4f0], vel: [0.06, 0.05, 0.04], wander: 0.5 });
   if (deep || !royal) motes.put('drip', deep ? 14 : 7, [-hw + 0.5, hw - 0.5, 4.6, 5, -hd + 0.5, hd - 1], { life: 1, size: 0.16, color: [deep ? 0xa8e8f0 : 0x8098c8] });
   if (royal) motes.put('fly', 16, [-hw, hw, 0.4, 3, -hd, hd], { life: 6, size: 0.1, color: [0xffd070], vel: [0, 0.12, 0], wander: 0.4 });
-  group.add(b.build(), fire.build(), motes.build());
+  group.add(reflectable(b.build()), reflectable(fire.build()), motes.build());
   let time = 0;
-  return { group, bg: t.bg, fog: [24, 44], hemi: [new T.Color(t.sky).lerp(new T.Color(0xb8b4c8), 0.55).getHex(), 0x3a2c40, 1.75], sun: [0xfff0dc, 1.5, new T.Vector3(-5, 14, 7)], hero: [0xffd9a8, 26], lights, marks, sky: [0, 0.8], tick: (now, dt) => { time += dt; tideTick(now, dt); fire.on.value = room.dark ? 0 : 1; flames.forEach((f, k) => { f.visible = !room.dark; const v = 1 + Math.sin(time * 11 + k * 7) * 0.05 + Math.sin(time * 23 + k) * 0.04; f.scale.setScalar(3.2 * v); }); } };
+  return { group, bg: t.bg, fog: [24, 44], hemi: [new T.Color(t.sky).lerp(new T.Color(0xb8b4c8), 0.55).getHex(), 0x3a2c40, 1.75], sun: [0xfff0dc, 1.5, new T.Vector3(-5, 14, 7)], hero: [0xffd9a8, 26], lights, marks, sky: [0, 0.8], mirror: () => deep && room.tide && room.tide.level > 0.01 ? room.tide.level * (FLOOD + 0.3) - 0.3 : 0.03, tick: (now, dt) => { time += dt; tideTick(now, dt); fire.on.value = room.dark ? 0 : 1; flames.forEach((f, k) => { f.visible = !room.dark; const v = 1 + Math.sin(time * 11 + k * 7) * 0.05 + Math.sin(time * 23 + k) * 0.04; f.scale.setScalar(3.2 * v); }); } };
 }
 
 /** Señal visible de cada cosa con la que se puede interactuar. */
@@ -138,17 +139,17 @@ export function village(room: Room, p: Profile): Place {
   const smoke = (x: number, y: number, z: number, n = 9) => air.put('smoke', n, [x - 0.1, x + 0.1, y, y + 0.2, z - 0.1, z + 0.1], { life: 5.5, size: 1.15, color: [0xe8e4ee, 0xcfcad8], vel: [0.42, 0.62, 0.12], wander: 0.12 });
   if (p.build.forge) smoke(-10.4, 4.6, -6.3, 12); if (p.build.tavern) smoke(5.4, 5, -7.4); HOMES.forEach(([x, z, n], k) => { if (k < p.names.length && n.includes('home')) smoke(x + 0.4, 3.4, z - 0.5, 6); });
   air.put('leaf', 34, [-18, 16, 3, 6.5, -14, 12], { life: 8, size: 0.2, color: [0xa8c850, 0xe0b040, 0xd88a3a], vel: [0.85, -0.55, 0.35], wander: 0.5 }).put('dust', 40, [-17, 18, 0.5, 3.5, -13, 14], { life: 10, size: 0.08, color: [0xfff0c0], vel: [0.25, 0.08, 0.1], wander: 0.6 });
-  group.add(b.build(), ground(), water(), fire.build(), air.build(), turf(21, 2600, [-18, 21, -13, 16.5], (x, z, q) => { const s = soil(x, z); if (s.path < 1.45 || s.river < 2.7 || z > s.shore - 2.2 || Math.hypot(x, z) < 3.7) return; return { color: q.next() < 0.5 ? 0x7cbc50 : 0x68a844, h: 0.24 + q.next() * 0.22, flower: q.next() < 0.09 ? [0xffe07a, 0xfff4f0, 0xf09ab0][q.int(3)] : undefined }; }));
+  group.add(reflectable(b.build()), ground(), water(), fire.build(), air.build(), turf(21, 2600, [-18, 21, -13, 16.5], (x, z, q) => { const s = soil(x, z); if (s.path < 1.45 || s.river < 2.7 || z > s.shore - 2.2 || Math.hypot(x, z) < 3.7) return; return { color: q.next() < 0.5 ? 0x7cbc50 : 0x68a844, h: 0.24 + q.next() * 0.22, flower: q.next() < 0.09 ? [0xffe07a, 0xfff4f0, 0xf09ab0][q.int(3)] : undefined }; }));
   const birds = flock(5, { size: 0.26, colors: [0xf4f0ea, 0x4a4458], y: [6.5, 9], r: [7, 13], speed: 2.6, flap: 9 }), flutter = flock(6, { size: 0.13, colors: [0xffd45e, 0xf09ab0, 0x9ad0ff], y: [0.6, 1.3], r: [0.7, 1.6], speed: 0.9, flap: 16, at: [[-3.4, 5.6], [8.4, 5], [-11, 1], [2.4, -8.6], [-8.6, 9.2], [7.4, -0.6]] }); group.add(birds.g, flutter.g);
   const E = p.flags.ending;
-  return { group, bg: E === 1 ? 0xffd9b0 : E === 2 ? 0xc4b4ec : 0x9fd4ec, fog: [38, 78], hemi: [E === 1 ? 0xffeedd : E === 2 ? 0xe8dcff : 0xdff1ff, 0x7a8a5a, 1.9], sun: [E === 1 ? 0xffdca0 : 0xfff0cf, 2.5, new T.Vector3(-9, 16, 8)], hero: [0xffffff, 0], lights: [], marks, sky: [0.3, 1], tick: t => { if (spin) spin.rotation.z = t * 0.55 + Math.sin(t * 0.37) * 0.5; birds.move(t); flutter.move(t); } };
+  return { group, bg: E === 1 ? 0xffd9b0 : E === 2 ? 0xc4b4ec : 0x9fd4ec, fog: [38, 78], hemi: [E === 1 ? 0xffeedd : E === 2 ? 0xe8dcff : 0xdff1ff, 0x7a8a5a, 1.9], sun: [E === 1 ? 0xffdca0 : 0xfff0cf, 2.5, new T.Vector3(-9, 16, 8)], hero: [0xffffff, 0], lights: [], marks, sky: [0.3, 1], mirror: () => -0.5, tick: t => { if (spin) spin.rotation.z = t * 0.55 + Math.sin(t * 0.37) * 0.5; birds.move(t); flutter.move(t); } };
 }
 /** Río y mar en una malla: la corriente sigue el cauce, y en la costa las olas entran hacia la arena. */
 function water() {
   const strip = new T.PlaneGeometry(1, 1, 10, 90), p = strip.getAttribute('position'); for (let i = 0; i < p.count; i++) { const z = -5 - p.getY(i) * 46; p.setXYZ(i, river(z) + p.getX(i) * 6.4, 0, z); }
   const sea = new T.PlaneGeometry(130, 60, 50, 30).rotateX(-HALF).translate(0, 0, 48); for (const g of [strip, sea]) { g.deleteAttribute('uv'); g.deleteAttribute('normal'); }
   const all = mergeGeometries([strip, sea]); strip.dispose(); sea.dispose();
-  const m = new T.Mesh(flowing(all, (x, z) => { const k = Math.max(0, Math.min(1, (z - 15) / 4)), run = 1 - k, turn = (river(z + 0.4) - river(z - 0.4)) / 0.8, bank = Math.abs(x - river(z)) / 1.95, coast = (1 - (z - 17) / 5) * Math.min(1, Math.max(0, Math.abs(x - river(z)) / 2 - 0.6)); return [turn * run * 0.5 + Math.sin(x * 0.4) * 0.1 * k, run * 0.62 - 0.16 * k, Math.max(0, Math.min(1.1, run > 0.5 ? (bank - 0.35) / 0.62 : coast))]; }), waterMat({ deep: 0x1d6f9a, shallow: 0x4fb4c8, foam: 0xf2fbff }));
+  const m = new T.Mesh(flowing(all, (x, z) => { const k = Math.max(0, Math.min(1, (z - 15) / 4)), run = 1 - k, turn = (river(z + 0.4) - river(z - 0.4)) / 0.8, bank = Math.abs(x - river(z)) / 1.95, coast = (1 - (z - 17) / 5) * Math.min(1, Math.max(0, Math.abs(x - river(z)) / 2 - 0.6)); return [turn * run * 0.5 + Math.sin(x * 0.4) * 0.1 * k, run * 0.62 - 0.16 * k, Math.max(0, Math.min(1.1, run > 0.5 ? (bank - 0.35) / 0.62 : coast))]; }), waterMat({ deep: 0x1d6f9a, shallow: 0x4fb4c8, foam: 0xf2fbff, sun: [0xfff0c8, -9, 16, -8] }));
   m.position.y = -0.5; m.userData.own = true; return m;
 }
 /** Qué hay en cada punto de la aldea: distancia al camino, al río y a la costa. */

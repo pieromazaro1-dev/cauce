@@ -13,6 +13,7 @@ import { Arcs, Particles, ZoneMark, beam, glow, glowTex } from './fx';
 import { DECK, FLOOD, SINK } from './mine';
 import { dungeon, mark, village, type Place } from './places';
 import { AIR } from './surface';
+import { AROUND, GLASS, Mirror, SHINY, reflectable, surroundings } from './mirror';
 
 const CAST: Partial<Record<Who, () => Figure>> = {
   olmo: () => { const a = new Actor('Rogue_Hooded', { tint: 0xa8e0d0, scale: 0.95 }); return a; },
@@ -39,7 +40,7 @@ export class Stage {
   readonly renderer: T.WebGLRenderer;
   readonly scene = new T.Scene();
   readonly cam = new T.PerspectiveCamera(45, 1, 0.5, 160);
-  readonly bits = new Particles(); readonly arcs = new Arcs();
+  readonly glass = new Mirror(); readonly bits = new Particles(); readonly arcs = new Arcs();
   hero!: Actor;
   private place?: Place; private room?: Room;
   private hemi = new T.HemisphereLight(); private sun = new T.DirectionalLight(); private lamp = new T.PointLight(0xffffff, 0, 13, 1.6); private torches = [0, 1].map(() => new T.PointLight(0xffffff, 0, 13, 1.6));
@@ -58,15 +59,15 @@ export class Stage {
     prop('mazmorra', 'coin'); this.coins = inst(coin, piece('mazmorra', 'coin').mat, 160); this.coins.castShadow = false;
     this.bars = inst(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({ depthTest: false, transparent: true, fog: false }), 40); this.bars.renderOrder = 9;
     this.blobs = inst(new T.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ map: glowTex, color: 0, transparent: true, opacity: 0.55, depthWrite: false }), 30); this.blobs.renderOrder = 1;
-    this.scene.add(this.hemi, this.sun, this.sun.target, this.lamp, ...this.torches, this.bits.points, this.arcs.group); this.scene.fog = new T.Fog(0, 20, 50);
+    this.scene.add(this.hemi, this.sun, this.sun.target, this.lamp, ...this.torches, this.bits.points, this.arcs.group); for (const l of [this.hemi, this.sun, this.lamp, ...this.torches]) l.layers.enable(SHINY); this.scene.fog = new T.Fog(0, 20, 50);
     addEventListener('resize', () => this.resize()); this.resize();
   }
   resize() {
-    const w = innerWidth, h = innerHeight; this.renderer.setPixelRatio(this.ratio); this.renderer.setSize(w, h, false); AIR.px.value = h * this.ratio / 2; this.cam.aspect = w / h; this.dist = (w < h ? 25 : 19.5) * (this.room?.type === 'village' ? 1.1 : 1); this.cam.updateProjectionMatrix();
+    const w = innerWidth, h = innerHeight; this.renderer.setPixelRatio(this.ratio); this.renderer.setSize(w, h, false); AIR.px.value = h * this.ratio / 2; this.glass.resize(w * 0.5, h * 0.5); this.cam.aspect = w / h; this.dist = (w < h ? 25 : 19.5) * (this.room?.type === 'village' ? 1.1 : 1); this.cam.updateProjectionMatrix();
   }
   start(h: Hero | null) { this.dress(h ?? look); }
   /** Cambia el personaje entero: clase, sexo, peinado y colores. */
-  dress(h: Hero, wear: Wear = {}) { look = { ...h }; this.dressed = JSON.stringify(wear); const old = this.hero; this.hero = new Actor(look, { wear }); if (old) { this.hero.root.position.copy(old.root.position); this.hero.root.rotation.copy(old.root.rotation); this.hero.root.visible = old.root.visible; old.dispose(); } (this.studio?.scene ?? this.scene).add(this.hero.root); this.hero.bones.get('chest')!.add(this.pile); this.gearKey = ''; }
+  dress(h: Hero, wear: Wear = {}) { look = { ...h }; this.dressed = JSON.stringify(wear); const old = this.hero; this.hero = new Actor(look, { wear }); if (old) { this.hero.root.position.copy(old.root.position); this.hero.root.rotation.copy(old.root.rotation); this.hero.root.visible = old.root.visible; old.dispose(); } (this.studio?.scene ?? this.scene).add(reflectable(this.hero.root)); this.hero.bones.get('chest')!.add(this.pile); this.gearKey = ''; }
   private dressed = '{}'; private icons = new Map<string, string>();
   /** Icono de un objeto. Se pinta una vez y se guarda. */
   icon(base: string, p: Profile, paint = true): string {
@@ -124,8 +125,8 @@ export class Stage {
   enter(room: Room, p: Profile) {
     this.leave(); this.room = room; this.resize(); const pl = this.place = room.type === 'village' ? village(room, p) : dungeon(room); this.scene.add(pl.group);
     this.scene.background = new T.Color(pl.bg); const f = this.scene.fog as T.Fog; f.color.set(pl.bg); f.near = pl.fog[0]; f.far = pl.fog[1];
-    this.hemi.color.set(pl.hemi[0]); this.hemi.groundColor.set(pl.hemi[1]); this.hemi.intensity = pl.hemi[2]; this.sun.color.set(pl.sun[0]); this.sun.intensity = pl.sun[1]; this.lamp.color.set(pl.hero[0]); this.lamp.intensity = pl.hero[1]; AIR.cloud.value = pl.sky?.[0] ?? 0;
-    for (const u of room.uses) { const who = u.kind === 'npc' ? u.ref! : u.kind === 'ferran' ? u.ref ?? 'ferran' : u.kind === 'merchant' ? 'debt' : u.kind === 'shop' ? 'olmo' : ''; if (who) { const a = castNpc(who); a.root.position.set(u.x, 0, u.z); this.scene.add(a.root); this.npcs.set(u.id, a); if (who === 'ferran') a.play('Interact', { speed: 0.6 }); } }
+    this.hemi.color.set(pl.hemi[0]); this.hemi.groundColor.set(pl.hemi[1]); this.hemi.intensity = pl.hemi[2]; this.sun.color.set(pl.sun[0]); this.sun.intensity = pl.sun[1]; this.lamp.color.set(pl.hero[0]); this.lamp.intensity = pl.hero[1]; AIR.cloud.value = pl.sky?.[0] ?? 0; const zone = room.type === 'village' ? 'village' : room.place; this.scene.environment = surroundings(this.renderer, zone, AROUND[zone]); this.scene.environmentIntensity = 0.55; this.hemi.intensity *= 0.8; pl.hemi[2] = this.hemi.intensity;
+    for (const u of room.uses) { const who = u.kind === 'npc' ? u.ref! : u.kind === 'ferran' ? u.ref ?? 'ferran' : u.kind === 'merchant' ? 'debt' : u.kind === 'shop' ? 'olmo' : ''; if (who) { const a = castNpc(who); a.root.position.set(u.x, 0, u.z); this.scene.add(reflectable(a.root)); this.npcs.set(u.id, a); if (who === 'ferran') a.play('Interact', { speed: 0.6 }); } }
     this.hero.play('Idle', { again: true }); this.heroState = ''; this.focus.set(room.hero.x, 0, room.hero.z); this.gear(p, true);
   }
   private leave() {
@@ -293,7 +294,7 @@ export class Stage {
   private addFoe(e: Enemy): Foe {
     const a = e.kind === 'debt' ? CAST.debt!() : foeActor(e.kind, e.elite, e.echo);
     const f: Foe = { a, state: '', x: e.x, z: e.z, seen: true }; if (e.kind === 'debt') { f.ring = glow(0xa040ff, 6, 0.5); f.ring.position.y = 1.4; a.root.add(f.ring); }
-    this.scene.add(a.root); this.foes.set(e.id, f); this.bits.burst(e.x, 0.2, e.z, 0x9a8ac0, 12, 2.5, { up: 3 }); return f;
+    this.scene.add(reflectable(a.root)); this.foes.set(e.id, f); this.bits.burst(e.x, 0.2, e.z, 0x9a8ac0, 12, 2.5, { up: 3 }); return f;
   }
   private animate(e: Enemy, f: Foe, speed: number, wind: number) {
     const a = f.a, key = e.state + (e.state === 'wind' ? e.move : ''), fresh = f.state !== key; f.state = key;
@@ -328,6 +329,7 @@ export class Stage {
   /** Posición en pantalla de un punto del mundo, para los rótulos. */
   project(x: number, y: number, z: number, out: { x: number; y: number }) { const v = PV.set(x, y, z).project(this.cam); out.x = (v.x + 1) / 2 * innerWidth; out.y = (1 - v.y) / 2 * innerHeight; }
   render(dt: number) {
+    const level = this.place?.mirror?.(); GLASS.power.value = level === undefined ? 0 : 1; if (level !== undefined) this.glass.render(this.renderer, this.scene, this.cam, level);
     this.renderer.render(this.scene, this.cam);
     // Si el móvil no llega, primero baja la nitidez y luego se quitan las sombras.
     this.slowT += dt; this.slowN++; if (this.slowT > 2.5) { const fps = this.slowN / this.slowT; this.slowT = this.slowN = 0; if (fps < 48 && document.visibilityState === 'visible') { if (this.ratio > 1) { this.ratio = Math.max(1, this.ratio - 0.35); this.resize(); } else if (this.sun.castShadow) this.sun.castShadow = false; } }

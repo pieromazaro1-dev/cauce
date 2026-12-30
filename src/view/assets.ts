@@ -4,6 +4,7 @@ import { GLTFLoader, type GLTF } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { TOOLS } from './tools';
+import { SHINY } from './mirror';
 import { BOOTS, fuse, helmet } from './wear';
 import { KIND, classify, give, phaseAt, surface, swayDepth, type Hint } from './surface';
 
@@ -293,7 +294,7 @@ export class Actor {
   }
   hold(slot: 'l' | 'r', name?: string, kit: Kit = 'armas', scale = 1) {
     const b = this.bones.get('handslot' + slot)!; for (const c of [...b.children]) c.removeFromParent();
-    if (name) { const m = prop(kit, name, scale); m.castShadow = true; b.add(m); }
+    if (name) { const m = prop(kit, name, scale); m.castShadow = true; m.layers.enable(SHINY); b.add(m); }
   }
   get playing() { return this.name; }
   get busy() { return !!this.action && this.action.loop === T.LoopOnce && this.action.isRunning(); }
