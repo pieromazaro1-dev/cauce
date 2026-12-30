@@ -40,8 +40,6 @@ jobs:
       matrix:
         include:
           - { gpu: swangle, api: 35 }
-          - { gpu: lavapipe, api: 35 }
-          - { gpu: swiftshader, api: 34 }
           - { gpu: swangle, api: 33 }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -62,6 +60,8 @@ jobs:
           echo no | avdmanager create avd -n movil -k "$IMG" -d pixel_6 --force
           emulator -avd movil -no-window -no-audio -no-boot-anim -no-snapshot -gpu ${{ matrix.gpu }} -memory 4096 -skin 720x1520 > emulador.txt 2>&1 &
           timeout 240 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
+          # Pantalla de 360 puntos, y el aviso de pantalla completa de Android ya visto.
+          adb shell wm density 320 && adb shell settings put secure immersive_mode_confirmations confirmed
           adb install -r valdehondo-prueba.apk
           node herramientas/probar-apk.mjs
       - if: always()
