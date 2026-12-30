@@ -2,7 +2,7 @@ import { BOOTS, HELMS, gearFigure } from './wear';
 import * as T from 'three';
 import { ENEMIES, RARITY, baseOf, isBoss, type EnemyKind } from '../core/data';
 import type { Profile } from '../core/profile';
-import type { Enemy, Ev, Pickup, Room } from '../core/room';
+import type { Enemy, Ev, Pickup, Room, Usable } from '../core/room';
 import type { Who } from '../core/story';
 import { defaultHero, type Hero } from '../core/hero';
 import { drawIcon } from './relics';
@@ -12,6 +12,7 @@ import { foeActor } from './foes';
 import { Arcs, Particles, ZoneMark, beam, glow, glowTex } from './fx';
 import { DECK, FLOOD, SINK } from './mine';
 import { dungeon, mark, village, type Place } from './places';
+import { AIR } from './surface';
 
 const CAST: Partial<Record<Who, () => Figure>> = {
   olmo: () => { const a = new Actor('Rogue_Hooded', { tint: 0xa8e0d0, scale: 0.95 }); return a; },
@@ -30,6 +31,8 @@ export function castNpc(ref: string): Figure {
   const k = ['marta', 'elias', 'rosaura', 'bruno', 'ines'].indexOf(ref.slice(5)), id = (['Mage', 'Rogue', 'Mage', 'Barbarian', 'Rogue'] as CharId[])[k] ?? 'Rogue';
   return new Actor(id, { tint: [0xffc4d8, 0xc4dcff, 0xe4c8ff, 0xffe0b0, 0xc8fff0][k], scale: 0.92 });
 }
+/** Oficio de cada vecino: gesto, cada cuántos segundos, cuánto dura y hacia dónde mira. */
+const JOBS: Record<string, [string, number, number, number]> = { brasa: ['1H_Melee_Attack_Chop', 1.6, 0.9, -2.5], tomo: ['Use_Item', 6, 1.8, 0.3], agata: ['Interact', 4.5, 1.6, 2.6], lope: ['PickUp', 5.5, 1.3, 0.8], teo: ['2H_Melee_Attack_Chop', 2.9, 1.3, -1.2], iria: ['1H_Ranged_Shoot', 5.2, 1, -0.6], olmo: ['Interact', 5, 1.5, 0.2], debt: ['Spellcasting', 8, 2.2, 0] };
 interface Foe { y?: number; a: Figure; state: string; x: number; z: number; ring?: T.Sprite; seen: boolean }
 
 export class Stage {
@@ -59,7 +62,7 @@ export class Stage {
     addEventListener('resize', () => this.resize()); this.resize();
   }
   resize() {
-    const w = innerWidth, h = innerHeight; this.renderer.setPixelRatio(this.ratio); this.renderer.setSize(w, h, false); this.cam.aspect = w / h; this.dist = (w < h ? 25 : 19.5) * (this.room?.type === 'village' ? 1.1 : 1); this.cam.updateProjectionMatrix();
+    const w = innerWidth, h = innerHeight; this.renderer.setPixelRatio(this.ratio); this.renderer.setSize(w, h, false); AIR.px.value = h * this.ratio / 2; this.cam.aspect = w / h; this.dist = (w < h ? 25 : 19.5) * (this.room?.type === 'village' ? 1.1 : 1); this.cam.updateProjectionMatrix();
   }
   start(h: Hero | null) { this.dress(h ?? look); }
   /** Cambia el personaje entero: clase, sexo, peinado y colores. */
@@ -121,14 +124,14 @@ export class Stage {
   enter(room: Room, p: Profile) {
     this.leave(); this.room = room; this.resize(); const pl = this.place = room.type === 'village' ? village(room, p) : dungeon(room); this.scene.add(pl.group);
     this.scene.background = new T.Color(pl.bg); const f = this.scene.fog as T.Fog; f.color.set(pl.bg); f.near = pl.fog[0]; f.far = pl.fog[1];
-    this.hemi.color.set(pl.hemi[0]); this.hemi.groundColor.set(pl.hemi[1]); this.hemi.intensity = pl.hemi[2]; this.sun.color.set(pl.sun[0]); this.sun.intensity = pl.sun[1]; this.lamp.color.set(pl.hero[0]); this.lamp.intensity = pl.hero[1];
+    this.hemi.color.set(pl.hemi[0]); this.hemi.groundColor.set(pl.hemi[1]); this.hemi.intensity = pl.hemi[2]; this.sun.color.set(pl.sun[0]); this.sun.intensity = pl.sun[1]; this.lamp.color.set(pl.hero[0]); this.lamp.intensity = pl.hero[1]; AIR.cloud.value = pl.sky?.[0] ?? 0;
     for (const u of room.uses) { const who = u.kind === 'npc' ? u.ref! : u.kind === 'ferran' ? u.ref ?? 'ferran' : u.kind === 'merchant' ? 'debt' : u.kind === 'shop' ? 'olmo' : ''; if (who) { const a = castNpc(who); a.root.position.set(u.x, 0, u.z); this.scene.add(a.root); this.npcs.set(u.id, a); if (who === 'ferran') a.play('Interact', { speed: 0.6 }); } }
     this.hero.play('Idle', { again: true }); this.heroState = ''; this.focus.set(room.hero.x, 0, room.hero.z); this.gear(p, true);
   }
   private leave() {
     for (const f of this.foes.values()) f.a.dispose(); for (const n of this.npcs.values()) n.dispose(); for (const z of this.zones.values()) z.dispose(); for (const l of this.loot.values()) l.removeFromParent(); for (const m of this.flying.values()) m.removeFromParent();
     for (const c of this.carts.splice(0)) c.m.removeFromParent(); this.lift = 0; this.dim = 1;
-    this.flying.clear();    this.foes.clear(); this.npcs.clear(); this.zones.clear(); this.loot.clear();
+    this.flying.clear(); this.tasks.clear(); this.foes.clear(); this.npcs.clear(); this.zones.clear(); this.loot.clear();
     if (this.place) { this.place.group.removeFromParent(); this.place.group.traverse(o => { const m = o as T.Mesh; if (m.userData.own) m.geometry.dispose(); }); }
   }
   /** El arma, el escudo y la armadura equipados se ven en el personaje. */
@@ -213,7 +216,7 @@ export class Stage {
   jolt(n: number) { if (this.shaking) this.shake = Math.max(this.shake, n); }
 
   sync(room: Room, dt: number) {
-    this.time += dt; const h = room.hero, H = this.hero, pl = this.place!;
+    this.time += dt; AIR.time.value = this.time; const h = room.hero, H = this.hero, pl = this.place!;
     // En las Minas el suelo tiene dos alturas: sobre la tarima, o con los pies en el agua.
     const tide = room.tide, up = (x: number, z: number) => tide ? tide.onDeck(x, z) ? DECK : -SINK * tide.level : 0, soft = Math.min(1, dt * 12), dark = room.dark ? 0.3 : 1;
     this.dim += (dark - this.dim) * Math.min(1, dt * 5); if (tide) { this.hemi.intensity = pl.hemi[2] * this.dim; this.sun.intensity = pl.sun[1] * this.dim; } this.lift += (up(h.x, h.z) - this.lift) * soft;
@@ -240,7 +243,7 @@ export class Stage {
     for (const [id, f] of this.foes) if (!f.seen) { f.a.dispose(); f.ring?.removeFromParent(); this.foes.delete(id); }
     // El cofre que no es un cofre se delata: da un respingo cada poco.
     for (const u of room.uses) if (u.ref === 'mimic') { const g = pl.marks.get(u.id); if (g) { const k = this.time % 2.6; g.visible = !u.used; g.rotation.z = k < 0.35 ? Math.sin(k * 36) * 0.1 : 0; g.position.y = k < 0.35 ? Math.abs(Math.sin(k * 18)) * 0.12 : 0; } }
-    for (const u of room.uses) { const n = this.npcs.get(u.id); if (n) { const d = Math.hypot(h.x - u.x, h.z - u.z), a = d < 5 ? Math.atan2(h.x - u.x, h.z - u.z) : 0; n.root.rotation.y += Math.atan2(Math.sin(a - n.root.rotation.y), Math.cos(a - n.root.rotation.y)) * Math.min(1, dt * 5); n.update(dt); shadow(u.x, u.z, 1.9); } if (!pl.marks.has(u.id) && (u.kind === 'door' || u.kind === 'exit')) mark(u, pl.group, pl.marks); }
+    for (const u of room.uses) { const n = this.npcs.get(u.id); if (n) { const d = Math.hypot(h.x - u.x, h.z - u.z), a = this.busy(u, n, d, dt) ?? Math.atan2(h.x - u.x, h.z - u.z); n.root.rotation.y += Math.atan2(Math.sin(a - n.root.rotation.y), Math.cos(a - n.root.rotation.y)) * Math.min(1, dt * 5); n.update(dt); shadow(u.x, u.z, 1.9); } if (!pl.marks.has(u.id) && (u.kind === 'door' || u.kind === 'exit')) mark(u, pl.group, pl.marks); }
     this.bars.count = bar; this.bars.instanceMatrix.needsUpdate = true; if (this.bars.instanceColor) this.bars.instanceColor.needsUpdate = true; this.blobs.count = blob; this.blobs.instanceMatrix.needsUpdate = true;
 
     for (const z of room.zones) { let k = this.zones.get(z.id); if (!k) { k = new ZoneMark(z.shape, z.r, z.len, z.ang, z.x, z.z, z.friendly, z.inr, z.raise, z.half); if (tide) k.mesh.position.y = DECK + 0.05; if (z.shape === 'flood') k.mesh.visible = false; if (z.disc) k.disc = z; if (z.row) k.mesh.position.y = 0.17; this.zones.set(z.id, k); this.scene.add(k.mesh); } k.set(z.t / z.dur); }
@@ -252,7 +255,17 @@ export class Stage {
     this.coins.count = n; this.coins.instanceMatrix.needsUpdate = true; for (const [id, o] of this.loot) if (!live.has(id)) { o.removeFromParent(); this.loot.delete(id); }
 
     const near = [...pl.lights].sort((a, b) => Math.hypot(a[0] - h.x, a[2] - h.z) - Math.hypot(b[0] - h.x, b[2] - h.z)); this.torches.forEach((l, k) => { const s = near[k]; if (s) { l.position.set(s[0] * 0.88, s[1], s[2] * 0.94); l.color.set(s[3]); l.intensity = (34 + Math.sin(this.time * 9 + k * 4) * 3) * (this.dim > 0.95 ? 1 : this.dim * 0.4); } else l.intensity = 0; });
-    this.lamp.position.set(h.x, 3.4, h.z + 0.6); pl.tick?.(this.time, dt); this.bits.update(dt); this.arcs.update(dt); this.camera(room, dt);
+    this.lamp.position.set(h.x, 3.4, h.z + 0.6); AIR.gust.value = (this.place!.sky?.[1] ?? 1) * (1 + 0.35 * Math.sin(this.time * 0.29) + 0.2 * Math.sin(this.time * 0.71)); pl.tick?.(this.time, dt); this.bits.update(dt); this.arcs.update(dt); this.camera(room, dt);
+  }
+  private tasks = new Map<number, { x: number; z: number; next: number; face: number }>();
+  /** Lo que hace cada vecino cuando nadie le habla: andar, o su oficio a su ritmo. Devuelve hacia dónde mira. */
+  private busy(u: Usable, n: Figure, d: number, dt: number): number | undefined {
+    let k = this.tasks.get(u.id); if (!k) this.tasks.set(u.id, k = { x: u.x, z: u.z, next: this.time + 1 + u.id % 5, face: 0 });
+    const dx = u.x - k.x, dz = u.z - k.z, v = Math.hypot(dx, dz) / Math.max(dt, 0.001); k.x = u.x; k.z = u.z; n.root.position.set(u.x, 0, u.z);
+    if (v > 0.2 && v < 9) { n.play('Walking_A', { speed: 0.8 }); return k.face = Math.atan2(dx, dz); } if (n.playing === 'Walking_A') n.stand();
+    const job = JOBS[u.kind === 'shop' ? 'olmo' : u.ref ?? '']; if (d < 3.2) { if (!n.busy) n.stand(); return undefined; } if (!job) return k.face;
+    if (this.time > k.next) { k.next = this.time + job[1] * (0.8 + Math.random() * 0.5); n.play(job[0], { once: true, again: true, dur: job[2], fade: 0.15 }); if (u.ref === 'brasa') setTimeout(() => { if (this.room?.type === 'village' && this.npcs.has(u.id)) this.bits.burst(u.x - 0.5, 1, u.z - 0.7, 0xffb050, 7, 2.2, { up: 3 }); }, 420); } else if (!n.busy) n.stand();
+    return job[3];
   }
   /** El disco recorre la línea que acaba de cumplirse. */
   private throwDisc(z: { x: number; z: number; ang: number; len: number; from: number }) { const m = prop('armas', '~disc', 1.5), g = new T.Group(); m.rotation.x = -Math.PI / 2; m.position.y = 1; g.add(m); this.scene.add(g); const back = z.from < 0 && this.room!.place === 'ruins' && !this.room!.boss; this.carts.push({ m: g, t: 0, x: back ? z.x + Math.sin(z.ang) * z.len : z.x, z: back ? z.z + Math.cos(z.ang) * z.len : z.z, ang: back ? z.ang + Math.PI : z.ang, len: z.len }); }

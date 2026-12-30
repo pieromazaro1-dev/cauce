@@ -5,6 +5,7 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { TOOLS } from './tools';
 import { BOOTS, fuse, helmet } from './wear';
+import { give, living, phaseAt, swayDepth } from './surface';
 
 export type Kit = 'mazmorra' | 'aldea' | 'armas' | 'minas';
 export type CharId = 'Knight' | 'Barbarian' | 'Mage' | 'Rogue' | 'Rogue_Hooded' | 'Skeleton_Minion' | 'Skeleton_Warrior' | 'Skeleton_Rogue' | 'Skeleton_Mage';
@@ -188,30 +189,52 @@ function heroTemplate(h: Hero, wear: Wear): Template {
   return { ...base, body: mergeGeometries(geos), dyed: true, eyes: undefined, map: null };
 }
 
-export function piece(kit: Kit, name: string) {
-  const key = kit + name, hit = pieces.get(key); if (hit) return hit;
+export function piece(kit: Kit, name: string, skip = '') {
+  const key = kit + name + skip, hit = pieces.get(key); if (hit) return hit;
   // Las herramientas de las Minas están hechas por código: se piden igual que las demás.
   if (name[0] === '~') { const own = { geo: TOOLS[name](), mat: material(null) }; pieces.set(key, own); return own; }
   const root = kits.get(kit)!.scene.children.flatMap(c => [c, ...c.children]).find(o => realName(o) === '#' + name);
   if (!root) throw new Error('Falta la pieza ' + name);
   const inv = root.matrixWorld.clone().invert(), geos: T.BufferGeometry[] = []; let map: T.Texture | null = null;
-  root.traverse(o => { const m = o as T.Mesh; if (!m.isMesh) return; const p = plain(m.geometry, ['position', 'normal', 'uv']); p.applyMatrix4(inv.clone().multiply(m.matrixWorld)); geos.push(p); map = (m.material as T.MeshStandardMaterial).map; });
+  root.traverse(o => { const m = o as T.Mesh; if (!m.isMesh || skip && realName(o).includes(skip)) return; const p = plain(m.geometry, ['position', 'normal', 'uv']); p.applyMatrix4(inv.clone().multiply(m.matrixWorld)); geos.push(p); map = (m.material as T.MeshStandardMaterial).map; });
   const made = { geo: geos.length > 1 ? mergeGeometries(geos) : geos[0], mat: material(map) }; pieces.set(key, made); return made;
 }
 const mats = new Map<T.Texture | null, T.MeshLambertMaterial>();
-function material(map: T.Texture | null) { let m = mats.get(map); if (!m) { m = new T.MeshLambertMaterial({ map, vertexColors: true }); mats.set(map, m); } return m; }
+function material(map: T.Texture | null) { let m = mats.get(map); if (!m) { m = living(new T.MeshLambertMaterial({ map, vertexColors: true })); mats.set(map, m); } return m; }
 const white = (g: T.BufferGeometry, c: T.Color) => { const n = g.getAttribute('position').count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) c.toArray(a, i * 3); g.setAttribute('color', new T.BufferAttribute(a, 3)); return g; };
 export function prop(kit: Kit, name: string, scale = 1) { const p = piece(kit, name), g = p.geo.getAttribute('color') ? p.geo : white(p.geo, new T.Color(1, 1, 1)); const m = new T.Mesh(g, p.mat); m.scale.setScalar(scale); return m; }
+
+/** Una parte móvil de una pieza, por ejemplo las aspas del molino: su malla y dónde va sujeta. */
+export function part(kit: Kit, root: string, name: string) {
+  const top = kits.get(kit)!.scene.children.flatMap(c => [c, ...c.children]).find(o => realName(o) === '#' + root)!; let m!: T.Mesh; top.traverse(o => { if (realName(o) === name) m = o as T.Mesh; });
+  const own = top.matrixWorld.clone().invert().multiply(m.matrixWorld), at = new T.Vector3().setFromMatrixPosition(own), g = plain(m.geometry, ['position', 'normal', 'uv']).applyMatrix4(own.setPosition(0, 0, 0));
+  return { mesh: new T.Mesh(white(g, new T.Color(1, 1, 1)), material((m.material as T.MeshStandardMaterial).map)), at };
+}
+/** Cuánto cede cada pieza al viento: copas, telas y plantas; la piedra y las casas, nada. */
+function yields(name: string, y0: number, h: number): ((x: number, y: number) => number) | undefined {
+  const up = (y: number) => Math.max(0, (y - y0) / h);
+  if (/^tree/.test(name)) return (_, y) => up(y) ** 1.6 * h * 0.05;
+  if (/^banner/.test(name)) return (_, y) => (1 - up(y)) ** 1.3 * 0.11;
+  if (/^flag/.test(name)) return (_, y) => up(y) * 0.12;
+  if (/^water/.test(name)) return () => 0.07;
+  if (/^tent/.test(name)) return (_, y) => up(y) * 0.05;
+  return undefined;
+}
+const crests = new Map<string, T.Vector3>();
+/** El punto más alto de una pieza: ahí arde su mecha. */
+function crest(kit: Kit, name: string) { let v = crests.get(name); if (!v) { const p = piece(kit, name).geo.getAttribute('position'); v = new T.Vector3(0, -9, 0); for (let i = 0; i < p.count; i++) if (p.getY(i) > v.y) v.fromBufferAttribute(p, i); crests.set(name, v); } return v; }
 
 /** Junta todo el decorado quieto en una malla por textura. */
 export class Batch {
   private parts = new Map<T.Material, T.BufferGeometry[]>();
-  add(kit: Kit, name: string, x: number, z: number, o: { y?: number; rot?: number; s?: number; sx?: number; sy?: number; tint?: number } = {}) {
-    const p = piece(kit, name), g = p.geo.clone(), s = o.s ?? 1;
-    g.applyMatrix4(new T.Matrix4().compose(new T.Vector3(x, o.y ?? 0, z), new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 1, 0), o.rot ?? 0), new T.Vector3(s * (o.sx ?? 1), s * (o.sy ?? 1), s)));
+  /** Mechas encendidas por el camino: el lugar les pone llama. */
+  readonly wicks: T.Vector3[] = [];
+  add(kit: Kit, name: string, x: number, z: number, o: { y?: number; rot?: number; s?: number; sx?: number; sy?: number; tint?: number; skip?: string } = {}) {
+    const p = piece(kit, name, o.skip), g = p.geo.clone(), s = o.s ?? 1, put = new T.Matrix4().compose(new T.Vector3(x, o.y ?? 0, z), new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 1, 0), o.rot ?? 0), new T.Vector3(s * (o.sx ?? 1), s * (o.sy ?? 1), s));
+    g.applyMatrix4(put); g.computeBoundingBox(); const b = g.boundingBox!; give(g, 0, phaseAt(x, z), yields(name, b.min.y, b.max.y - b.min.y)); if (/^(candle|torch)/.test(name)) this.wicks.push(crest(kit, name).clone().applyMatrix4(put));
     white(g, new T.Color(o.tint ?? 0xffffff)); const l = this.parts.get(p.mat) ?? []; l.push(g); this.parts.set(p.mat, l); return this;
   }
-  build() { const g = new T.Group(); for (const [mat, l] of this.parts) { const m = new T.Mesh(mergeGeometries(l), mat); m.receiveShadow = true; m.castShadow = true; m.userData.own = true; g.add(m); l.forEach(x => x.dispose()); } return g; }
+  build() { const g = new T.Group(); for (const [mat, l] of this.parts) { const m = new T.Mesh(mergeGeometries(l), mat); m.receiveShadow = true; m.castShadow = true; m.customDepthMaterial = swayDepth; m.userData.own = true; g.add(m); l.forEach(x => x.dispose()); } return g; }
 }
 
 /** Postura propia sobre la animación común. Ángulos en radianes; `sway` y `twist` siguen el paso. */

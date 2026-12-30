@@ -1,4 +1,5 @@
 /** Dónde está cada cosa de la aldea y por dónde se puede andar. Sin gráficos. */
+import { Rng } from './rng';
 import type { Building, Profile } from './profile';
 import type { Room } from './room';
 import { ORDER, ZONES, type ZoneId } from './run';
@@ -14,6 +15,18 @@ export const SPOTS: Record<Building, { x: number; z: number; piece: string; sx: 
 export const PEOPLE = { brasa: [-6.8, -1.6], tomo: [4, -2.4], agata: [-6.4, 8], debt: [3, -9.6], lope: [7.6, 0.4], iria: [-14.4, 6.6], teo: [-3, 13.4] } as const;
 export const HOMES: [number, number, string, number][] = [[4.6, 6.2, 'building_home_A_red', 0], [-14.6, -0.6, 'building_home_B_blue', 0.5], [0, 11.6, 'building_home_A_yellow', 3.14], [16.6, 5, 'building_home_B_green', -0.6], [6.6, 11.5, 'building_windmill_yellow', -0.4]];
 export const FOLK: [number, number][] = [[1.8, 7], [-12, 1.8], [2.6, 10.6], [-2.8, 3], [3.2, 2]];
+
+/** Paseo de cada vecino: va y vuelve por sus puntos, con paradas. Empieza donde dice FOLK. */
+export const WALKS: [number, number][][] = [[[1.8, 3.6], [-1.6, 4.6], [-1.4, 7]], [[-9, 1.2], [-5, 0.6]], [[3.4, 13.8], [2.3, 9.2]], [[-4.8, -0.6], [-4.4, -3.2], [-2.4, -3.8]], [[4.4, 3.2], [6.5, 3.2]]];
+/** Mueve a los vecinos rescatados. Se paran a mirar a quien se acerca. */
+function routines(room: Room) {
+  const all = room.uses.filter(u => u.kind === 'npc' && u.ref!.startsWith('lost:')).map((u, k) => ({ u, path: [FOLK[k], ...WALKS[k]], at: 0, dir: 1, wait: 1 + k * 1.7, speed: 0.85 + k * 0.09, r: new Rng(k + 3) }));
+  return (dt: number) => { for (const w of all) {
+    if (Math.hypot(room.hero.x - w.u.x, room.hero.z - w.u.z) < 2.4) { w.wait = Math.max(w.wait, 0.8); continue; } if ((w.wait -= dt) > 0) continue;
+    const [x, z] = w.path[w.at + w.dir], dx = x - w.u.x, dz = z - w.u.z, d = Math.hypot(dx, dz), step = w.speed * dt;
+    if (d > step) { w.u.x += dx / d * step; w.u.z += dz / d * step; continue; } w.u.x = x; w.u.z = z; w.at += w.dir; if (w.at === 0 || w.at === w.path.length - 1) w.dir *= -1; w.wait = w.r.range(1.5, 5);
+  } };
+}
 
 /** Hoguera del libro o pedestal de la corona, tras el final. */
 export const FEAST: [number, number] = [-3, -1.2];
@@ -37,6 +50,7 @@ export function villageRules(room: Room, p: Profile) {
   for (const [who, [x, z]] of Object.entries(PEOPLE)) { if (who === 'debt' && !p.deaths && !p.flags.ending || who === 'lope' && !p.flags.metLope || who === 'iria' && !p.flags.metIria || who === 'teo' && !p.flags.metTeo) continue; room.addUse('npc', x, z, 2, { ref: who }); room.obstacles.push({ x, z, r: 0.5 }); }
   room.addUse('shop', ...STALL, 2); room.obstacles.push({ x: STALL[0], z: STALL[1], r: 0.5 }, { x: STALL[0] - 0.1, z: STALL[1] - 1.7, hw: 1.5, hd: 0.8 });
   p.names.forEach((n, k) => { if (FOLK[k]) room.addUse('npc', FOLK[k][0], FOLK[k][1], 1.6, { ref: 'lost:' + n }); });
+  room.folk = routines(room);
   for (const [b, s] of Object.entries(SPOTS)) if (!p.build[b as Building]) room.addUse('site', s.sx, s.sz, 1.5, { ref: b });
   for (const z of ORDER) room.addUse(ZONES[z].open(p) ? 'crypt' : 'closed', ...GATES[z], 2, { ref: z });
   if (p.flags.ending) { room.addUse('npc', ...BROTHER, 2, { ref: 'brother' }); room.obstacles.push({ x: BROTHER[0], z: BROTHER[1], r: 0.5 }, { x: FEAST[0], z: FEAST[1], r: 0.75 }); }

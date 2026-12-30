@@ -1,0 +1,110 @@
+import * as T from 'three';
+import { Rng } from '../core/rng';
+import { AIR, give, living } from './surface';
+
+/** Todo lo que se mueve solo: llamas, motas, hierba, aves y agua. Lo mueve la tarjeta gráfica; el procesador solo pasa la hora. */
+type RGB = number;
+const attr = (g: T.BufferGeometry, name: string, a: number[], n: number) => g.setAttribute(name, new T.BufferAttribute(new Float32Array(a), n));
+
+// ---------- Fuego ----------
+const FIRE_V = `attribute vec3 at, tint; attribute vec2 corner, born; uniform float time; varying vec2 q; varying vec3 c; varying float s;
+void main() { q = corner; c = tint; s = born.x; float z = born.y * (1. + .1 * sin(time * (7. + born.x * 6.) + born.x * 40.) + .07 * sin(time * (17. + born.x * 9.)));
+  vec3 R = vec3(viewMatrix[0][0], viewMatrix[1][0], viewMatrix[2][0]), U = normalize(vec3(0., 1., 0.) + .8 * vec3(viewMatrix[0][1], viewMatrix[1][1], viewMatrix[2][1]));
+  gl_Position = projectionMatrix * viewMatrix * vec4(at + R * corner.x * z * .62 + U * (corner.y - .12) * z * 1.5, 1.); }`;
+const FIRE_F = `uniform sampler2D noise; uniform float time, on; varying vec2 q; varying vec3 c; varying float s;
+void main() { float y = q.y, speed = 1.1 + s * .5; vec4 n = texture2D(noise, vec2(q.x * .16 + s * 3.7, y * .2 - time * speed * .32)), m = texture2D(noise, vec2(q.x * .3 - s, y * .34 - time * speed * .55));
+  float x = q.x + (n.r - .5) * y * 1.9 + (m.g - .5) * y * .7, w = (1. - y) * .62 * smoothstep(-.06, .16, y) + .02, body = 1. - smoothstep(w * .45, w, abs(x)); body *= smoothstep(1., .55, y + (m.r - .5) * .7);
+  float core = body * smoothstep(.75, .1, y) * (1. - smoothstep(0., w * .7, abs(x))); vec3 col = mix(c, vec3(1., .86, .5), core) * (body + core * 1.4);
+  if (body < .01) discard; gl_FragColor = vec4(col * on * 1.25, 1.);
+  #include <colorspace_fragment>
+}`;
+export class Flames {
+  private at: number[] = []; private tint: number[] = []; private corner: number[] = []; private born: number[] = []; private c = new T.Color(); readonly on = { value: 1 };
+  put(x: number, y: number, z: number, size: number, color: RGB) { this.c.set(color); const s = Math.abs(Math.sin(x * 3.1 + z * 7.7 + this.at.length)); for (const [a, b] of [[-1, 0], [1, 0], [1, 1], [-1, 0], [1, 1], [-1, 1]]) { this.at.push(x, y, z); this.tint.push(this.c.r, this.c.g, this.c.b); this.corner.push(a, b); this.born.push(s, size); } return this; }
+  build() {
+    const g = new T.BufferGeometry(); attr(g, 'position', this.at, 3); attr(g, 'at', this.at, 3); attr(g, 'tint', this.tint, 3); attr(g, 'corner', this.corner, 2); attr(g, 'born', this.born, 2);
+    const m = new T.Mesh(g, new T.ShaderMaterial({ vertexShader: FIRE_V, fragmentShader: FIRE_F, uniforms: { time: AIR.time, noise: AIR.noise, on: this.on }, blending: T.AdditiveBlending, transparent: true, depthWrite: false })); m.frustumCulled = false; m.userData.own = true; m.renderOrder = 1; return m;
+  }
+}
+
+// ---------- Motas: cada una nace, viaja y se apaga sin que el procesador la toque ----------
+const KINDS = { ember: 0, dust: 1, leaf: 2, smoke: 3, fly: 4, drip: 5, sand: 6 } as const;
+export type Mote = keyof typeof KINDS;
+const MOTE_V = `attribute vec3 vel, tint; attribute vec4 born; attribute float kind; uniform float time, px; varying vec3 c; varying vec3 k;
+void main() { float life = born.x, seed = born.y, t = time / life + seed, a = fract(t), turn = floor(t); vec3 p = position + vel * life * a; c = tint;
+  p.x += sin(time * (.5 + seed) + seed * 40.) * born.w; p.y += sin(time * (.8 + seed * .6) + seed * 70.) * born.w * .5; p.z += cos(time * (.4 + seed * .7) + seed * 25.) * born.w;
+  p.xz += (fract(vec2(sin(turn * 12.9 + seed * 78.), sin(turn * 39.3 + seed * 11.)) * 437.) - .5) * step(kind, 3.5) * .5;
+  float glowing = sin(a * 3.1416), z = born.z; if (kind > 2.5 && kind < 3.5) { z *= .45 + a * 1.3; glowing = min(a * 6., 1.) * (1. - a); } if (kind > 3.5 && kind < 4.5) glowing *= .35 + .65 * pow(.5 + .5 * sin(time * (1.3 + seed * 2.) + seed * 50.), 2.); if (kind > 4.5 && kind < 5.5) { p.y = position.y - 4.9 * a * a * life * life; glowing = step(.02, p.y); }
+  k = vec3(kind, glowing, seed * 6.28 + time * (1.4 + seed * 2.)); vec4 v = viewMatrix * vec4(p, 1.); gl_Position = projectionMatrix * v; gl_PointSize = z * projectionMatrix[1][1] * px / -v.z; }`;
+const MOTE_F = `uniform float power; varying vec3 c; varying vec3 k;
+void main() { vec2 u = gl_PointCoord * 2. - 1.; float a;
+  if (k.x > 1.5 && k.x < 2.5) { float s = sin(k.z), o = cos(k.z); u = vec2(u.x * o - u.y * s, u.x * s + u.y * o); u.y /= .25 + .45 * abs(sin(k.z * .7)); a = step(length(u) + abs(u.x) * .25, .95); }
+  else if (k.x > 5.5) { a = (1. - smoothstep(.1, 1., abs(u.x))) * (1. - smoothstep(.0, .13, abs(u.y))); }
+  else if (k.x > 4.5) a = (1. - smoothstep(.0, .22, abs(u.x))) * (1. - smoothstep(.2, 1., abs(u.y)));
+  else { a = max(0., 1. - length(u)); a = k.x > 2.5 && k.x < 3.5 ? a * .55 : a * a * 1.3; }
+  a *= k.y * power; if (a < .004) discard; gl_FragColor = vec4(c, a);
+  #include <colorspace_fragment>
+}`;
+type Box = [number, number, number, number, number, number];
+export class Motes {
+  private sets = [true, false].map(add => ({ add, p: [] as number[], v: [] as number[], c: [] as number[], b: [] as number[], k: [] as number[] })); private r: Rng; readonly power = { value: 1 };
+  constructor(seed = 5) { this.r = new Rng(seed); }
+  /** Reparte `n` motas en una caja. `vel` en unidades por segundo; `wander`, cuánto se desvían. */
+  put(kind: Mote, n: number, box: Box, o: { life: number; size: number; color: RGB[]; vel?: [number, number, number]; wander?: number }) {
+    const s = this.sets[kind === 'leaf' || kind === 'smoke' ? 1 : 0], r = this.r, c = new T.Color(), v = o.vel ?? [0, 0, 0];
+    for (let i = 0; i < n; i++) { const q = 0.7 + r.next() * 0.6; s.p.push(r.range(box[0], box[1]), r.range(box[2], box[3]), r.range(box[4], box[5])); s.v.push(v[0] * q, v[1] * q, v[2] * q); c.set(o.color[r.int(o.color.length)]); s.c.push(c.r, c.g, c.b); s.b.push(o.life * (0.7 + r.next() * 0.6), r.next(), o.size * (0.7 + r.next() * 0.6), o.wander ?? 0); s.k.push(KINDS[kind]); }
+    return this;
+  }
+  build() {
+    const g = new T.Group(); for (const s of this.sets) { if (!s.k.length) continue; const q = new T.BufferGeometry(); attr(q, 'position', s.p, 3); attr(q, 'vel', s.v, 3); attr(q, 'tint', s.c, 3); attr(q, 'born', s.b, 4); attr(q, 'kind', s.k, 1); const m = new T.Points(q, new T.ShaderMaterial({ vertexShader: MOTE_V, fragmentShader: MOTE_F, uniforms: { time: AIR.time, px: AIR.px, power: this.power }, transparent: true, depthWrite: false, blending: s.add ? T.AdditiveBlending : T.NormalBlending })); m.frustumCulled = false; m.userData.own = true; m.renderOrder = 1; g.add(m); } return g;
+  }
+}
+
+// ---------- Hierba ----------
+/** Matas de tres a cinco hojas en una sola malla. `where` dice si en ese punto crece algo y de qué color. */
+export function turf(seed: number, tries: number, box: [number, number, number, number], where: (x: number, z: number, r: Rng) => { color: RGB; h: number; y?: number; flower?: RGB } | undefined) {
+  const r = new Rng(seed), p: number[] = [], n: number[] = [], c: number[] = [], l: number[] = [], base = new T.Color(), tip = new T.Color();
+  for (let i = 0; i < tries; i++) {
+    const x = r.range(box[0], box[1]), z = r.range(box[2], box[3]), w = where(x, z, r); if (!w) continue; const ph = r.next(), y = w.y ?? 0, blades = 3 + r.int(3); base.set(w.color).multiplyScalar(0.62); tip.set(w.color).multiplyScalar(1.12);
+    for (let k = 0; k < blades; k++) { const a = r.next() * 6.283, h = w.h * (0.6 + r.next() * 0.6), d = 0.05 + r.next() * 0.16, bx = x + Math.sin(a) * d, bz = z + Math.cos(a) * d, t = 0.045 + w.h * 0.05, tx = bx + Math.sin(a) * h * 0.45, tz = bz + Math.cos(a) * h * 0.45; p.push(bx - t, y, bz, bx + t, y, bz, tx, y + h, tz); for (let j = 0; j < 3; j++) { n.push(0, 1, 0.2); (j < 2 ? base : tip).toArray(c, c.length); l.push(5, j < 2 ? 0 : h * 0.42, ph); } }
+    if (w.flower !== undefined) { const h = w.h * 0.95, f = 0.055; base.set(w.flower); for (const [a, b] of [[-1, 0], [1, 0], [0, 1.6]]) { p.push(x + a * f, y + h + b * f * 0.5, z + (1 - b) * f); n.push(0, 1, 0); base.toArray(c, c.length); l.push(4, h * 0.4, ph); } for (const [a, b] of [[1, 0], [-1, 0], [0, -1.6]]) { p.push(x + a * f, y + h, z + b * f); n.push(0, 1, 0); base.toArray(c, c.length); l.push(4, h * 0.4, ph); } }
+  }
+  const g = new T.BufferGeometry(); attr(g, 'position', p, 3); attr(g, 'normal', n, 3); attr(g, 'color', c, 3); attr(g, 'life', l, 3); const m = new T.Mesh(g, BLADE); m.receiveShadow = true; m.userData.own = true; return m;
+}
+const BLADE = living(new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }));
+
+// ---------- Aves y mariposas ----------
+/** Bandada: cada una en su órbita, con aleteo propio. */
+export function flock(n: number, o: { size: number; colors: RGB[]; y: [number, number]; r: [number, number]; speed: number; flap: number; at?: [number, number][] }) {
+  const g = new T.Group(), rnd = new Rng(n * 7 + 3), wing = new T.BufferGeometry(); attr(wing, 'position', [0, 0, -0.35, 0, 0, 0.4, 1, 0, -0.15], 3); attr(wing, 'normal', [0, 1, 0, 0, 1, 0, 0, 1, 0], 3);
+  const all = Array.from({ length: n }, (_, k) => { const m = new T.MeshLambertMaterial({ color: o.colors[k % o.colors.length], side: T.DoubleSide }), b = new T.Group(), l = new T.Mesh(wing, m), q = new T.Mesh(wing, m); q.scale.x = -1; b.add(l, q); b.scale.setScalar(o.size); g.add(b); const c = o.at?.[k % o.at.length] ?? [rnd.range(-8, 10), rnd.range(-10, 8)]; return { b, l, q, x: c[0], z: c[1], r: rnd.range(...o.r), y: rnd.range(...o.y), s: o.speed * (0.7 + rnd.next() * 0.6) * (k % 2 ? 1 : -1), p: rnd.next() * 9, f: o.flap * (0.8 + rnd.next() * 0.5) }; });
+  return { g, move: (t: number) => { for (const a of all) { const w = t * a.s / a.r + a.p, k = a.r * (1 + 0.3 * Math.sin(t * 0.31 + a.p)); a.b.position.set(a.x + Math.sin(w) * k, a.y + Math.sin(t * 0.9 + a.p) * 0.25, a.z + Math.cos(w) * k * 0.7); a.b.rotation.y = w + (a.s > 0 ? Math.PI / 2 : -Math.PI / 2); const glide = 0.35 + 0.65 * Math.max(0, Math.sin(t * 0.7 + a.p * 3)); a.l.rotation.z = Math.sin(t * a.f + a.p) * 0.9 * glide; a.q.rotation.z = -a.l.rotation.z; } } };
+}
+
+// ---------- Agua ----------
+const WATER_V = `attribute vec3 flow; varying vec3 f; varying vec2 w;
+#include <fog_pars_vertex>
+void main() { f = flow; vec4 p = modelMatrix * vec4(position, 1.); w = p.xz; vec4 mvPosition = viewMatrix * p; gl_Position = projectionMatrix * mvPosition;
+#include <fog_vertex>
+}`;
+const WATER_F = `uniform sampler2D noise; uniform float time, alpha, alarm, scale, pace; uniform vec3 deep, shallow, foam, danger; varying vec3 f; varying vec2 w;
+#include <fog_pars_fragment>
+void main() {
+  // Dos corrientes desfasadas que se relevan: el agua avanza sin estirarse ni saltar.
+  float a = fract(time * pace), b = fract(time * pace + .5), k = abs(a * 2. - 1.); vec2 p = w * scale, d = f.xy * scale / pace * .55;
+  vec4 n = mix(texture2D(noise, p - d * a), texture2D(noise, p - d * b + .37), k), m = texture2D(noise, p * 2.3 - d * a * 1.4 + vec2(time * .013, -time * .017));
+  // Los brillos del fondo: una red deformada por la propia corriente, que aparece y se borra a manchas.
+  vec2 bent = p * 1.7 + (n.rg - .5) * .42 + vec2(-time * .012, time * .009); float web = smoothstep(.17, .0, texture2D(noise, bent).b) * smoothstep(.35, .75, m.r), swell = n.r * .6 + m.g * .4, edge = f.z + (swell - .5) * .55;
+  vec3 col = mix(deep, shallow, clamp(f.z * .75 + (swell - .5) * .9, 0., 1.)); col += foam * web * .15;
+  col = mix(col, foam, smoothstep(.78, .95, edge) * .8); col = mix(col, danger, alarm * (.75 + .25 * swell)); col += foam * smoothstep(.7, .86, m.r * .5 + n.g * .5) * .16;
+  gl_FragColor = vec4(col, alpha);
+  #include <colorspace_fragment>
+  #include <fog_fragment>
+}`;
+export interface Tone { deep: RGB; shallow: RGB; foam: RGB; danger?: RGB; scale?: number; pace?: number }
+/** Agua que corre. Cada vértice trae hacia dónde va la corriente y lo cerca que está la orilla. */
+export function waterMat(o: Tone, clear = false) {
+  return new T.ShaderMaterial({ vertexShader: WATER_V, fragmentShader: WATER_F, transparent: clear, depthWrite: !clear, fog: true, uniforms: { ...T.UniformsUtils.clone(T.UniformsLib.fog), time: AIR.time, noise: AIR.noise, alpha: { value: 1 }, alarm: { value: 0 }, scale: { value: o.scale ?? 0.11 }, pace: { value: o.pace ?? 0.3 }, deep: { value: new T.Color(o.deep) }, shallow: { value: new T.Color(o.shallow) }, foam: { value: new T.Color(o.foam) }, danger: { value: new T.Color(o.danger ?? 0) } } });
+}
+export function flowing(g: T.BufferGeometry, flow: (x: number, z: number) => [number, number, number]) { const p = g.getAttribute('position'), a: number[] = []; for (let i = 0; i < p.count; i++) a.push(...flow(p.getX(i), p.getZ(i))); attr(g, 'flow', a, 3); return g; }
+export { give };

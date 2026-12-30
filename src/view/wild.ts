@@ -5,13 +5,15 @@ import { Rng } from '../core/rng';
 import type { RoomType } from '../core/run';
 import { MAX_PATCHES, PLATE, SPROUT } from '../core/wilds';
 import { Batch } from './assets';
-import { glow, glowTex } from './fx';
+import { Flames, Motes, turf } from './alive';
+import { glow } from './fx';
+import { living, swayDepth } from './surface';
 import type { Place } from './places';
 import { join, type Bit } from './tools';
 
 /** Bosque y Ruinas: al aire libre, con suelo, límites y luz propios. Nada de esto sale de la mazmorra. */
 const HALF = Math.PI / 2, TAU = Math.PI * 2;
-const VERTEX = new T.MeshLambertMaterial({ vertexColors: true, flatShading: true });
+const VERTEX = living(new T.MeshLambertMaterial({ vertexColors: true, flatShading: true }));
 type Tone = { bg: number; sky: number; low: number; sun: number; power: number };
 const WOOD: Partial<Record<RoomType, Tone>> & { combat: Tone } = {
   combat: { bg: 0x1f4a44, sky: 0x9fe0c8, low: 0x3a5a30, sun: 0xffd08a, power: 1.7 }, elite: { bg: 0x4a2a48, sky: 0xe0a8c8, low: 0x4a4030, sun: 0xff9a70, power: 1.8 },
@@ -22,11 +24,11 @@ const DUST: Partial<Record<RoomType, Tone>> & { combat: Tone } = {
   boss: { bg: 0x8a5a78, sky: 0xf0c0d0, low: 0x8a5a48, sun: 0xffb070, power: 2.2 }, story: { bg: 0xf2dcae, sky: 0xffffff, low: 0xb89868, sun: 0xfff6dc, power: 2.4 }, secret: { bg: 0xf0d080, sky: 0xfff0b0, low: 0xb08a48, sun: 0xffe090, power: 2.5 },
 };
 const box = (w: number, h: number, d: number, x: number, y: number, z: number) => new T.BoxGeometry(w, h, d).translate(x, y, z);
-const place = (bits: Bit[], x: number, z: number, rot = 0, s = 1, y = 0): Bit[] => bits.map(([g, c]) => [g.scale(s, s, s).rotateY(rot).translate(x, y, z), c]);
-const mesh = (bits: Bit[]) => { const m = new T.Mesh(join(bits), VERTEX); m.castShadow = m.receiveShadow = true; m.userData.own = true; return m; };
+const place = (bits: Bit[], x: number, z: number, rot = 0, s = 1, y = 0): Bit[] => bits.map(([g, c, w]) => [g.scale(s, s, s).rotateY(rot).translate(x, y, z), c, w]);
+const mesh = (bits: Bit[]) => { const m = new T.Mesh(join(bits), VERTEX); m.castShadow = m.receiveShadow = true; m.customDepthMaterial = swayDepth; m.userData.own = true; return m; };
 
-function floor(room: Room, r: Rng, wood: boolean) {
-  const w = room.hw * 2 + 34, d = room.hd * 2 + 34, g = new T.PlaneGeometry(w, d, 62, 70).rotateX(-HALF), p = g.getAttribute('position'), col = new Float32Array(p.count * 3), c = new T.Color(), q = r.next() * 9;
+function floor(room: Room, q: number, r: Rng, wood: boolean) {
+  const w = room.hw * 2 + 34, d = room.hd * 2 + 34, g = new T.PlaneGeometry(w, d, 62, 70).rotateX(-HALF), p = g.getAttribute('position'), col = new Float32Array(p.count * 3), c = new T.Color();
   for (let i = 0; i < p.count; i++) {
     const x = p.getX(i), z = p.getZ(i), out = Math.max(Math.abs(x) - room.hw, -z - room.hd), n = Math.sin(x * 0.9 + q) * 0.5 + Math.sin(z * 0.8 - x * 0.35 + q) * 0.5, trail = Math.abs(x - Math.sin(z * 0.35 + q) * 1.6);
     p.setY(i, out > 0.4 ? Math.min(1.6, (out - 0.4) * (wood ? 0.24 : 0.2)) + n * 0.12 : 0);
@@ -34,7 +36,7 @@ function floor(room: Room, r: Rng, wood: boolean) {
     else { c.set(0xe2c68c).lerp(new T.Color(0xcdac72), n * 0.5 + 0.5); if (out > 0) c.lerp(new T.Color(0xf0d8a0), 0.4); }
     c.multiplyScalar(0.94 + r.next() * 0.1); c.toArray(col, i * 3);
   }
-  g.setAttribute('color', new T.BufferAttribute(col, 3)); g.computeVertexNormals(); const m = new T.Mesh(g, new T.MeshLambertMaterial({ vertexColors: true })); m.receiveShadow = true; m.userData.own = true; return m;
+  g.setAttribute('color', new T.BufferAttribute(col, 3)); g.computeVertexNormals(); const m = new T.Mesh(g, living(new T.MeshLambertMaterial({ vertexColors: true }))); m.receiveShadow = true; m.userData.own = true; return m;
 }
 /** Tronco enorme, sin copa sobre la pelea para no tapar nada. */
 const trunk = (r: Rng, k: number, h = 3.4): Bit[] => [[new T.CylinderGeometry(k * 0.72, k, h, 9).translate(0, h / 2, 0), 0x6a4c36], [new T.CylinderGeometry(k * 0.6, k * 0.6, 0.06, 9).translate(0, h, 0), 0xd2ac78], [new T.IcosahedronGeometry(k * 0.75, 0).scale(1, 0.35, 1).translate(k * 0.3, h * 0.62, k * 0.55), 0x7aa24e], ...[0, 1, 2, 3, 4].map((j): Bit => { const a = j * 1.257 + r.next(); return [new T.ConeGeometry(k * 0.34, k * 1.7, 5).rotateX(HALF * 0.86).translate(0, 0.16, k * 1.05).rotateY(a), 0x5a402e]; }), [new T.ConeGeometry(k * 0.16, k * 1.4, 5).rotateZ(-0.9).translate(k * 1.05, h * 0.8, 0).rotateY(r.next() * 6), 0x6a4c36]];
@@ -47,7 +49,7 @@ function wall(r: Rng, a: number, c: number, h: number, bits: Bit[], at: (v: numb
 export function wilderness(room: Room): Place {
   const wood = room.place === 'forest', s = room.run!, r = new Rng(s.seed + s.depth * 13 + (room.type === 'secret' ? 7 : 0)), b = new Batch(), { hw, hd } = room, group = new T.Group(), marks: Place['marks'] = new Map(), bits: Bit[] = [], t = (wood ? WOOD : DUST)[room.type] ?? (wood ? WOOD : DUST).combat;
   const doors = room.type === 'boss' ? [] : s.next.length === 1 ? [0] : [-3.5, 3.5], crack = room.uses.find(u => u.kind === 'crack'), lights: Place['lights'] = [];
-  group.add(floor(room, r, wood)); const by = (x: number, z: number, m: number) => !!crack && Math.hypot(crack.x - x, crack.z - z) < m;
+  const shift = r.next() * 9; group.add(floor(room, shift, r, wood)); const by = (x: number, z: number, m: number) => !!crack && Math.hypot(crack.x - x, crack.z - z) < m;
   if (wood) {
     // Paredes de árboles: troncos en primera fila y copas detrás.
     const tree = (x: number, z: number, k: number, y = 0) => b.add('aldea', r.next() < 0.5 ? 'tree_single_A' : 'tree_single_B', x, z, { s: k, rot: r.next() * 6, y, tint: [0xffffff, 0xd8f0c0, 0xb8dcb8][r.int(3)] });
@@ -55,7 +57,7 @@ export function wilderness(room: Room): Place {
     for (let x = -hw - 1; x < hw + 2; x += 1.4) { if (!doors.some(d => Math.abs(d - x) < 1.9)) tree(x, -hd - 1.1 - r.next() * 0.5, 3.6 + r.next() * 1.5); tree(x, -hd - 3.4 - r.next() * 2, 8 + r.next() * 3, 0.5); }
     for (let k = 0; k < 16; k++) { const q = r.next() < 0.5 ? -1 : 1, z = r.range(-hd + 0.6, hd - 0.6), x = q * (hw - 0.1); if (by(x, z, 2)) continue; b.add('aldea', 'rock_single_' + 'ABCD'[r.int(4)], x, z, { s: 3 + r.next() * 2, rot: r.next() * 6, tint: 0xa8c8a8 }); }
     // Setas y helechos pegados al borde.
-    for (let k = 0; k < 22; k++) { const q = r.next() < 0.5 ? -1 : 1, x = q * r.range(hw - 1.1, hw + 0.2), z = r.range(-hd + 0.5, hd - 0.4); if (by(x, z, 1.6)) continue; bits.push(...place(k % 3 ? [0, 1, 2, 3, 4].map((j): Bit => [new T.ConeGeometry(0.09, 0.62, 3).translate(0, 0.31, 0).rotateX(0.75).rotateY(j * 1.257), j % 2 ? 0x5f9a48 : 0x7ab458]) : [[new T.CylinderGeometry(0.07, 0.09, 0.3, 6).translate(0, 0.15, 0), 0xf0e4c8], [new T.SphereGeometry(0.2, 8, 4, 0, TAU, 0, 1.6).translate(0, 0.27, 0), k % 2 ? 0xd85a4a : 0x58b8c0]], x, z, r.next() * 6, 0.8 + r.next() * 0.6)); }
+    for (let k = 0; k < 22; k++) { const q = r.next() < 0.5 ? -1 : 1, x = q * r.range(hw - 1.1, hw + 0.2), z = r.range(-hd + 0.5, hd - 0.4); if (by(x, z, 1.6)) continue; bits.push(...place(k % 3 ? [0, 1, 2, 3, 4].map((j): Bit => [new T.ConeGeometry(0.09, 0.62, 3).translate(0, 0.31, 0).rotateX(0.75).rotateY(j * 1.257), j % 2 ? 0x5f9a48 : 0x7ab458, 0.13]) : [[new T.CylinderGeometry(0.07, 0.09, 0.3, 6).translate(0, 0.15, 0), 0xf0e4c8], [new T.SphereGeometry(0.2, 8, 4, 0, TAU, 0, 1.6).translate(0, 0.27, 0), k % 2 ? 0xd85a4a : 0x58b8c0, 0.03]], x, z, r.next() * 6, 0.8 + r.next() * 0.6)); }
     for (const d of doors) for (const q of [-1, 1]) bits.push(...place(trunk(r, 0.42, 3.5), d + q * 1.6, -hd - 0.5), ...place([[new T.CylinderGeometry(0.16, 0.26, 2.2, 6).rotateZ(q * 1.05).translate(-q * 0.85, 0, 0), 0x6a4c36], [new T.IcosahedronGeometry(0.55, 0).scale(1.3, 0.6, 1), 0x6f9a48]], d + q * 1.45, -hd - 0.5, 0, 1, 3.8));
   } else {
     const back = (v: number): [number, number, number] => [v, -hd - 0.5, 0]; let from = -hw - 0.6;
@@ -67,7 +69,7 @@ export function wilderness(room: Room): Place {
     for (let k = 0; k < 8; k++) { const x = -hw + k * (hw * 2 / 7) + r.range(-1, 1), z = -hd - r.range(4, 10); bits.push(...place(pillar(r, 0.7, r.range(2, 6)), x, z, r.next() * 6, 1, 1)); }
     for (let k = 0; k < 12; k++) { const q = r.next() < 0.5 ? -1 : 1, x = q * (hw - 0.35), z = r.range(-hd + 1, hd - 1); if (by(x, z, 2)) continue; bits.push(...place(k % 3 ? [[new T.DodecahedronGeometry(0.34, 0), COLS[r.int(3)]], [new T.DodecahedronGeometry(0.22, 0).translate(0.35, -0.1, 0.2), 0xc4a670]] : [[new T.CylinderGeometry(0.38, 0.38, 1.1, 10).rotateZ(HALF), COLS[r.int(3)]]], x, z, r.next() * 6, 1, 0.24)); }
     // Hierba seca entre las losas.
-    for (let k = 0; k < 18; k++) bits.push(...place([0, 1, 2].map((j): Bit => [new T.ConeGeometry(0.04, 0.4, 3).translate(0, 0.2, 0).rotateX(0.4).rotateY(j * 2.1), 0xb8a050]), r.range(-hw + 0.4, hw - 0.4), r.range(-hd + 0.4, hd - 0.4), r.next() * 6));
+    for (let k = 0; k < 18; k++) bits.push(...place([0, 1, 2].map((j): Bit => [new T.ConeGeometry(0.04, 0.4, 3).translate(0, 0.2, 0).rotateX(0.4).rotateY(j * 2.1), 0xb8a050, 0.12]), r.range(-hw + 0.4, hw - 0.4), r.range(-hd + 0.4, hd - 0.4), r.next() * 6));
     for (let x = -hw + 0.9; x < hw; x += 1.8) for (let z = -hd + 0.9; z < hd; z += 1.8) if (r.next() < 0.5) bits.push([box(1.66, 0.04, 1.66, x, 0.012, z), r.next() < 0.5 ? 0xe8d29c : 0xd6b87e]);
   }
   if (crack) { const g = glow(0xffd76a, 1.8, 0.4); g.position.set(Math.sign(crack.x) * (hw - 0.1), 1.3, crack.z); group.add(g); marks.set(crack.id, g); bits.push(...place(wood ? [[new T.IcosahedronGeometry(0.9, 0).scale(0.6, 1.3, 1.2), 0x5a402e], [new T.IcosahedronGeometry(0.5, 0).scale(0.5, 1.2, 0.8).translate(-Math.sign(crack.x) * 0.45, 0, 0), 0x1a1410]] : [[box(0.7, 1.9, 0.9, 0, 0, -0.52), 0xc4a670], [box(0.7, 1.7, 0.9, 0, -0.1, 0.52), 0xb8986a]], Math.sign(crack.x) * (hw + 0.45), crack.z, 0, 1, 1)); }
@@ -77,21 +79,21 @@ export function wilderness(room: Room): Place {
   for (const o of room.obstacles) { if (!('r' in o)) continue; const heart = room.sun && !o.x && !o.z; if (heart || !['combat', 'elite', 'boss'].includes(room.type)) continue; const one = wood ? trunk(r, o.r) : pillar(r, o.r, r.range(2.6, 3.6)); if (!wood && room.type === 'boss') { const m = mesh(one); m.position.set(o.x, 0, o.z); group.add(m); loose.push({ o, m, t: 0 }); } else bits.push(...place(one, o.x, o.z, r.next() * 6)); }
   if (room.type === 'story') { if (wood) { b.add('mazmorra', 'table_medium', -1.9, -2.6, { s: 0.8 }).add('aldea', 'tent', 3.2, -4.6, { s: 6, rot: -0.5 }).add('aldea', 'resource_lumber', -3.4, -3.4, { s: 3 }); } else { bits.push([box(3.4, 2.4, 0.5, -2.6, 1.2, -3.9), 0xead6a6]); for (let k = 0; k < 12; k++) bits.push([box(0.5, 0.1, 0.06, -3.9 + (k % 4) * 0.86, 0.6 + Math.floor(k / 4) * 0.62, -3.62), 0x9a7a4a]); b.add('aldea', 'resource_stone', 2.8, -3.4, { s: 3.4 }).add('aldea', 'wheelbarrow', 3.6, -1.8, { s: 4, rot: 0.7 }); } }
   if (room.type === 'merchant' || room.type === 'story' || room.type === 'shrine') for (const q of [-1, 1]) { bits.push([new T.CylinderGeometry(0.06, 0.08, 2.4, 6).translate(q * 4.6, 1.2, -4.4), 0x5a402e], [new T.CylinderGeometry(0.2, 0.16, 0.36, 6).translate(q * 4.6, 2.5, -4.4), 0xffe0a0]); const g = glow(0xffc870, 2.6, wood ? 0.7 : 0.3); g.position.set(q * 4.6, 2.5, -4.4); group.add(g); lights.push([q * 4.6, 2.5, -4.2, 0xffc070]); }
-  group.add(mesh(bits), b.build());
+  // Aire y hierba: en el Bosque, hojas y luciérnagas; en las Ruinas, arena que corre.
+  const air = new Motes(s.depth + 11), fire = new Flames(), bend = (z: number) => Math.sin(z * 0.35 + shift) * 1.6; for (const l of lights) fire.put(l[0], l[1] - 0.18, l[2] - 0.2, 0.34, 0xffa040); for (const w of b.wicks) fire.put(w.x, w.y, w.z, 0.2, 0xffa040);
+  if (wood) { air.put('leaf', 30, [-hw - 2, hw, 3, 6, -hd, hd], { life: 7, size: 0.2, color: [0x9ac850, 0xd0b050, 0xc87a3a], vel: [0.5, -0.65, 0.2], wander: 0.6 }).put('fly', 40, [-hw - 2, hw + 2, 0.5, 3.2, -hd - 1, hd + 1], { life: 7, size: 0.26, color: [0xe8ff90, 0xb8ff80], vel: [0.1, 0.05, 0.08], wander: 0.7 }).put('dust', 34, [-hw, hw, 0.5, 4, -hd, hd], { life: 9, size: 0.08, color: [0xfff0b0], vel: [0.08, 0.05, 0.03], wander: 0.5 });
+    group.add(turf(s.seed + s.depth, 1500, [-hw - 1.5, hw + 1.5, -hd - 1, hd + 3], (x, z, q) => { if (Math.abs(x - bend(z)) < 1.6 + q.next() * 0.8) return undefined; const edge = Math.abs(x) > hw - 1.2; return { color: [0x5f9a44, 0x74ac4c, 0x4f8a48][q.int(3)], h: edge ? 0.4 + q.next() * 0.25 : 0.16 + q.next() * 0.14, y: Math.abs(x) > hw + 0.4 ? 0.1 : 0, flower: q.next() < 0.03 ? [0xf0e8ff, 0x9ad8ff][q.int(2)] : undefined }; })); }
+  else { air.put('sand', 60, [-hw - 6, hw, 0.12, 1.6, -hd - 2, hd + 2], { life: 2.6, size: 0.95, color: [0xffe8b8, 0xf0c888], vel: [3.4, 0.12, 0.9], wander: 0.25 }).put('dust', 46, [-hw, hw, 0.4, 4, -hd, hd], { life: 8, size: 0.09, color: [0xfff0c8], vel: [0.5, 0.06, 0.15], wander: 0.4 });
+    group.add(turf(s.seed + s.depth, 420, [-hw - 1, hw + 1, -hd - 1, hd + 2], (x, _z, q) => q.next() < (Math.abs(x) > hw - 1.6 ? 0.9 : 0.35) ? { color: [0xc0a850, 0xa89848, 0xd0b868][q.int(3)], h: 0.2 + q.next() * 0.24 } : undefined)); }
+  group.add(mesh(bits), b.build(), air.build(), fire.build());
 
-  const ticks = [thorns(room, group), sun(room, group, t.power), wood ? flies(r, hw, hd) : undefined];
-  if (ticks[2]) group.add((ticks[2] as { p: T.Points }).p);
-  return { group, bg: t.bg, fog: wood ? [24, 46] : [30, 62], hemi: [t.sky, t.low, wood ? 1.9 : 1.75], sun: [t.sun, t.power, wood ? new T.Vector3(-7, 11, 5) : new T.Vector3(6, 14, 7)], hero: [0xffe6c0, wood ? 9 : 0], lights, marks, tick: (now, dt) => {
-    (ticks[0] as Tick)(now, dt); (ticks[1] as Tick)(now, dt); if (ticks[2]) (ticks[2] as { move: Tick }).move(now, dt);
+  const ticks = [thorns(room, group), sun(room, group, t.power)];
+  return { group, bg: t.bg, fog: wood ? [24, 46] : [30, 62], hemi: [t.sky, t.low, wood ? 1.9 : 1.75], sun: [t.sun, t.power, wood ? new T.Vector3(-7, 11, 5) : new T.Vector3(6, 14, 7)], hero: [0xffe6c0, wood ? 9 : 0], lights, marks, sky: wood ? [0.42, 0.9] : [0.24, 1.5], tick: (now, dt) => {
+    for (const f of ticks) f(now, dt);
     for (const c of loose) if (c.t || !room.obstacles.includes(c.o)) { c.t += dt; const k = Math.min(1, c.t / 0.8); c.m.rotation.x = -k * k * 1.5; c.m.position.y = -Math.max(0, c.t - 1.4) * 1.4; if (c.t > 3) c.m.visible = false; }
   } };
 }
 type Tick = (t: number, dt: number) => void;
-/** Luciérnagas. */
-function flies(r: Rng, hw: number, hd: number) {
-  const n = 46, a = Float32Array.from({ length: n * 3 }, (_, i) => i % 3 === 0 ? r.range(-hw - 2, hw + 2) : i % 3 === 1 ? r.range(0.5, 3.4) : r.range(-hd - 1, hd + 1)), g = new T.BufferGeometry().setAttribute('position', new T.BufferAttribute(a.slice(), 3)), p = new T.Points(g, new T.PointsMaterial({ size: 0.3, map: glowTex, color: 0xe8ff90, blending: T.AdditiveBlending, transparent: true, depthWrite: false, opacity: 0.8 })); p.frustumCulled = false; p.userData.own = true;
-  return { p, move: (t: number) => { const q = g.getAttribute('position') as T.BufferAttribute; for (let i = 0; i < n; i++) q.setXYZ(i, a[i * 3] + Math.sin(t * 0.5 + i) * 0.7, a[i * 3 + 1] + Math.sin(t * 0.9 + i * 2) * 0.3, a[i * 3 + 2] + Math.cos(t * 0.4 + i) * 0.7); q.needsUpdate = true; } };
-}
 /** Mata de zarzas de radio uno. */
 export const bramble = (): Bit[] => { const r = new Rng(3); return [...Array.from({ length: 7 }, (_, k): Bit => { const a = k * 0.898; return [new T.TorusGeometry(0.42, 0.05, 4, 8, 3.1).rotateY(a).translate(Math.sin(a * 2.2) * 0.42, 0, Math.cos(a * 2.2) * 0.42), k % 2 ? 0x4a5a2c : 0x5f3f34]; }), ...Array.from({ length: 22 }, (_, k): Bit => { const a = k * 2.4, d = 0.2 + (k % 5) * 0.17; return [new T.ConeGeometry(0.05, 0.3, 4).translate(0, 0.15, 0).rotateX(r.range(-0.7, 0.7)).rotateZ(r.range(-0.7, 0.7)).translate(Math.sin(a) * d, 0.12 + (k % 3) * 0.12, Math.cos(a) * d), 0xe0b890]; }), ...Array.from({ length: 9 }, (_, k): Bit => [new T.OctahedronGeometry(0.11, 0).scale(1.4, 0.4, 0.8).rotateY(k).translate(Math.sin(k * 1.7) * 0.6, 0.3 + (k % 3) * 0.1, Math.cos(k * 1.7) * 0.6), k % 4 ? 0x7ab04a : 0xd84a68])]; };
 function thorns(room: Room, group: T.Group): Tick {

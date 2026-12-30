@@ -1,19 +1,22 @@
-import { BRIDGE, GATES, HOMES, SPOTS, STALL, river } from '../core/village';
+import { BRIDGE, FEAST, GATES, HOMES, SPOTS, STALL, river } from '../core/village';
 import * as T from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { Profile, Building } from '../core/profile';
 import type { Room, Usable } from '../core/room';
 import type { RoomType } from '../core/run';
 import { Rng } from '../core/rng';
 import { LOST } from '../core/data';
-import { Batch, prop } from './assets';
+import { Flames, Motes, flock, flowing, turf, waterMat } from './alive';
+import { Batch, part, prop } from './assets';
+import { living } from './surface';
 import { beam, glow } from './fx';
 import { MINE, flood } from './mine';
 import { PALACE, court, feast } from './palace';
 import { ZONES } from '../core/run';
 import { gateways, vault, waystone, wilderness } from './wild';
 
-export interface Place { group: T.Group; bg: number; fog: [number, number]; hemi: [number, number, number]; sun: [number, number, T.Vector3]; hero: [number, number]; lights: [number, number, number, number][]; tick?: (t: number, dt: number) => void; marks: Map<number, T.Object3D> }
-const HALF = Math.PI / 2;
+export interface Place { group: T.Group; bg: number; fog: [number, number]; hemi: [number, number, number]; sun: [number, number, T.Vector3]; hero: [number, number]; lights: [number, number, number, number][]; tick?: (t: number, dt: number) => void; marks: Map<number, T.Object3D>; /** Cuánta sombra de nube pasa por encima y con qué fuerza sopla. */ sky?: [number, number] }
+const HALF = Math.PI / 2, FIRE = [FEAST[0], 0.5, FEAST[1]] as const;
 
 const THEMES: Record<Exclude<RoomType, 'village'>, { bg: number; torch: number; tint: number; floor: number; sky: number; banner: string }> = {
   combat: { bg: 0x120f1f, torch: 0xffa04a, tint: 0xc9c2e6, floor: 0xb4aed0, sky: 0x8f8ad6, banner: 'banner_red' }, elite: { bg: 0x1d0b14, torch: 0xff5a3c, tint: 0xe3b5b8, floor: 0xc4a4ac, sky: 0xc8788a, banner: 'banner_patternA_red' },
@@ -25,7 +28,7 @@ const THEMES: Record<Exclude<RoomType, 'village'>, { bg: number; torch: number; 
 export function dungeon(room: Room): Place {
   if (room.place === 'forest' || room.place === 'ruins') { const w = wilderness(room); for (const u of room.uses) mark(u, w.group, w.marks); return w; }
   const deep = room.place === 'mines', base = THEMES[room.type as Exclude<RoomType, 'village'>], royal = room.place === 'palace', t = royal ? { ...base, ...PALACE, bg: room.type === 'boss' ? 0x1c0f24 : PALACE.bg } : deep ? { ...base, ...MINE, bg: room.type === 'boss' ? 0x101a1c : MINE.bg } : base, b = new Batch(), r = new Rng(room.run!.seed + room.run!.depth * 13 + (room.type === 'secret' ? 7 : 0)), { hw, hd } = room;
-  const group = new T.Group(), marks = new Map<number, T.Object3D>(), lights: Place['lights'] = [], flames: T.Sprite[] = [];
+  const group = new T.Group(), marks = new Map<number, T.Object3D>(), lights: Place['lights'] = [], flames: T.Sprite[] = [], fire = new Flames(), motes = new Motes(room.run!.depth + 2);
   const dirt = deep || !royal && room.type === 'story' || room.type === 'secret';
   for (let x = -hw - 1; x < hw + 3; x += 4) for (let z = -hd - 1; z < hd + 6; z += 4) b.add('mazmorra', dirt ? (r.next() < 0.3 ? 'floor_dirt_large_rocky' : 'floor_dirt_large') : (Math.abs(x + 1) > hw - 2 || z + 1 < -hd + 2) && !royal && r.next() < 0.22 ? 'floor_tile_large_rocks' : 'floor_tile_large', x + 1, z + 1, { rot: r.int(4) * HALF, tint: t.floor, y: r.next() * 0.02 });
   const wall = (a: number, c: number, at: (v: number) => [number, number, number]) => {
@@ -46,7 +49,7 @@ export function dungeon(room: Room): Place {
   }
   for (const [x, z, rot, on] of [[0, -hd + 0.12, 0, doors.length !== 1], [-hw + 0.1, -hd / 2, HALF, true], [hw - 0.1, -hd / 2, -HALF, true], [-hw + 0.1, hd / 2, HALF, true], [hw - 0.1, hd / 2, -HALF, true]] as const) {
     if (!on || crack && Math.abs(crack.x - x) < 1.5 && Math.abs(crack.z - z) < 2.5) continue;
-    b.add('mazmorra', 'torch_mounted', x, z, { y: 2.2, rot }); const g = glow(t.torch, 3.2, 0.75); g.position.set(x + Math.sin(rot) * 0.5, 3, z + Math.cos(rot) * 0.5); group.add(g); flames.push(g); lights.push([g.position.x, 2.8, g.position.z, t.torch]);
+    b.add('mazmorra', 'torch_mounted', x, z, { y: 2.2, rot }); const g = glow(t.torch, 3.2, 0.75); g.position.set(x + Math.sin(rot) * 0.5, 3, z + Math.cos(rot) * 0.5); group.add(g); flames.push(g); motes.put('ember', 7, [g.position.x - 0.15, g.position.x + 0.15, 2.8, 3, g.position.z - 0.1, g.position.z + 0.1], { life: 1.7, size: 0.075, color: [t.torch, 0xffd9a0], vel: [0, 0.9, 0], wander: 0.12 }); lights.push([g.position.x, 2.8, g.position.z, t.torch]);
   }
   if (doors.length !== 1) for (const x of [-1.6, 1.6]) if (room.type === 'boss' || doors.length === 0) b.add('mazmorra', t.banner, x * 2, -hd + 0.0, { y: 0.3 });
   if (deep) for (const o of room.obstacles) { if ('r' in o && ['combat', 'elite'].includes(room.type)) b.add('mazmorra', 'pillar', o.x, o.z, { s: 0.75, sy: 1.1, tint: 0x9a7452 }); }
@@ -59,9 +62,14 @@ export function dungeon(room: Room): Place {
   if (room.type === 'story' && royal) b.add('mazmorra', 'table_medium', -1.8, -2.6, { s: 0.9 }).add('mazmorra', 'candle_triple', -1.8, -2.6, { y: 0.95, s: 0.8 }).add('mazmorra', 'stool', -3, -2);
   else if (room.type === 'story' && !deep) { b.add('mazmorra', 'table_long_broken', -4, -4, { rot: 0.6 }).add('mazmorra', 'bed_floor', 4.2, -5, { rot: 0.2 }).add('mazmorra', 'stool', 2.8, -3).add('mazmorra', 'candle_triple', 1.6, -3, {}); }
   for (const u of room.uses) mark(u, group, marks, b);
-  group.add(b.build());
+  for (const w of b.wicks) { const big = w.y > 2; fire.put(w.x, w.y - (big ? 0.12 : 0.03), w.z, big ? 0.72 : 0.2, big ? t.torch : 0xffa040); }
+  // Polvo que flota en toda la sala y, según la zona, goteras, brasas o motas de oro.
+  motes.put('dust', 46, [-hw, hw, 0.4, 4, -hd, hd], { life: 9, size: 0.09, color: [deep ? 0x9fd8d8 : royal ? 0xffe0a0 : 0xb8c4f0], vel: [0.06, 0.05, 0.04], wander: 0.5 });
+  if (deep || !royal) motes.put('drip', deep ? 14 : 7, [-hw + 0.5, hw - 0.5, 4.6, 5, -hd + 0.5, hd - 1], { life: 1, size: 0.16, color: [deep ? 0xa8e8f0 : 0x8098c8] });
+  if (royal) motes.put('fly', 16, [-hw, hw, 0.4, 3, -hd, hd], { life: 6, size: 0.1, color: [0xffd070], vel: [0, 0.12, 0], wander: 0.4 });
+  group.add(b.build(), fire.build(), motes.build());
   let time = 0;
-  return { group, bg: t.bg, fog: [24, 44], hemi: [new T.Color(t.sky).lerp(new T.Color(0xb8b4c8), 0.55).getHex(), 0x3a2c40, 1.75], sun: [0xfff0dc, 1.5, new T.Vector3(-5, 14, 7)], hero: [0xffd9a8, 26], lights, marks, tick: (now, dt) => { time += dt; tideTick(now, dt); flames.forEach((f, k) => { f.visible = !room.dark; const v = 1 + Math.sin(time * 11 + k * 7) * 0.05 + Math.sin(time * 23 + k) * 0.04; f.scale.setScalar(3.2 * v); }); } };
+  return { group, bg: t.bg, fog: [24, 44], hemi: [new T.Color(t.sky).lerp(new T.Color(0xb8b4c8), 0.55).getHex(), 0x3a2c40, 1.75], sun: [0xfff0dc, 1.5, new T.Vector3(-5, 14, 7)], hero: [0xffd9a8, 26], lights, marks, sky: [0, 0.8], tick: (now, dt) => { time += dt; tideTick(now, dt); fire.on.value = room.dark ? 0 : 1; flames.forEach((f, k) => { f.visible = !room.dark; const v = 1 + Math.sin(time * 11 + k * 7) * 0.05 + Math.sin(time * 23 + k) * 0.04; f.scale.setScalar(3.2 * v); }); } };
 }
 
 /** Señal visible de cada cosa con la que se puede interactuar. */
@@ -91,9 +99,9 @@ function stall(group: T.Group, b: Batch, [x, z]: readonly [number, number] = STA
   b.add('mazmorra', 'barrel_small_stack', x + 1.9, z - 1.5, { s: 0.7 }).add('mazmorra', 'box_small', x - 0.9, z - 1.35, { y: 0.98, s: 0.45 }).add('mazmorra', 'candle_triple', x + 0.9, z - 1.35, { y: 0.98, s: 0.6 });
 }
 export function village(room: Room, p: Profile): Place {
-  const group = new T.Group(), marks = new Map<number, T.Object3D>(), b = new Batch(), r = new Rng(77), S = 4.3;
+  const group = new T.Group(), marks = new Map<number, T.Object3D>(), b = new Batch(), r = new Rng(77), S = 4.3, fire = new Flames(), air = new Motes(); let spin: T.Object3D | undefined;
   for (const [k, s] of Object.entries(SPOTS)) { if (!s.piece) { if (p.build[k as Building]) { stall(group, b, [s.x + 0.1, s.z + 1.7], 0xc8543c); b.add('aldea', 'crate_A_big', s.x - 2, s.z + 0.9, { s: 4.4 }).add('aldea', 'sack', s.x + 2, s.z + 0.8, { s: 5 }); } else b.add('aldea', 'building_scaffolding', s.x, s.z, { s: S * 0.5 }); continue; } if (p.build[k as Building]) b.add('aldea', s.piece, s.x, s.z, { s: S * (s.hw ? 0.86 : 1) }); else if (s.hw) b.add('aldea', 'building_destroyed', s.x, s.z, { s: S * 0.7 }).add('aldea', 'building_scaffolding', s.x, s.z, { s: S * 0.6 }); else b.add('aldea', 'building_destroyed', s.x, s.z, { s: S * 0.95 }).add('aldea', 'building_scaffolding', s.x, s.z, { s: S * 0.85 }); }
-  HOMES.forEach(([x, z, n, rot], k) => { if (k < p.names.length) b.add('aldea', n, x, z, { s: S, rot }); else b.add('aldea', k % 2 ? 'building_stage_A' : 'building_stage_B', x, z, { s: S * 0.8, rot }); });
+  HOMES.forEach(([x, z, n, rot], k) => { if (k < p.names.length) { b.add('aldea', n, x, z, { s: S, rot, skip: 'top_fan' }); if (n.includes('windmill')) { const f = part('aldea', n, 'building_windmill_top_fan_yellow'), hub = new T.Group(); hub.position.set(x, 0, z); hub.rotation.y = rot; hub.scale.setScalar(S); f.mesh.position.copy(f.at); f.mesh.castShadow = true; hub.add(f.mesh); group.add(hub); spin = f.mesh; } } else b.add('aldea', k % 2 ? 'building_stage_A' : 'building_stage_B', x, z, { s: S * 0.8, rot }); });
   b.add('aldea', 'building_well_blue', 0, 0, { s: 4 });
   // Montañas al norte y oeste (el río nace en ellas), mar al sur.
   const peaks = ['mountain_A', 'mountain_B', 'mountain_C', 'mountain_B_grass_trees', 'mountain_C_grass_trees', 'mountain_A_grass'];
@@ -121,30 +129,38 @@ export function village(room: Room, p: Profile): Place {
   b.add('aldea', 'weaponrack', -7.4, -3.4, { s: 5 }).add('aldea', 'barrel', 2.4, -4, { s: 5 }).add('aldea', 'barrel', 1.8, -3.4, { s: 5 }).add('aldea', 'crate_A_big', -5.6, 5.4, { s: 5, rot: 0.4 }).add('aldea', 'sack', -5.4, 6.6, { s: 5 }).add('aldea', 'wheelbarrow', -5.4, -4.6, { s: 4, rot: 1 }).add('aldea', 'target', -13, -8, { s: 5 }).add('aldea', 'resource_stone', -12, 13.2, { s: 3.4 }).add('aldea', 'tent', -2.5, 9.2, { s: 5, rot: 0.6 });
   stall(group, b); group.add(gateways(ZONES.forest.open(p), ZONES.ruins.open(p), GATES));
   for (const u of room.uses) mark(u, group, marks);
-  const built = b.build(); group.add(built, ground(), water(group));
-  if (p.build.forge) { const f = glow(0xff7a30, 4, 0.7); f.position.set(-8, 1.4, -3.2); group.add(f); }
-  const sea = group.userData.water as T.Texture;
+  for (const w of b.wicks) fire.put(w.x, w.y - 0.03, w.z, 0.2, 0xffa040);
+  if (p.build.forge) { const f = glow(0xff7a30, 4, 0.5); f.position.set(-8, 1.4, -3.2); group.add(f); fire.put(-8, 0.75, -3.1, 0.85, 0xff6a20); air.put('ember', 14, [-8.3, -7.7, 1, 1.3, -3.3, -2.9], { life: 2.2, size: 0.08, color: [0xff8a30, 0xffd070], vel: [0.25, 1.2, 0.05], wander: 0.25 }); }
+  if (p.flags.ending === 1) fire.put(...FIRE, 1.5, 0xff7a20);
+  // Humo de las casas habitadas, hojas que cruzan la plaza y semillas al sol.
+  const smoke = (x: number, y: number, z: number, n = 9) => air.put('smoke', n, [x - 0.1, x + 0.1, y, y + 0.2, z - 0.1, z + 0.1], { life: 5.5, size: 1.15, color: [0xe8e4ee, 0xcfcad8], vel: [0.42, 0.62, 0.12], wander: 0.12 });
+  if (p.build.forge) smoke(-10.4, 4.6, -6.3, 12); if (p.build.tavern) smoke(5.4, 5, -7.4); HOMES.forEach(([x, z, n], k) => { if (k < p.names.length && n.includes('home')) smoke(x + 0.4, 3.4, z - 0.5, 6); });
+  air.put('leaf', 34, [-18, 16, 3, 6.5, -14, 12], { life: 8, size: 0.2, color: [0xa8c850, 0xe0b040, 0xd88a3a], vel: [0.85, -0.55, 0.35], wander: 0.5 }).put('dust', 40, [-17, 18, 0.5, 3.5, -13, 14], { life: 10, size: 0.08, color: [0xfff0c0], vel: [0.25, 0.08, 0.1], wander: 0.6 });
+  group.add(b.build(), ground(), water(), fire.build(), air.build(), turf(21, 2600, [-18, 21, -13, 16.5], (x, z, q) => { const s = soil(x, z); if (s.path < 1.45 || s.river < 2.7 || z > s.shore - 2.2 || Math.hypot(x, z) < 3.7) return; return { color: q.next() < 0.5 ? 0x7cbc50 : 0x68a844, h: 0.24 + q.next() * 0.22, flower: q.next() < 0.09 ? [0xffe07a, 0xfff4f0, 0xf09ab0][q.int(3)] : undefined }; }));
+  const birds = flock(5, { size: 0.26, colors: [0xf4f0ea, 0x4a4458], y: [6.5, 9], r: [7, 13], speed: 2.6, flap: 9 }), flutter = flock(6, { size: 0.13, colors: [0xffd45e, 0xf09ab0, 0x9ad0ff], y: [0.6, 1.3], r: [0.7, 1.6], speed: 0.9, flap: 16, at: [[-3.4, 5.6], [8.4, 5], [-11, 1], [2.4, -8.6], [-8.6, 9.2], [7.4, -0.6]] }); group.add(birds.g, flutter.g);
   const E = p.flags.ending;
-  return { group, bg: E === 1 ? 0xffd9b0 : E === 2 ? 0xc4b4ec : 0x9fd4ec, fog: [38, 78], hemi: [E === 1 ? 0xffeedd : E === 2 ? 0xe8dcff : 0xdff1ff, 0x7a8a5a, 1.9], sun: [E === 1 ? 0xffdca0 : 0xfff0cf, 2.5, new T.Vector3(-9, 16, 8)], hero: [0xffffff, 0], lights: [], marks, tick: t => { sea.offset.set(Math.sin(t * 0.25) * 0.03, -t * 0.06); } };
+  return { group, bg: E === 1 ? 0xffd9b0 : E === 2 ? 0xc4b4ec : 0x9fd4ec, fog: [38, 78], hemi: [E === 1 ? 0xffeedd : E === 2 ? 0xe8dcff : 0xdff1ff, 0x7a8a5a, 1.9], sun: [E === 1 ? 0xffdca0 : 0xfff0cf, 2.5, new T.Vector3(-9, 16, 8)], hero: [0xffffff, 0], lights: [], marks, sky: [0.3, 1], tick: t => { if (spin) spin.rotation.z = t * 0.55 + Math.sin(t * 0.37) * 0.5; birds.move(t); flutter.move(t); } };
 }
-function water(group: T.Group) {
-  const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d')!; x.fillStyle = '#3f9fd0'; x.fillRect(0, 0, 128, 128); const r = new Rng(4);
-  for (let k = 0; k < 26; k++) { x.fillStyle = k % 3 ? '#57b4de' : '#a9e2f2'; x.beginPath(); x.roundRect(r.range(0, 110), r.range(0, 124), r.range(8, 26), 2.5, 2); x.fill(); }
-  const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(18, 18); t.colorSpace = T.SRGBColorSpace; group.userData.water = t;
-  const m = new T.Mesh(new T.PlaneGeometry(130, 130), new T.MeshBasicMaterial({ map: t })); m.rotation.x = -HALF; m.position.y = -0.5; return m;
+/** Río y mar en una malla: la corriente sigue el cauce, y en la costa las olas entran hacia la arena. */
+function water() {
+  const strip = new T.PlaneGeometry(1, 1, 10, 90), p = strip.getAttribute('position'); for (let i = 0; i < p.count; i++) { const z = -5 - p.getY(i) * 46; p.setXYZ(i, river(z) + p.getX(i) * 6.4, 0, z); }
+  const sea = new T.PlaneGeometry(130, 60, 50, 30).rotateX(-HALF).translate(0, 0, 48); for (const g of [strip, sea]) { g.deleteAttribute('uv'); g.deleteAttribute('normal'); }
+  const all = mergeGeometries([strip, sea]); strip.dispose(); sea.dispose();
+  const m = new T.Mesh(flowing(all, (x, z) => { const k = Math.max(0, Math.min(1, (z - 15) / 4)), run = 1 - k, turn = (river(z + 0.4) - river(z - 0.4)) / 0.8, bank = Math.abs(x - river(z)) / 1.95, coast = (1 - (z - 17) / 5) * Math.min(1, Math.max(0, Math.abs(x - river(z)) / 2 - 0.6)); return [turn * run * 0.5 + Math.sin(x * 0.4) * 0.1 * k, run * 0.62 - 0.16 * k, Math.max(0, Math.min(1.1, run > 0.5 ? (bank - 0.35) / 0.62 : coast))]; }), waterMat({ deep: 0x1d6f9a, shallow: 0x4fb4c8, foam: 0xf2fbff }));
+  m.position.y = -0.5; m.userData.own = true; return m;
 }
+/** Qué hay en cada punto de la aldea: distancia al camino, al río y a la costa. */
+const PATHS: [number, number, number, number][] = [[0, 0, 0, -13], [0, 0, -7, -1.8], [0, 0, 4, -2], [4, -2.4, 17, -4], [0, 0, 0, 5], [0, 5, -7, 8], [0, 5, 3, 9.5], [-7, -1.8, -15.6, -10], [-7, 0.6, -12.6, 1.8], [-12.6, 1.8, -17.6, 3.6], [15.4, -4, 15.6, -10], [-5, 8.6, -5, 12]];
+function soil(x: number, z: number) { let path = 9; for (const [x1, z1, x2, z2] of PATHS) { const dx = x2 - x1, dz = z2 - z1, k = Math.max(0, Math.min(1, ((x - x1) * dx + (z - z1) * dz) / (dx * dx + dz * dz))); path = Math.min(path, Math.hypot(x - x1 - dx * k, z - z1 - dz * k)); } return { path, river: Math.abs(x - river(z)), shore: 17.5 + Math.sin(x * 0.4) * 0.7 }; }
 function ground() {
   const g = new T.PlaneGeometry(84, 72, 140, 120); g.rotateX(-HALF); g.translate(0, 0, -8); const a = g.getAttribute('position'), col = new Float32Array(a.count * 3), c = new T.Color(), r = new Rng(12);
-  const paths: [number, number, number, number][] = [[0, 0, 0, -13], [0, 0, -7, -1.8], [0, 0, 4, -2], [4, -2.4, 17, -4], [0, 0, 0, 5], [0, 5, -7, 8], [0, 5, 3, 9.5], [-7, -1.8, -15.6, -10], [-7, 0.6, -12.6, 1.8], [-12.6, 1.8, -17.6, 3.6], [15.4, -4, 15.6, -10], [-5, 8.6, -5, 12]];
   for (let i = 0; i < a.count; i++) {
-    const x = a.getX(i), z = a.getZ(i), w = Math.abs(x - river(z)); let y = 0, path = 9;
-    for (const [x1, z1, x2, z2] of paths) { const dx = x2 - x1, dz = z2 - z1, k = Math.max(0, Math.min(1, ((x - x1) * dx + (z - z1) * dz) / (dx * dx + dz * dz))); path = Math.min(path, Math.hypot(x - x1 - dx * k, z - z1 - dz * k)); }
-    const shore = 17.5 + Math.sin(x * 0.4) * 0.7;
+    const x = a.getX(i), z = a.getZ(i), { path, river: w, shore } = soil(x, z); let y = 0;
     if (w < 1.9) y = -1.1 * Math.min(1, (1.9 - w) * 1.4); if (z > shore) y = Math.min(y, -(z - shore) * 0.35); a.setY(i, y);
     const n = Math.sin(x * 0.7 + z * 0.3) * 0.5 + Math.sin(z * 0.9 - x * 0.2) * 0.5;
     if (w < 2.3 || z > shore - 2) c.set(0xe2cd94); else if (path + n * 0.22 < 1.15 || Math.hypot(x, z) + n * 0.3 < 3.3) c.set(0xd9b681); else c.set(0x86c25a).lerp(new T.Color(0x6aa84c), n * 0.5 + 0.5);
     c.multiplyScalar(0.95 + r.next() * 0.09); c.toArray(col, i * 3);
   }
-  g.setAttribute('color', new T.BufferAttribute(col, 3)); g.computeVertexNormals(); const m = new T.Mesh(g, new T.MeshLambertMaterial({ vertexColors: true })); m.receiveShadow = true; return m;
+  g.setAttribute('color', new T.BufferAttribute(col, 3)); g.computeVertexNormals(); const m = new T.Mesh(g, living(new T.MeshLambertMaterial({ vertexColors: true }))); m.receiveShadow = true; m.userData.own = true; return m;
 }
 export const lostById = (id: string) => LOST.find(l => l.id === id)!;

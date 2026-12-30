@@ -221,6 +221,8 @@ export class Room {
     if (!quiet) this.events.push({ t: 'clear' });
   }
 
+  /** Rutinas de los vecinos de la aldea. */
+  folk?: (dt: number) => void;
   // ---------- Paso ----------
   step(dt: number, i: Input) {
     if (this.hero.state === 'dead') return;
@@ -231,7 +233,7 @@ export class Room {
     this.stepZones(dt);
     this.stepPicks(dt);
     this.enemies = this.enemies.filter(e => e.state !== 'dead' || e.t < 2.2);
-    if (this.type === 'village') return;
+    if (this.type === 'village') { this.folk?.(dt); return; }
     const more = this.nextWave < this.waves.length; if (!this.cleared && this.alive <= (more && this.danger >= 2 ? 1 : 0)) { if (more) this.wave(); else if (this.ambush) { this.ambush = false; this.cleared = true; for (const z of this.zones) z.dmg = 0; } else this.clear(); }
     this.stepDebt(dt);
   }
