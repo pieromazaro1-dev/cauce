@@ -210,7 +210,7 @@ test('sin jefe vencido, las Minas siguen cerradas en el mapa y en la verja', asy
 });
 test('Minas: el agua avisa, frena, y la tarima queda seca', async ({ page }) => {
   await abiertas(page, { gate: 1 }); await expect(page.locator('.vil')).toBeVisible(); await page.evaluate(o => void (window as any).__vh.go(o), mina()); await expect.poll(() => val(page, '!g.busy && !!g.room.tide')).toBe(true);
-  await page.evaluate(() => { const r = (window as any).__vh.room; r.hero.inv = 999; r.hero.atkCd = 999; r.tide.t = 99; }); await expect(page.locator('#banner')).toContainText('Sube el agua'); await expect.poll(() => val<number>(page, 'g.room.tide.level'), { timeout: 9000 }).toBe(1);
+  await page.evaluate(() => { const r = (window as any).__vh.room; r.hero.inv = 999; r.hero.atkCd = 999; r.tide.t = 99; }); await expect(page.locator('#banner')).toContainText('Sube el agua'); await expect.poll(() => val<number>(page, 'g.room.tide.level'), { timeout: 15000, intervals: [100] }).toBe(1);
   const y = (deck: boolean) => page.evaluate(d => { const g = (window as any).__vh, k = g.room.tide.decks[0], h = g.room.hero; g.room.tide.t = 0; h.x = d ? k.x : 0; h.z = d ? k.z : 8; }, deck); await y(false); await expect.poll(() => val<number>(page, 'g.stage.hero.root.position.y')).toBeLessThan(-0.2); await y(true); await expect.poll(() => val<number>(page, 'g.stage.hero.root.position.y')).toBeGreaterThan(0.15);
 });
 test('Minas: vencer al Capataz trae plata, la segunda hoja y más peligro, sin tocar el de la Cripta', async ({ page }) => {

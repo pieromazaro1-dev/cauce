@@ -1,6 +1,6 @@
 # Auditoría · `fase-rpg-9`
 
-Fecha: 2026-12-30, versión 0.21.0. `fase-rpg-9` es la rama oficial y de ella sale la web; el resto, en [`RAMAS.md`](RAMAS.md). Es el juego principal: https://pieromazaro1-dev.github.io/valdehondo/.
+Fecha: 2026-12-30, versión 0.22.0. `fase-rpg-9` es la rama oficial y de ella sale la web; el resto, en [`RAMAS.md`](RAMAS.md). Es el juego principal: https://pieromazaro1-dev.github.io/valdehondo/.
 
 ## Cola de 8 mejoras
 | Mejora | Versión | Rama | Estado |
@@ -394,6 +394,26 @@ Commit del juego: [`cd64d6e`](https://github.com/pieromazaro1-dev/valdehondo/com
 **Pruebas:** 321 reglas (3 nuevas) y 96 de navegador (5 nuevas), todas bien. Fluidez: con el PC ocupado por otros programas, 4 de 5 mediciones de la 0.18.1 se salieron del límite (95 % por debajo de 34 ms). Alternada con la 0.18.0 con el PC tranquilo, las dos dieron lo mismo y pasaron. **Límite:** si se borran los datos del navegador y no hay código guardado, no se puede recuperar. Eso solo lo resuelven las cuentas.
 
 **Skill usada:** `gamedev:save-systems` (copia de la última buena, no sustituir en silencio, ranura aparte).
+
+### App de Android (0.22.0)
+Commit del juego: HASH15. Captura: [126](docs/capturas/126-app-android.jpg), tomada en el Android emulado de GitHub.
+
+| Qué | Estado | Dónde |
+|---|---|---|
+| APK de prueba | Hecho; se fabrica solo en GitHub | `.github/workflows/android.yml` |
+| Botón Atrás | Hecho | `goBack()` en `src/ui/device.ts` |
+| Compartir | Hecho; no probado con una app de destino real | `src/ui/native.ts` |
+| La web no carga la app | Comprobado por una prueba | `e2e/app.spec.ts` |
+| Entrar con Google en la app | No. Se entra con correo | [Guía](docs/ANDROID.md) |
+| Publicar en Google Play | No: falta cuenta, firma y correo público | [Lista](docs/ANDROID.md) |
+
+**Emulado en GitHub (Android 15):** todo bien. Abre, el toque responde, suena, Atrás cierra diálogos, pausa y sale, se calla y se pausa al dejar la app, y la partida sigue tras cerrarla. Encontró y se arregló una franja blanca junto a la cámara. Se intentó también Android 13: abrió y sonó, pero el emulador era demasiado lento para terminar; no cuenta como probado. En una tanda, con fotogramas de varios segundos, hicieron falta de 2 a 4 toques para pulsar «Jugar»; con el emulador más ligero bastó uno. Conviene mirarlo en un teléfono modesto.
+
+**Lo que no se sabe:** cómo va en un teléfono real. El emulador dibuja sin tarjeta gráfica, así que no mide fluidez.
+
+**Pruebas:** 336 reglas y 110 de navegador. En la última pasada falló una, la de la marea de las Minas: miraba el agua una vez por segundo y podía saltarse el momento alto. Corregida la prueba, 10 de 10. 60 fps de mediana en las seis escenas de la web.
+
+**Skills usadas:** ninguna de las instaladas trata Android con Capacitor; las de Expo son para React Native. Se siguió la documentación oficial.
 
 ### Música de combate (0.21.0)
 Commit del juego: [`d05bb17`](https://github.com/pieromazaro1-dev/valdehondo/commit/d05bb17). Captura: [125](docs/capturas/125-musica-combate.jpg) (espectro antes y después; no es una grabación de móvil).

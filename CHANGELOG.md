@@ -1,5 +1,11 @@
 # Cambios
 
+## 0.22.0 — 2026-12-30 · Primera app de Android
+- **APK de prueba:** el juego completo como app, sin conexión, desde Android 8. No está en Google Play. [Cómo instalarlo](docs/ANDROID.md).
+- **Botón Atrás de verdad:** cierra ventanas, pausa y, en la portada, sale.
+- **Compartir** semilla, código y tarjeta con el menú de Android.
+- En la web no cambia nada ni se descarga más.
+
 ## 0.21.0 — 2026-12-30 · Combates con más fuerza
 - **La música de combate empuja:** cuerdas, tambores y redobles que sí se oyen en un móvil, y un ritmo que se acelera con el peligro.
 - **En apuros entra la furia:** metales y platillos cuando te rodean o te queda poca vida.

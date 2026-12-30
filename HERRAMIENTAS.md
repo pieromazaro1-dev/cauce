@@ -41,4 +41,6 @@ Los originales (~440 MB) están en `modelos-originales/`, fuera del repositorio.
 
 **WebKit 27.2** (compilación 2413 de Playwright, descarga oficial, 2026-12-29): motor de Safari solo para pruebas; no va en el juego ni en el repositorio. Quitar: borrar `%LOCALAPPDATA%\ms-playwright\webkit-2413`.
 
+**Capacitor** (`npm`, MIT, 2026-12-30): `@capacitor/core`, `android` y `cli` 9.2.1, `app` y `share` 9.0.3, `filesystem` 9.0.0. Mete el juego en una app de Android; la web no lo descarga. Quitar: `npm uninstall` de los seis, y borrar `android/`, `capacitor.config.json`, `src/ui/native.ts` y `.github/workflows/android.yml`. No hizo falta Android Studio: el APK se fabrica en GitHub.
+
 **Paquete de guías `gamedev`** (`awesome-gamedev-agent-skills`, commit 07bce98, Apache-2.0, 2026-12-29): lo instaló el dueño del proyecto en Claude Code. Son textos con consejos para Godot, Three.js y otros motores; no va en el juego ni en el repositorio y no hace falta para compilar. De él se usaron las guías de sensación de juego, roguelike y pruebas web. El juego sigue en Three.js: el motor Godot no está instalado. Quitar: `/plugin uninstall gamedev@awesome-gamedev-agent-skills`.

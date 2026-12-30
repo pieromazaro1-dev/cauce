@@ -1,9 +1,9 @@
 {
   "nombre": "Valdehondo",
   "rama": "fase-rpg-9",
-  "commit": "d05bb17",
+  "commit": "25e632c",
   "notaCommit": "Commit de partida: un archivo no puede contener el suyo propio",
-  "version": "0.21.0",
+  "version": "0.22.0",
   "ramaOficial": "fase-rpg-9",
   "webDesde": "fase-rpg-9:/docs",
   "ramas": "RAMAS.md",
@@ -77,7 +77,7 @@
   "estado": "muestra, no versión final",
   "linkJugable": "https://pieromazaro1-dev.github.io/valdehondo/",
   "linkPrueba": "https://pieromazaro1-dev.github.io/valdehondo/rpg9/",
-  "versionJuegoPrincipal": "0.21.0",
+  "versionJuegoPrincipal": "0.22.0",
   "juegoPrincipal": "https://pieromazaro1-dev.github.io/valdehondo/",
   "primeraMuestra": "https://pieromazaro1-dev.github.io/valdehondo/v1/",
   "puntoDeEntrada": {
@@ -100,7 +100,7 @@
     "build": "pasó",
     "typecheck": "pasó",
     "tests": "pasó (336/336)",
-    "e2e": "pasó (108/108)",
+    "e2e": "pasó (110/110)",
     "ci": "pendiente"
   },
   "consola": {
@@ -579,6 +579,11 @@
       "estado": "hecho",
       "archivo": "src/audio/score.ts",
       "captura": "docs/capturas/125-musica-combate.jpg"
+    },
+    "app de Android": {
+      "estado": "hecho",
+      "archivo": ".github/workflows/android.yml",
+      "captura": "docs/capturas/126-app-android.jpg"
     }
   },
   "capturas": {
@@ -621,6 +626,7 @@
       "docs/capturas/123-pozo-y-obras.jpg",
       "docs/capturas/124-iconos-propios.jpg",
       "docs/capturas/125-musica-combate.jpg",
+      "docs/capturas/126-app-android.jpg",
       "docs/capturas/13-movil-vertical.png",
       "docs/capturas/14-movil-horizontal.png",
       "docs/capturas/15-jefe-atajo-de-prueba.png",

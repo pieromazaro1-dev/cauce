@@ -6,7 +6,7 @@ Con lo que traigas a casa mejoras tu equipo y reconstruyes la aldea.
 
 ![Valdehondo: aldea, combate, jefe, equipo y mapa](docs/capturas/119-m8-tienda.jpg)
 
-> **Versión 0.21.0**, 2026-12-30. Rama oficial: `fase-rpg-9`; de ella sale la web, y `main` se iguala cuando el dueño lo aprueba. Las demás ramas: [`RAMAS.md`](RAMAS.md).
+> **Versión 0.22.0**, 2026-12-30. Rama oficial: `fase-rpg-9`; de ella sale la web, y `main` se iguala cuando el dueño lo aprueba. Las demás ramas: [`RAMAS.md`](RAMAS.md).
 > Se puede jugar de principio a fin. Sin probar todavía en teléfonos reales ni con personas. Estado detallado: [`AUDITORIA.md`](AUDITORIA.md).
 
 ## Qué hay hoy
@@ -49,7 +49,7 @@ Hay 36 talentos, 12 por clase en dos rutas. **No hay nivel máximo:** tras la hi
 | 5. Luz volumétrica | Haces entre árboles y puertas, bruma baja |
 | 6. Color por zona | Aldea cálida, Cripta fría, Bosque húmedo, Ruinas doradas y Palacio apagado |
 
-**No existe todavía:** tienda con dinero real, anuncios ni versión para Android.
+**No existe todavía:** tienda con dinero real, anuncios ni publicación en Google Play. Hay un [APK de prueba](docs/ANDROID.md).
 
 ## Cómo se juega
 Crea tu personaje: Guerrero, Mago o Cazador. Sal del prólogo, camina hasta la puerta morada y baja. Cada jefe abre la zona siguiente. El héroe ataca solo; tú te mueves, esquivas y usas tres habilidades y la definitiva. Círculo rojo = golpe que viene. Cuantas más monedas cargas, más lento vas. Si caes, pierdes lo que llevabas y conservas el nivel. Cada sala vencida te deja volver a casa.
@@ -114,6 +114,7 @@ tienda/                    icono, capturas y fichas ES/EN, sin publicar
 | [AUDITORIA.md](AUDITORIA.md) | Estado real, pruebas, bugs y privacidad |
 | [LICENCIAS.md](LICENCIAS.md) | Librerías, recursos y herramientas |
 | [CHANGELOG.md](CHANGELOG.md) | Cambios por versión |
+| [docs/ANDROID.md](docs/ANDROID.md) | La app de Android: instalar, fabricar y lo que falta para Google Play |
 | [docs/ANUNCIOS.md](docs/ANUNCIOS.md) | Anuncios: apagados; reglas para cuando los haya |
 | [docs/CUENTAS.md](docs/CUENTAS.md) | Cuentas: cómo funcionan, límites y configuración |
 | [tienda/LEEME.md](tienda/LEEME.md) | Material de tienda y lo que falta para publicar |

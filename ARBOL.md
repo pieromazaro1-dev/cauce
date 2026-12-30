@@ -2,7 +2,7 @@
 
 | Rama | Commit de partida | Fecha |
 |---|---|---|
-| `fase-rpg-9` | `e6345fb` | 2026-12-30 |
+| `fase-rpg-9` | `25e632c` | 2026-12-30 |
 
 Un archivo no puede contener el código de su propio commit: se anota el inmediatamente anterior.
 
@@ -58,20 +58,120 @@ Un archivo no puede contener el código de su propio commit: se anota el inmedia
 | `e2e/` | Pruebas en navegador |
 | `tools/` | Utilidades de desarrollo |
 
-## Árbol completo (404 archivos)
+## Árbol completo (469 archivos)
 ```text
 cauce/
 ├── .github/
 │   └── workflows/
+│       ├── android.yml                      Fabrica y prueba la app en GitHub
 │       └── ci.yml                           Build y tests en cada subida
+├── android/                                 Proyecto de Android que fabrica la app
+│   ├── app/                                 La app: permisos, versión, iconos
+│   │   ├── src/
+│   │   │   ├── androidTest/
+│   │   │   │   └── java/
+│   │   │   │       └── com/
+│   │   │   │           └── getcapacitor/
+│   │   │   │               └── myapp/
+│   │   │   │                   └── ExampleInstrumentedTest.java
+│   │   │   ├── main/
+│   │   │   │   ├── java/
+│   │   │   │   │   └── com/
+│   │   │   │   │       └── valdehondo/
+│   │   │   │   │           └── juego/
+│   │   │   │   │               └── MainActivity.java
+│   │   │   │   ├── res/
+│   │   │   │   │   ├── drawable/
+│   │   │   │   │   │   ├── ic_launcher_background.xml
+│   │   │   │   │   │   └── splash.png
+│   │   │   │   │   ├── drawable-land-hdpi/
+│   │   │   │   │   │   └── splash.png
+│   │   │   │   │   ├── drawable-land-mdpi/
+│   │   │   │   │   │   └── splash.png
+│   │   │   │   │   ├── drawable-land-xhdpi/
+│   │   │   │   │   │   └── splash.png
+│   │   │   │   │   ├── drawable-land-xxhdpi/
+│   │   │   │   │   │   └── splash.png
+│   │   │   │   │   ├── drawable-land-xxxhdpi/
+│   │   │   │   │   │   └── splash.png
+│   │   │   │   │   ├── drawable-port-hdpi/
+│   │   │   │   │   │   └── splash.png
+│   │   │   │   │   ├── drawable-port-mdpi/
+│   │   │   │   │   │   └── splash.png
+│   │   │   │   │   ├── drawable-port-xhdpi/
+│   │   │   │   │   │   └── splash.png
+│   │   │   │   │   ├── drawable-port-xxhdpi/
+│   │   │   │   │   │   └── splash.png
+│   │   │   │   │   ├── drawable-port-xxxhdpi/
+│   │   │   │   │   │   └── splash.png
+│   │   │   │   │   ├── drawable-v24/
+│   │   │   │   │   │   └── ic_launcher_foreground.xml
+│   │   │   │   │   ├── layout/
+│   │   │   │   │   │   └── activity_main.xml
+│   │   │   │   │   ├── mipmap-anydpi-v26/
+│   │   │   │   │   │   ├── ic_launcher_round.xml
+│   │   │   │   │   │   └── ic_launcher.xml
+│   │   │   │   │   ├── mipmap-hdpi/
+│   │   │   │   │   │   ├── ic_launcher_foreground.png
+│   │   │   │   │   │   ├── ic_launcher_round.png
+│   │   │   │   │   │   └── ic_launcher.png
+│   │   │   │   │   ├── mipmap-mdpi/
+│   │   │   │   │   │   ├── ic_launcher_foreground.png
+│   │   │   │   │   │   ├── ic_launcher_round.png
+│   │   │   │   │   │   └── ic_launcher.png
+│   │   │   │   │   ├── mipmap-xhdpi/
+│   │   │   │   │   │   ├── ic_launcher_foreground.png
+│   │   │   │   │   │   ├── ic_launcher_round.png
+│   │   │   │   │   │   └── ic_launcher.png
+│   │   │   │   │   ├── mipmap-xxhdpi/
+│   │   │   │   │   │   ├── ic_launcher_foreground.png
+│   │   │   │   │   │   ├── ic_launcher_round.png
+│   │   │   │   │   │   └── ic_launcher.png
+│   │   │   │   │   ├── mipmap-xxxhdpi/
+│   │   │   │   │   │   ├── ic_launcher_foreground.png
+│   │   │   │   │   │   ├── ic_launcher_round.png
+│   │   │   │   │   │   └── ic_launcher.png
+│   │   │   │   │   ├── values/
+│   │   │   │   │   │   ├── ic_launcher_background.xml
+│   │   │   │   │   │   ├── strings.xml
+│   │   │   │   │   │   └── styles.xml
+│   │   │   │   │   └── xml/
+│   │   │   │   │       └── file_paths.xml
+│   │   │   │   └── AndroidManifest.xml
+│   │   │   └── test/
+│   │   │       └── java/
+│   │   │           └── com/
+│   │   │               └── getcapacitor/
+│   │   │                   └── myapp/
+│   │   │                       └── ExampleUnitTest.java
+│   │   ├── .gitignore
+│   │   ├── build.gradle
+│   │   ├── capacitor.build.gradle
+│   │   └── proguard-rules.pro
+│   ├── gradle/
+│   │   └── wrapper/
+│   │       ├── gradle-wrapper.jar
+│   │       └── gradle-wrapper.properties
+│   ├── .gitignore
+│   ├── build.gradle
+│   ├── capacitor.settings.gradle
+│   ├── gradle.properties
+│   ├── gradlew
+│   ├── gradlew.bat
+│   ├── settings.gradle
+│   └── variables.gradle
 ├── docs/
 │   ├── assets/
-│   │   ├── firebase-BNZqSYOm.js
+│   │   ├── firebase--7p9e9z3.js
 │   │   ├── firebase-ceCwvfxc.js
 │   │   ├── iconos-BOd42zng.woff
 │   │   ├── index-CJTJlS6O.js
-│   │   ├── index-u1s3JT7K.js
-│   │   └── index-UiztNHk8.css
+│   │   ├── index-sd3U9mh3.js
+│   │   ├── index-UiztNHk8.css
+│   │   ├── native-FPNyQNde.js
+│   │   ├── web-BHkKGJKW.js
+│   │   ├── web-Cpt8mUWl.js
+│   │   └── web-lT8sNwQF.js
 │   ├── audio/
 │   │   ├── ambiente.mp3
 │   │   ├── boss.mp3
@@ -124,6 +224,7 @@ cauce/
 │   │   ├── 123-pozo-y-obras.jpg
 │   │   ├── 124-iconos-propios.jpg
 │   │   ├── 125-musica-combate.jpg
+│   │   ├── 126-app-android.jpg
 │   │   ├── 13-movil-vertical.png
 │   │   ├── 14-movil-horizontal.png
 │   │   ├── 15-jefe-atajo-de-prueba.png
@@ -252,6 +353,7 @@ cauce/
 │   │   ├── index.html
 │   │   └── LICENCIAS-TERCEROS.txt
 │   ├── .nojekyll                            GitHub sirve los archivos tal cual
+│   ├── ANDROID.md                           Instalar, fabricar y publicar la app
 │   ├── ANUNCIOS.md                          Reglas de los anuncios y cómo conectar uno real
 │   ├── ARQUITECTURA.md                      Cómo funciona y qué tocar
 │   ├── CUENTAS.md                           Cómo funcionan las cuentas
@@ -263,6 +365,7 @@ cauce/
 │   └── privacidad.html
 ├── e2e/
 │   ├── anuncios.spec.ts                     Flujo de anuncios en navegador
+│   ├── app.spec.ts                          Atrás, documentos y que la web no cargue la app
 │   ├── audio.spec.ts                        Música por zona, volúmenes y silencio en navegador
 │   ├── cielo.spec.ts                        Hora, tiempo y capa en navegador
 │   ├── guardado.spec.ts                     Recuperar, pasar y proteger partidas en navegador
@@ -277,7 +380,8 @@ cauce/
 │   ├── semillas.spec.ts                     Semilla compartida, sucesos y vado del río en navegador
 │   └── zonas.spec.ts                        Zonas nuevas en navegador
 ├── herramientas/
-│   └── iconos.py                            Fabrica la fuente de iconos
+│   ├── iconos.py                            Fabrica la fuente de iconos
+│   └── probar-apk.mjs                       Prueba el APK en un teléfono o emulador
 ├── muestra/
 │   ├── 1-titulo.png
 │   ├── 2-aldea.png
@@ -368,9 +472,11 @@ cauce/
 │   │   ├── ads.ts                           Pantallas y anuncio simulado
 │   │   ├── audio.ts                         Sonido y música
 │   │   ├── card.ts                          Tarjeta de héroe
+│   │   ├── device.ts                        Diferencias entre web y app; botón Atrás
 │   │   ├── diary.ts                         Diario de prueba local
 │   │   ├── input.ts                         Joystick y teclado
 │   │   ├── map.ts                           Mapa por anillos
+│   │   ├── native.ts                        Funciones propias de Android; la web no lo carga
 │   │   ├── saves.ts                         Pantallas de «Mis partidas»
 │   │   ├── store.ts                         Guardado y ajustes
 │   │   ├── ui.css                           Estilos
@@ -470,6 +576,7 @@ cauce/
 ├── ANALISIS_TOP.md                          Comparación con otros juegos
 ├── ARBOL.md                                 Este documento
 ├── AUDITORIA.md                             Estado real, pruebas, bugs y privacidad
+├── capacitor.config.json                    Nombre, identificador y ajustes de la app
 ├── CHANGELOG.md                             Cambios por versión
 ├── DISENO_RPG.md                            Diseño previsto
 ├── ESTUDIO_DEFINITIVA_TALENTOS.md           Estudio de definitivas y talentos

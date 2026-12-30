@@ -7,6 +7,7 @@
 |---|---|---|---|---|
 | Three.js | 0.188.0 | https://github.com/mrdoob/three.js | MIT | Sí, conservando su aviso |
 | meshoptimizer (descompresor incluido en Three.js) | El de Three.js 0.188.0 | https://github.com/zeux/meshoptimizer | MIT | Sí, conservando su aviso |
+| Capacitor (core, android, app, filesystem, share) | 9.2.1 / 9.0.x | https://github.com/ionic-team/capacitor | MIT | Sí, conservando su aviso. Solo va en la app |
 | Firebase JS SDK (con idb, ISC) | 13.5.1 | https://github.com/firebase/firebase-js-sdk | Apache-2.0 | Sí, conservando su aviso |
 | Iconos del juego (`src/ui/fuente/iconos.woff`) | — | Hechos para este juego con `herramientas/iconos.py` | Propios | Sí |
 | KayKit Adventurers | 1.0 (672074b) | https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0 | CC0 1.0 | Sí |
