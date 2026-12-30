@@ -1,6 +1,6 @@
 # Valdehondo · Fase 2, paso 2b: definitiva, talentos y pruebas
 
-**Jugar:** https://pieromazaro1-dev.github.io/cauce/ · **para probadores:** https://pieromazaro1-dev.github.io/cauce/?prueba · estudio: [`ESTUDIO_DEFINITIVA_TALENTOS.md`](ESTUDIO_DEFINITIVA_TALENTOS.md) · guía de prueba: [`PRUEBA_MOVIL.md`](PRUEBA_MOVIL.md)
+**Jugar:** https://pieromazaro1-dev.github.io/valdehondo/ · **para probadores:** https://pieromazaro1-dev.github.io/valdehondo/?prueba · estudio: [`ESTUDIO_DEFINITIVA_TALENTOS.md`](ESTUDIO_DEFINITIVA_TALENTOS.md) · guía de prueba: [`PRUEBA_MOVIL.md`](PRUEBA_MOVIL.md)
 
 ![Definitivas y talentos](muestra/definitivas-y-talentos.png)
 
@@ -30,7 +30,7 @@
 
 # Valdehondo · Fase 2, paso 2: clases y creación de personaje
 
-**Jugar:** https://pieromazaro1-dev.github.io/cauce/ · muestra v1: https://pieromazaro1-dev.github.io/cauce/v1/ · vídeo: [`muestra/clases.mp4`](muestra/clases.mp4)
+**Jugar:** https://pieromazaro1-dev.github.io/valdehondo/ · muestra v1: https://pieromazaro1-dev.github.io/valdehondo/v1/ · vídeo: [`muestra/clases.mp4`](muestra/clases.mp4)
 
 | Clase | Pelea | Armas | Habilidades (llevas 2 de 3; la tercera se abre en el nivel 4) |
 |---|---|---|---|
@@ -70,7 +70,7 @@ Equilibrio con jugador artificial: las 9 armas ganan entre 32 y 45 %. Un favor f
 
 # Valdehondo · Fase 2, paso 1: pulido
 
-**Jugar:** https://pieromazaro1-dev.github.io/cauce/ · muestra anterior: https://pieromazaro1-dev.github.io/cauce/v1/ (rama `muestra-v1`). `docs/` = versión nueva, `docs/v1/` = muestra anterior.
+**Jugar:** https://pieromazaro1-dev.github.io/valdehondo/ · muestra anterior: https://pieromazaro1-dev.github.io/valdehondo/v1/ (rama `muestra-v1`). `docs/` = versión nueva, `docs/v1/` = muestra anterior.
 
 | Mejora | Antes | Ahora |
 |---|---|---|

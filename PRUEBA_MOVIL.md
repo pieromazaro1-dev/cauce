@@ -1,6 +1,6 @@
 # Prueba con móviles y personas
 
-Enlace para probadores: https://pieromazaro1-dev.github.io/cauce/?prueba
+Enlace para probadores: https://pieromazaro1-dev.github.io/valdehondo/?prueba
 
 **Cuántos:** 5 personas, arreglar, otras 5, arreglar, otras 5. Según Nielsen Norman Group, 5 personas descubren cerca del 85 % de los problemas de uso; tres rondas valen más que una de 15.
 **Móviles:** al menos un Android barato (3–4 GB de memoria), un Android medio y un iPhone.

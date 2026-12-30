@@ -1,5 +1,5 @@
 # Valdehondo
-**▶ Jugar: https://pieromazaro1-dev.github.io/cauce/** (PC o móvil, sin instalar)
+**▶ Jugar: https://pieromazaro1-dev.github.io/valdehondo/** (PC o móvil, sin instalar)
 
 RPG roguelite 3D para navegador: baja a mazmorras de seis salas, carga monedas que pesan y decide cuándo volver.
 Con lo que traigas a casa mejoras tu equipo y reconstruyes la aldea.
@@ -78,7 +78,7 @@ Crea tu personaje: Guerrero, Mago o Cazador. Sal del prólogo, camina hasta la p
 
 ## Comandos, en orden
 ```bash
-git clone -b fase-rpg-9 https://github.com/pieromazaro1-dev/cauce.git
+git clone -b fase-rpg-9 https://github.com/pieromazaro1-dev/valdehondo.git
 cd cauce
 npm ci                 # 1. instalar
 npm run dev            # 2. correr local (abre la dirección que muestra)

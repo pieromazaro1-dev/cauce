@@ -1,6 +1,6 @@
 # Auditoría · `fase-rpg-9`
 
-Fecha: 2026-12-30, versión 0.19.0. `fase-rpg-9` es la rama oficial y de ella sale la web; el resto, en [`RAMAS.md`](RAMAS.md). Es el juego principal: https://pieromazaro1-dev.github.io/cauce/.
+Fecha: 2026-12-30, versión 0.19.0. `fase-rpg-9` es la rama oficial y de ella sale la web; el resto, en [`RAMAS.md`](RAMAS.md). Es el juego principal: https://pieromazaro1-dev.github.io/valdehondo/.
 
 ## Cola de 8 mejoras
 | Mejora | Versión | Rama | Estado |
@@ -15,7 +15,7 @@ Fecha: 2026-12-30, versión 0.19.0. `fase-rpg-9` es la rama oficial y de ella sa
 | 8. Cierre | 0.18.0 | `mejora-8-cierre` | Publicada |
 
 ### Mejora 1: historia e intro (0.11.0)
-Commit del juego: [`071d377`](https://github.com/pieromazaro1-dev/cauce/commit/071d377). Jugar: https://pieromazaro1-dev.github.io/cauce/
+Commit del juego: [`071d377`](https://github.com/pieromazaro1-dev/valdehondo/commit/071d377). Jugar: https://pieromazaro1-dev.github.io/valdehondo/
 
 | Pedido | Estado | Archivo | Cómo probarlo en 1 paso | Captura |
 |---|---|---|---|---|
@@ -39,7 +39,7 @@ Commit del juego: [`071d377`](https://github.com/pieromazaro1-dev/cauce/commit/0
 **Sin comprobar:** móvil real y personas. Las capturas 94 a 97 son de tamaños simulados, con salas y partidas preparadas.
 
 ### Mejora 2: procedural y agua (0.12.0)
-Commit del juego: [`fbd2fb6`](https://github.com/pieromazaro1-dev/cauce/commit/fbd2fb6). Jugar: https://pieromazaro1-dev.github.io/cauce/
+Commit del juego: [`fbd2fb6`](https://github.com/pieromazaro1-dev/valdehondo/commit/fbd2fb6). Jugar: https://pieromazaro1-dev.github.io/valdehondo/
 
 | Pedido | Estado | Archivo | Cómo probarlo en 1 paso | Captura |
 |---|---|---|---|---|
@@ -56,9 +56,9 @@ Commit del juego: [`fbd2fb6`](https://github.com/pieromazaro1-dev/cauce/commit/f
 
 | Semilla | Zona | Camino capturado |
 |---|---|---|
-| [`DSW-SJK-DYS`](https://pieromazaro1-dev.github.io/cauce/?semilla=DSW-SJK-DYS) | Cripta | Combate, combate, tesoro pesado, mercader, sala oscura, jefe |
-| [`DTD-K9T-YMD`](https://pieromazaro1-dev.github.io/cauce/?semilla=DTD-K9T-YMD) | Bosque | Combate, élite dormido, sala inundada, altar, élite, jefe |
-| [`AJB-Z9R-GHC`](https://pieromazaro1-dev.github.io/cauce/?semilla=AJB-Z9R-GHC) | Palacio | Combate, sala inundada, tesoro, mercader, sala oscura, jefe |
+| [`DSW-SJK-DYS`](https://pieromazaro1-dev.github.io/valdehondo/?semilla=DSW-SJK-DYS) | Cripta | Combate, combate, tesoro pesado, mercader, sala oscura, jefe |
+| [`DTD-K9T-YMD`](https://pieromazaro1-dev.github.io/valdehondo/?semilla=DTD-K9T-YMD) | Bosque | Combate, élite dormido, sala inundada, altar, élite, jefe |
+| [`AJB-Z9R-GHC`](https://pieromazaro1-dev.github.io/valdehondo/?semilla=AJB-Z9R-GHC) | Palacio | Combate, sala inundada, tesoro, mercader, sala oscura, jefe |
 
 El Bosque y el Palacio solo se abren con su zona ya desbloqueada.
 
@@ -79,7 +79,7 @@ Con 100 partidas por casilla, cada cifra baila unos 10 puntos arriba o abajo. La
 **Sin comprobar:** móvil real, oído humano y si los sucesos divierten.
 
 ### Mejora 3: progresión y atributos (0.13.0)
-Commit del juego: [`134b227`](https://github.com/pieromazaro1-dev/cauce/commit/134b227). Jugar: https://pieromazaro1-dev.github.io/cauce/
+Commit del juego: [`134b227`](https://github.com/pieromazaro1-dev/valdehondo/commit/134b227). Jugar: https://pieromazaro1-dev.github.io/valdehondo/
 
 | Pedido | Estado | Archivo | Cómo probarlo en 1 paso | Captura |
 |---|---|---|---|---|
@@ -113,7 +113,7 @@ Con 60 partidas por casilla, cada cifra baila unos 12 puntos. Las Minas siguen s
 **Sin comprobar:** móvil real, y si la subida larga engancha a una persona.
 
 ### Mejora 4: peso, aldea y colección (0.14.0)
-Commit del juego: [`33e244f`](https://github.com/pieromazaro1-dev/cauce/commit/33e244f). Jugar: https://pieromazaro1-dev.github.io/cauce/
+Commit del juego: [`33e244f`](https://github.com/pieromazaro1-dev/valdehondo/commit/33e244f). Jugar: https://pieromazaro1-dev.github.io/valdehondo/
 
 | Pedido | Estado | Archivo | Cómo probarlo en 1 paso | Captura |
 |---|---|---|---|---|
@@ -148,7 +148,7 @@ Cien partidas por casilla en la 0.14.0. **El Guerrero queda fuerte en Cripta y B
 **Sin comprobar:** móvil real, y compartir la tarjeta desde un móvil: en este PC se comprobó que se dibuja.
 
 ### Mejora 5: visual (0.15.0)
-Commit del juego: [`d6e315b`](https://github.com/pieromazaro1-dev/cauce/commit/d6e315b). Jugar: https://pieromazaro1-dev.github.io/cauce/
+Commit del juego: [`d6e315b`](https://github.com/pieromazaro1-dev/valdehondo/commit/d6e315b). Jugar: https://pieromazaro1-dev.github.io/valdehondo/
 
 Las capas 2, 4, 5 y 6 ya se hicieron a fondo en la 0.10.0 (abajo). Aquí se completa lo que faltaba. En cada captura, izquierda = 0.14.0 y derecha = 0.15.0, misma escena; donde hay cuatro imágenes se indica.
 
@@ -189,7 +189,7 @@ Con cielo despejado el total no sube: eso ya estaba resuelto. Lo quieto en Cript
 **Sin comprobar:** 60 fps en un móvil de gama media. Solo hay medidas de este PC.
 
 ### Mejora 6: audio (0.16.0)
-Commit del juego: [`cd2dbee`](https://github.com/pieromazaro1-dev/cauce/commit/cd2dbee). Jugar: https://pieromazaro1-dev.github.io/cauce/
+Commit del juego: [`cd2dbee`](https://github.com/pieromazaro1-dev/valdehondo/commit/cd2dbee). Jugar: https://pieromazaro1-dev.github.io/valdehondo/
 
 **Todo es propio.** Las melodías están escritas como datos y las toca el navegador con ondas y ruido calculados: el juego no descarga ni un archivo de sonido. Los MP3 de abajo son grabaciones del propio juego, solo para escucharlas aquí.
 
@@ -225,7 +225,7 @@ De la mitad en adelante, las de zona y la de jefe llevan la capa de peligro. [To
 **Sin comprobar:** **nadie ha escuchado esto todavía.** Yo mido volumen, picos, notas y timbre, pero no oigo: si gusta, lo dices tú. Tampoco se ha probado en el altavoz de un móvil.
 
 ### Mejora 7: anuncios opcionales (0.17.0)
-Commit del juego: [`1ff143f`](https://github.com/pieromazaro1-dev/cauce/commit/1ff143f). Jugar: https://pieromazaro1-dev.github.io/cauce/
+Commit del juego: [`1ff143f`](https://github.com/pieromazaro1-dev/valdehondo/commit/1ff143f). Jugar: https://pieromazaro1-dev.github.io/valdehondo/
 
 Flujo completo: [117](docs/capturas/117-m7-flujo-anuncio.jpg) (aldea, elegir, ver, espera y tabla, efecto en la sala, caída) · [118](docs/capturas/118-m7-apaisado.jpg) apaisado.
 
@@ -253,7 +253,7 @@ Flujo completo: [117](docs/capturas/117-m7-flujo-anuncio.jpg) (aldea, elegir, ve
 **Sin comprobar:** ningún proveedor real. Todo se guarda en el aparato, así que quien edite su partida puede saltarse la espera.
 
 ### Mejora 8: cierre (0.18.0)
-Commit del juego: [`ada2126`](https://github.com/pieromazaro1-dev/cauce/commit/ada2126). Jugar: https://pieromazaro1-dev.github.io/cauce/. Sin contenido nuevo: equilibrio, arreglos y documentos.
+Commit del juego: [`ada2126`](https://github.com/pieromazaro1-dev/valdehondo/commit/ada2126). Jugar: https://pieromazaro1-dev.github.io/valdehondo/. Sin contenido nuevo: equilibrio, arreglos y documentos.
 
 Capturas: [119](docs/capturas/119-m8-tienda.jpg) el juego hoy · [120](docs/capturas/120-m8-arreglos.jpg) dos arreglos: el cofre del prólogo y el mapa apaisado.
 
@@ -378,7 +378,7 @@ Un programa jugó la versión compilada pulsando teclas y botones reales, sin to
 **Skills usadas:** `gamedev:web-game-playtest` (jugar con teclado real y revisar capturas; de ahí salieron los fallos), `gamedev:rpg` (metas y tablas de equilibrio), `verify-and-stop` (qué comprobar y cuándo parar), `gamedev:itch-publish` (límites y declaración de IA en la guía de tienda), `gamedev:router` (elegir las anteriores). **No hay ninguna skill de ASO para juegos;** `expo:eas-app-stores` es para subir aplicaciones compiladas y no aplica.
 
 ### Partidas a salvo (0.18.1)
-Commit del juego: [`cd64d6e`](https://github.com/pieromazaro1-dev/cauce/commit/cd64d6e). Jugar: https://pieromazaro1-dev.github.io/cauce/. Captura: [121](docs/capturas/121-mis-partidas.jpg).
+Commit del juego: [`cd64d6e`](https://github.com/pieromazaro1-dev/valdehondo/commit/cd64d6e). Jugar: https://pieromazaro1-dev.github.io/valdehondo/. Captura: [121](docs/capturas/121-mis-partidas.jpg).
 
 **Por qué:** una persona que juega en Safari avisó de que había perdido su progreso. La causa **no se ha confirmado**. En el motor de Safari se probó una partida guardada por cada versión, de la 0.10.0 a la 0.17.0, y la 0.18.0 abrió las nueve sin cambios. Sí había huecos en el código, y se cerraron:
 
@@ -396,7 +396,7 @@ Commit del juego: [`cd64d6e`](https://github.com/pieromazaro1-dev/cauce/commit/c
 **Skill usada:** `gamedev:save-systems` (copia de la última buena, no sustituir en silencio, ranura aparte).
 
 ### Cuentas (0.19.0)
-Commit del juego: [`93187a6`](https://github.com/pieromazaro1-dev/cauce/commit/93187a6). Jugar: https://pieromazaro1-dev.github.io/cauce/. Captura: [122](docs/capturas/122-cuenta.jpg). Guía: [docs/CUENTAS.md](docs/CUENTAS.md).
+Commit del juego: [`93187a6`](https://github.com/pieromazaro1-dev/valdehondo/commit/93187a6). Jugar: https://pieromazaro1-dev.github.io/valdehondo/. Captura: [122](docs/capturas/122-cuenta.jpg). Guía: [docs/CUENTAS.md](docs/CUENTAS.md).
 
 | Comprobado en el proyecto real de Firebase | Resultado |
 |---|---|
@@ -409,7 +409,7 @@ Commit del juego: [`93187a6`](https://github.com/pieromazaro1-dev/cauce/commit/9
 
 **Sin comprobar:** terminar el acceso con una cuenta de Google de verdad, que lleguen los correos de confirmación y de contraseña, y un iPhone real.
 
-**Datos personales:** ahora sí se guardan, solo de quien crea cuenta: correo y partida. [Privacidad](https://pieromazaro1-dev.github.io/cauce/privacidad.html). El contacto y la edad mínima (14) son provisionales, a falta de que los confirme el dueño.
+**Datos personales:** ahora sí se guardan, solo de quien crea cuenta: correo y partida. [Privacidad](https://pieromazaro1-dev.github.io/valdehondo/privacidad.html). El contacto y la edad mínima (14) son provisionales, a falta de que los confirme el dueño.
 
 **Skill usada:** `gamedev:save-systems` (número de versión en el servidor, envío que se reconoce al repetirse, preguntar ante un conflicto).
 
