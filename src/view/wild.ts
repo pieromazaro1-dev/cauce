@@ -5,7 +5,7 @@ import { Rng } from '../core/rng';
 import type { RoomType } from '../core/run';
 import { MAX_PATCHES, PLATE, SPROUT } from '../core/wilds';
 import { Batch } from './assets';
-import { Flames, Motes, turf } from './alive';
+import { Shafts, Flames, Motes, turf } from './alive';
 import { anchors, glow } from './fx';
 import { reflectable } from './mirror';
 import { KIND, surface, swayDepth } from './surface';
@@ -86,6 +86,10 @@ export function wilderness(room: Room): Place {
     group.add(turf(s.seed + s.depth, 1500, [-hw - 1.5, hw + 1.5, -hd - 1, hd + 3], (x, z, q) => { if (Math.abs(x - bend(z)) < 1.6 + q.next() * 0.8) return undefined; const edge = Math.abs(x) > hw - 1.2; return { color: [0x5f9a44, 0x74ac4c, 0x4f8a48][q.int(3)], h: edge ? 0.4 + q.next() * 0.25 : 0.16 + q.next() * 0.14, y: Math.abs(x) > hw + 0.4 ? 0.1 : 0, flower: q.next() < 0.03 ? [0xf0e8ff, 0x9ad8ff][q.int(2)] : undefined }; })); }
   else { air.put('sand', 60, [-hw - 6, hw, 0.12, 1.6, -hd - 2, hd + 2], { life: 2.6, size: 0.95, color: [0xffe8b8, 0xf0c888], vel: [3.4, 0.12, 0.9], wander: 0.25 }).put('dust', 46, [-hw, hw, 0.4, 4, -hd, hd], { life: 8, size: 0.09, color: [0xfff0c8], vel: [0.5, 0.06, 0.15], wander: 0.4 });
     group.add(turf(s.seed + s.depth, 420, [-hw - 1, hw + 1, -hd - 1, hd + 2], (x, _z, q) => q.next() < (Math.abs(x) > hw - 1.6 ? 0.9 : 0.35) ? { color: [0xc0a850, 0xa89848, 0xd0b868][q.int(3)], h: 0.2 + q.next() * 0.24 } : undefined)); }
+  // Rayos: en el Bosque entran entre las copas, en las Ruinas cruzan los huecos del muro.
+  const rays = new Shafts(); for (let k = 0; k < (wood ? 9 : 6); k++) { const q = k % 2 ? 1 : -1, x = q * r.range(hw * 0.35, hw + 0.8), z = -hd + (k + 0.5) * (hd * 2 + 2) / (wood ? 9 : 6); if (wood) { rays.put([x - 3.4, 8, z - 2.2], [x, 0.05, z], 0.7 + r.next() * 0.9, k % 3 ? 0xf4f0a0 : 0xc8f0a0, 0.17); air.put('fly', 4, [x - 2, x + 0.3, 0.3, 3.4, z - 1.2, z + 0.3], { life: 8, size: 0.1, color: [0xfff4b0], vel: [0.03, -0.04, 0.02], wander: 0.3 }); } else rays.put([x + 3.6, 7, z - 3.4], [x, 0.05, z], 1.2 + r.next() * 1.2, 0xffdf9c, 0.12); }
+  for (const d of doors) rays.put([d, 2.9, -hd - 0.6], [d, 0.05, -hd + 3], 1.3, wood ? 0xe8f0a0 : 0xffe0a0, 0.18);
+  group.add(rays.build());
   if (['combat', 'elite', 'boss'].includes(room.type)) group.add(anchors(room.obstacles.flatMap((o): [number, number, number][] => 'r' in o ? [[o.x, o.z, o.r * 2.5]] : []), 0.045));
   group.add(reflectable(mesh(bits)), reflectable(b.build()), air.build(), fire.build());
 

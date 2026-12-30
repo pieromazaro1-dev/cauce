@@ -6,7 +6,7 @@ import type { Room, Usable } from '../core/room';
 import type { RoomType } from '../core/run';
 import { Rng } from '../core/rng';
 import { LOST } from '../core/data';
-import { Flames, Motes, flock, flowing, turf, waterMat } from './alive';
+import { Shafts, Flames, Motes, flock, flowing, turf, waterMat } from './alive';
 import { Batch, part, prop } from './assets';
 import { reflectable } from './mirror';
 import { join, type Bit } from './tools';
@@ -71,9 +71,13 @@ export function dungeon(room: Room): Place {
   if (deep || !royal) motes.put('drip', deep ? 14 : 7, [-hw + 0.5, hw - 0.5, 4.6, 5, -hd + 0.5, hd - 1], { life: 1, size: 0.16, color: [deep ? 0xa8e8f0 : 0x8098c8] });
   if (royal) motes.put('fly', 16, [-hw, hw, 0.4, 3, -hd, hd], { life: 6, size: 0.1, color: [0xffd070], vel: [0, 0.12, 0], wander: 0.4 });
   if (['combat', 'elite', 'boss'].includes(room.type) && !deep) group.add(anchors(room.obstacles.flatMap((o): [number, number, number][] => 'r' in o ? [[o.x, o.z, o.r * 2.3]] : []), 0.04));
+  // Haces: de las ventanas en el Palacio, de los respiraderos en las Minas y de las grietas del techo en la Cripta.
+  const rays = new Shafts(), ray = royal ? 0xffd890 : deep ? 0x9fe8e0 : 0xa8c0ff; for (const [x, z, w, k] of [[-hw + 2.2, -hd + 3.4, 1.3, 0.2], [hw - 2.6, -hd * 0.1, 1.1, 0.16], [-hw + 1.8, hd * 0.45, 1.2, 0.14], [hw - 1.6, hd * 0.75, 1.5, 0.14]] as const) { rays.put([x - 2.6, 6.6, z - 2.4], [x, 0.05, z], w, ray, k * (royal ? 1.15 : 1)); motes.put('fly', 5, [x - 1.8, x + 0.3, 0.4, 3.6, z - 1.6, z + 0.3], { life: 8, size: 0.09, color: [ray, 0xffffff], vel: [0.03, -0.05, 0.02], wander: 0.3 }); }
+  for (const d of doors) rays.put([d, 2.7, -hd - 0.5], [d, 0.05, -hd + 3], 1.25, t.torch, 0.16);
+  group.add(rays.build()); const fade = (dt: number) => { rays.power.value += ((room.dark ? 0.15 : 1) - rays.power.value) * Math.min(1, dt * 4); };
   group.add(reflectable(b.build()), reflectable(fire.build()), motes.build());
   let time = 0;
-  return { group, bg: t.bg, fog: [24, 44], hemi: [new T.Color(t.sky).lerp(new T.Color(0xb8b4c8), 0.55).getHex(), 0x3a2c40, 1.75], sun: [0xfff0dc, 1.5, new T.Vector3(-5, 14, 7)], hero: [0xffd9a8, 26], lights, marks, sky: [0, 0.8], mirror: () => deep && room.tide && room.tide.level > 0.01 ? room.tide.level * (FLOOD + 0.3) - 0.3 : 0.03, tick: (now, dt) => { time += dt; tideTick(now, dt); fire.on.value = room.dark ? 0 : 1; flames.forEach((f, k) => { f.visible = !room.dark; const v = 1 + Math.sin(time * 11 + k * 7) * 0.05 + Math.sin(time * 23 + k) * 0.04; f.scale.setScalar(3.2 * v); }); } };
+  return { group, bg: t.bg, fog: [24, 44], hemi: [new T.Color(t.sky).lerp(new T.Color(0xb8b4c8), 0.55).getHex(), 0x3a2c40, 1.75], sun: [0xfff0dc, 1.5, new T.Vector3(-5, 14, 7)], hero: [0xffd9a8, 26], lights, marks, sky: [0, 0.8], mirror: () => deep && room.tide && room.tide.level > 0.01 ? room.tide.level * (FLOOD + 0.3) - 0.3 : 0.03, tick: (now, dt) => { time += dt; tideTick(now, dt); fade(dt); fire.on.value = room.dark ? 0 : 1; flames.forEach((f, k) => { f.visible = !room.dark; const v = 1 + Math.sin(time * 11 + k * 7) * 0.05 + Math.sin(time * 23 + k) * 0.04; f.scale.setScalar(3.2 * v); }); } };
 }
 
 /** Señal visible de cada cosa con la que se puede interactuar. */
@@ -151,6 +155,8 @@ export function village(room: Room, p: Profile): Place {
   air.put('leaf', 34, [-18, 16, 3, 6.5, -14, 12], { life: 8, size: 0.2, color: [0xa8c850, 0xe0b040, 0xd88a3a], vel: [0.85, -0.55, 0.35], wander: 0.5 }).put('dust', 40, [-17, 18, 0.5, 3.5, -13, 14], { life: 10, size: 0.08, color: [0xfff0c0], vel: [0.25, 0.08, 0.1], wander: 0.6 });
   group.add(anchors([...POSTS.map(([x, z]): [number, number, number] => [x, z, 0.6]), ...HOMES.map(([x, z]): [number, number, number] => [x, z, 3.1]), [0, 0, 2.1], ...Object.values(SPOTS).map((s): [number, number, number] => [s.x, s.z, (s.hw ?? 2) * 1.75])], 0.05, 0.5));
   group.add(reflectable(b.build()), ground(), water(), fire.build(), air.build(), turf(21, 2600, [-18, 21, -13, 16.5], (x, z, q) => { const s = soil(x, z); if (s.path < 1.45 || s.river < 2.7 || z > s.shore - 2.2 || Math.hypot(x, z) < 3.7) return; return { color: q.next() < 0.5 ? 0x7cbc50 : 0x68a844, h: 0.24 + q.next() * 0.22, flower: q.next() < 0.09 ? [0xffe07a, 0xfff4f0, 0xf09ab0][q.int(3)] : undefined }; }));
+  // Rayos de tarde entre los árboles del borde y luz que sale de la fragua y la taberna.
+  { const rays = new Shafts(); for (const [x, z, w] of [[-13.4, -5, 1.6], [-9.6, 1.6, 1.3], [-16, 7.2, 1.8], [1.2, -11.6, 1.7], [10.2, 3.6, 1.5], [7.4, 8.4, 1.6], [-9.4, 11.6, 1.6], [14, -7.4, 1.8]] as const) rays.put([x - 4.6, 8.2, z + 1.4], [x, 0.05, z], w, 0xffdc98, 0.13); if (p.build.tavern) rays.put([5.6, 1.9, -5.2], [5.7, 0.3, -2.6], 0.9, 0xffc070, 0.16); if (p.build.forge) rays.put([-8, 1.7, -3.6], [-7.7, 0.1, -1.2], 1, 0xff9040, 0.2); group.add(rays.build()); }
   const birds = flock(5, { size: 0.26, colors: [0xf4f0ea, 0x4a4458], y: [6.5, 9], r: [7, 13], speed: 2.6, flap: 9 }), flutter = flock(6, { size: 0.13, colors: [0xffd45e, 0xf09ab0, 0x9ad0ff], y: [0.6, 1.3], r: [0.7, 1.6], speed: 0.9, flap: 16, at: [[-3.4, 5.6], [8.4, 5], [-11, 1], [2.4, -8.6], [-8.6, 9.2], [7.4, -0.6]] }); group.add(birds.g, flutter.g);
   const E = p.flags.ending;
   return { group, bg: E === 1 ? 0xffd9b0 : E === 2 ? 0xc4b4ec : 0x9fd4ec, fog: [38, 78], hemi: [E === 1 ? 0xffeedd : E === 2 ? 0xe8dcff : 0xdff1ff, 0x7a8a5a, 1.9], sun: [E === 1 ? 0xffdca0 : 0xfff0cf, 2.5, new T.Vector3(-9, 16, 8)], hero: [0xffffff, 0], lights, marks, sky: [0.3, 1], mirror: () => -0.5, tick: t => { if (spin) spin.rotation.z = t * 0.55 + Math.sin(t * 0.37) * 0.5; birds.move(t); flutter.move(t); } };
