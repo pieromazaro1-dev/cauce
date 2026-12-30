@@ -6,7 +6,7 @@ Con lo que traigas a casa mejoras tu equipo y reconstruyes la aldea.
 
 ![Valdehondo: aldea, combate, jefe, equipo y mapa](docs/capturas/119-m8-tienda.jpg)
 
-> **Versión 0.18.1**, 2026-12-30. Rama oficial: `fase-rpg-9`; de ella sale la web, y `main` lleva la 0.18.0. Las demás ramas: [`RAMAS.md`](RAMAS.md).
+> **Versión 0.19.0**, 2026-12-30. Rama oficial: `fase-rpg-9`; de ella sale la web, y `main` se iguala cuando el dueño lo aprueba. Las demás ramas: [`RAMAS.md`](RAMAS.md).
 > Se puede jugar de principio a fin. Sin probar todavía en teléfonos reales ni con personas. Estado detallado: [`AUDITORIA.md`](AUDITORIA.md).
 
 ## Qué hay hoy
@@ -49,7 +49,7 @@ Hay 36 talentos, 12 por clase en dos rutas. **No hay nivel máximo:** tras la hi
 | 5. Luz volumétrica | Haces entre árboles y puertas, bruma baja |
 | 6. Color por zona | Aldea cálida, Cripta fría, Bosque húmedo, Ruinas doradas y Palacio apagado |
 
-**No existe todavía:** tienda con dinero real, anuncios reales (los hay [simulados y opcionales](docs/ANUNCIOS.md)), cuentas, guardado en la nube ni versión para Android.
+**No existe todavía:** tienda con dinero real, anuncios reales (los hay [simulados y opcionales](docs/ANUNCIOS.md)) ni versión para Android.
 
 ## Cómo se juega
 Crea tu personaje: Guerrero, Mago o Cazador. Sal del prólogo, camina hasta la puerta morada y baja. Cada jefe abre la zona siguiente. El héroe ataca solo; tú te mueves, esquivas y usas tres habilidades y la definitiva. Círculo rojo = golpe que viene. Cuantas más monedas cargas, más lento vas. Si caes, pierdes lo que llevabas y conservas el nivel. Cada sala vencida te deja volver a casa.
@@ -69,7 +69,7 @@ Crea tu personaje: Guerrero, Mago o Cazador. Sal del prólogo, camina hasta la p
 | Silencio | 🔊 | N |
 | Pausa y ajustes | ❚❚ | Esc |
 
-**Tu partida vive solo en tu navegador.** En «Mis partidas» puedes copiar un código para guardarla fuera o pasarla a otro teléfono.
+**Tu partida vive en tu navegador.** En «Mis partidas» puedes crear una cuenta opcional, con Google o correo, para tenerla en la nube; o copiar un código y pasarla a mano.
 
 ## Requisitos
 - **Node 26.15.1** (versión probada) y npm 11.21.3.
@@ -96,6 +96,7 @@ src/core/                  reglas y datos, sin gráficos
 src/view/                  mundo 3D, cámara, luces y efectos
 src/ui/                    menús, controles y guardado
 src/audio/                 música, efectos y ambiente
+src/cloud/                 cuentas y partida en la nube (Firebase)
 src/ads/                   enchufe para anuncios (hoy, simulados)
 public/modelos/            figuras 3D y animaciones
 docs/                      juego compilado + documentos y capturas
@@ -114,6 +115,7 @@ tienda/                    icono, capturas y fichas ES/EN, sin publicar
 | [LICENCIAS.md](LICENCIAS.md) | Librerías, recursos y herramientas |
 | [CHANGELOG.md](CHANGELOG.md) | Cambios por versión |
 | [docs/ANUNCIOS.md](docs/ANUNCIOS.md) | Reglas de los anuncios simulados |
+| [docs/CUENTAS.md](docs/CUENTAS.md) | Cuentas: cómo funcionan, límites y configuración |
 | [tienda/LEEME.md](tienda/LEEME.md) | Material de tienda y lo que falta para publicar |
 | [MUESTRA.md](MUESTRA.md) | Histórico: guía y vídeo de la muestra 0.2.0 |
 | [manifiesto.json](manifiesto.json) | Este resumen, para máquinas |

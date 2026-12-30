@@ -1,6 +1,6 @@
 # Auditoría · `fase-rpg-9`
 
-Fecha: 2026-12-30, versión 0.18.1. `fase-rpg-9` es la rama oficial y de ella sale la web; el resto, en [`RAMAS.md`](RAMAS.md). Es el juego principal: https://pieromazaro1-dev.github.io/cauce/.
+Fecha: 2026-12-30, versión 0.19.0. `fase-rpg-9` es la rama oficial y de ella sale la web; el resto, en [`RAMAS.md`](RAMAS.md). Es el juego principal: https://pieromazaro1-dev.github.io/cauce/.
 
 ## Cola de 8 mejoras
 | Mejora | Versión | Rama | Estado |
@@ -394,6 +394,24 @@ Commit del juego: [`cd64d6e`](https://github.com/pieromazaro1-dev/cauce/commit/c
 **Pruebas:** 321 reglas (3 nuevas) y 96 de navegador (5 nuevas), todas bien. Fluidez: con el PC ocupado por otros programas, 4 de 5 mediciones de la 0.18.1 se salieron del límite (95 % por debajo de 34 ms). Alternada con la 0.18.0 con el PC tranquilo, las dos dieron lo mismo y pasaron. **Límite:** si se borran los datos del navegador y no hay código guardado, no se puede recuperar. Eso solo lo resuelven las cuentas.
 
 **Skill usada:** `gamedev:save-systems` (copia de la última buena, no sustituir en silencio, ranura aparte).
+
+### Cuentas (0.19.0)
+Commit del juego: HASH10. Jugar: https://pieromazaro1-dev.github.io/cauce/. Captura: [122](docs/capturas/122-cuenta.jpg). Guía: [docs/CUENTAS.md](docs/CUENTAS.md).
+
+| Comprobado en el proyecto real de Firebase | Resultado |
+|---|---|
+| Reglas: 17 casos de leer, escribir y borrar, propios y ajenos | 17 de 17 |
+| Subir en Chrome, bajar en el motor de Safari, avanzar allí y recibirlo de vuelta | Bien |
+| Borrar la cuenta desde el juego; el servidor confirma que ya no existe | Bien |
+| Google: la ventana de acceso abre sin error en Chrome y en el motor de Safari | Bien |
+
+**Pruebas:** 325 reglas y 104 de navegador, todas bien. Fluidez: 60 fps de mediana en las seis escenas; 95 % de los fotogramas por debajo de 34 ms, dos mediciones de dos.
+
+**Sin comprobar:** terminar el acceso con una cuenta de Google de verdad, que lleguen los correos de confirmación y de contraseña, y un iPhone real.
+
+**Datos personales:** ahora sí se guardan, solo de quien crea cuenta: correo y partida. [Privacidad](https://pieromazaro1-dev.github.io/cauce/privacidad.html). El contacto y la edad mínima (14) son provisionales, a falta de que los confirme el dueño.
+
+**Skill usada:** `gamedev:save-systems` (número de versión en el servidor, envío que se reconoce al repetirse, preguntar ante un conflicto).
 
 ## Lo que hay hoy
 | Parte | Estado real |
@@ -840,13 +858,13 @@ Equipo: Windows 11, NVIDIA GTX 750 Ti, Chrome 159, WebKit 27.2. En la 0.6.0 dos 
 - Contenido: 24 enemigos, 6 jefes, 5 zonas y 2 finales. Ver todo una vez puede ser corto para algunos.
 - Tarde en la partida sobran monedas. Ver la tabla de economía de la mejora 8.
 - El peligro se ajustó con un jugador artificial: puede resultar duro o fácil a personas.
-- El guardado vive solo en el navegador: borrar sus datos borra la partida.
+- Sin cuenta, el guardado vive solo en el navegador: borrar sus datos borra la partida.
 - El nombre «Valdehondo» no se ha buscado en registros de marcas.
 
 ## 7. Guardado
 | Pregunta | Respuesta |
 |---|---|
-| Dónde | `localStorage` del navegador, solo en ese dispositivo |
+| Dónde | `localStorage` del navegador. Con cuenta, además una copia en Firestore, `saves/{usuario}` |
 | Nombres | `valdehondo.partida`, `valdehondo.ajustes`, `valdehondo.diario`; `valdehondo.partida.previa`, la última que se abrió bien; `valdehondo.partida.borrada`, la que se apartó; y, si hizo falta, `valdehondo.partida.copia`. La primera muestra usa `valdehondo.v1.partida`; las carpetas de prueba `/rpg1/` a `/rpg9/`, `valdehondo.rpgN.partida`; lo avanzado allí no pasa a la partida principal |
 | Formato | JSON. Esquema: `Profile` en `src/core/profile.ts` |
 | Versión | `v: 1` |
@@ -859,12 +877,12 @@ Equipo: Windows 11, NVIDIA GTX 750 Ti, Chrome 159, WebKit 27.2. En la 0.6.0 dos 
 ## 8. Privacidad
 | Dato | ¿Sí o no? |
 |---|---|
-| Datos personales | No. El apodo es opcional y no sale del dispositivo |
+| Datos personales | Sin cuenta, no. Con cuenta: correo y partida, con su apodo |
 | Analítica | No. El diario de prueba queda en el dispositivo; solo sale si el jugador lo copia o comparte |
-| Cuentas | No |
+| Cuentas | Sí, opcionales, en Firebase (Google). Se borran desde el juego |
 | Anuncios | No |
 | Compras | No |
 | Cookies | No; comprobado: 0 |
-| Conexión a terceros | No; solo se conecta a `pieromazaro1-dev.github.io` |
+| Conexión a terceros | Sin cuenta, no. Al abrir «Cuenta», a los servidores de Google |
 
 El juego se sirve desde GitHub Pages: GitHub puede registrar la dirección IP de cada visita, como cualquier alojamiento.

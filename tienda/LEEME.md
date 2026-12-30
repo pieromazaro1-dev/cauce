@@ -25,6 +25,6 @@ Las capturas son del juego real, sin retocar. La partida estaba preparada: perso
 
 ## Google Play
 - Hace falta cuenta de desarrollador (de pago), un paquete Android firmado y una política de privacidad con dirección pública. Nada de eso existe todavía.
-- Datos: el juego no recoge ni envía ninguno. La partida vive en el dispositivo.
+- Datos: sin cuenta, ninguno. Con cuenta, correo y partida; hay que declararlo. Borrado: desde el juego y en `privacidad.html#borrar`.
 - Edad: violencia fantástica sin sangre. La clasificación la da el cuestionario de la tienda.
 - No existe una skill de posicionamiento en tiendas (ASO) para juegos. Los textos siguen los límites de longitud; las palabras de búsqueda son una propuesta sin datos detrás.

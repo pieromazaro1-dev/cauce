@@ -1,9 +1,9 @@
 {
   "nombre": "Valdehondo",
   "rama": "fase-rpg-9",
-  "commit": "cd64d6e",
+  "commit": "0c85451",
   "notaCommit": "Commit de partida: un archivo no puede contener el suyo propio",
-  "version": "0.18.1",
+  "version": "0.19.0",
   "ramaOficial": "fase-rpg-9",
   "webDesde": "fase-rpg-9:/docs",
   "ramas": "RAMAS.md",
@@ -77,7 +77,7 @@
   "estado": "muestra, no versión final",
   "linkJugable": "https://pieromazaro1-dev.github.io/cauce/",
   "linkPrueba": "https://pieromazaro1-dev.github.io/cauce/rpg9/",
-  "versionJuegoPrincipal": "0.18.1",
+  "versionJuegoPrincipal": "0.19.0",
   "juegoPrincipal": "https://pieromazaro1-dev.github.io/cauce/",
   "primeraMuestra": "https://pieromazaro1-dev.github.io/cauce/v1/",
   "puntoDeEntrada": {
@@ -99,8 +99,8 @@
   "resultados": {
     "build": "pasó",
     "typecheck": "pasó",
-    "tests": "pasó (321/321)",
-    "e2e": "pasó (96/96)",
+    "tests": "pasó (325/325)",
+    "e2e": "pasó (104/104)",
     "ci": "pendiente"
   },
   "consola": {
@@ -564,6 +564,11 @@
       "estado": "hecho",
       "archivo": "src/ui/store.ts",
       "captura": "docs/capturas/121-mis-partidas.jpg"
+    },
+    "cuentas": {
+      "estado": "hecho; acceso con Google real sin comprobar",
+      "archivo": "src/cloud/account.ts",
+      "captura": "docs/capturas/122-cuenta.jpg"
     }
   },
   "capturas": {
@@ -602,6 +607,7 @@
       "docs/capturas/12-zona-o-nivel.png",
       "docs/capturas/120-m8-arreglos.jpg",
       "docs/capturas/121-mis-partidas.jpg",
+      "docs/capturas/122-cuenta.jpg",
       "docs/capturas/13-movil-vertical.png",
       "docs/capturas/14-movil-horizontal.png",
       "docs/capturas/15-jefe-atajo-de-prueba.png",

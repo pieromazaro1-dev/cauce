@@ -1,8 +1,8 @@
 # Cuentas y partida en la nube
 
-Estado: **código hecho y probado con una nube simulada. Falta el proyecto de Firebase.** Mientras `src/cloud/config.ts` tenga `null`, no aparecen en el juego.
+Estado: **en marcha desde la 0.19.0**, con el proyecto `valdehondo`. Para apagarlas, pon `null` en `src/cloud/config.ts`.
 
-## Crear el proyecto (lo hace el dueño, unos minutos)
+## Cómo se creó el proyecto
 1. Entra en https://console.firebase.google.com con tu cuenta de Google y pulsa **Crear proyecto**. Nombre: `valdehondo`. **Google Analytics: no.** Plan Spark, gratis, sin tarjeta.
 2. **Authentication → Comenzar → Método de acceso.** Activa **Google** (elige tu correo de asistencia) y **Correo electrónico/contraseña** (deja apagado «vínculo del correo»).
 3. **Authentication → Configuración → Dominios autorizados → Agregar:** `pieromazaro1-dev.github.io`
@@ -33,5 +33,5 @@ Se guarda como mucho una vez por minuto y al salir. Código: decisión en `src/c
 Play Juegos entra con la versión Android y Game Center con la de iPhone. Los dos se unirán a la misma cuenta por `src/cloud/cloud.ts`. Entrar con Apple exige su programa de desarrolladores.
 
 ## Sin comprobar
-- Las reglas de Firestore: su simulador pide Java, que no está instalado. Se probarán en el proyecto real antes de publicar.
-- Entrar con Google en un iPhone real.
+- Terminar el acceso con una cuenta de Google de verdad, y en un iPhone real.
+- Que lleguen los correos de confirmación y de contraseña.

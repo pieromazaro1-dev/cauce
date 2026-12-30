@@ -17,8 +17,8 @@ test('si la partida se daña, se avisa y se ofrece la última buena', async ({ p
   await expect(page.locator('.card')).toContainText('No se pudo abrir'); await page.locator('[data-k="-1"]').tap(); await expect(page.locator('.card')).toContainText('Fran · nivel 11');
 });
 test('el código pasa la partida a otro navegador, y uno cortado no cambia nada', async ({ page, browser }) => {
-  await open(page); await plant(page, KEY); await page.reload(); await page.locator('[data-e=saves]').tap(); await page.locator('[data-k="0"]').tap(); const code = await page.locator('.vault').inputValue(); expect(code).toMatch(/^VH1/);
-  const other = await browser.newContext({ locale: 'es-ES', viewport: { width: 320, height: 640 }, hasTouch: true }), q = await other.newPage(); await q.goto(page.url()); await q.locator('[data-e=saves]').tap(); await q.locator('[data-k="1"]').tap();
+  await open(page); await plant(page, KEY); await page.reload(); await page.locator('[data-e=saves]').tap(); await page.locator('[data-k="1"]').tap(); const code = await page.locator('.vault').inputValue(); expect(code).toMatch(/^VH1/);
+  const other = await browser.newContext({ locale: 'es-ES', viewport: { width: 320, height: 640 }, hasTouch: true }), q = await other.newPage(); await q.goto(page.url()); await q.locator('[data-e=saves]').tap(); await q.locator('[data-k="2"]').tap();
   await q.locator('.vault').fill(code.slice(0, -8)); await q.locator('[data-ok]').tap(); await expect(q.locator('.bad')).toContainText('cortado'); expect(await saved(q)).toBeNull();
   expect(await q.evaluate(() => [...document.querySelectorAll('.card, .card *')].every(e => e.getBoundingClientRect().right <= innerWidth + 1))).toBe(true);
   await q.locator('.vault').fill(code); await q.locator('[data-ok]').tap(); await expect(q.locator('[data-e=play]')).toHaveText('Continuar', { timeout: 20000 }); expect(await saved(q)).toEqual(['Fran', 11]); await other.close();

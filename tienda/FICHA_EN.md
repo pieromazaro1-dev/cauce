@@ -35,7 +35,7 @@ A VILLAGE THAT REMEMBERS YOU
 
 FAIR PLAY
 • Nothing is sold for real money.
-• No account, no sign-up. Your save stays on your device.
+• Play without an account, or make one to take your save to another phone.
 • In English and Spanish. Play one-handed in portrait, or with a keyboard.
 
 ## What's new in 0.18.0

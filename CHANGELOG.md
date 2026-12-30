@@ -1,5 +1,11 @@
 # Cambios
 
+## 0.19.0 — 2026-12-30 · Cuentas
+- **Tu partida en la nube, si quieres:** entra con Google o con tu correo en «Mis partidas → Cuenta» y síguela en otro teléfono, aunque se borre el navegador.
+- **Nunca pisa progreso sin preguntar.** Si las dos partidas cambiaron, eliges tú.
+- **Sin cuenta se juega igual,** y entonces no se carga nada de Google.
+- **Puedes borrar la cuenta** desde el juego. Página de privacidad en español e inglés.
+
 ## 0.18.1 — 2026-12-30 · Partidas a salvo
 - **«Mis partidas»,** en el título y en Pausa: un código para guardar tu partida fuera del juego o pasarla a otro teléfono o navegador.
 - **El juego busca por ti:** si entras sin partida y hay otra en ese navegador, por ejemplo de un enlace de prueba, te la ofrece.

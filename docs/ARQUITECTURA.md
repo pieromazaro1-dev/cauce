@@ -96,6 +96,7 @@ La sala no conoce los gráficos: deja **eventos** (`hit`, `hurt`, `die`, `pick`�
 | Música | Notas en `src/audio/score.ts`; instrumentos en `synth.ts`; capas en `band.ts` | `tests/audio.test.ts` avisa si un compás no cuadra |
 | Efectos y ambiente | `src/audio/sfx.ts` y `ambience.ts`; volúmenes en `src/ui/audio.ts` | `__vhSound.record()` graba sin altavoz para medir |
 | Anuncios opcionales | Reglas en `src/core/ads.ts`, proveedor en `src/ads/provider.ts`, pantallas en `src/ui/ads.ts` | [Guía](ANUNCIOS.md) |
+| Cuentas y nube | Decisión: `src/core/sync.ts`. Unión: `src/cloud/account.ts`. Firebase: `src/cloud/firebase.ts`. Pantallas: `src/ui/account.ts`. Reglas: `firestore.rules` | [Guía](CUENTAS.md) |
 | Guardar, copiar y recuperar | `src/ui/store.ts` guarda; `src/core/transfer.ts` hace el código; `src/ui/saves.ts`, las pantallas | Claves y copias: sección 7 de [AUDITORIA](../AUDITORIA.md) |
 | Material de tienda | `tienda/`; el icono del juego sale de `public/icono.svg` | [Guía](../tienda/LEEME.md) |
 | Hora, tiempo y luz | Qué toca: `src/core/sky.ts`. Cómo se ve: `src/view/climate.ts` | Para fijarlo en una prueba: `stage.forced = { hour, weather }` y volver a entrar |

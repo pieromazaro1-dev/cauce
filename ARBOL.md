@@ -2,7 +2,7 @@
 
 | Rama | Commit de partida | Fecha |
 |---|---|---|
-| `fase-rpg-9` | `a5bd455` | 2026-12-30 |
+| `fase-rpg-9` | `0c85451` | 2026-12-30 |
 
 Un archivo no puede contener el código de su propio commit: se anota el inmediatamente anterior.
 
@@ -58,7 +58,7 @@ Un archivo no puede contener el código de su propio commit: se anota el inmedia
 | `e2e/` | Pruebas en navegador |
 | `tools/` | Utilidades de desarrollo |
 
-## Árbol completo (379 archivos)
+## Árbol completo (393 archivos)
 ```text
 cauce/
 ├── .github/
@@ -66,10 +66,11 @@ cauce/
 │       └── ci.yml                           Build y tests en cada subida
 ├── docs/
 │   ├── assets/
-│   │   ├── index-BC9FGpO7.js
-│   │   ├── index-BMfamxpi.css
+│   │   ├── firebase-BSHCkBx-.js
+│   │   ├── index-BVEFHYQ5.js
 │   │   ├── index-Cx2ouS-j.js
-│   │   └── index-DT6GOxyc.css
+│   │   ├── index-DT6GOxyc.css
+│   │   └── index-sonyBTrK.css
 │   ├── audio/
 │   │   ├── ambiente.mp3
 │   │   ├── boss.mp3
@@ -118,6 +119,7 @@ cauce/
 │   │   ├── 12-zona-o-nivel.png
 │   │   ├── 120-m8-arreglos.jpg
 │   │   ├── 121-mis-partidas.jpg
+│   │   ├── 122-cuenta.jpg
 │   │   ├── 13-movil-vertical.png
 │   │   ├── 14-movil-horizontal.png
 │   │   ├── 15-jefe-atajo-de-prueba.png
@@ -248,11 +250,13 @@ cauce/
 │   ├── .nojekyll                            GitHub sirve los archivos tal cual
 │   ├── ANUNCIOS.md                          Reglas de los anuncios y cómo conectar uno real
 │   ├── ARQUITECTURA.md                      Cómo funciona y qué tocar
+│   ├── CUENTAS.md                           Cómo funcionan las cuentas
 │   ├── DATOS.md                             Números del juego
 │   ├── icono-180.png
 │   ├── icono.svg
 │   ├── index.html                           ★ ENTRADA del juego compilado
-│   └── LICENCIAS-TERCEROS.txt
+│   ├── LICENCIAS-TERCEROS.txt
+│   └── privacidad.html
 ├── e2e/
 │   ├── anuncios.spec.ts                     Flujo de anuncios en navegador
 │   ├── audio.spec.ts                        Música por zona, volúmenes y silencio en navegador
@@ -260,6 +264,7 @@ cauce/
 │   ├── guardado.spec.ts                     Recuperar, pasar y proteger partidas en navegador
 │   ├── historia.spec.ts                     Intro, diario, hojas y jefes en navegador
 │   ├── juego.spec.ts                        Recorridos en navegador
+│   ├── nube.spec.ts                         Cuentas en navegador con nube simulada
 │   ├── peso.spec.ts                         Colección, bolsas y primera caída en navegador
 │   ├── progreso.spec.ts                     Daño, maestría, Pesadilla y contratos en navegador
 │   ├── rendimiento.perf.ts                  Fluidez con 12 enemigos
@@ -303,7 +308,8 @@ cauce/
 │   │   └── Skeleton_Warrior.glb             Guardia y jefe
 │   ├── icono-180.png                        Icono para la pantalla de inicio del iPhone
 │   ├── icono.svg                            Icono de la pestaña
-│   └── LICENCIAS-TERCEROS.txt               Avisos de licencia
+│   ├── LICENCIAS-TERCEROS.txt               Avisos de licencia
+│   └── privacidad.html                      Privacidad y borrado de cuenta, ES/EN
 ├── src/
 │   ├── ads/                                 Paso único hacia un proveedor de anuncios
 │   │   └── provider.ts                      Enchufe para un proveedor de anuncios
@@ -313,6 +319,11 @@ cauce/
 │   │   ├── score.ts                         Partituras originales, nota a nota
 │   │   ├── sfx.ts                           Efectos de sonido
 │   │   └── synth.ts                         Instrumentos y ruidos por código
+│   ├── cloud/                               Cuentas y partida en la nube
+│   │   ├── account.ts                       Une la partida del aparato y la de la cuenta
+│   │   ├── cloud.ts                         Lo que el juego pide a una cuenta
+│   │   ├── config.ts                        Datos públicos del proyecto de Firebase
+│   │   └── firebase.ts                      Cuentas y guardado en Firebase
 │   ├── core/
 │   │   ├── ads.ts                           Reglas de los anuncios opcionales
 │   │   ├── bags.ts                          Peso por tramos y bolsas que esperan en su sala
@@ -334,6 +345,7 @@ cauce/
 │   │   ├── sheet.ts                         Los seis números del héroe y sus comparaciones
 │   │   ├── sky.ts                           Qué tiempo hace en cada lugar y rato
 │   │   ├── story.ts                         Diálogos
+│   │   ├── sync.ts                          Decide qué partida sigue
 │   │   ├── talents.ts                       Definitivas y talentos
 │   │   ├── today.ts                         Precios del día, hora y comentarios de la última bajada
 │   │   ├── toll.ts                          Losas del tributo del Palacio
@@ -342,6 +354,7 @@ cauce/
 │   │   ├── water.ts                         Agua que sube y formas de sala de las Minas
 │   │   └── wilds.ts                         Zarzas, obelisco, pinchos y formas de sala nuevas
 │   ├── ui/
+│   │   ├── account.ts                       Pantallas de la cuenta
 │   │   ├── ads.ts                           Pantallas y anuncio simulado
 │   │   ├── audio.ts                         Sonido y música
 │   │   ├── card.ts                          Tarjeta de héroe
@@ -390,6 +403,7 @@ cauce/
 │   ├── historia.test.ts                     Reglas de historia, prólogo y hojas
 │   ├── hondo.ts                             Mide pisos de Pesadilla por nivel
 │   ├── minas.test.ts                        Reglas de las Minas
+│   ├── nube.test.ts                         Decisión entre partidas
 │   ├── palacio.test.ts                      Reglas del Palacio, finales y encargos
 │   ├── peso.test.ts                         Reglas de peso, bolsas, aldea y colección
 │   ├── piezas.test.js                       Comprueba que cada pieza pedida existe
@@ -447,6 +461,7 @@ cauce/
 ├── CHANGELOG.md                             Cambios por versión
 ├── DISENO_RPG.md                            Diseño previsto
 ├── ESTUDIO_DEFINITIVA_TALENTOS.md           Estudio de definitivas y talentos
+├── firestore.rules                          Quién puede leer y escribir cada partida
 ├── HERRAMIENTAS.md                          Herramientas instaladas
 ├── IDEAS_FUTURAS.md                         Ideas guardadas
 ├── index.html                               ★ ENTRADA

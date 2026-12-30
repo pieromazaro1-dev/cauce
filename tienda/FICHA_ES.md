@@ -35,7 +35,7 @@ UNA ALDEA QUE TE RECUERDA
 
 JUEGO LIMPIO
 • Nada se compra con dinero real.
-• Sin cuenta ni registro. Tu partida se guarda en tu dispositivo.
+• Juega sin cuenta, o crea una para llevar tu partida a otro teléfono.
 • En español e inglés. Juega con una mano en vertical o con teclado.
 
 ## Novedades de la versión 0.18.0

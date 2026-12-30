@@ -51,6 +51,6 @@ test('cerrar sesión conserva la partida aquí; borrar la cuenta pide la contras
 test('la pantalla de cuenta cabe a 320 px y en apaisado', async ({ page }) => {
   await wire(page.context(), new Net()); await open(page); await account(page); await expect(page.locator('[name=email]')).toBeVisible(); for (const [width, height] of [[320, 568], [844, 390]]) { await page.setViewportSize({ width, height }); await page.waitForTimeout(150); expect(await page.evaluate(() => [...document.querySelectorAll('.card, .card *')].every(e => e.getBoundingClientRect().right <= innerWidth + 1))).toBe(true); const x = page.locator('.card [data-x]'); await x.scrollIntoViewIfNeeded(); await expect(x).toBeInViewport(); }
 });
-test('sin proyecto configurado no hay cuentas ni se carga Firebase', async ({ page }) => {
-  const seen: string[] = []; page.on('request', r => seen.push(r.url())); await open(page); await page.locator('[data-e=saves]').tap(); await expect(page.locator('.card')).toContainText('Mis partidas'); await expect(page.locator('.card')).not.toContainText('Cuenta'); expect(seen.filter(u => /firebase|google/i.test(u))).toEqual([]);
+test('quien no usa cuenta no carga nada de Firebase ni de Google', async ({ page }) => {
+  const seen: string[] = []; page.on('request', r => seen.push(r.url())); await open(page); await plant(page, 5); await page.reload(); await page.locator('[data-e=saves]').tap(); await expect(page.locator('.card')).toContainText('Cuenta'); await page.locator('[data-k="-1"]').tap(); await page.locator('[data-e=play]').tap(); await expect(page.locator('.vil')).toBeVisible(); expect(seen.filter(u => !u.startsWith('http://localhost') && !/^(blob|data):/.test(u) || /firebase-/.test(u))).toEqual([]);
 });
