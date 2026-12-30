@@ -189,7 +189,7 @@ Con cielo despejado el total no sube: eso ya estaba resuelto. Lo quieto en Cript
 **Sin comprobar:** 60 fps en un móvil de gama media. Solo hay medidas de este PC.
 
 ### Mejora 6: audio (0.16.0)
-Commit del juego: HASH6. Jugar: https://pieromazaro1-dev.github.io/cauce/
+Commit del juego: [`cd2dbee`](https://github.com/pieromazaro1-dev/cauce/commit/cd2dbee). Jugar: https://pieromazaro1-dev.github.io/cauce/
 
 **Todo es propio.** Las melodías están escritas como datos y las toca el navegador con ondas y ruido calculados: el juego no descarga ni un archivo de sonido. Los MP3 de abajo son grabaciones del propio juego, solo para escucharlas aquí.
 
