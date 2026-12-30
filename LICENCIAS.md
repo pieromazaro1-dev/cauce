@@ -35,7 +35,7 @@ Dependencias indirectas (`package-lock.json`): MIT, Apache-2.0, ISC, BSD-3-Claus
 
 MPL y LGPL obligan solo si se distribuyen, y aquí no se distribuyen.
 
-Revisado el 2026-12-30: las versiones de las tablas coinciden con `package.json`. Las criaturas, los decorados del Bosque y las Ruinas, los materiales y la luz están hechos por código.
+Revisado el 2026-12-29: las versiones de las tablas coinciden con `package.json`. Las criaturas, los decorados del Bosque y las Ruinas, los materiales y la luz están hechos por código.
 
 ## Dudoso o pendiente
 | Asunto | Qué falta |

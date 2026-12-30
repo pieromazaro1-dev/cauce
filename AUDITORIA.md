@@ -1,6 +1,15 @@
 # Auditoría · `fase-rpg-9`
 
-Fecha: 2026-12-30, versión 0.10.1: cierre y auditoría, sin contenido nuevo. Sale de `fase-rpg-8`. Es el juego principal: https://pieromazaro1-dev.github.io/cauce/. La carpeta de prueba `/rpg9/` usa una copia de la partida.
+Fecha: 2026-12-29, versión 0.10.1: cierre y auditoría, sin contenido nuevo. `fase-rpg-9` es la rama oficial y de ella sale la web; el resto, en [`RAMAS.md`](RAMAS.md). Es el juego principal: https://pieromazaro1-dev.github.io/cauce/. La carpeta de prueba `/rpg9/` usa una copia de la partida.
+
+## Lo que hay hoy
+| Parte | Estado real |
+|---|---|
+| Zonas | Cinco: Cripta, Bosque, Ruinas, Palacio y Minas (opcional). Seis salas cada una, seis jefes y dos finales |
+| Habilidades por clase | Tres activas a la vez, una definitiva y una pasiva para Guerrero, Mago y Cazador; 36 talentos |
+| Equipo | Seis huecos, 69 objetos normales, 24 legendarios, cuatro rarezas y seis conjuntos |
+| Personalización | Dos sexos, dos peinados por sexo, 7 colores de pelo, 6 de piel, 6 de ropa, sombrero y apodo |
+| Seis capas visuales | Las seis hechas |
 
 ## Cierre (0.10.1)
 | Comprobación | Resultado |
@@ -327,7 +336,7 @@ Extra: [15 jefe](docs/capturas/15-jefe-atajo-de-prueba.png), [16 regreso](docs/c
 | Assets 3D | 3,96 MB en 14 archivos; esta fase no añade ninguno | |
 | Código | 1.133 kB (339 kB comprimido) | |
 
-**Con el PC ocupado sale peor.** El día anterior, de siete mediciones de la 0.10.0, seis pasaron y una falló (95 % por debajo de 50 ms en dos escenas; el límite es 34). En la mejor, las seis escenas quedaron en 16,8 ms con la nitidez completa; en las demás hubo escenas a 33 ms y el juego bajó solo la nitidez. Para saber si era el juego o el PC, que tenía otros programas usando la tarjeta gráfica, se alternó con la 0.9.0 en el mismo momento: la 0.9.0 falló dos de dos y la 0.10.0 pasó dos de dos. Repetido con el PC libre, desaparece. Falta medirlo en un teléfono.
+**Con el PC ocupado sale peor.** Horas antes, de siete mediciones de la 0.10.0, seis pasaron y una falló (95 % por debajo de 50 ms en dos escenas; el límite es 34). En la mejor, las seis escenas quedaron en 16,8 ms con la nitidez completa; en las demás hubo escenas a 33 ms y el juego bajó solo la nitidez. Para saber si era el juego o el PC, que tenía otros programas usando la tarjeta gráfica, se alternó con la 0.9.0 en el mismo momento: la 0.9.0 falló dos de dos y la 0.10.0 pasó dos de dos. Repetido con el PC libre, desaparece. Falta medirlo en un teléfono.
 
 Equipo: Windows 11, NVIDIA GTX 750 Ti, Chrome 159, WebKit 27.2. En la 0.6.0 dos de siete mediciones salieron del límite mientras otro juego pesado estaba abierto en el PC. En la 0.8.0 pasó lo mismo con otro juego 3D abierto: dos de seis mediciones de fluidez salieron del límite (50 y 67 ms), y tres arranques en el motor de Safari no llegaron a tiempo; repetidas después, pasaron todas. Aparte, dos pruebas de Safari avisaban a veces de texturas sin cargar: era la propia prueba, que recargaba la página a media carga (9 de 9 avisos salieron en ese momento; 0 en 20 vueltas sin recargar). Sin medir: teléfonos reales, batería y calor.
 

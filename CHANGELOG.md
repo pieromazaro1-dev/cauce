@@ -1,6 +1,6 @@
 # Cambios
 
-## 0.10.1 — 2026-12-30 · Cierre
+## 0.10.1 — 2026-12-29 · Cierre
 - Corregido: en pantallas táctiles, una ventana recién abierta podía cerrarse o elegir una opción sola al levantar el dedo.
 - Sin contenido nuevo. Las reglas, la dificultad y la partida no cambian.
 - Documentos, licencias, inventario y capturas al día.

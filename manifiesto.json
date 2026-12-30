@@ -1,10 +1,79 @@
 {
   "nombre": "Valdehondo",
   "rama": "fase-rpg-9",
-  "commit": "7f4a61d",
+  "commit": "fdf5bd2",
   "notaCommit": "Commit de partida: un archivo no puede contener el suyo propio",
   "version": "0.10.1",
-  "fecha": "2026-12-30",
+  "ramaOficial": "fase-rpg-9",
+  "webDesde": "fase-rpg-9:/docs",
+  "ramas": "RAMAS.md",
+  "resumen": {
+    "zonas": [
+      "Cripta del Borde",
+      "Bosque de la Umbría",
+      "Ruinas del Archivo",
+      "Palacio del Rey",
+      "Minas Ahogadas (opcional)"
+    ],
+    "salasPorZona": 6,
+    "jefes": 6,
+    "finales": 2,
+    "clases": {
+      "guerrero": {
+        "habilidades": [
+          "Giro",
+          "Embestida",
+          "Muro"
+        ],
+        "definitiva": "Terremoto",
+        "pasiva": "Temple"
+      },
+      "mago": {
+        "habilidades": [
+          "Meteoro",
+          "Escarcha",
+          "Paso arcano"
+        ],
+        "definitiva": "Lluvia de estrellas",
+        "pasiva": "Resonancia"
+      },
+      "cazador": {
+        "habilidades": [
+          "Andanada",
+          "Trampa",
+          "Salto atrás"
+        ],
+        "definitiva": "Tormenta de saetas",
+        "pasiva": "Rastro"
+      }
+    },
+    "talentos": 36,
+    "equipo": {
+      "huecos": 6,
+      "objetosNormales": 69,
+      "legendarios": 24,
+      "rarezas": 4,
+      "conjuntos": 6
+    },
+    "personalizacion": {
+      "sexos": 2,
+      "peinadosPorSexo": 2,
+      "coloresPelo": 7,
+      "tonosPiel": 6,
+      "coloresRopa": 6,
+      "sombrero": true,
+      "apodo": true
+    },
+    "capasVisuales": {
+      "movimiento": "hecho",
+      "materiales": "hecho",
+      "reflejos": "hecho",
+      "luces": "hecho",
+      "luzVolumetrica": "hecho",
+      "colorPorZona": "hecho"
+    }
+  },
+  "fecha": "2026-12-29",
   "estado": "muestra, no versión final",
   "linkJugable": "https://pieromazaro1-dev.github.io/cauce/",
   "linkPrueba": "https://pieromazaro1-dev.github.io/cauce/rpg9/",
