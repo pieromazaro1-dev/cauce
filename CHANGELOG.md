@@ -1,5 +1,8 @@
 # Cambios
 
+## 0.22.1 — 2026-12-30 · Toques que no se pierden
+- **App de Android:** con el teléfono muy cargado, un toque breve podía no pulsar el botón. Arreglado.
+
 ## 0.22.0 — 2026-12-30 · Primera app de Android
 - **APK de prueba:** el juego completo como app, sin conexión, desde Android 8. No está en Google Play. [Cómo instalarlo](docs/ANDROID.md).
 - **Botón Atrás de verdad:** cierra ventanas, pausa y, en la portada, sale.

@@ -2,7 +2,7 @@
 
 | Rama | Commit de partida | Fecha |
 |---|---|---|
-| `fase-rpg-9` | `25e632c` | 2026-12-30 |
+| `fase-rpg-9` | `f499567` | 2026-12-30 |
 
 Un archivo no puede contener el código de su propio commit: se anota el inmediatamente anterior.
 
@@ -58,7 +58,7 @@ Un archivo no puede contener el código de su propio commit: se anota el inmedia
 | `e2e/` | Pruebas en navegador |
 | `tools/` | Utilidades de desarrollo |
 
-## Árbol completo (469 archivos)
+## Árbol completo (473 archivos)
 ```text
 cauce/
 ├── .github/
@@ -163,14 +163,18 @@ cauce/
 ├── docs/
 │   ├── assets/
 │   │   ├── firebase--7p9e9z3.js
-│   │   ├── firebase-ceCwvfxc.js
+│   │   ├── firebase-DpiLOZVK.js
 │   │   ├── iconos-BOd42zng.woff
-│   │   ├── index-CJTJlS6O.js
+│   │   ├── index-DaOHT3LY.js
 │   │   ├── index-sd3U9mh3.js
 │   │   ├── index-UiztNHk8.css
+│   │   ├── native-BG6t4Rnv.js
 │   │   ├── native-FPNyQNde.js
+│   │   ├── web-BB0nikLc.js
 │   │   ├── web-BHkKGJKW.js
+│   │   ├── web-Bz_GGBWU.js
 │   │   ├── web-Cpt8mUWl.js
+│   │   ├── web-D97q8zl8.js
 │   │   └── web-lT8sNwQF.js
 │   ├── audio/
 │   │   ├── ambiente.mp3

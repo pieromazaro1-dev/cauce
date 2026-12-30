@@ -1,6 +1,6 @@
 # Auditoría · `fase-rpg-9`
 
-Fecha: 2026-12-30, versión 0.22.0. `fase-rpg-9` es la rama oficial y de ella sale la web; el resto, en [`RAMAS.md`](RAMAS.md). Es el juego principal: https://pieromazaro1-dev.github.io/valdehondo/.
+Fecha: 2026-12-30, versión 0.22.1. `fase-rpg-9` es la rama oficial y de ella sale la web; el resto, en [`RAMAS.md`](RAMAS.md). Es el juego principal: https://pieromazaro1-dev.github.io/valdehondo/.
 
 ## Cola de 8 mejoras
 | Mejora | Versión | Rama | Estado |
@@ -395,6 +395,13 @@ Commit del juego: [`cd64d6e`](https://github.com/pieromazaro1-dev/valdehondo/com
 
 **Skill usada:** `gamedev:save-systems` (copia de la última buena, no sustituir en silencio, ranura aparte).
 
+### Toques perdidos en la app (0.22.1)
+Commit del juego: HASH16.
+
+En el emulador, a veces hacían falta varios toques en «Jugar», y una tanda falló con seis. Medido: con fotogramas de 2 a 4 segundos, Android tomaba el toque breve por una pulsación larga y no hacía clic. Ahora, en la app, una pulsación larga sobre un botón también lo pulsa (`longPress()` en `src/ui/native.ts`).
+
+**Pruebas:** tres emuladores a la vez, dos pulsaciones cada uno: seis de seis al primer toque, y en cuatro actuó el arreglo. 336 reglas y las dos de navegador de la app. No se repitió la batería completa de la web: el cambio solo va en el trozo de la app.
+
 ### App de Android (0.22.0)
 Commit del juego: [`92428c4`](https://github.com/pieromazaro1-dev/valdehondo/commit/92428c4). Captura: [126](docs/capturas/126-app-android.jpg), tomada en el Android emulado de GitHub.
 
@@ -407,7 +414,7 @@ Commit del juego: [`92428c4`](https://github.com/pieromazaro1-dev/valdehondo/com
 | Entrar con Google en la app | No. Se entra con correo | [Guía](docs/ANDROID.md) |
 | Publicar en Google Play | No: falta cuenta, firma y correo público | [Lista](docs/ANDROID.md) |
 
-**Emulado en GitHub (Android 15):** todo bien. Abre, el toque responde, suena, Atrás cierra diálogos, pausa y sale, se calla y se pausa al dejar la app, y la partida sigue tras cerrarla. Encontró y se arregló una franja blanca junto a la cámara. Se intentó también Android 13: abrió y sonó, pero el emulador era demasiado lento para terminar; no cuenta como probado. En una tanda, con fotogramas de varios segundos, hicieron falta de 2 a 4 toques para pulsar «Jugar»; con el emulador más ligero bastó uno. Conviene mirarlo en un teléfono modesto.
+**Emulado en GitHub (Android 15):** todo bien. Abre, el toque responde, suena, Atrás cierra diálogos, pausa y sale, se calla y se pausa al dejar la app, y la partida sigue tras cerrarla. Encontró y se arregló una franja blanca junto a la cámara. Se intentó también Android 13: abrió y sonó, pero el emulador era demasiado lento para terminar; no cuenta como probado. Los toques perdidos se explican abajo.
 
 **Lo que no se sabe:** cómo va en un teléfono real. El emulador dibuja sin tarjeta gráfica, así que no mide fluidez.
 
