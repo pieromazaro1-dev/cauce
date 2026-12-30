@@ -1,4 +1,4 @@
-# Datos del juego · `fase-rpg-7`
+# Datos del juego · `fase-rpg-8`
 
 **Todo está escrito en el código (hardcodeado)**; no hay archivos de datos aparte. Cada sección dice dónde.
 

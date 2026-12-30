@@ -1,5 +1,15 @@
 # Cambios
 
+## 0.10.0 — 2026-12-29 · Un mundo vivo
+- **Movimiento:** hierba y árboles con viento, agua con corriente, llamas, brasas, polvo, hojas, aves y molino. Los vecinos pasean y trabajan.
+- **Materiales:** piedra con grietas y musgo, madera con vetas, metal con óxido, tela y cuero. Cada zona tiene su acabado.
+- **Reflejos** con ondas en agua, hielo y mármol.
+- **Luces** con resplandor controlado: faroles, ventanas, antorchas, hechizos y botín. Personajes y objetos tienen sombra de contacto.
+- **Volumen:** haces de luz, bruma baja y polvo luminoso, siempre por debajo de los avisos rojos.
+- **Color** propio en cada zona, sin apagar avisos, héroe ni enemigos.
+- Si el móvil no llega a 60 fps, el juego baja calidad por pasos y la devuelve si no sirve.
+- Las reglas, la dificultad y la partida no cambian. No se añade ningún archivo de figuras ni de imagen.
+
 ## 0.9.0 — 2026-12-29 · El valle entero
 - Orden nuevo: Cripta, Bosque, Ruinas y Palacio. Cada jefe abre la puerta siguiente. Las Minas quedan como zona opcional.
 - Quien ya tenía abierto el Palacio lo conserva.

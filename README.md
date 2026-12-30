@@ -7,7 +7,7 @@ Con lo que traigas a casa mejoras tu equipo y reconstruyes la aldea.
 ![Aldea de Valdehondo](docs/capturas/10-mapa.png)
 
 > **Estado: muestra, no versión final.** Tres clases, dos sexos, cinco zonas y dos finales. Qué está hecho y qué no: [`AUDITORIA.md`](AUDITORIA.md).
-> Rama `fase-rpg-7`, versión 0.9.0, **en prueba** en https://pieromazaro1-dev.github.io/cauce/rpg7/ con una copia de tu partida. El juego principal sigue en la 0.8.0.
+> Rama `fase-rpg-8`, versión 0.10.0, **en prueba** en https://pieromazaro1-dev.github.io/cauce/rpg8/ con una copia de tu partida. El juego principal sigue en la 0.8.0.
 > La primera muestra sigue en https://pieromazaro1-dev.github.io/cauce/v1/ con su propio guardado.
 
 ## Cómo se juega
@@ -34,7 +34,7 @@ Crea tu personaje: Guerrero, Mago o Cazador. Sal del prólogo, camina hasta la p
 
 ## Comandos, en orden
 ```bash
-git clone -b fase-rpg-7 https://github.com/pieromazaro1-dev/cauce.git
+git clone -b fase-rpg-8 https://github.com/pieromazaro1-dev/cauce.git
 cd cauce
 npm ci                 # 1. instalar
 npm run dev            # 2. correr local (abre la dirección que muestra)

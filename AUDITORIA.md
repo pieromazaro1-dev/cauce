@@ -1,6 +1,35 @@
 # Auditoría · `fase-rpg-8`
 
-Fecha: 2026-12-29, versión 0.10.0 en curso: corrección de las seis capas visuales. Sale de `fase-rpg-7`. El juego principal sigue en la 0.8.0 y la 0.9.0, en prueba en https://pieromazaro1-dev.github.io/cauce/rpg7/.
+Fecha: 2026-12-29, versión 0.10.0: corrección de las seis capas visuales. Sale de `fase-rpg-7`. En prueba en https://pieromazaro1-dev.github.io/cauce/rpg8/ con una copia de la partida. El juego principal sigue en la 0.8.0.
+
+## Las seis capas, corregidas (0.10.0)
+Misma escena y misma cámara que en la auditoría de abajo. Cada captura enseña el antes y el después. Las escenas están preparadas, no ganadas jugando.
+
+| Capa | Qué se hizo | Archivo | Cómo probarlo en 1 paso | Captura |
+|---|---|---|---|---|
+| 1. Movimiento | Hecho: viento con ráfagas y fase propia por planta, agua con corriente, llamas, brasas, polvo, hojas, humo, molino, aves y vecinos que pasean, trabajan y se paran a hablar | `src/view/surface.ts`, `alive.ts` | Quédate quieto diez segundos en la aldea | [74](docs/capturas/74-capa1-movimiento.jpg), [75](docs/capturas/75-capa1-mapa-de-movimiento.jpg) |
+| 2. Materiales | Hecho: piedra con grietas y musgo, madera con vetas, metal con óxido, tela y cuero mates. Acabado propio en las seis zonas. Los caminos ya no tienen borde en zigzag | `KIND` y `FINISH` en `src/view/surface.ts` | Compara un muro de la Cripta con uno de las Ruinas | [76](docs/capturas/76-capa2-materiales.jpg) |
+| 3. Reflejos | Hecho: agua, hielo y mármol pulido reflejan la sala, con ondas y desenfoque. Los metales reflejan un degradado con los colores de la zona, no los objetos de alrededor | `src/view/mirror.ts` | Entra en el Palacio y mira el suelo | [77](docs/capturas/77-capa3-reflejos.jpg) |
+| 4. Luces | Hecho: resplandor solo en lo que brilla; faroles, ventanas, antorchas, hechizos y botín. Sombra de contacto bajo personajes y objetos | `src/view/lens.ts`, `fx.ts` | Acércate a un farol de la aldea | [78](docs/capturas/78-capa4-luces.jpg) |
+| 5. Volumen | Hecho: haces entre árboles, ventanas y puertas, bruma baja por bancos y polvo luminoso. Se dibujan por debajo de los avisos rojos | `Shafts` en `src/view/alive.ts` | Entra en el Bosque | [79](docs/capturas/79-capa5-volumen.jpg) |
+| 6. Color | Hecho: aldea cálida, Cripta fría, Bosque húmedo, Ruinas doradas y Palacio desaturado. Los rojos de aviso y los colores vivos no se apagan, y los personajes llevan un filo de luz | `GRADES` en `src/view/lens.ts` | Pasa de la aldea a la Cripta | [80](docs/capturas/80-capa6-color.jpg) |
+
+Las seis zonas a la vez, diez segundos: [81, vídeo](docs/capturas/81-las-seis-zonas-10s.mp4).
+
+### El criterio, medido
+| Escena, 412×915 | Imagen que cambia en 10 s, antes → ahora | Tarjeta gráfica, antes → ahora |
+|---|---|---|
+| Aldea | 25 → 96 % | 1,9 → 4,1 ms |
+| Cripta | 26 → 76 % | 1,4 → 3,5 ms |
+| Minas inundadas | 66 → 99 % | 1,4 → 3,6 ms |
+| Palacio | 34 → 75 % | 1,6 → 4,4 ms |
+| Bosque | 18 → 94 % | 1,1 → 2,6 ms |
+| Ruinas | 7 → 96 % | 1,1 → 2,2 ms |
+
+- **Movimiento:** lo que queda quieto en la Cripta y el Palacio son suelo, muros y columnas de piedra.
+- **Coste:** la imagen cuesta entre 2 y 2,8 veces más que en la 0.9.0. Queda dentro del presupuesto de 4,5 ms, con poco margen en el Palacio. La nitidez máxima baja de 1,75 a 1,6 para pagarlo.
+- **60 fps en un móvil de gama media: sin confirmar.** No se ha medido en un teléfono. Con la estimación de abajo (tres veces más lento), el Palacio rondaría 13 ms de los 16,7 disponibles.
+- **Si un móvil no llega**, el juego se ajusta solo, en este orden: nitidez, reflejos, resplandor, más nitidez y, al final, sombras. En el Palacio eso baja de unos 4,4 a 2 ms. Si no gana fluidez, devuelve toda la calidad.
 
 ## Las seis capas, antes de tocar nada (0.9.0)
 Medido y mirado sobre la 0.9.0 compilada, en salas preparadas y detenidas tras 150 pasos exactos, para repetir después la misma escena con la misma cámara.
@@ -218,14 +247,7 @@ No hay nada que rotar.
 | Zona 3 (Palacio): niveles y jefe | Hecho | `src/core/run.ts`, `room.ts`, `toll.ts` | Botón Mapa → Palacio | [40](docs/capturas/40-palacio-enemigos-movil.png), [41](docs/capturas/41-rey-movil.png) |
 
 ### Las 6 capas visuales
-| Capa | Estado | Archivo | Cómo probarlo en 1 paso | Captura |
-|---|---|---|---|---|
-| 1. Movimiento procedural | Parcial: salto del acechador, temblor de cámara, partículas y monedas por código; los cuerpos usan animaciones grabadas | `src/view/stage.ts`, `fx.ts` | Pelea en una sala | [08](docs/capturas/08-habilidades.png) |
-| 2. Materiales | Parcial: color y textura sencillos, sin metal ni rugosidad | `src/view/assets.ts` | Mira la aldea | [10](docs/capturas/10-mapa.png) |
-| 3. Reflejos | No hecho | — | — | Pendiente |
-| 4. Luces con brillo | Hecho: antorchas y botín con halo; sin resplandor de pantalla | `glow()` en `src/view/fx.ts` | Entra en la cripta | [12](docs/capturas/12-zona-o-nivel.png) |
-| 5. Luz volumétrica 2D | Parcial: columnas de luz planas en salidas y botín | `beam()` en `src/view/fx.ts` | Mira «A casa» en una sala vencida | [12](docs/capturas/12-zona-o-nivel.png) |
-| 6. Corrección de color | No hecho. Cada sala tiene su paleta, sin ajuste final de imagen | — | — | Pendiente |
+Las seis están hechas desde la 0.10.0. Detalle, archivos y capturas en «Las seis capas, corregidas», al principio.
 
 ### Generales
 | Sistema | Estado | Archivo | Cómo probarlo en 1 paso | Captura |
@@ -260,7 +282,7 @@ Hechas sobre el juego compilado. Las de partida las consigue un piloto que solo 
 | [13-movil-vertical](docs/capturas/13-movil-vertical.png) | Hecha, tamaño móvil simulado |
 | [14-movil-horizontal](docs/capturas/14-movil-horizontal.png) | Hecha, tamaño móvil simulado |
 
-De clases y equipo: 46 a 54. De esta fase: 55 a 67. Enlazadas arriba.
+De clases y equipo: 46 a 54. Del valle entero: 55 a 67. De esta fase: 68 a 81. Las capturas 01 a 67 son anteriores a las seis capas y se ven distintas del juego actual. Enlazadas arriba.
 
 Extra: [15 jefe](docs/capturas/15-jefe-atajo-de-prueba.png), [16 regreso](docs/capturas/16-regreso.png), [17 guardado](docs/capturas/17-guardado.png), [18 ajustes](docs/capturas/18-ajustes.png), [19 inglés](docs/capturas/19-ingles.png), [21 río y mar](docs/capturas/21-rio-y-playa.png). Extra de esta fase: [22 antes y después](docs/capturas/22-heroe-antes-despues.png), [23 siluetas](docs/capturas/23-siluetas.png). Fase 2, en vertical y apaisado: 24 forja, 25 legendaria, 26 peligro, 27 cripta; y [28 armaduras](docs/capturas/28-armaduras.png). Las capturas 01 a 21 son anteriores a esta fase: en la 09, los iconos eran símbolos. Las [definitivas](muestra/definitivas-y-talentos.png) y los [combates por clase](muestra/combate-b.png) son de la entrega anterior, con las siluetas antiguas; las definitivas se tomaron con la barra llena por atajo.
 
@@ -269,8 +291,8 @@ Extra: [15 jefe](docs/capturas/15-jefe-atajo-de-prueba.png), [16 regreso](docs/c
 |---|---|---|
 | `npm run build` | Pasó | |
 | `npm run types` | Pasó | Sin errores |
-| `npm test` | Pasó | 211 de 211, con partidas de 0.2.0 a 0.8.0 |
-| `npm run e2e` | Pasó | 58 de 58: 52 en Chrome, 5 en el motor de Safari y 1 de rendimiento. Detalle en la sección 5 |
+| `npm test` | Pasó | 213 de 213, con partidas de 0.2.0 a 0.8.0 |
+| `npm run e2e` | Pasó | 60 de 60: 54 en Chrome, 5 en el motor de Safari y 1 de rendimiento. Detalle en la sección 5 |
 | `npm run equilibrio` | Terminó | Tabla en [docs/DATOS.md](docs/DATOS.md) |
 | CI de GitHub (`.github/workflows/ci.yml`) | Pasó | Build y tests en cada subida; las e2e no corren ahí |
 
@@ -279,15 +301,17 @@ Extra: [15 jefe](docs/capturas/15-jefe-atajo-de-prueba.png), [16 regreso](docs/c
 ## 5. Rendimiento
 | Medida | Valor | Cómo |
 |---|---|---|
-| Fluidez en la aldea | 60 fps de mediana (16,7 ms); 95 % por debajo de 16,8 ms | Procesador frenado 4 veces |
-| Fluidez con 12 enemigos en Cripta, Minas, Palacio, Bosque y Ruinas | 60 fps de mediana en las cinco; 95 % por debajo de 16,9 ms | Igual. Bosque con doce matas y Ruinas con el rayo girando. En una de dos mediciones el juego bajó solo la nitidez de 1,75 a 1,4 para mantenerla |
-| Carga, 4G normal (9 Mb/s) | 4,5 s | Simulada, procesador frenado 4 veces |
-| Carga, 4G lenta (1,6 Mb/s) | 12,8 s | Igual |
+| Fluidez en la aldea | 60 fps de mediana (16,7 ms); 95 % por debajo de 16,9 ms en seis de siete mediciones | Procesador frenado 4 veces |
+| Fluidez con 12 enemigos en Cripta, Minas, Palacio, Bosque y Ruinas | 60 fps de mediana en las cinco, en las siete mediciones. El 95 % queda por debajo de 17 ms en la mejor y de 50,2 ms en la peor | Igual. Detalle bajo la tabla |
+| Carga, 4G normal (9 Mb/s) | 4,7 s | Simulada, procesador frenado 4 veces |
+| Carga, 4G lenta (1,6 Mb/s) | 13,0 s | Igual |
 | Descarga hasta poder jugar | 2,2 a 2,7 MB | El resto llega mientras juegas |
-| Tamaño del build | 5,1 MB | |
+| Tamaño del build | 5,0 MB | |
 | Abrir la forja por primera vez, 13 iconos | Abre en unos 0,2 s y pinta los iconos en 1 s, con el juego en pausa | PC sin frenar, dos páginas a la vez |
 | Assets 3D | 3,96 MB en 14 archivos; esta fase no añade ninguno | |
-| Código | 1.084 kB (319 kB comprimido) | |
+| Código | 1.133 kB (339 kB comprimido) | |
+
+**Fluidez de la 0.10.0, sin adornos:** de siete mediciones de la versión final, seis pasaron y una falló (95 % por debajo de 50 ms en dos escenas; el límite es 34). En la mejor, las seis escenas quedaron en 16,8 ms con la nitidez completa; en las demás hubo escenas a 33 ms y el juego bajó solo la nitidez. Para saber si era el juego o el PC, que tenía otros programas usando la tarjeta gráfica, se alternó con la 0.9.0 en el mismo momento: la 0.9.0 falló dos de dos y la 0.10.0 pasó dos de dos. Hay que repetirlo con el PC libre y, sobre todo, en un teléfono.
 
 Equipo: Windows 11, NVIDIA GTX 750 Ti, Chrome 159, WebKit 27.2. En la 0.6.0 dos de siete mediciones salieron del límite mientras otro juego pesado estaba abierto en el PC. En la 0.8.0 pasó lo mismo con otro juego 3D abierto: dos de seis mediciones de fluidez salieron del límite (50 y 67 ms), y tres arranques en el motor de Safari no llegaron a tiempo; repetidas después, pasaron todas. Aparte, dos pruebas de Safari avisaban a veces de texturas sin cargar: era la propia prueba, que recargaba la página a media carga (9 de 9 avisos salieron en ese momento; 0 en 20 vueltas sin recargar). Sin medir: teléfonos reales, batería y calor.
 
@@ -295,6 +319,14 @@ Equipo: Windows 11, NVIDIA GTX 750 Ti, Chrome 159, WebKit 27.2. En la 0.6.0 dos 
 | Gravedad | Bug | Estado |
 |---|---|---|
 | — | Ninguno conocido ahora mismo. Ver «Funciona, pero se ve mal» y «Riesgos» | — |
+
+### Corregidos en 0.10.0, encontrados al probarla
+| Gravedad | Bug | Arreglo |
+|---|---|---|
+| Medio | Los materiales nuevos retrasaban la apertura: de 4,5 a 7,6 s con 4G normal | Un programa gráfico por tipo de material, preparados en paralelo: 4,7 s |
+| Medio | Tirones con monedas en el suelo: su material se recalculaba en cada fotograma | Material propio. Una prueba nueva lo vigila |
+| Leve | Los haces de luz se dibujaban dos veces | Una sola pasada |
+| Leve | En apaisado, el botón «Hablar» pisaba el menú de la aldea | Queda por encima |
 
 ### Corregidos en 0.9.0, encontrados al probarla
 | Gravedad | Bug | Arreglo |
@@ -363,13 +395,13 @@ Equipo: Windows 11, NVIDIA GTX 750 Ti, Chrome 159, WebKit 27.2. En la 0.6.0 dos 
 - El castillo del fondo es decorado.
 
 ### Funciona, pero se ve mal
-- Caminos con borde en zigzag en el suelo de la aldea.
+- Los haces de luz, vistos de muy cerca en la creación de personaje, dejan ver su borde recto.
 - Los obstáculos y andamios tapan al héroe en algunos puntos.
 
 ### Riesgos
 - Tienda, materiales y precios no se han probado con personas. El jugador artificial no compra ni crea.
 - Con nivel 5, el Cazador gana más que las otras clases en la medida de armas (90 a 94 %, frente a 68 a 85 %).
-- Sin prueba en teléfonos reales ni con personas.
+- Sin prueba en teléfonos reales ni con personas. Con las seis capas es más importante que antes: la imagen cuesta más del doble.
 - Contenido: 23 enemigos, 6 jefes, 5 zonas y 2 finales. Ver todo una vez puede ser corto para algunos.
 - Las Minas, ahora opcionales, resultan fáciles en la primera entrada: 88 a 90 % de victorias del jugador artificial.
 - El peligro se ajustó con un jugador artificial: puede resultar duro o fácil a personas.
@@ -380,7 +412,7 @@ Equipo: Windows 11, NVIDIA GTX 750 Ti, Chrome 159, WebKit 27.2. En la 0.6.0 dos 
 | Pregunta | Respuesta |
 |---|---|
 | Dónde | `localStorage` del navegador, solo en ese dispositivo |
-| Nombres | `valdehondo.partida`, `valdehondo.ajustes`, `valdehondo.diario` y, si hizo falta, `valdehondo.partida.copia`. La primera muestra usa `valdehondo.v1.partida`; las carpetas de prueba `/rpg1/` a `/rpg7/`, `valdehondo.rpgN.partida`; lo avanzado allí no pasa a la partida principal |
+| Nombres | `valdehondo.partida`, `valdehondo.ajustes`, `valdehondo.diario` y, si hizo falta, `valdehondo.partida.copia`. La primera muestra usa `valdehondo.v1.partida`; las carpetas de prueba `/rpg1/` a `/rpg8/`, `valdehondo.rpgN.partida`; lo avanzado allí no pasa a la partida principal |
 | Formato | JSON. Esquema: `Profile` en `src/core/profile.ts` |
 | Versión | `v: 1` |
 | Contenido | Personaje, habilidades, nivel, atributos, talentos, equipo, mochila, monedas, hierro, retales, esencia, género de la tienda, pociones, edificios, nombres rescatados, conversaciones vistas y expedición en curso |

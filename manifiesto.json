@@ -1,12 +1,12 @@
 {
   "nombre": "Valdehondo",
-  "rama": "fase-rpg-7",
-  "commit": "f44309c",
+  "rama": "fase-rpg-8",
+  "commit": "bf18ff3",
   "notaCommit": "Commit de partida: un archivo no puede contener el suyo propio",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "fecha": "2026-12-29",
   "estado": "muestra, no versión final",
-  "linkJugable": "https://pieromazaro1-dev.github.io/cauce/rpg7/",
+  "linkJugable": "https://pieromazaro1-dev.github.io/cauce/rpg8/",
   "juegoPrincipal": "https://pieromazaro1-dev.github.io/cauce/",
   "primeraMuestra": "https://pieromazaro1-dev.github.io/cauce/v1/",
   "puntoDeEntrada": {
@@ -28,9 +28,9 @@
   "resultados": {
     "build": "pasó",
     "typecheck": "pasó",
-    "tests": "pasó (211/211)",
-    "e2e": "pasó (58/58)",
-    "ci": "pasó"
+    "tests": "pasó (213/213)",
+    "e2e": "pasó (60/60)",
+    "ci": "pendiente"
   },
   "consola": {
     "estado": "limpia",
@@ -39,14 +39,38 @@
   "rendimiento": {
     "fpsMedianaAldea": 60,
     "fpsMedianaCombate12Enemigos": 60,
-    "p95CombateMs": 16.9,
-    "p95MinaInundadaMs": 16.8,
-    "p95PalacioLlenoMs": 16.8,
-    "p95BosqueMs": 16.8,
-    "p95RuinasMs": 16.8,
-    "cargaSegundos4GNormal": 4.5,
-    "cargaSegundos4GLenta": 12.8,
-    "buildMB": 5.1,
+    "p95CombateMs": [
+      16.8,
+      50.2
+    ],
+    "p95MinaInundadaMs": [
+      16.8,
+      33.5
+    ],
+    "p95PalacioLlenoMs": [
+      16.8,
+      50.2
+    ],
+    "p95BosqueMs": [
+      16.8,
+      33.4
+    ],
+    "p95RuinasMs": [
+      16.8,
+      33.5
+    ],
+    "notaP95": "mínimo y máximo de siete mediciones con otros programas usando la tarjeta gráfica",
+    "graficaMs": {
+      "aldea": 4.1,
+      "cripta": 3.5,
+      "minas": 3.6,
+      "palacio": 4.4,
+      "bosque": 2.6,
+      "ruinas": 2.2
+    },
+    "cargaSegundos4GNormal": 4.7,
+    "cargaSegundos4GLenta": 13,
+    "buildMB": 5,
     "descargaInicialMB": 2.7,
     "assetsMB": 3.96,
     "equipo": "Windows 11, GTX 750 Ti, Chrome 159; procesador frenado 4 veces",
@@ -57,6 +81,36 @@
     ]
   },
   "sistemas": {
+    "movimiento": {
+      "estado": "hecho",
+      "archivo": "src/view/alive.ts",
+      "captura": "docs/capturas/74-capa1-movimiento.jpg"
+    },
+    "materiales": {
+      "estado": "hecho",
+      "archivo": "src/view/surface.ts",
+      "captura": "docs/capturas/76-capa2-materiales.jpg"
+    },
+    "reflejos": {
+      "estado": "hecho",
+      "archivo": "src/view/mirror.ts",
+      "captura": "docs/capturas/77-capa3-reflejos.jpg"
+    },
+    "lucesConBrillo": {
+      "estado": "hecho",
+      "archivo": "src/view/lens.ts",
+      "captura": "docs/capturas/78-capa4-luces.jpg"
+    },
+    "luzVolumetrica": {
+      "estado": "hecho",
+      "archivo": "src/view/alive.ts",
+      "captura": "docs/capturas/79-capa5-volumen.jpg"
+    },
+    "colorPorZona": {
+      "estado": "hecho",
+      "archivo": "src/view/lens.ts",
+      "captura": "docs/capturas/80-capa6-color.jpg"
+    },
     "bosque": {
       "estado": "hecho",
       "archivo": "src/view/wild.ts",
@@ -320,37 +374,6 @@
       "archivo": "src/core/toll.ts",
       "captura": "docs/capturas/40-palacio-enemigos-movil.png"
     },
-    "capaMovimientoProcedural": {
-      "estado": "parcial",
-      "archivo": "src/view/stage.ts",
-      "captura": "docs/capturas/08-habilidades.png",
-      "nota": "junto a animaciones grabadas"
-    },
-    "capaMateriales": {
-      "estado": "parcial",
-      "archivo": "src/view/assets.ts",
-      "captura": "docs/capturas/10-mapa.png",
-      "nota": "sin metal ni rugosidad"
-    },
-    "capaReflejos": {
-      "estado": "no hecho",
-      "archivo": null
-    },
-    "capaLucesConBrillo": {
-      "estado": "hecho",
-      "archivo": "src/view/fx.ts",
-      "captura": "docs/capturas/12-zona-o-nivel.png"
-    },
-    "capaLuzVolumetrica2D": {
-      "estado": "parcial",
-      "archivo": "src/view/fx.ts",
-      "captura": "docs/capturas/12-zona-o-nivel.png",
-      "nota": "columnas planas"
-    },
-    "capaCorreccionDeColor": {
-      "estado": "no hecho",
-      "archivo": null
-    },
     "controles": {
       "estado": "hecho",
       "archivo": "src/ui/input.ts",
@@ -464,7 +487,21 @@
       "docs/capturas/64-archivista-apaisado.png",
       "docs/capturas/65-iria-piedra-de-camino-movil.png",
       "docs/capturas/66-criaturas-nuevas.png",
-      "docs/capturas/67-palacio-movil.png"
+      "docs/capturas/67-palacio-movil.png",
+      "docs/capturas/68-auditoria-1-movimiento.jpg",
+      "docs/capturas/69-auditoria-2-materiales.jpg",
+      "docs/capturas/70-auditoria-3-reflejos.jpg",
+      "docs/capturas/71-auditoria-4-luces.jpg",
+      "docs/capturas/72-auditoria-5-aire.jpg",
+      "docs/capturas/73-auditoria-6-color.jpg",
+      "docs/capturas/74-capa1-movimiento.jpg",
+      "docs/capturas/75-capa1-mapa-de-movimiento.jpg",
+      "docs/capturas/76-capa2-materiales.jpg",
+      "docs/capturas/77-capa3-reflejos.jpg",
+      "docs/capturas/78-capa4-luces.jpg",
+      "docs/capturas/79-capa5-volumen.jpg",
+      "docs/capturas/80-capa6-color.jpg",
+      "docs/capturas/81-las-seis-zonas-10s.mp4"
     ],
     "pendientes": []
   },

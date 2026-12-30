@@ -2,7 +2,7 @@
 
 | Rama | Commit de partida | Fecha |
 |---|---|---|
-| `fase-rpg-7` | `f44309c` | 2026-12-29 |
+| `fase-rpg-8` | `bf18ff3` | 2026-12-29 |
 
 Un archivo no puede contener el código de su propio commit: se anota el inmediatamente anterior.
 
@@ -57,7 +57,7 @@ Un archivo no puede contener el código de su propio commit: se anota el inmedia
 | `e2e/` | Pruebas en navegador |
 | `tools/` | Utilidades de desarrollo |
 
-## Árbol completo (225 archivos)
+## Árbol completo (244 archivos)
 ```text
 cauce/
 ├── .github/
@@ -65,8 +65,8 @@ cauce/
 │       └── ci.yml                           Build y tests en cada subida
 ├── docs/
 │   ├── assets/
-│   │   ├── index-B9PtspFm.css
-│   │   └── index-Dexnn9lM.js
+│   │   ├── index--CQtBjC2.js
+│   │   └── index-DFGpCQJN.css
 │   ├── capturas/
 │   │   ├── 01-creacion-personaje.png
 │   │   ├── 02-guerrero-masculino.png
@@ -137,7 +137,21 @@ cauce/
 │   │   ├── 64-archivista-apaisado.png
 │   │   ├── 65-iria-piedra-de-camino-movil.png
 │   │   ├── 66-criaturas-nuevas.png
-│   │   └── 67-palacio-movil.png
+│   │   ├── 67-palacio-movil.png
+│   │   ├── 68-auditoria-1-movimiento.jpg
+│   │   ├── 69-auditoria-2-materiales.jpg
+│   │   ├── 70-auditoria-3-reflejos.jpg
+│   │   ├── 71-auditoria-4-luces.jpg
+│   │   ├── 72-auditoria-5-aire.jpg
+│   │   ├── 73-auditoria-6-color.jpg
+│   │   ├── 74-capa1-movimiento.jpg
+│   │   ├── 75-capa1-mapa-de-movimiento.jpg
+│   │   ├── 76-capa2-materiales.jpg
+│   │   ├── 77-capa3-reflejos.jpg
+│   │   ├── 78-capa4-luces.jpg
+│   │   ├── 79-capa5-volumen.jpg
+│   │   ├── 80-capa6-color.jpg
+│   │   └── 81-las-seis-zonas-10s.mp4
 │   ├── docs/modelos/
 │   │   ├── aldea.glb
 │   │   ├── animaciones.glb
@@ -247,15 +261,19 @@ cauce/
 │   │   ├── ui.css                           Estilos
 │   │   └── ui.ts                            Menús y marcador
 │   ├── view/
+│   │   ├── alive.ts                         Agua, partículas, aves, vecinos que andan y haces de luz
 │   │   ├── assets.ts                        Carga de figuras
 │   │   ├── beast.ts                         Criaturas hechas por código
 │   │   ├── foes.ts                          Figuras de enemigos y jefes
 │   │   ├── fx.ts                            Partículas, brillos, avisos
+│   │   ├── lens.ts                          Resplandor y color por zona
 │   │   ├── mine.ts                          Aspecto de las Minas
+│   │   ├── mirror.ts                        Reflejos de agua, hielo y mármol
 │   │   ├── palace.ts                        Aspecto del Palacio y aldea tras el final
 │   │   ├── places.ts                        Aldea y salas
 │   │   ├── relics.ts                        Iconos de objetos, amuletos y mochilas
 │   │   ├── stage.ts                         Cámara, luces, personajes
+│   │   ├── surface.ts                       Material físico único, viento y acabado por zona
 │   │   ├── tools.ts                         Piezas propias hechas por código
 │   │   ├── wear.ts                          Cascos y botas hechos por código
 │   │   └── wild.ts                          Decorado de Bosque y Ruinas
@@ -273,6 +291,7 @@ cauce/
 │   ├── palacio.test.ts                      Reglas del Palacio, finales y encargos
 │   ├── piezas.test.js                       Comprueba que cada pieza pedida existe
 │   ├── reglas.test.ts                       45 pruebas de reglas
+│   ├── rutinas.test.ts
 │   └── zonas.test.ts                        Reglas de las zonas nuevas, misiones y aldea
 ├── tools/
 │   ├── capturas.mjs                         Capturas de cada escena

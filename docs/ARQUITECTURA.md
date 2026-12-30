@@ -1,4 +1,4 @@
-# Arquitectura · `fase-rpg-7`
+# Arquitectura · `fase-rpg-8`
 
 ## Cómo fluye el juego
 ```text
@@ -17,7 +17,7 @@ index.html → src/main.ts (Game)
 | Diario de prueba | Hasta 400 anotaciones en el dispositivo; no se envían | `src/ui/diary.ts` |
 | Guardado | Texto JSON en el navegador. Se escribe al entrar en cada sala, al volver y al cambiar algo en la aldea | `src/ui/store.ts` |
 | Carga de assets | 14 archivos `.glb` comprimidos (meshopt) por grupos: primero lo imprescindible, el resto mientras juegas | `src/view/assets.ts` |
-| Render | Three.js con una cámara fija inclinada, sol con sombra, una luz junto al héroe y dos antorchas | `src/view/stage.ts` |
+| Render | Three.js con una cámara fija inclinada. Cada fotograma: reflejo o sombra (se turnan), escena en rango amplio, resplandor y color final | `src/view/stage.ts`, `mirror.ts`, `lens.ts` |
 | Mundo | Aldea y salas se construyen por código | `src/view/places.ts` |
 
 La sala no conoce los gráficos: deja **eventos** (`hit`, `hurt`, `die`, `pick`…) y `main.ts` los convierte en sonido, texto y efectos.
@@ -29,14 +29,18 @@ La sala no conoce los gráficos: deja **eventos** (`hit`, `hurt`, `die`, `pick`�
 | Three.js sin motor completo | Peso bajo y una sola dependencia dentro del juego | Colisiones, menús y sonido son propios |
 | Interfaz en HTML | Texto nítido, dos idiomas, accesible | Los rótulos se recolocan cada fotograma |
 | Azar con semilla | La misma sala se reconstruye al recargar | El azar nuevo debe usar `Rng`, no `Math.random` |
-| Materiales sencillos (Lambert) | Fluidez en móviles modestos | Sin metal ni reflejos |
-| Calidad que baja sola | Por debajo de 48 fps reduce nitidez y después sombras | La imagen puede cambiar durante la partida |
+| Un solo material físico para todo, en `surface()` | Piedra, madera, metal, tela y cuero sin texturas nuevas; pocos programas gráficos que preparar al abrir | Lo que cambia entre objetos va en variables. Cada variante nueva alarga la carga |
+| Tres focos propios en vez de luces de la biblioteca | Cuestan menos en cada punto de la imagen | No dan sombra |
+| Calidad que baja sola | Por debajo de 54 fps baja nitidez, reflejos, resplandor y sombras, por pasos; si no gana, lo devuelve todo | La imagen puede cambiar durante la partida |
 | Sonido generado por código | Cero archivos y cero licencias | Suena sencillo |
 
 ## Qué archivo tocar
 | Para cambiar | Archivo | Cuidado con |
 |---|---|---|
 | Clases, sexos, pelo, piel, ropa | `src/core/hero.ts` | Los índices se guardan en la partida: añade al final, no reordenes |
+| Aspecto de los materiales y de cada zona | `KIND` y `FINISH` en `src/view/surface.ts` | No compartas un material entre una malla suelta y una repetida: se recalcula en cada fotograma |
+| Color de cada zona | `GRADES` en `src/view/lens.ts` | Comprueba que los avisos rojos se siguen viendo |
+| Viento, agua, haces y vecinos que andan | `src/view/alive.ts`, `surface.ts` | Los haces van por debajo de los avisos |
 | Montaje del personaje | `src/view/assets.ts`, `dress()` en `src/view/stage.ts` | Usa el esqueleto KayKit |
 | Pantalla de creación | `createPanel()` en `src/ui/ui.ts` | |
 | Los seis números visibles y sus comparaciones | `src/core/sheet.ts` | Héroe y Equipo leen de ahí: no calcular en la pantalla |
@@ -92,6 +96,6 @@ La sala no conoce los gráficos: deja **eventos** (`hit`, `hurt`, `die`, `pick`�
 1. Tras cada cambio: `npm run build`, `npm test`, `npm run e2e`.
 2. Un campo nuevo en `Profile` necesita valor inicial en `newProfile()`; `readProfile()` lo completa en partidas antiguas.
 3. `docs/` mezcla el juego compilado con estos documentos. **No borrar la carpeta entera.** Para republicar: vaciar solo `docs/assets/` y `docs/modelos/`, y copiar encima el contenido de `dist/`. `docs/v1/` es la primera muestra: no tocar.
-4. La web se sirve desde la rama `fase-4-definitiva`, con la 0.8.0 compilada en `docs/` y la 0.9.0 de prueba en `docs/rpg7/`. Esta rama lleva la 0.9.0 en `docs/`. La 0.6.1 anterior está en `fase-rpg-4`; el código de `fase-4-definitiva` es 0.2.0. Subir aquí no cambia el juego en línea.
+4. La web se sirve desde la rama `fase-4-definitiva`, con la 0.8.0 compilada en `docs/`, la 0.9.0 de prueba en `docs/rpg7/` y la 0.10.0 en `docs/rpg8/`. Esta rama lleva la 0.10.0 en `docs/`. La 0.6.1 anterior está en `fase-rpg-4`; el código de `fase-4-definitiva` es 0.2.0. Subir aquí no cambia el juego en línea.
 5. No cambiar el nombre `valdehondo.partida` ni escribir en él desde otra versión: así se perdían partidas.
-6. En las carpetas `/rpg1/` a `/rpg7/` el juego usa `valdehondo.rpgN.partida`, con su número. En la raíz, el mismo código usa `valdehondo.partida`.
+6. En las carpetas `/rpg1/` a `/rpg8/` el juego usa `valdehondo.rpgN.partida`, con su número. En la raíz, el mismo código usa `valdehondo.partida`.

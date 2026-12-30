@@ -3,7 +3,7 @@
 name: CI
 on:
   push:
-    branches: [muestra-v1, fase-rpg-1, fase-rpg-2, fase-rpg-3, fase-rpg-4, fase-rpg-5, fase-rpg-6, fase-rpg-7]
+    branches: [muestra-v1, fase-rpg-1, fase-rpg-2, fase-rpg-3, fase-rpg-4, fase-rpg-5, fase-rpg-6, fase-rpg-7, fase-rpg-8]
 permissions:
   contents: read
 jobs:
