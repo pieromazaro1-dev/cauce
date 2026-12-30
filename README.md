@@ -6,7 +6,7 @@ Con lo que traigas a casa mejoras tu equipo y reconstruyes la aldea.
 
 ![Aldea de Valdehondo](docs/capturas/84-final-aldea.jpg)
 
-> **Versión 0.16.0**, 2026-12-30. Rama oficial: `fase-rpg-9`; de ella sale la web. Las demás ramas: [`RAMAS.md`](RAMAS.md).
+> **Versión 0.17.0**, 2026-12-30. Rama oficial: `fase-rpg-9`; de ella sale la web. Las demás ramas: [`RAMAS.md`](RAMAS.md).
 > Se puede jugar de principio a fin. Sin probar todavía en teléfonos reales ni con personas. Estado detallado: [`AUDITORIA.md`](AUDITORIA.md).
 
 ## Qué hay hoy
@@ -45,7 +45,7 @@ Hay 36 talentos, 12 por clase en dos rutas, y nivel máximo 20.
 | 5. Luz volumétrica | Haces entre árboles y puertas, bruma baja |
 | 6. Color por zona | Aldea cálida, Cripta fría, Bosque húmedo, Ruinas doradas y Palacio apagado |
 
-**No existe todavía:** tienda con dinero real, anuncios, cuentas, guardado en la nube ni versión para Android.
+**No existe todavía:** tienda con dinero real, anuncios reales (los hay [simulados y opcionales](docs/ANUNCIOS.md)), cuentas, guardado en la nube ni versión para Android.
 
 ## Cómo se juega
 Crea tu personaje: Guerrero, Mago o Cazador. Sal del prólogo, camina hasta la puerta morada y baja. Cada jefe abre la zona siguiente. El héroe ataca solo; tú te mueves, esquivas y usas tres habilidades y la definitiva. Círculo rojo = golpe que viene. Cuantas más monedas cargas, más lento vas. Si caes, pierdes lo que llevabas y conservas el nivel. Cada sala vencida te deja volver a casa.

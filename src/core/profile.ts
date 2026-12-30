@@ -4,6 +4,7 @@ import { CLASSES, THIRD_SKILL, readHero, type Hero, type SkillId } from './hero'
 import { MAIN, PER_POINT, backfill, collect, collection, eff, knee, masteryNeed, masteryOpen, nightTrack, node, repTrack, soft, xpNeed, type Faction, type NodeId } from './growth';
 import type { Work } from './contracts';
 import type { Bag } from './bags';
+import { AD, readAds, type Ads } from './ads';
 import { factor, type Last } from './today';
 import { Rng } from './rng';
 import type { RemedyId, RunState, ZoneId } from './run';
@@ -42,6 +43,7 @@ export interface Profile {
   records: { deep?: number; coins?: number; kills?: number; time?: Partial<Record<ZoneId, number>> };
   /** Bolsas que esperan abajo, día de mercado y cómo fue la última bajada. */
   bags: Bag[]; day?: number; last?: Last;
+  /** Anuncios opcionales. Falta hasta que se ve el primero. */ ads?: Ads;
   /** Falta hasta que se crea el personaje. */
   hero: Hero | null; skills: SkillId[];
 }
@@ -76,7 +78,7 @@ export function readProfile(raw: string | null): Profile {
     const flags = { ...p.flags }; if (!flags.world) { flags.world = 1; if (flags.mineKills || flags.kingKills) flags.palaceKept = 1; }
     // Hasta la 0.12.0 la Fuerza valía para todos: ahora cada clase tiene su atributo y los puntos van con él.
     const attrs = { ...fresh.attrs, ...p.attrs }; if (p.attrs && !('int' in p.attrs)) { const m = MAIN[hero?.cls ?? 'warrior']; if (m !== 'str') { attrs[m] += attrs.str; attrs.str = 0; } }
-    const q: Profile = { ...fresh, ...p, flags, zones: { ...p.zones }, nextUid: uid, hero, talents, skills: sk, attrs, mastery: { ...p.mastery }, tally: { ...p.tally }, records: { ...p.records }, found: Array.isArray(p.found) ? p.found : [], bags: Array.isArray(p.bags) ? p.bags : [], build: { ...fresh.build, ...p.build }, bag: (p.bag ?? []).filter((i: Item) => baseOf(i.base)) };
+    const q: Profile = { ...fresh, ...p, flags, zones: { ...p.zones }, nextUid: uid, hero, talents, skills: sk, attrs, mastery: { ...p.mastery }, tally: { ...p.tally }, records: { ...p.records }, found: Array.isArray(p.found) ? p.found : [], bags: Array.isArray(p.bags) ? p.bags : [], build: { ...fresh.build, ...p.build }, bag: (p.bag ?? []).filter((i: Item) => baseOf(i.base)), ads: readAds(p.ads) };
     if (!p.rep) backfill(q); return q;
   } catch { return fresh; }
 }
@@ -209,7 +211,7 @@ export function store(p: Profile, items: Item[]) {
 // ---------- Tienda y creación ----------
 export interface Shop { /** Ya se pidió otra remesa en esta expedición. */ again?: boolean; /** Expedición y clase para las que se surtió. */ at: string; items: Item[]; iron: number; cloth: number }
 export const PRICE = { buy: [10, 22, 55, 0], sell: [3, 7, 16, 40], plus: 4, iron: 5, cloth: 4, potion: 12, stock: 5, potions: 4, again: 15 };
-export const buyPrice = (i: Item, p?: Profile) => cut(p, Math.round(PRICE.buy[i.rarity] * (p ? factor(p, 'gear') : 1)));
+export const buyPrice = (i: Item, p?: Profile) => cut(p, Math.round(PRICE.buy[i.rarity] * (p ? factor(p, 'gear') : 1) * (p?.ads?.sale ? 1 - AD.sale : 1)));
 export const sellPrice = (i: Item, p?: Profile) => Math.floor((PRICE.sell[i.rarity] + i.plus * PRICE.plus + (i.deep ?? 0) * 2) * (p ? factor(p, 'sell') : 1));
 /** Lo que cuesta hoy un material o una poción. */
 export const goodPrice = (p: Profile, g: 'potion' | 'iron' | 'cloth') => Math.max(1, Math.round(PRICE[g] * factor(p, g)));
@@ -227,11 +229,16 @@ export function restock(p: Profile): boolean { if (!p.build.market || stock(p).a
 export const bagFull = (p: Profile) => p.bag.length >= BAG;
 export function buy(p: Profile, uid: number): boolean {
   const s = stock(p), k = s.items.findIndex(i => i.uid === uid); if (k < 0 || bagFull(p) || p.bank < buyPrice(s.items[k], p)) return false;
-  const [i] = s.items.splice(k, 1); p.bank -= buyPrice(i, p); p.bag.push(i); collect(p, i.base); return true;
+  const [i] = s.items.splice(k, 1); p.bank -= buyPrice(i, p); if (p.ads?.sale) delete p.ads.sale; p.bag.push(i); collect(p, i.base); return true;
 }
 export function buyGood(p: Profile, g: 'iron' | 'cloth' | 'potion'): boolean {
   const s = stock(p); if (p.bank < goodPrice(p, g) || (g === 'potion' ? p.potions >= PRICE.potions : !s[g])) return false;
   p.bank -= goodPrice(p, g); if (g === 'potion') p.potions++; else { s[g]--; p[g]++; } return true;
+}
+/** Cambia una pieza común sin bloquear por otra, común o rara. */
+export function swapCommon(p: Profile, uid: number, rng: Rng): Item | undefined {
+  const k = p.bag.findIndex(i => i.uid === uid && !i.rarity && !i.lock); if (k < 0) return; const old = p.bag[k], all = BASES.filter(b => !b.zone && b.id !== old.base && b.id !== 'hood' && b.id !== 'wraps' && (!b.cls || b.cls === classOf(p)));
+  const i = forgeItem(p, rng, all[rng.int(all.length)], rng.next() < 1 / 3 ? 1 : 0, 1); p.bag[k] = i; collect(p, i.base); return i;
 }
 /** Vende algo de la mochila. Lo puesto y lo bloqueado no se vende. */
 export function sell(p: Profile, uid: number): boolean { const k = p.bag.findIndex(i => i.uid === uid && !i.lock); if (k < 0) return false; p.bank += sellPrice(p.bag.splice(k, 1)[0], p); return true; }

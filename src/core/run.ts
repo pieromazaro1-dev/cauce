@@ -38,6 +38,7 @@ export interface RunState {
   back?: boolean; won?: boolean;
   /** Se empezó con el código de otra persona. */
   shared?: boolean;
+  /** Se levantó una vez con un anuncio: no vuelve a ofrecerse ni cuenta para récords. */ helped?: boolean;
 }
 export type RemedyId = 'salve' | 'tonic' | 'balm';
 export const MAX_DANGER = 10;

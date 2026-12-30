@@ -2,7 +2,7 @@
 
 | Rama | Commit de partida | Fecha |
 |---|---|---|
-| `fase-rpg-9` | `dfe159a` | 2026-12-30 |
+| `fase-rpg-9` | `6eb8dde` | 2026-12-30 |
 
 Un archivo no puede contener el código de su propio commit: se anota el inmediatamente anterior.
 
@@ -58,7 +58,7 @@ Un archivo no puede contener el código de su propio commit: se anota el inmedia
 | `e2e/` | Pruebas en navegador |
 | `tools/` | Utilidades de desarrollo |
 
-## Árbol completo (328 archivos)
+## Árbol completo (336 archivos)
 ```text
 cauce/
 ├── .github/
@@ -66,8 +66,8 @@ cauce/
 │       └── ci.yml                           Build y tests en cada subida
 ├── docs/
 │   ├── assets/
-│   │   ├── index-8NtVJJS6.css
-│   │   ├── index-B0-xsbJv.js
+│   │   ├── index-CaOLXGzf.js
+│   │   ├── index-CnSyzfS1.css
 │   │   ├── index-CX6-0LPL.css
 │   │   └── index-HtJwGiBH.js
 │   ├── audio/
@@ -112,6 +112,8 @@ cauce/
 │   │   ├── 114-m5-clima.jpg
 │   │   ├── 115-m5-diez-segundos.mp4
 │   │   ├── 116-m6-volumen-y-espectro.jpg
+│   │   ├── 117-m7-flujo-anuncio.jpg
+│   │   ├── 118-m7-apaisado.jpg
 │   │   ├── 12-zona-o-nivel.png
 │   │   ├── 13-movil-vertical.png
 │   │   ├── 14-movil-horizontal.png
@@ -241,11 +243,13 @@ cauce/
 │   │   ├── index.html
 │   │   └── LICENCIAS-TERCEROS.txt
 │   ├── .nojekyll                            GitHub sirve los archivos tal cual
+│   ├── ANUNCIOS.md                          Reglas de los anuncios y cómo conectar uno real
 │   ├── ARQUITECTURA.md                      Cómo funciona y qué tocar
 │   ├── DATOS.md                             Números del juego
 │   ├── index.html                           ★ ENTRADA del juego compilado
 │   └── LICENCIAS-TERCEROS.txt
 ├── e2e/
+│   ├── anuncios.spec.ts                     Flujo de anuncios en navegador
 │   ├── audio.spec.ts                        Música por zona, volúmenes y silencio en navegador
 │   ├── cielo.spec.ts                        Hora, tiempo y capa en navegador
 │   ├── historia.spec.ts                     Intro, diario, hojas y jefes en navegador
@@ -293,6 +297,8 @@ cauce/
 │   │   └── Skeleton_Warrior.glb             Guardia y jefe
 │   └── LICENCIAS-TERCEROS.txt               Avisos de licencia
 ├── src/
+│   ├── ads/                                 Paso único hacia un proveedor de anuncios
+│   │   └── provider.ts                      Enchufe para un proveedor de anuncios
 │   ├── audio/
 │   │   ├── ambience.ts                      Agua, fuego, viento, lluvia y animales
 │   │   ├── band.ts                          Toca una pieza por capas
@@ -300,6 +306,7 @@ cauce/
 │   │   ├── sfx.ts                           Efectos de sonido
 │   │   └── synth.ts                         Instrumentos y ruidos por código
 │   ├── core/
+│   │   ├── ads.ts                           Reglas de los anuncios opcionales
 │   │   ├── bags.ts                          Peso por tramos y bolsas que esperan en su sala
 │   │   ├── beasts.ts                        Conducta de criaturas y jefes de Bosque y Ruinas
 │   │   ├── contracts.ts                     Contratos diarios y semanales, y marcas
@@ -326,6 +333,7 @@ cauce/
 │   │   ├── water.ts                         Agua que sube y formas de sala de las Minas
 │   │   └── wilds.ts                         Zarzas, obelisco, pinchos y formas de sala nuevas
 │   ├── ui/
+│   │   ├── ads.ts                           Pantallas y anuncio simulado
 │   │   ├── audio.ts                         Sonido y música
 │   │   ├── card.ts                          Tarjeta de héroe
 │   │   ├── diary.ts                         Diario de prueba local
@@ -357,6 +365,7 @@ cauce/
 │   └── main.ts                              ★ ENTRADA del código
 ├── tests/
 │   ├── aldea.test.ts                        Recorre la aldea: río, puente y alcance
+│   ├── anuncios.test.ts                     Topes, espera y premios
 │   ├── armas.ts                             Compara armas y favores
 │   ├── audio.test.ts                        Compases, acordes y efectos
 │   ├── bot.ts                               Jugador artificial

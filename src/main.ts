@@ -1,7 +1,7 @@
 import { danger, raise, LAST, RULES, WAY, advance, logRun, pages, prologue, startRun, wayOpen, ZONES, newSeed, roomSeed, shareOf, type BossKind, type RoomType, type ZoneId, type RunState } from './core/run';
 import { ATTRS, BOONS, ENEMIES, LOST, NAMES, TIPS, baseOf, isBoss, type EnemyKind, type Tx } from './core/data';
 import { CLASSES, SKILLS, THIRD_SKILL, type Hero } from './core/hero';
-import { BUILD, canBuild, construct, gainXp, makeItem, maxPotions, setHero, stats, store, type Building } from './core/profile';
+import { BUILD, canBuild, construct, gainXp, makeItem, maxPotions, setHero, stats, store, swapCommon, type Building } from './core/profile';
 import { ULTS } from './core/talents';
 import { claim, claimBounty, tracked } from './core/quests';
 import { FALLEN, behind, goBack, leave, type Bag } from './core/bags';
@@ -22,6 +22,9 @@ import { bindInput, readInput } from './ui/input';
 import { applyControls, loadProfile, lost, saveProfile, saveSettings, settings, tx, voice, wipe } from './ui/store';
 import { carePanel, cost, shopPanel, $, Hud, L, banner, choose, converse, createPanel, diary, faces, gearPanel, heroPanel, itemIcon, number, paused, pickBoon, questPanel, report, setFaces, setIcons, setPortrait, settingsPanel, survey, title, toast, coach, film, leaf, shout, type Press } from './ui/ui';
 import { mapPanel } from './ui/map';
+import { adPanel, offered, reviveOffer, simulated } from './ui/ads';
+import { showAd, useProvider } from './ads/provider';
+import { AD, boosted, giveBoost, waitFor, watched, type Perk } from './core/ads';
 import { decode, encode, sub, type Shared } from './core/dungeon';
 import { need } from './view/assets';
 import { river, villageRules } from './core/village';
@@ -183,6 +186,7 @@ class Game {
   private markRows = (m: string[]) => m.map(k => `🏅 ${L('Marca nueva', 'New record')}: ${{ coins: L('monedas de una vez', 'coins in one run'), kills: L('enemigos en una expedición', 'enemies in one run'), time: L('tiempo en esta zona', 'time in this zone') }[k]}`);
   private seedRow(r: RunState) { const s = shareOf(r); return s ? [`🌱 ${L('Semilla', 'Seed')}: <b class="code">${encode(s)}</b>`] : []; }
   private async fall() {
+    if (await this.rise()) return;
     const p = this.p, r = this.room.run!; this.busy = true; logRun(p, r, false); const marks = settleRun(p, r, false, false); setMood('none'); play('dead'); note('muerte', { por: this.room.lastHit, sala: `${r.depth + 1}-${r.type}`, arma: p.gear.weapon.base, nivel: p.level }); const first = !p.deaths, saved = Math.floor(r.coins * (first ? 1 : FALLEN)), depth = Math.min(r.depth, LAST - 1); if (first) { p.iron += r.iron; p.cloth += r.cloth ?? 0; p.essence += r.essence ?? 0; p.silver += r.silver ?? 0; store(p, r.items); } else if (r.home) p.gear = r.home;
     leave(p, { zone: r.zone ?? 'crypt', depth, coins: saved, run: -1, fell: true }); p.last = { zone: r.zone ?? 'crypt', won: false, died: true, coins: r.coins, heavy: this.room.burden === 2, deep: false, night: r.night }; p.deaths++; p.best = Math.max(p.best, r.depth + 1); if (this.room.burden === 2) p.flags.diedHeavy = 1; await wait(1300);
     await report(L('Has caído', 'You have fallen'), L('Una mano fría te levanta por la capa.', 'A cold hand lifts you by the cloak.'), [...(saved ? [`👝 ${L(`Tu bolsa espera en la sala ${depth + 1}: <b>🪙 ${saved}</b>. Está marcada en el mapa.`, `Your bag waits in room ${depth + 1}: <b>🪙 ${saved}</b>. It is marked on the map.`)}`] : []), first ? L('La primera caída sale gratis: conservas el equipo y los materiales de esta bajada.', 'The first fall is free: you keep the gear and materials from this run.') : `${L('Se quedan abajo', 'Left below')}: 🪙 ${r.coins - saved} · ⛏ ${r.iron}${r.cloth ? ` · 🧵 ${r.cloth}` : ''}${r.essence ? ` · 🔮 ${r.essence}` : ''}${r.silver ? ` · 💠 ${r.silver}` : ''}${r.items.length ? ` · 🎒 ${r.items.length}` : ''}`, `${L('Conservas', 'You keep')}: <b>${L('nivel', 'level')} ${p.level}</b>${p.points ? ` · ${p.points} ${L('puntos por repartir', 'points to spend')}` : ''}`, `${L('Llegaste a la sala', 'You reached room')} <b>${r.depth + 1}/${LAST + 1}</b> · ${r.kills} ${L('enemigos vencidos', 'enemies beaten')}`, ...this.markRows(marks), ...this.seedRow(r)], L('Despertar', 'Wake up'));
@@ -230,7 +234,7 @@ class Game {
     if (u.kind === 'gold') { toast(L('🗝 Necesitas una llave. Las élites suelen llevarlas.', '🗝 You need a key. Elites often carry them.')); return; }
     if (u.kind === 'note') { u.used = true; p.seen.push('note:' + u.ref); play('name'); saveProfile(p); const all = Object.values(NOTES).flat(); await leaf(u.ref!, `${all.filter(n => p.seen.includes('note:' + n.id)).length}/${all.length}`); return; }
     if (u.kind === 'altar') {
-      const learnt = Math.max(60, Math.round(xpNeed(p.level) * 0.15));
+      const learnt = Math.round(Math.max(60, Math.round(xpNeed(p.level) * 0.15)) * boosted(p));
       const cost = Math.round(room.st.maxHp * 0.2), k = await choose(L('Altar de los nombres', 'Shrine of names'), L('La llama espera. Solo concede una cosa.', 'The flame waits. It grants one thing only.'), [{ icon: '💚', title: L('Curarte', 'Heal'), text: L('Recuperas la mitad de la vida', 'Recover half your health') }, { icon: '🩸', title: L('Ofrecer sangre', 'Offer blood'), text: L(`Pierdes ${cost} de vida y eliges un favor`, `Lose ${cost} health and choose a favour`), off: room.hero.hp <= cost }, { icon: '🪙', title: L('Liberar 15 monedas', 'Free 15 coins'), text: L(`Ganas ${learnt} de experiencia`, `Gain ${learnt} experience`), off: run.coins < 15 }], L('Irse', 'Leave')); if (k < 0) return; u.used = true;
       if (k === 0) { room.hero.hp = Math.min(room.st.maxHp, room.hero.hp + room.st.maxHp / 2); play('potion'); } if (k === 1) { room.hero.hp -= cost; await this.boon(); } if (k === 2) { run.coins -= 15; const ups = gainXp(p, learnt); play('name'); if (ups) this.event({ t: 'level', ups }); } return;
     }
@@ -266,9 +270,32 @@ class Game {
   async press(k: Press): Promise<void> {
     if (k === 'mute') { settings.mute = !settings.mute; saveSettings(); mix(); return; }
     if (this.busy || paused() || k === 'map' && this.room.run) return; if (!this.room.run) board(this.p, Date.now());
+    if (k === 'ads') return this.support();
     if (k === 'dodge' || k === 'skill' || k === 'skill2' || k === 'skill3' || k === 'ult' || k === 'drop' || k === 'use' || k === 'potion') { this.want[k] = true; return; }
     if (k === 'gear') { await gearPanel(this.p, false, () => this.changed(), this.room.run?.items, this.room.run?.boons); return; } if (k === 'hero') { if (await heroPanel(this.p, () => { this.changed(); this.hud.build(!this.room.run, this.p); }, !this.room.run, t => note('talento', { id: t }), this.room.run?.boons) === 'edit') { await this.create(); this.showVillage(); this.hud.build(true, this.p); this.busy = false; } return; } if (k === 'quests') return questPanel(this.p, k => this.stage.mug(k), () => this.retrack(), 'd', () => void this.replay(), { icon: b => this.stage.icon(b, this.p, true), wear: k => { this.p.hero!.cloth = k; this.stage.dress(this.p.hero!); this.changed(); }, card: () => void cardPanel(this.p, this.stage.shot(this.p).body) }); if (k === 'map') { const z = await mapPanel(this.p); if (z.startsWith('👝')) await this.rescue(+z.slice(2)); else if (z === '🌙') await this.dream(); else if (z === '📅') await this.week(); else if (z.startsWith('🌱')) await this.sow(z.slice(2)); else if (z) await this.descend(z as ZoneId); return; }
-    const share = this.room.run && shareOf(this.room.run), r = await settingsPanel(() => [...(share ? [{ id: 'seed', label: `🌱 ${L('Compartir semilla', 'Share seed')} · ${encode(share)}` }] : []), ...(this.room.run && !this.room.run.prologue ? [{ id: 'quit', label: L('Salir al título (se guarda la sala)', 'Quit to title (room is saved)') }] : []), { id: 'diary', label: L('Diario', 'Journal') }, { id: 'rate', label: L('Dar mi opinión', 'Give my opinion') }, { id: 'data', label: L('Datos de prueba', 'Test data') }], () => { mix(); this.stage.shaking = settings.shake; this.hud.build(!this.room.run, this.p); this.hud.update(this.p, this.room, this.useText(this.room)); this.relabel(); }); if (r === 'seed') return this.share(this.room.run!); if (r === 'diary') return this.press('quests'); if (r === 'rate') return this.ask(); if (r === 'data') { saveFlow(); return diary(summary(), wipeDiary); } if (r === 'quit') { note('salir', { sala: this.room.type }); this.p = loadProfile(); setMood('none'); this.showVillage(); await this.menu(); }
+    const share = this.room.run && shareOf(this.room.run), r = await settingsPanel(() => [...(share ? [{ id: 'seed', label: `🌱 ${L('Compartir semilla', 'Share seed')} · ${encode(share)}` }] : []), ...(this.room.run && !this.room.run.prologue ? [{ id: 'quit', label: L('Salir al título (se guarda la sala)', 'Quit to title (room is saved)') }] : []), ...(offered() && this.p.runs && !this.room.run?.prologue ? [{ id: 'ads', label: L('🎬 Anuncio opcional', '🎬 Optional ad') }] : []), { id: 'diary', label: L('Diario', 'Journal') }, { id: 'rate', label: L('Dar mi opinión', 'Give my opinion') }, { id: 'data', label: L('Datos de prueba', 'Test data') }], () => { mix(); this.stage.shaking = settings.shake; this.hud.build(!this.room.run, this.p); this.hud.update(this.p, this.room, this.useText(this.room)); this.relabel(); }); if (r === 'seed') return this.share(this.room.run!); if (r === 'ads') return this.support(); if (r === 'diary') return this.press('quests'); if (r === 'rate') return this.ask(); if (r === 'data') { saveFlow(); return diary(summary(), wipeDiary); } if (r === 'quit') { note('salir', { sala: this.room.type }); this.p = loadProfile(); setMood('none'); this.showVillage(); await this.menu(); }
+  }
+
+  // ---------- Anuncios opcionales ----------
+  /** Enseña uno. Solo si se ve entero hay premio y empieza la espera. */
+  private async watch(perk: Perk) {
+    hush(true); const out = await showAd(); hush(false); note('anuncio', { para: perk, fin: out }); if (out === 'done') { watched(this.p, Date.now()); return true; }
+    toast(out === 'closed' ? L('Anuncio cerrado. No has gastado nada.', 'Ad closed. Nothing was used up.') : L('Ahora no hay anuncio. No has gastado nada.', 'No ad right now. Nothing was used up.')); return false;
+  }
+  private async support(): Promise<void> {
+    const p = this.p, home = !this.room.run, perk = await adPanel(p, home); if (!perk) return; let uid = 0;
+    if (perk === 'reroll') { const list = p.bag.filter(i => !i.rarity && !i.lock), k = await choose(L('¿Qué pieza cambias?', 'Which piece do you swap?'), L('Se cambia al acabar el anuncio.', 'It is swapped when the ad ends.'), list.map(i => ({ icon: baseOf(i.base).icon, title: itemIcon(i), text: '' })), L('Volver', 'Back')); if (k < 0) return this.support(); uid = list[k].uid; }
+    if (!await this.watch(perk)) return;
+    if (perk === 'xp') { giveBoost(p, Date.now()); toast(L(`📈 <b>+${p.ads!.pct} % de experiencia</b><br>${p.ads!.left / 60} min de juego en salas`, `📈 <b>+${p.ads!.pct}% experience</b><br>${p.ads!.left / 60} min of play in rooms`)); }
+    if (perk === 'potion') { p.potions = Math.min(AD.potions, p.potions + 1); toast(L('🧪 +1 poción', '🧪 +1 potion')); }
+    if (perk === 'sale') { p.ads!.sale = true; toast(L('🛒 10 % menos en la próxima pieza de Olmo', '🛒 10% off your next piece at Olmo\'s')); }
+    if (perk === 'reroll') { const i = swapCommon(p, uid, new Rng((Date.now() ^ p.nextUid * 7919) >>> 0)); if (i) toast(`🎲 ${itemIcon(i)}`); }
+    play(perk === 'potion' ? 'potion' : 'item'); if (home) { saveProfile(p); this.changed(); }
+  }
+  /** Al caer se puede volver una vez. Sin prisa y con el «no» delante. */
+  private async rise() {
+    const r = this.room; if (!offered() || !r.canRise || waitFor(this.p, Date.now())) return false; this.busy = true; await wait(900);
+    if (!await reviveOffer(r.run!.coins) || !await this.watch('revive') || !r.rise()) return false; play('name'); this.busy = false; return true;
   }
 
   private async ask() { const a = await survey(); if (!a) return; note('opinion', a); saveFlow(); toast(L('¡Gracias! Copia o comparte el resumen con quien te invitó.', 'Thank you! Copy or share the summary with whoever invited you.')); await diary(summary(), wipeDiary); }
@@ -390,5 +417,5 @@ class Game {
   private ending = Promise.resolve();
   private async bossDown(kind: EnemyKind) { const p = this.p; note('jefe', { nivel: p.level }); setMood('victory'); const run = this.room.run!, deeper = bossBeaten(p, run); if (!run.night) raise(p, run); const own = KILLS[kind as BossKind]; p.flags[own] = (p.flags[own] ?? 0) + 1; await wait(1900); if (kind === 'boss' ? p.flags.bossKills === 1 : p.slain[kind] === 1) await converse(kind === 'archivist' && p.flags.palaceKept ? ARCHIVIST_COPY : BOSSES[kind as BossKind].out, () => {}); if (kind === 'king' && !run.night) await this.finale(); if (deeper) toast(`🏅 ${L('Marca nueva: piso', 'New record: floor')} ${run.night}`); setMood('calm'); if (!this.busy) toast(run.night ? L('Vuelve a casa por la luz azul o baja un piso más.', 'Go home through the blue light or go one floor deeper.') : L('Recoge el botín y entra en la luz azul.', 'Gather the loot and step into the blue light.')); }
 }
-const game = new Game(); Object.assign(window, { __vh: game, __vhSound: { nowPlaying, record } });
+useProvider(simulated); const game = new Game(); Object.assign(window, { __vh: game, __vhSound: { nowPlaying, record } });
 game.boot().catch(e => { console.error(e); $('#boot').innerHTML = `<h1>Valdehondo</h1><p>${L('No se pudo cargar. Revisa la conexión y recarga la página.', 'Could not load. Check your connection and reload.')}</p>`; });

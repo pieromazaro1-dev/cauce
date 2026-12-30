@@ -2,6 +2,7 @@ import { nextNote } from './lore';
 import { isBoss, BOONS, ENEMIES, LOST, baseOf, type BoonId, type EnemyKind, type Shot, type Trait } from './data';
 import { CLASSES, SKILLS, type SkillId } from './hero';
 import { ULTS, type TalentId, type UltId } from './talents';
+import { AD, boosted, spendBoost } from './ads';
 import { count, lore, repTrack } from './growth';
 import { WEIGHT, bagAt, leave } from './bags';
 import { STRANGERS, nightGain, nightWeight, type ModId } from './night';
@@ -283,6 +284,7 @@ export class Room {
   step(dt: number, i: Input) {
     if (this.hero.state === 'dead') return;
     this.time += dt; if (this.run) this.run.time = (this.run.time ?? 0) + dt;
+    if (this.run && !this.run.prologue && this.type !== 'boss') spendBoost(this.p, dt);
     this.stepHero(dt, i);
     for (const e of [...this.enemies]) this.stepEnemy(e, dt);
     this.loud(this.hero.moving > 0.3 && this.hero.state !== 'dodge' ? WEIGHT.step[this.burden] * dt : this.hero.state === 'dodge' ? 0 : -WEIGHT.hush * dt); this.stepShots(dt); this.stepTraps(dt); this.stepTide(dt); this.stepToll(dt); this.stepGround(dt);
@@ -519,7 +521,7 @@ export class Room {
     if (this.st.leech) this.heal(this.st.leech);
     if (e.elite === 'explosive') this.zone(e.x, e.z, 2.6, 0.9, 22, -1);
     if (has(this.p, 'widow') && this.burden > 0) { this.events.push({ t: 'boom', x: e.x, z: e.z, r: 2.6 }); for (const o of this.targets()) if (Math.hypot(o.x - e.x, o.z - e.z) < 2.6) this.damage(o, this.st.dmg * 0.8, true); }
-    const ups = gainXp(this.p, d.xp * (e.elite ? 2.5 : 1) * WEIGHT.xp[this.run!.prologue ? 0 : this.burden] * nightGain(this.run!.night ?? 0) * (1 + repTrack(this.p, 'road').gain / 100)); if (e.elite) count(this.p, 'elite');
+    const ups = gainXp(this.p, d.xp * (e.elite ? 2.5 : 1) * WEIGHT.xp[this.run!.prologue ? 0 : this.burden] * nightGain(this.run!.night ?? 0) * (this.type === 'boss' || isBoss(e.kind) ? 1 : boosted(this.p)) * (1 + repTrack(this.p, 'road').gain / 100)); if (e.elite) count(this.p, 'elite');
     if (ups) { this.refresh(); this.heal(this.st.maxHp * 0.3); this.events.push({ t: 'level', ups }); }
   }
   private heal(n: number) { this.hero.hp = Math.min(this.st.maxHp, this.hero.hp + n); }
@@ -549,6 +551,13 @@ export class Room {
     if (has(this.p, 'nameless') && !this.run!.spared && this.coins > 0) { this.run!.spared = true; h.hp = this.st.maxHp * 0.35; h.inv = 2; this.spill(this.coins, true); this.events.push({ t: 'saved' }); return; }
     if (this.tal('phoenix') && !this.run!.phoenix) { this.run!.phoenix = true; h.hp = this.st.maxHp * 0.25; h.inv = 2; this.events.push({ t: 'phoenix' }); return; }
     h.hp = 0; h.state = 'dead'; h.t = 0; this.events.push({ t: 'dead' });
+  }
+
+  /** Se puede levantar una vez por expedición; ni ante un jefe, ni en la semilla compartida, ni en la Pesadilla, ni si la caída sale gratis. */
+  get canRise() { const r = this.run; return !!r && this.hero.state === 'dead' && !r.prologue && !r.helped && !r.shared && !r.night && this.type !== 'boss' && this.p.deaths > 0; }
+  /** Se levanta con parte de la vida y de las monedas, y un respiro alrededor. */
+  rise() {
+    if (!this.canRise) return false; const h = this.hero, r = this.run!; r.helped = true; r.coins = Math.floor(r.coins * AD.keep); h.hp = Math.round(this.st.maxHp * AD.life); h.state = 'free'; h.t = 0; h.inv = 3; this.zones = []; for (const e of this.targets()) if (!isBoss(e.kind) && this.gap(e) < 5) this.stagger(e, 1.5); return true;
   }
 
   // ---------- Enemigos ----------

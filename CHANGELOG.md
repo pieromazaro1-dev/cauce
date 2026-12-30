@@ -1,5 +1,11 @@
 # Cambios
 
+## 0.17.0 — 2026-12-30 · Anuncios opcionales, de prueba (mejora 7 de 8)
+- **Un anuncio opcional cada 10 minutos,** desde 🎬 en la aldea o en Pausa. Es simulado y lo dice en pantalla. Nada del juego lo necesita y se puede quitar.
+- **Experiencia extra:** +10 % durante 5 minutos, y sube hasta +25 % y 15 minutos. No cuenta en jefes ni contratos.
+- **O a elegir:** levantarse una vez al caer, una poción, cambiar una pieza común o un 10 % menos en la próxima pieza de Olmo.
+- **Arreglado:** el puesto de Olmo enseñaba el precio de siempre en el equipo aunque cobraba el del día. Ahora enseña lo que cobra.
+
 ## 0.16.0 — 2026-12-30 · Música y sonido propios (mejora 6 de 8)
 - **Nueve piezas originales:** aldea, cinco zonas, jefes, victoria y cinemática. El tema de jefe cambia de tono y de instrumentos en cada zona.
 - **El peligro se suma a la música** sin cortarla: percusión y bajo entran con el combate y se retiran al acabar.

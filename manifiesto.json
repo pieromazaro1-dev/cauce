@@ -1,9 +1,9 @@
 {
   "nombre": "Valdehondo",
   "rama": "fase-rpg-9",
-  "commit": "cd2dbee",
+  "commit": "6eb8dde",
   "notaCommit": "Commit de partida: un archivo no puede contener el suyo propio",
-  "version": "0.16.0",
+  "version": "0.17.0",
   "ramaOficial": "fase-rpg-9",
   "webDesde": "fase-rpg-9:/docs",
   "ramas": "RAMAS.md",
@@ -77,7 +77,7 @@
   "estado": "muestra, no versión final",
   "linkJugable": "https://pieromazaro1-dev.github.io/cauce/",
   "linkPrueba": "https://pieromazaro1-dev.github.io/cauce/rpg9/",
-  "versionJuegoPrincipal": "0.16.0",
+  "versionJuegoPrincipal": "0.17.0",
   "juegoPrincipal": "https://pieromazaro1-dev.github.io/cauce/",
   "primeraMuestra": "https://pieromazaro1-dev.github.io/cauce/v1/",
   "puntoDeEntrada": {
@@ -99,8 +99,8 @@
   "resultados": {
     "build": "pasó",
     "typecheck": "pasó",
-    "tests": "pasó (307/307)",
-    "e2e": "pasó (85/85)",
+    "tests": "pasó (318/318)",
+    "e2e": "pasó (89/89)",
     "ci": "pendiente"
   },
   "consola": {
@@ -554,6 +554,11 @@
       "estado": "hecho",
       "archivo": "src/audio/sfx.ts",
       "captura": "docs/capturas/116-m6-volumen-y-espectro.jpg"
+    },
+    "anuncios": {
+      "estado": "hecho, simulado",
+      "archivo": "src/core/ads.ts",
+      "captura": "docs/capturas/117-m7-flujo-anuncio.jpg"
     }
   },
   "capturas": {
@@ -586,6 +591,8 @@
       "docs/capturas/114-m5-clima.jpg",
       "docs/capturas/115-m5-diez-segundos.mp4",
       "docs/capturas/116-m6-volumen-y-espectro.jpg",
+      "docs/capturas/117-m7-flujo-anuncio.jpg",
+      "docs/capturas/118-m7-apaisado.jpg",
       "docs/capturas/12-zona-o-nivel.png",
       "docs/capturas/13-movil-vertical.png",
       "docs/capturas/14-movil-horizontal.png",

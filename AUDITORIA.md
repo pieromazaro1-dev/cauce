@@ -1,6 +1,6 @@
 # Auditoría · `fase-rpg-9`
 
-Fecha: 2026-12-30, versión 0.16.0. `fase-rpg-9` es la rama oficial y de ella sale la web; el resto, en [`RAMAS.md`](RAMAS.md). Es el juego principal: https://pieromazaro1-dev.github.io/cauce/.
+Fecha: 2026-12-30, versión 0.17.0. `fase-rpg-9` es la rama oficial y de ella sale la web; el resto, en [`RAMAS.md`](RAMAS.md). Es el juego principal: https://pieromazaro1-dev.github.io/cauce/.
 
 ## Cola de 8 mejoras
 | Mejora | Versión | Rama | Estado |
@@ -11,7 +11,7 @@ Fecha: 2026-12-30, versión 0.16.0. `fase-rpg-9` es la rama oficial y de ella sa
 | 4. Peso, aldea y colección | 0.14.0 | `mejora-4-peso-aldea` | Publicada |
 | 5. Visual | 0.15.0 | `mejora-5-visual` | Publicada |
 | 6. Audio | 0.16.0 | `mejora-6-audio` | Publicada |
-| 7. Anuncios | — | — | Pendiente |
+| 7. Anuncios | 0.17.0 | `mejora-7-anuncios` | Publicada |
 | 8. Cierre | — | — | Pendiente |
 
 ### Mejora 1: historia e intro (0.11.0)
@@ -223,6 +223,34 @@ De la mitad en adelante, las de zona y la de jefe llevan la capa de peligro. [To
 **Skills usadas:** `gamedev:audio-design` (grupos de volumen, capas, objetivo de volumen, apartar la música), `javascript-animation-skills:soundtrack` (escribir la música para este juego en el navegador y meter las capas sin sobresaltos). No se usó ElevenLabs ni ningún generador de pago.
 
 **Sin comprobar:** **nadie ha escuchado esto todavía.** Yo mido volumen, picos, notas y timbre, pero no oigo: si gusta, lo dices tú. Tampoco se ha probado en el altavoz de un móvil.
+
+### Mejora 7: anuncios opcionales (0.17.0)
+Commit del juego: HASH7. Jugar: https://pieromazaro1-dev.github.io/cauce/
+
+Flujo completo: [117](docs/capturas/117-m7-flujo-anuncio.jpg) (aldea, elegir, ver, espera y tabla, efecto en la sala, caída) · [118](docs/capturas/118-m7-apaisado.jpg) apaisado.
+
+| Vez de hoy | 1 | 2 | 3 | 4 | 5 | 6 o más |
+|---|---|---|---|---|---|---|
+| Extra | +10 % | +15 % | +20 % | +25 % | +25 % | +25 % |
+| Minutos | 5 | 7 | 9 | 11 | 13 | 15 |
+
+| Pedido | Estado | Archivo | Cómo probarlo en 1 paso |
+|---|---|---|---|
+| Uno cada 10 minutos, nunca obligatorio | Hecho; se puede quitar en Pausa | `waitFor()` en `src/core/ads.ts` | Toca 🎬 en la aldea |
+| Experiencia incremental con tope | Hecho, tabla de arriba | `boostAt()` en `src/core/ads.ts` | 🎬, primera opción |
+| No aplica a jefes ni contratos | Hecho | `src/core/room.ts` | Entra ante un jefe: el tiempo se para (⏸) |
+| Levantarse, cambiar común, poción, descuento | Hecho | `support()` y `rise()` en `src/main.ts` | 🎬, o cae en una sala |
+| Simulado, listo para uno real | Hecho: un solo archivo por el que pasa todo | `src/ads/provider.ts`, [guía](docs/ANUNCIOS.md) | 🎬 |
+| Sin SDK ni claves | Hecho: una prueba falla si hay alguna petición fuera | `e2e/anuncios.spec.ts` | — |
+| Interfaz honesta | Hecho: premio, duración, lo que queda y cuándo vuelve, antes de ver nada. Los dos botones al caer son iguales y no hay cuenta atrás | `src/ui/ads.ts` | [117](docs/capturas/117-m7-flujo-anuncio.jpg) |
+
+**Tres cosas que el encargo no decía y decidí:** el tiempo del extra solo corre en salas donde sirve; la cuenta de veces vuelve a empezar cada día; y al levantarse, la expedición deja de contar para récords. Se cambian en `src/core/ads.ts`.
+
+**Pruebas:** 318 reglas (11 nuevas) y 89 de navegador en Chrome y en el motor de Safari, todas bien, consola limpia. Rendimiento: 60 fps de mediana en las seis escenas, igual que antes.
+
+**Skills usadas:** `gamedev:game-ui-ux` (tamaños, foco, textos que caben a 320 px, estado visible). **No hay ninguna skill de monetización de juegos ni de LiveOps** entre las instaladas; las de anuncios que existen son para hacer vídeos publicitarios y no aplican.
+
+**Sin comprobar:** ningún proveedor real. Todo se guarda en el aparato, así que quien edite su partida puede saltarse la espera.
 
 ## Lo que hay hoy
 | Parte | Estado real |

@@ -52,15 +52,15 @@ export function claimWork(p: Profile): Contract[] {
 }
 /** Cierra una expedición: récords, reputación y lo que cuentan los contratos. Devuelve los récords batidos. */
 export function settleRun(p: Profile, s: RunState, home: boolean, won: boolean): string[] {
-  if (s.prologue) return []; const out: string[] = [], rec = p.records, z = s.zone ?? 'crypt', best = (k: 'coins' | 'kills' | 'deep', v: number) => { if (v > (rec[k] ?? 0)) { rec[k] = v; out.push(k); } };
+  if (s.prologue) return []; const out: string[] = [], rec = p.records, z = s.zone ?? 'crypt', best = (k: 'coins' | 'kills' | 'deep', v: number) => { if (!s.helped && v > (rec[k] ?? 0)) { rec[k] = v; out.push(k); } };
   best('kills', s.kills); if (home) { best('coins', s.coins); count(p, 'coins', s.coins); }
   // El tiempo solo cuenta con la expedición entera: sin atajo y sin venir de otro piso.
-  if (won && !s.cut && !s.night && s.time && s.time < (rec.time?.[z] ?? Infinity)) { (rec.time ??= {})[z] = Math.round(s.time * 10) / 10; out.push('time'); }
+  if (won && !s.cut && !s.helped && !s.night && s.time && s.time < (rec.time?.[z] ?? Infinity)) { (rec.time ??= {})[z] = Math.round(s.time * 10) / 10; out.push('time'); }
   return out;
 }
 /** Al caer un jefe. */
 export function bossBeaten(p: Profile, s: RunState): boolean {
   addRep(p, 'road', 3); if (p.work && s.shared && s.seed === weekSeed(p.work.week)) count(p, `seed:${p.work.week}`);
-  if (!s.night) return false; count(p, `night:${s.zone}`); if (s.night <= (p.records.deep ?? 0)) return false; p.records.deep = s.night; return true;
+  if (!s.night) return false; count(p, `night:${s.zone}`); if (s.helped || s.night <= (p.records.deep ?? 0)) return false; p.records.deep = s.night; return true;
 }
 export { FACTIONS };
