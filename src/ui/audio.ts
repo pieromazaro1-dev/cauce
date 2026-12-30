@@ -1,5 +1,5 @@
 import { settings } from './store';
-let ctx: AudioContext | undefined, out: GainNode, music: GainNode, noise: AudioBuffer;
+let ctx: AudioContext | undefined, out: GainNode, music: GainNode, noise: AudioBuffer, stream: { g: GainNode; pan?: StereoPannerNode } | undefined;
 /** Los navegadores solo permiten sonido tras un gesto del jugador. */
 export function unlock() {
   try {
@@ -8,6 +8,20 @@ export function unlock() {
   } catch { /* sin audio */ }
 }
 export function hush(on: boolean) { if (ctx) void (on ? ctx.suspend() : ctx.resume()); }
+/** Agua cercana: dos ruidos largos de distinta duración, uno grave y otro que borbotea. Nunca coinciden igual, así que no se oye la vuelta. */
+function brook() {
+  const c = ctx!, g = c.createGain(), pan = c.createStereoPanner?.(); g.gain.value = 0; if (pan) g.connect(pan).connect(out); else g.connect(out);
+  for (const [len, f, q, vol, wob, rate] of [[5.3, 420, 0.5, 0.5, 90, 0.13], [3.7, 1350, 0.9, 0.2, 420, 0.37], [4.1, 2600, 1.4, 0.07, 700, 0.71]] as const) {
+    const b = c.createBuffer(1, Math.floor(len * c.sampleRate), c.sampleRate), d = b.getChannelData(0), tail = Math.floor(c.sampleRate * 0.4); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    // El final se funde con el principio: el bucle no hace clic.
+    for (let i = 0; i < tail; i++) { const k = i / tail; d[d.length - tail + i] = d[d.length - tail + i] * Math.cos(k * 1.571) + (i ? d[i - 1] : 0) * Math.sin(k * 1.571); }
+    const s = c.createBufferSource(), bp = c.createBiquadFilter(), v = c.createGain(), o = c.createOscillator(), og = c.createGain(); s.buffer = b; s.loop = true; s.loopStart = 0.4; bp.type = 'bandpass'; bp.frequency.value = f; bp.Q.value = q; v.gain.value = vol; o.frequency.value = rate; og.gain.value = wob; o.connect(og).connect(bp.frequency); s.connect(bp).connect(v).connect(g); s.start(); o.start();
+  }
+  return { g, pan };
+}
+let near = 0, side = 0;
+/** Volumen del agua según lo cerca que esté, y por qué lado suena. Se llama en cada fotograma. */
+export function river(v: number, x = 0) { if (!ctx || ctx.state !== 'running') return; const goal = settings.sound ? v : 0; if (!stream) { if (goal < 0.01) return; stream = brook(); near = side = 0; } if (Math.abs(goal - near) > 0.004 || !goal && near) { near = goal; stream.g.gain.setTargetAtTime(goal * 0.34, ctx.currentTime, 0.18); } if (stream.pan && Math.abs(x - side) > 0.02) { side = x; stream.pan.pan.setTargetAtTime(x, ctx.currentTime, 0.18); } }
 function tone(f: number, to: number, at: number, len: number, vol: number, type: OscillatorType = 'sine', bus = out, abs = false) {
   const t = (abs ? 0 : ctx!.currentTime) + at, o = ctx!.createOscillator(), g = ctx!.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(to, t + len);
   g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + Math.min(0.012, len / 3)); g.gain.exponentialRampToValueAtTime(0.0001, t + len); o.connect(g).connect(bus); o.start(t); o.stop(t + len + 0.02);
@@ -22,6 +36,7 @@ const S = {
   coin: () => { const n = performance.now(); coinK = n - coinT < 350 ? Math.min(12, coinK + 1) : 0; coinT = n; const f = 880 * 2 ** ([0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24, 26, 28][coinK] / 12); tone(f, f, 0, 0.12, 0.09, 'triangle'); tone(f * 1.5, f * 1.5, 0.04, 0.16, 0.07, 'triangle'); },
   toll: () => { [523, 392].forEach((f, k) => { tone(f, f * 0.99, k * 0.22, 0.9, 0.2, 'triangle'); tone(f * 2.76, f * 2.7, k * 0.22, 0.4, 0.06); }); }, pay: () => { tone(1320, 660, 0, 0.12, 0.12, 'triangle'); tone(990, 495, 0.05, 0.14, 0.1, 'triangle'); }, steal: () => { tone(880, 180, 0, 0.35, 0.2, 'sawtooth'); hiss(2600, 600, 0.25, 0.2, 2); },
   water: () => { hiss(180, 900, 1.3, 0.35, 0.6); tone(98, 74, 0, 1.1, 0.16, 'sine'); }, whistle: () => { tone(1240, 1320, 0, 0.34, 0.12, 'square'); tone(1240, 1180, 0.4, 0.5, 0.12, 'square'); }, douse: () => hiss(5200, 700, 0.4, 0.3, 0.8), wood: () => { for (let k = 0; k < 5; k++) hiss(900 - k * 90, 180, 0.09, 0.45, 3, k * 0.06); },
+  splash: () => { hiss(1500 + Math.random() * 500, 420, 0.16, 0.1, 0.9); hiss(3400, 1800, 0.07, 0.05, 1.5, 0.03); },
   item: () => [523, 659, 988].forEach((f, k) => tone(f, f, k * 0.08, 0.3, 0.16, 'triangle')), level: () => [392, 523, 659, 784, 1047].forEach((f, k) => tone(f, f, k * 0.09, 0.45, 0.17, 'triangle')), open: () => { tone(120, 220, 0, 0.25, 0.25, 'square'); hiss(700, 1800, 0.3, 0.2); }, boom: () => { tone(110, 32, 0, 0.5, 0.55); hiss(500, 80, 0.4, 0.5); },
   clear: () => [523, 784].forEach((f, k) => tone(f, f, k * 0.14, 0.5, 0.15, 'triangle')), dead: () => [330, 262, 196, 131].forEach((f, k) => tone(f, f, k * 0.24, 0.8, 0.2, 'triangle')), win: () => [523, 659, 784, 1047, 1319].forEach((f, k) => tone(f, f, k * 0.14, 0.9, 0.17, 'triangle')), ui: () => tone(620, 760, 0, 0.07, 0.1, 'triangle'), forge: () => { for (const k of [0, 0.22, 0.44]) { tone(1700, 1500, k, 0.25, 0.2, 'square'); hiss(4000, 2000, 0.08, 0.3, 1, k); } }, name: () => [659, 988, 1319, 1568].forEach((f, k) => tone(f, f, k * 0.18, 1.2, 0.13)), debt: () => { tone(70, 55, 0, 1.4, 0.5, 'sawtooth'); tone(74, 58, 0, 1.4, 0.4, 'sawtooth'); }, talk: () => tone(300 + Math.random() * 90, 260, 0, 0.045, 0.05, 'triangle'), potion: () => [300, 380, 480, 640].forEach((f, k) => tone(f, f * 1.2, k * 0.06, 0.12, 0.15)),
 };

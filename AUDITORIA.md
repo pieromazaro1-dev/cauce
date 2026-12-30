@@ -1,12 +1,12 @@
 # Auditoría · `fase-rpg-9`
 
-Fecha: 2026-12-30, versión 0.11.0. `fase-rpg-9` es la rama oficial y de ella sale la web; el resto, en [`RAMAS.md`](RAMAS.md). Es el juego principal: https://pieromazaro1-dev.github.io/cauce/.
+Fecha: 2026-12-30, versión 0.12.0. `fase-rpg-9` es la rama oficial y de ella sale la web; el resto, en [`RAMAS.md`](RAMAS.md). Es el juego principal: https://pieromazaro1-dev.github.io/cauce/.
 
 ## Cola de 8 mejoras
 | Mejora | Versión | Rama | Estado |
 |---|---|---|---|
 | 1. Historia e intro | 0.11.0 | `mejora-1-historia` | Publicada |
-| 2. Procedural y agua | — | — | Pendiente |
+| 2. Procedural y agua | 0.12.0 | `mejora-2-procedural` | Publicada |
 | 3. Progresión y atributos | — | — | Pendiente |
 | 4. Peso, aldea y colección | — | — | Pendiente |
 | 5. Visual | — | — | Pendiente |
@@ -37,6 +37,46 @@ Commit del juego: [`071d377`](https://github.com/pieromazaro1-dev/cauce/commit/0
 **Skills usadas:** `gamedev:dialogue-systems` (memoria, condiciones y que ninguna charla quede vacía), `gamedev:rpg` (capítulos y misiones), `gamedev:level-design` (enseñar sin riesgo antes de exigir), `gamedev:game-ui-ux` (tamaños, solapes, objetivo visible).
 
 **Sin comprobar:** móvil real y personas. Las capturas 94 a 97 son de tamaños simulados, con salas y partidas preparadas.
+
+### Mejora 2: procedural y agua (0.12.0)
+Commit del juego: HASH2. Jugar: https://pieromazaro1-dev.github.io/cauce/
+
+| Pedido | Estado | Archivo | Cómo probarlo en 1 paso | Captura |
+|---|---|---|---|---|
+| Mazmorras por semilla | Hecho: salas, enemigos, trampas, cofres, sucesos y camino. Las salas de historia, la secreta y la del jefe siguen siendo fijas, a propósito | `src/core/dungeon.ts` | Baja dos veces a la misma zona | [99](docs/capturas/99-tres-semillas.jpg) |
+| Semilla compartible | Hecho: código de 9 letras y enlace. Los objetos no son iguales: salen para la clase y el nivel de quien juega. La sala de la mitad depende de a quién hayas encontrado ya | `encode()` y `decode()` en `src/core/dungeon.ts` | Pausa → Compartir semilla | [100](docs/capturas/100-sucesos-y-semilla.jpg) |
+| Jefe y mecánica de zona se mantienen | Hecho: mareas, zarzas, obelisco, losas y pinchos, colocados por la semilla | `src/core/room.ts` | Baja a las Minas | [99](docs/capturas/99-tres-semillas.jpg) |
+| Mercader y altar | Hecho: una bajada siempre ofrece los dos | `route()` en `src/core/dungeon.ts` | Mira las puertas | — |
+| Élite dormido, sala oscura, sala inundada y tesoro pesado | Hecho. Cada uno sale en al menos una de cada cuatro bajadas | `src/core/room.ts` | Elige su puerta: lleva el nombre | [100](docs/capturas/100-sucesos-y-semilla.jpg) |
+| Río continuo, con corriente, espuma, ondas y reflejo | Hecho. Antes el dibujo volvía a parecerse a los 3,3 s; ahora la diferencia crece sin volver atrás | `src/view/alive.ts` | Métete por la orilla del río | [98](docs/capturas/98-rio-antes-despues.jpg) |
+| Sonido por cercanía | Hecho: sube al acercarte y se oye del lado del río. **Falta que lo escuche una persona** | `river()` en `src/ui/audio.ts` | Acércate al río | — |
+| Animaciones a saltos | Hecho: sombras y reflejos iban cada dos fotogramas; ahora en todos. No queda otra, salvo el modo de movimiento reducido | `src/view/stage.ts` | Anda por la aldea | — |
+
+**Tres semillas para probar** (escríbelas en el mapa o abre el enlace):
+
+| Semilla | Zona | Camino capturado |
+|---|---|---|
+| [`DSW-SJK-DYS`](https://pieromazaro1-dev.github.io/cauce/?semilla=DSW-SJK-DYS) | Cripta | Combate, combate, tesoro pesado, mercader, sala oscura, jefe |
+| [`DTD-K9T-YMD`](https://pieromazaro1-dev.github.io/cauce/?semilla=DTD-K9T-YMD) | Bosque | Combate, élite dormido, sala inundada, altar, élite, jefe |
+| [`AJB-Z9R-GHC`](https://pieromazaro1-dev.github.io/cauce/?semilla=AJB-Z9R-GHC) | Palacio | Combate, sala inundada, tesoro, mercader, sala oscura, jefe |
+
+El Bosque y el Palacio solo se abren con su zona ya desbloqueada.
+
+**Pruebas:** 241 reglas, todas bien. Generador: 13 500 salas (300 semillas por zona y tipo), todas transitables y todas distintas; 40 bajadas enteras sin atascos. Navegador: 72 pruebas; 71 bien a la primera y la de la intro falló por esperar 5 s donde la lección puede tardar 6. Ese fallo ya aparecía a veces con la 0.11.0; se alargó la espera. Rendimiento: 60 fps en las seis escenas, en un PC. Coste de dibujo por fotograma, antes y ahora: aldea 3,73 y 3,76 ms; Cripta 3,92 y 3,70; Bosque 2,55 y 2,60.
+
+**Equilibrio, jugador normal simulado, primera vez en cada zona (gana, antes → ahora):**
+
+| Clase | Cripta | Bosque | Minas | Ruinas | Palacio |
+|---|---|---|---|---|---|
+| Guerrero | 52 → 40 % | 75 → 77 % | 88 → 90 % | 64 → 66 % | 66 → 55 % |
+| Mago | 25 → 32 % | 44 → 40 % | 64 → 67 % | 31 → 23 % | 32 → 38 % |
+| Cazador | 67 → 69 % | 70 → 67 % | 90 → 83 % | 51 → 47 % | 61 → 45 % |
+
+Con 100 partidas por casilla, cada cifra baila unos 10 puntos arriba o abajo. Las mayores bajadas, Cazador y Guerrero en el Palacio y Guerrero en la Cripta, se revisan en la mejora 3, que rehace los números. El jugador simulado también aprendió a usar altar y mercader, y a elegir puerta según su vida.
+
+**Skills usadas:** `gamedev:procedural-gen` (azar propio por sistema, barrido de semillas, salas siempre transitables), `gamedev:roguelike` (lo que cada bajada garantiza), `gamedev:shader-programming` (agua), `gamedev:performance-optimization` (coste antes y después), `gamedev:router` (elegirlas).
+
+**Sin comprobar:** móvil real, oído humano y si los sucesos divierten.
 
 ## Lo que hay hoy
 | Parte | Estado real |

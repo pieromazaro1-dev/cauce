@@ -97,32 +97,39 @@ export function flock(n: number, o: { size: number; colors: RGB[]; y: [number, n
 }
 
 // ---------- Agua ----------
-const WATER_V = `attribute vec3 flow; varying vec3 f; varying vec2 w;
+const WATER_V = `attribute vec4 flow; varying vec4 f; varying vec2 w;
 #include <fog_pars_vertex>
 void main() { f = flow; vec4 p = modelMatrix * vec4(position, 1.); w = p.xz; vec4 mvPosition = viewMatrix * p; gl_Position = projectionMatrix * mvPosition;
 #include <fog_vertex>
 }`;
-const WATER_F = `uniform sampler2D noise; uniform float time, alpha, alarm, scale, pace; uniform vec3 sun; uniform vec3 deep, shallow, foam, danger, sunny; uniform sampler2D mirror; uniform mat4 mirrorAt; uniform float power, level; varying vec3 f; varying vec2 w;
+const WATER_F = `uniform sampler2D noise; uniform float time, alpha, alarm, scale, pace; uniform vec3 sun; uniform vec3 deep, shallow, foam, danger, sunny; uniform sampler2D mirror; uniform mat4 mirrorAt; uniform float power, level; uniform vec4 rings[RINGS]; varying vec4 f; varying vec2 w;
 #include <fog_pars_fragment>
 void main() {
-  // Dos corrientes desfasadas que se relevan: el agua avanza sin estirarse ni saltar.
-  float a = fract(time * pace), b = fract(time * pace + .5), k = abs(a * 2. - 1.); vec2 p = w * scale, d = f.xy * scale / pace * .55;
-  vec4 n = mix(texture2D(noise, p - d * a), texture2D(noise, p - d * b + .37), k), m = texture2D(noise, p * 2.3 - d * a * 1.4 + vec2(time * .013, -time * .017));
-  // Los brillos del fondo: una red deformada por la propia corriente, que aparece y se borra a manchas.
-  vec2 bent = p * 1.7 + (n.rg - .5) * .42 + vec2(-time * .012, time * .009); float web = smoothstep(.17, .0, texture2D(noise, bent).b) * smoothstep(.35, .75, m.r), swell = n.r * .6 + m.g * .4, edge = f.z + (swell - .5) * .55;
+  // Cada capa baja por el cauce a su paso y sin volver nunca atrás: f.x cruza la corriente, f.y la sigue. Las velocidades no son múltiplos y cada capa deriva un poco de lado, así que ninguna vuelta se parece a la anterior.
+  float go = time * pace; vec2 c = f.xy * scale;
+  vec4 A = texture2D(noise, vec2(c.x * 1.5 + time * .0031, (c.y - go * scale * 1.55) * .62)), B = texture2D(noise, vec2(c.x * 3.1 - time * .0047 + .37, (c.y - go * scale * 1.13) * 1.37)), D = texture2D(noise, vec2(c.x * 5.2 + time * .0023, (c.y - go * scale * .71) * 1.9 + .61));
+  vec4 n = A, m = B;
+  if (f.w > 0.) { vec2 q = w * scale; n = mix(n, texture2D(noise, q + vec2(time * .008, time * .034)), f.w); m = mix(m, texture2D(noise, q * 2.3 + vec2(-time * .013, time * .057)), f.w); }
+  // Los círculos que levanta quien pisa el agua: crecen, empujan el reflejo y se apagan.
+  vec2 push = vec2(0.); float crest = 0.; for (int i = 0; i < RINGS; i++) { vec4 r = rings[i]; float age = time - r.z; if (r.w <= 0. || age > 2.6) continue; vec2 v = w - r.xy; float d = length(v) + .001, x = d - .12 - age * .95, h = sin(x * 15.) * exp(-x * x * 16.) * exp(-age * 1.5) * r.w; push += v / d * h; crest += h; }
+  vec2 bent = mix(vec2(c.x * 2.1, (c.y - go * scale * 1.31) * 1.1), w * scale * 1.7 + time * vec2(-.012, .021), f.w) + (n.rg - .5) * .34; float web = smoothstep(.17, .0, texture2D(noise, bent).b) * smoothstep(.35, .75, m.r), swell = n.r * .6 + m.g * .4, lap = f.w * .12 * sin(time * .83 + w.x * .31 + n.r * 5.), edge = f.z + (swell - .5) * .5 + lap * step(.01, f.z);
   vec3 col = mix(deep, shallow, clamp(f.z * .75 + (swell - .5) * .9, 0., 1.)); col += foam * web * .15;
   // Reflejo roto por las ondas: más fuerte cuanto más rasante es la mirada, y nada bajo la espuma.
-  vec3 V = normalize(cameraPosition - vec3(w.x, level, w.y)); float froth = smoothstep(.78, .95, edge), tilt = 1. - V.y; vec2 wave = (vec2(n.r, m.g) - .5) + (m.rg - .5) * .6;
-  if (power > 0.) { vec4 g = mirrorAt * vec4(w.x, level, w.y, 1.); vec3 seen = textureLod(mirror, clamp(g.xy / g.w + wave * vec2(.05, .085), .002, .998), 2.).rgb; col = mix(col, seen, power * (1. - froth) * clamp(.3 + 1.6 * tilt * tilt, 0., .72)); }
+  vec3 V = normalize(cameraPosition - vec3(w.x, level, w.y)); float froth = smoothstep(.74, .97, edge + (D.r - .5) * .55 * (1. - f.w)), tilt = 1. - V.y; vec2 wave = (vec2(n.r, m.g) - .5) + (m.rg - .5) * .6 + push * 1.6;
+  if (power > 0.) { vec4 g = mirrorAt * vec4(w.x, level, w.y, 1.); vec3 seen = textureLod(mirror, clamp(g.xy / g.w + wave * vec2(.07, .13), .002, .998), 1.8).rgb; col = mix(col, seen, power * (1. - froth) * clamp(.34 + 1.6 * tilt * tilt, 0., .74)); }
   vec3 N = normalize(vec3(wave.x * .9, 1., wave.y * .9)), H = normalize(V + normalize(sun)); col += sunny * pow(max(dot(N, H), 0.), 240.) * 1.6;
-  col = mix(col, foam, froth * .8); col = mix(col, danger, alarm * (.75 + .25 * swell)); col += foam * smoothstep(.7, .86, m.r * .5 + n.g * .5) * .16;
+  // Hilos de espuma que bajan pegados a la orilla: dicen hacia dónde corre.
+  float thread = smoothstep(.56, .74, D.g * .6 + B.r * .4) * smoothstep(.18, .7, f.z) * (1. - f.w); col = mix(col, foam, clamp(froth * .8 + thread * .5, 0., .85)); col = mix(col, danger, alarm * (.75 + .25 * swell)); col += foam * (smoothstep(.7, .86, m.r * .5 + n.g * .5) * .16 + clamp(crest, 0., 1.) * .5);
   gl_FragColor = vec4(col, alpha);
   #include <colorspace_fragment>
   #include <fog_fragment>
 }`;
+/** Últimas pisadas en el agua: dónde, cuándo y con cuánta fuerza. Las lee toda el agua que haya en pantalla. */
+const RINGS = 10, rings = Array.from({ length: RINGS }, () => new T.Vector4(0, 0, -99, 0)); let ring = 0;
+export const ripple = (x: number, z: number, force = 1) => { rings[ring].set(x, z, AIR.time.value, force); ring = (ring + 1) % RINGS; };
 export interface Tone { deep: RGB; shallow: RGB; foam: RGB; danger?: RGB; sun?: [RGB, number, number, number]; scale?: number; pace?: number }
-/** Agua que corre. Cada vértice trae hacia dónde va la corriente y lo cerca que está la orilla. */
+/** Agua que corre. Cada vértice trae cuánto cruza y cuánto baja por el cauce, lo cerca que está la orilla y si ya es mar. */
 export function waterMat(o: Tone, clear = false) {
-  return new T.ShaderMaterial({ vertexShader: WATER_V, fragmentShader: WATER_F, transparent: clear, depthWrite: !clear, fog: true, uniforms: { ...T.UniformsUtils.clone(T.UniformsLib.fog), ...GLASS, sunny: { value: new T.Color(o.sun?.[0] ?? 0) }, sun: { value: new T.Vector3(...(o.sun?.slice(1) ?? [0, 1, 0]) as [number, number, number]) }, time: AIR.time, noise: AIR.noise, alpha: { value: 1 }, alarm: { value: 0 }, scale: { value: o.scale ?? 0.11 }, pace: { value: o.pace ?? 0.3 }, deep: { value: new T.Color(o.deep) }, shallow: { value: new T.Color(o.shallow) }, foam: { value: new T.Color(o.foam) }, danger: { value: new T.Color(o.danger ?? 0) } } });
+  return new T.ShaderMaterial({ vertexShader: WATER_V, fragmentShader: WATER_F, defines: { RINGS }, transparent: clear, depthWrite: !clear, fog: true, uniforms: { ...T.UniformsUtils.clone(T.UniformsLib.fog), ...GLASS, rings: { value: rings }, sunny: { value: new T.Color(o.sun?.[0] ?? 0) }, sun: { value: new T.Vector3(...(o.sun?.slice(1) ?? [0, 1, 0]) as [number, number, number]) }, time: AIR.time, noise: AIR.noise, alpha: { value: 1 }, alarm: { value: 0 }, scale: { value: o.scale ?? 0.11 }, pace: { value: o.pace ?? 1 }, deep: { value: new T.Color(o.deep) }, shallow: { value: new T.Color(o.shallow) }, foam: { value: new T.Color(o.foam) }, danger: { value: new T.Color(o.danger ?? 0) } } });
 }
-export function flowing(g: T.BufferGeometry, flow: (x: number, z: number) => [number, number, number]) { const p = g.getAttribute('position'), a: number[] = []; for (let i = 0; i < p.count; i++) a.push(...flow(p.getX(i), p.getZ(i))); attr(g, 'flow', a, 3); return g; }
+export function flowing(g: T.BufferGeometry, flow: (x: number, z: number) => [number, number, number, number]) { const p = g.getAttribute('position'), a: number[] = []; for (let i = 0; i < p.count; i++) a.push(...flow(p.getX(i), p.getZ(i))); attr(g, 'flow', a, 4); return g; }

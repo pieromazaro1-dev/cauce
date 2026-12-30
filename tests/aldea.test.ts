@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { newProfile } from '../src/core/profile';
 import { Room } from '../src/core/room';
-import { BRIDGE, river, villageRules } from '../src/core/village';
+import { bed, BRIDGE, river, villageRules } from '../src/core/village';
 
 /** Recorre todo lo que el héroe puede pisar, en pasos de 0,25, saliendo de donde aparece. */
 const walk = (full: boolean, end = 0) => {
@@ -13,6 +13,6 @@ const walk = (full: boolean, end = 0) => {
 };
 describe.each([['recién llegado', false, 0], ['aldea completa', true, 0], ['tras el final', true, 1], ['con gente y sin obras', false, 2]] as const)('aldea, %s', (_, full, end) => {
   const { room, spots } = walk(full, end);
-  it('no se puede pisar el agua ni la orilla hundida fuera del puente', () => { expect(spots.length).toBeGreaterThan(1000); expect(spots.filter(([x, z]) => Math.abs(z - BRIDGE) > 1.5 && Math.abs(x - river(z)) < 2.5)).toEqual([]); });
+  it('en la orilla se hace pie, y el cauce hondo no se puede pisar fuera del puente', () => { expect(spots.length).toBeGreaterThan(1000); expect(spots.filter(([x, z]) => Math.abs(z - BRIDGE) > 1.5 && Math.abs(x - river(z)) < 1.1)).toEqual([]); expect(spots.some(([x, z]) => bed(Math.abs(x - river(z))) < -0.55 && Math.abs(z - BRIDGE) > 1.5)).toBe(true); });
   it('el puente se cruza y todo lo que se usa queda al alcance', () => { expect(spots.some(([x]) => x > 15)).toBe(true); expect(room.uses.filter(u => !spots.some(([x, z]) => Math.hypot(x - u.x, z - u.z) < u.r)).map(u => u.kind + u.ref)).toEqual([]); });
 });

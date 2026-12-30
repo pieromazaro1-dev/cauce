@@ -1,5 +1,15 @@
 # Cambios
 
+## 0.12.0 — 2026-12-30 · Cada bajada, otra mazmorra (mejora 2 de 8)
+- **Mazmorras por semilla:** la forma de la sala, columnas, tarimas, pinchos, losas, enemigos, cofres y camino salen de un número. El jefe y lo propio de cada zona no cambian.
+- **Semilla compartible:** en la pausa y en el resumen hay un código como `DSW-SJK-DYS`. Se copia como enlace o se escribe en el mapa. Quien lo use encuentra las mismas salas; los objetos salen para su clase y nivel.
+- **Cuatro sucesos nuevos:** sala oscura con faroles, sala inundada, élite dormido y tesoro pesado. En cada bajada hay además un mercader y un altar que elegir.
+- **El mercader** trae cuatro cosas de seis, distintas según la semilla.
+- **Río nuevo:** corre sin repetirse, con dirección, espuma en las orillas, ondas al pisar, reflejo que se deforma y sonido que crece al acercarse. Se puede vadear por la orilla.
+- **Animación continua:** sombras y reflejos se pintan en todos los fotogramas; solo se turnan si el móvil va justo.
+- **Corregido:** las vagonetas del Capataz podían salir casi juntas y no dejar hueco.
+- Una expedición a medias de una versión anterior sigue con sus salas de entonces.
+
 ## 0.11.0 — 2026-12-30 · Quién eras (mejora 1 de 8)
 - **Intro:** título, cinemática de cinco planos con las figuras del juego (se avanza tocando o se salta), creación de personaje dentro de la historia y prólogo.
 - **Prólogo que enseña haciendo:** andar, esquivar, pelear, cargar peso, soltarlo y volver. Una frase corta por paso y el botón que toca, iluminado.

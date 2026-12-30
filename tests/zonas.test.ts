@@ -50,7 +50,7 @@ describe('Bosque', () => {
     const b = arena('forest', [['stag', 4, 2]]); Object.assign(b.foes[0], { state: 'wind', move: 'gore', t: 0, face: 0 }); expect(until(b.r, () => b.foes[0].state !== 'wind', 4)).toBe(true); expect(b.foes[0].state).toBe('rest');
   });
   it('el Esporón se entierra si te acercas y sale lejos', () => { const { r, foes: [e] } = arena('forest', [['spitter', 0, 4]]); expect(until(r, () => !!e.hide, 2)).toBe(true); r.damage(e, 5, false); expect((r as any).targets()).toHaveLength(0); until(r, () => !e.hide, 3); expect(Math.hypot(e.x - r.hero.x, e.z - r.hero.z)).toBeGreaterThan(3.5); });
-  it('donde cae un Brote crece una mata', () => { const { r, foes: [e] } = arena('forest', [['sprout', 0, -2], ['stag', 5, -8]]); r.damage(e, 999, false); expect(r.thorns!.list).toHaveLength(1); });
+  it('donde cae un Brote crece una mata', () => { const { r, foes: [e] } = arena('forest', [['sprout', 0, -2], ['stag', 5, -8]]); r.thorns!.list.length = 0; r.damage(e, 999, false); expect(r.thorns!.list).toHaveLength(1); });
 });
 
 describe('Ruinas', () => {
@@ -85,7 +85,7 @@ describe('jefes nuevos', () => {
 
 describe('Cripta mejorada', () => {
   it('la primera expedición no cambia; después salen salas con pinchos y sarcófagos', () => {
-    const kinds = new Set<string>(); for (let s = 0; s < 80; s++) { const { r } = open('crypt', { foes: 2, depth: 1 + s % 4 }, s); if (r.spikes) kinds.add(`${r.hw}x${r.hd}`); expect(open('crypt', { foes: 0, depth: 2 }, s).r.spikes).toBeUndefined(); } expect(kinds.size).toBe(VAULTS.length);
+    const kinds = new Set<string>(); for (let s = 0; s < 80; s++) { const { r } = open('crypt', { foes: 2, depth: 1 + s % 4, gen: undefined }, s); if (r.spikes) kinds.add(`${r.hw}x${r.hd}`); expect(open('crypt', { foes: 0, depth: 2 }, s).r.spikes).toBeUndefined(); } expect(kinds.size).toBe(VAULTS.length);
   });
   it('los pinchos avisan, hieren a todos y se turnan', () => { const { r, foes: [e] } = arena('crypt', [['guard', 2, 2], ['guard', 5, -7]], newProfile()); r.spikes = new Spikes([{ x: 0, z: 6, g: 0 }, { x: 2, z: 2, g: 0 }, { x: -4, z: 0, g: 1 }]); for (const g of r.enemies) Object.assign(g, { state: 'rest', t: -1e9 }); const hp = r.hero.hp; until(r, () => r.spikes!.phase === 'warn', 4); expect(r.hero.hp).toBe(hp); until(r, () => r.spikes!.phase === 'up', 2); r.step(dt, still); expect(r.hero.hp).toBeLessThan(hp); expect(e.hp).toBeLessThan(e.max); until(r, () => r.spikes!.turn === 1, 2); expect(r.spikes!.on(0, 6)).toBe(false); });
   it('en ninguna sala nueva queda algo tapado: de la entrada se llega a las puertas', () => {

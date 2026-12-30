@@ -6,6 +6,10 @@ import { ORDER, ZONES, type ZoneId } from './run';
 
 export const river = (z: number) => 11.5 + Math.sin(z * 0.22) * 1.6;
 export const BRIDGE = -3.5;
+/** Fondo del río según lo lejos que se esté del centro: orilla suave, un escalón donde se hace pie y el cauce hondo. */
+export const bed = (w: number) => w > 2.15 ? 0 : w > 1.75 ? -0.52 * (2.15 - w) / 0.4 : w > 1.1 ? -0.52 - 0.2 * (1.75 - w) / 0.65 : -0.72 - 0.5 * Math.min(1, (1.1 - w) / 0.3);
+/** Hasta dónde se puede entrar: con el agua por los tobillos. */
+const DEEP = 0.75;
 export const SPOTS: Record<Building, { x: number; z: number; piece: string; sx: number; sz: number; /** Medio ancho y medio fondo si no son los de siempre. */ hw?: number; hd?: number }> = {
   forge: { x: -9.5, z: -5.5, piece: 'building_blacksmith_red', sx: -10.4, sz: -1.3 }, tavern: { x: 5.6, z: -6.5, piece: 'building_tavern_yellow', sx: 7.2, sz: -2.4 }, church: { x: -9.5, z: 4.6, piece: 'building_market_green', sx: -11, sz: 8.6 },
   tower: { x: -14.9, z: 10.9, piece: 'building_tower_A_red', sx: -12.7, sz: 11.4, hw: 1.6, hd: 1.6 }, chapel: { x: -6.9, z: 12.8, piece: 'building_church_blue', sx: -4.1, sz: 12.2, hw: 1.9, hd: 1.7 },
@@ -44,8 +48,8 @@ export function villageRules(room: Room, p: Profile) {
   for (const [b, s] of Object.entries(SPOTS)) if (s.piece || p.build[b as Building]) box(s.x, s.z, s.hw ?? 2.7, s.hd ?? 2.4);
   HOMES.forEach(([x, z], k) => { if (k < p.names.length) box(x, z, 1.8, 1.9); });
   box(-12, -13.6, 8.6, 2.4); box(10.6, -13.6, 7.6, 2.4); room.obstacles.push({ x: 0, z: 0, r: 1.5 });
-  // Más ancho que el agua dibujada: la orilla empieza a hundirse a 2,5 del centro.
-  for (let z = -14; z < 16; z += 0.5) if (Math.abs(z - BRIDGE) > 1.6) box(river(z), z, 2.3, 0.3);
+  // Solo cierra el cauce hondo: en la orilla se hace pie y se mojan los pies.
+  for (let z = -14; z < 16; z += 0.5) if (Math.abs(z - BRIDGE) > 1.6) box(river(z), z, DEEP, 0.3);
   for (const s of [-1, 1]) box(river(BRIDGE), BRIDGE + s * 1.75, 2.4, 0.25);
   for (const [who, [x, z]] of Object.entries(PEOPLE)) { if (who === 'debt' && !p.deaths && !p.flags.ending || who === 'lope' && !p.flags.metLope || who === 'iria' && !p.flags.metIria || who === 'teo' && !p.flags.metTeo) continue; room.addUse('npc', x, z, 2, { ref: who }); room.obstacles.push({ x, z, r: 0.5 }); }
   room.addUse('shop', ...STALL, 2); room.obstacles.push({ x: STALL[0], z: STALL[1], r: 0.5 }, { x: STALL[0] - 0.1, z: STALL[1] - 1.7, hw: 1.5, hd: 0.8 });

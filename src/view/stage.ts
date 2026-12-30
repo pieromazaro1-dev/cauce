@@ -11,7 +11,8 @@ import { Beast, type Figure } from './beast';
 import { foeActor } from './foes';
 import { Arcs, Particles, ZoneMark, beam, glow, glowTex } from './fx';
 import { DECK, FLOOD, SINK } from './mine';
-import { dungeon, mark, village, type Place } from './places';
+import { ripple } from './alive';
+import { dungeon, groundAt, mark, RIVER_Y, village, type Place } from './places';
 import { AIR, LAMPS, plain, samples, surface } from './surface';
 import { GRADES, Lens } from './lens';
 import { Film } from './film';
@@ -188,6 +189,8 @@ export class Stage {
       case 'crackdeck': this.jolt(0.5); this.bits.burst(e.x, 0.4, e.z, 0xc89060, 20, 4, { up: 4 }); break;
       case 'sink': this.jolt(0.6); this.bits.burst(e.x, 0.4, e.z, 0xc89060, 40, 5, { up: 7, life: 0.9 }); break;
       case 'surge': this.jolt(0.9); for (let k = 0; k < 14; k++) this.bits.burst((k % 5 - 2) * 3, 0.3, (Math.floor(k / 5) - 1) * 5, 0xbff4ff, 8, 5, { up: 8 }); break;
+      case 'lamp': this.bits.burst(e.x, 1.6, e.z, 0xffc060, 26, 4, { up: 5, life: 0.8 }); this.arcs.add(e.x, e.z, 0, 4.5, 6.283, 0xffd890, 0.5, 0.2, 0.2); break;
+      case 'woke': { const f = foe(e.id); if (f) { this.bits.burst(f.x, 1.6, f.z, 0xff6040, 26, 5, { up: 5 }); this.arcs.add(f.x, f.z, 0, 2.6, 6.283, 0xff6040, 0.4, 0.4); } this.jolt(0.5); break; }
       case 'toll': if (e.phase === 'on') { this.jolt(0.25); for (const s of this.room!.tax!.lit) this.bits.burst(s.x, 0.2, s.z, 0xffc83c, 8, 2.4, { up: 4 }); } break;
       case 'tribute': this.bits.burst(h.x, 0.6, h.z, 0xffc83c, 8, 2.5, { up: 5 }); this.bits.burst(e.x, 1.2, e.z, 0x70ff90, 10, 2, { up: 4 }); break;
       case 'immune': this.bits.burst(e.x, 1.3, e.z, 0xffe08a, 6, 3); break;
@@ -231,8 +234,8 @@ export class Stage {
   sync(room: Room, dt: number) {
     this.time += dt; AIR.time.value = this.time; const h = room.hero, H = this.hero, pl = this.place!;
     // En las Minas el suelo tiene dos alturas: sobre la tarima, o con los pies en el agua.
-    const tide = room.tide, up = (x: number, z: number) => tide ? tide.onDeck(x, z) ? DECK : -SINK * tide.level : 0, soft = Math.min(1, dt * 12), dark = room.dark ? 0.3 : 1;
-    this.dim += (dark - this.dim) * Math.min(1, dt * 5); if (tide) { this.hemi.intensity = pl.hemi[2] * this.dim; this.sun.intensity = pl.sun[1] * this.dim; } this.lift += (up(h.x, h.z) - this.lift) * soft;
+    const tide = room.tide, home = room.type === 'village', wet = (x: number, z: number) => home ? groundAt(x, z) < RIVER_Y + 0.02 : !!tide?.wet(x, z), up = (x: number, z: number) => tide ? tide.onDeck(x, z) ? DECK : -SINK * tide.level : home ? groundAt(x, z) : 0, soft = Math.min(1, dt * 12), dark = room.light;
+    this.dim += (dark - this.dim) * Math.min(1, dt * 5); if (tide || room.lamps.length) { this.hemi.intensity = pl.hemi[2] * this.dim; this.sun.intensity = pl.sun[1] * this.dim; } this.lift += (up(h.x, h.z) - this.lift) * soft;
     H.root.position.set(h.x, this.lift, h.z); H.root.rotation.y = h.face;
     if (h.state === 'dodge') { if (this.heroState !== 'dodge') H.play('Dodge_Forward', { once: true, dur: 0.42, fade: 0.04, again: true }); }
     else if (h.state === 'skill') { /* la animación la pone el aviso de cada habilidad */ }
@@ -241,7 +244,7 @@ export class Stage {
     this.heroState = h.state; H.root.visible = !(h.inv > 0 && h.state === 'free' && room.type !== 'village' && Math.sin(this.time * 45) > 0.55); H.update(dt); this.coinPile(room);
 
     let bar = 0, blob = 0; const m = new T.Matrix4(), q = this.cam.quaternion, v = new T.Vector3(), sc = new T.Vector3(), c = new T.Color(), flat = new T.Quaternion();
-    const shadow = (x: number, z: number, s: number) => { if (blob < 30 && !tide?.wet(x, z)) this.blobs.setMatrixAt(blob++, m.compose(v.set(x, 0.045 + (tide?.onDeck(x, z) ? DECK : 0), z), flat, sc.set(s, 1, s))); }; shadow(h.x, h.z, 2);
+    const shadow = (x: number, z: number, s: number) => { if (blob < 30 && !wet(x, z)) this.blobs.setMatrixAt(blob++, m.compose(v.set(x, 0.045 + (tide?.onDeck(x, z) ? DECK : home ? up(x, z) : 0), z), flat, sc.set(s, 1, s))); }; shadow(h.x, h.z, 2); if (this.wade(0, h.x, h.z, wet, home ? RIVER_Y : FLOOD, 0.5, 1)) this.onsplash();
     for (const f of this.foes.values()) f.seen = false;
     for (const e of room.enemies) {
       const f = this.foes.get(e.id) ?? this.addFoe(e), d = ENEMIES[e.kind], moved = Math.hypot(e.x - f.x, e.z - f.z) / Math.max(dt, 0.001); f.seen = true; f.x = e.x; f.z = e.z;
@@ -249,7 +252,7 @@ export class Stage {
       if (e.move === 'leap' && e.state === 'wind') f.a.root.position.y = Math.max(0, Math.sin(Math.min(1, Math.max(0, (e.t - 0.25) / 0.45)) * Math.PI) * 1.8);
       this.animate(e, f, moved, d.wind); f.a.update(dt);
       if (e.state !== 'dead') {
-        if (!e.hide) shadow(e.x, e.z, d.r * 3.6);
+        if (!e.hide) { shadow(e.x, e.z, d.r * 3.6); if (tide) this.wade(e.id, e.x, e.z, wet, FLOOD, 1.3, 0.75); }
         if (!e.hide && !isBoss(e.kind) && e.kind !== 'debt' && e.hp < e.max && bar < 38) { const y = f.a instanceof Beast ? (f.a.tall + 0.35) * (e.elite ? 1.3 : 1) : 2.75 * (e.kind === 'colossus' ? 1.5 : e.kind === 'ringer' ? 1.15 : 1) * (e.elite ? 1.25 : 1), w = e.elite ? 1.7 : 1.15, k = Math.max(0, e.hp / e.max); this.bars.setMatrixAt(bar, m.compose(v.set(e.x, y, e.z), q, sc.set(w + 0.12, 0.24, 1))); this.bars.setColorAt(bar++, c.set(0x1a1220)); v.set(-(1 - k) * w / 2, 0, 0.01).applyQuaternion(q); v.x += e.x; v.y += y; v.z += e.z; this.bars.setMatrixAt(bar, m.compose(v, q, sc.set(w * k, 0.13, 1))); this.bars.setColorAt(bar++, c.set(e.elite ? 0xffb52e : 0xff5a4a)); }
       }
     }
@@ -267,8 +270,14 @@ export class Stage {
     for (const p of room.picks) { if (p.kind === 'coin') { if (n < 160) this.coins.setMatrixAt(n++, m.compose(v.set(p.x, p.y + 0.18 + (tide?.wet(p.x, p.z) ? FLOOD - 0.1 : up(p.x, p.z)), p.z), new T.Quaternion().setFromEuler(e.set(1.1, this.time * 3 + p.id, 0)), sc.setScalar(1.35))); } else { live.add(p.id); let o = this.loot.get(p.id); if (!o) { o = this.addLoot(p); this.loot.set(p.id, o); this.scene.add(o); } o.position.set(p.x, p.y + Math.max(0, up(p.x, p.z)), p.z); o.children[0].rotation.y = this.time * 2; o.children[0].position.y = 0.5 + Math.sin(this.time * 3 + p.id) * 0.12; } }
     this.coins.count = n; this.coins.instanceMatrix.needsUpdate = true; for (const [id, o] of this.loot) if (!live.has(id)) { o.removeFromParent(); this.loot.delete(id); }
 
-    const near = [...pl.lights].sort((a, b) => Math.hypot(a[0] - h.x, a[2] - h.z) - Math.hypot(b[0] - h.x, b[2] - h.z)); [0, 1].forEach(k => { const s = near[k], l = LAMPS.lampAt.value[k + 1]; if (s) { l.set(s[0] * 0.88, s[1], s[2] * 0.94, (34 + Math.sin(this.time * 9 + k * 4) * 2 + Math.sin(this.time * 23 + k * 2) * 1.5) * (this.dim > 0.95 ? 1 : this.dim * 0.4)); LAMPS.lampHue.value[k + 1].set(s[3]); } else l.w = 0; });
+    const near = [...pl.lights].sort((a, b) => Math.hypot(a[0] - h.x, a[2] - h.z) - Math.hypot(b[0] - h.x, b[2] - h.z)); [0, 1].forEach(k => { const s = near[k], l = LAMPS.lampAt.value[k + 1]; if (s) { l.set(s[0] * 0.88, s[1], s[2] * 0.94, (34 + Math.sin(this.time * 9 + k * 4) * 2 + Math.sin(this.time * 23 + k * 2) * 1.5) * (s[4] ? 1.25 : this.dim > 0.95 ? 1 : this.dim * 0.4)); LAMPS.lampHue.value[k + 1].set(s[3]); } else l.w = 0; });
     { const l = LAMPS.lampAt.value[0]; l.set(h.x, 3.4, h.z + 0.6, l.w); } AIR.gust.value = (this.place!.sky?.[1] ?? 1) * (1 + 0.35 * Math.sin(this.time * 0.29) + 0.2 * Math.sin(this.time * 0.71)); pl.tick?.(this.time, dt); this.bits.update(dt); this.arcs.update(dt); this.camera(room, dt);
+  }
+  private steps = new Map<number, { x: number; z: number; t: number }>(); onsplash = () => {};
+  /** Quien anda por el agua deja un círculo a cada zancada; quieto, uno flojo de vez en cuando. */
+  private wade(id: number, x: number, z: number, wet: (x: number, z: number) => boolean, y: number, every: number, force: number) {
+    if (!wet(x, z)) { this.steps.delete(id); return false; } const s = this.steps.get(id), far = s ? Math.hypot(x - s.x, z - s.z) : 9; if (s && far < every && this.time - s.t < 1.7) return false;
+    this.steps.set(id, { x, z, t: this.time }); ripple(x, z, far < every ? force * 0.4 : force); if (far < every) return false; this.bits.burst(x, y + 0.08, z, 0xe8fbff, 4, 1.5, { up: 2.4, life: 0.4 }); return true;
   }
   private tasks = new Map<number, { x: number; z: number; next: number; face: number }>();
   /** Lo que hace cada vecino cuando nadie le habla: andar, o su oficio a su ritmo. Devuelve hacia dónde mira. */
@@ -317,6 +326,7 @@ export class Stage {
     if (e.kind === 'snuffer') { const o = a.root.getObjectByName('flame'); if (o) o.visible = !e.calls; }
     if (e.kind === 'thief') { const o = a.root.getObjectByName('loot'); if (o) o.visible = !!e.loot && e.state !== 'dead'; }
     if (e.kind === 'boss') a.mat.color.set(e.gold > 0 ? 0xffcf60 : 0xf0e4d4);
+    if (e.asleep) return a.play('Lie_Idle', { speed: 0.6 });
     if (e.state === 'dead') { if (fresh) a.play(e.id % 2 ? 'Death_A' : 'Death_B', { once: true, again: true, dur: 0.9 }); }
     else if (e.state === 'stagger') { if (fresh) a.play('Hit_A', { once: true, again: true, dur: 0.5 }); }
     else if (e.state === 'wind') { if (fresh) { const n = { hit: e.kind === 'guard' ? '1H_Melee_Attack_Slice_Horizontal' : '1H_Melee_Attack_Chop', leap: 'Jump_Full_Short', cast: 'Spellcast_Shoot', shoot: '2H_Ranged_Shoot', raise: 'Spellcasting', snuff: 'Spellcasting', plant: 'PickUp', toll: '2H_Melee_Attack_Chop', cross: '2H_Melee_Attack_Spin', fan: '2H_Melee_Attack_Slice', call: 'Spellcast_Raise', rain: 'Spellcast_Raise', charge: 'Running_B', slam: e.kind === 'halberdier' || e.kind === 'king' ? '2H_Melee_Attack_Slice' : '2H_Melee_Attack_Chop' }[e.move] ?? 'Idle'; a.play(n, e.move === 'charge' ? { speed: 1.8 } : { once: true, dur: wind * 1.55, again: true }); } }
@@ -349,8 +359,8 @@ export class Stage {
   private quality(t: number) { const top = Math.min(devicePixelRatio, 1.6); this.ratio = t < 1 ? top : t < 4 ? Math.min(top, 1.4) : t < 5 ? Math.min(top, 1.2) : 1; this.mirrors = t < 2; this.lens.glow = t < 3; this.sun.castShadow = t < 5; this.resize(); }
   render(dt: number) {
     const level = this.place?.mirror?.(); GLASS.power.value = level === undefined || !this.mirrors ? 0 : 1; LAMPS.lampOn.value = 1; 
-    // Reflejos y sombras se turnan: un fotograma cada uno. A 60 por segundo no se nota y cuesta la mitad.
-    const turn = this.beat++ % 2; this.renderer.shadowMap.needsUpdate = !turn; if (level !== undefined && this.mirrors && turn) this.glass.render(this.renderer, this.scene, this.cam, level, LAMPS.quick);
+    // Con holgura, reflejos y sombras se pintan en todos los fotogramas: así no van a saltos. Si el móvil va justo, se turnan y cuestan la mitad.
+    const turn = this.beat++ % 2, all = this.tier < 1; this.renderer.shadowMap.needsUpdate = all || !turn; if (level !== undefined && this.mirrors && (all || turn)) this.glass.render(this.renderer, this.scene, this.cam, level, LAMPS.quick);
     this.lens.render(this.renderer, this.scene, this.cam); LAMPS.lampOn.value = 0;
     // Si el móvil no llega: menos nitidez, luego sin brillo ni reflejos, y al final sin sombras.
     if (this.calm > 0) this.calm -= dt; else { this.slowT += dt; this.slowN++; } if (this.slowT > 2) { const fps = this.slowN / this.slowT; this.slowT = this.slowN = 0; if (document.visibilityState === 'visible') this.tune(fps); }

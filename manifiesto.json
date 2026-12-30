@@ -1,9 +1,9 @@
 {
   "nombre": "Valdehondo",
   "rama": "fase-rpg-9",
-  "commit": "071d377",
+  "commit": "49dbad2",
   "notaCommit": "Commit de partida: un archivo no puede contener el suyo propio",
-  "version": "0.11.0",
+  "version": "0.12.0",
   "ramaOficial": "fase-rpg-9",
   "webDesde": "fase-rpg-9:/docs",
   "ramas": "RAMAS.md",
@@ -77,7 +77,7 @@
   "estado": "muestra, no versión final",
   "linkJugable": "https://pieromazaro1-dev.github.io/cauce/",
   "linkPrueba": "https://pieromazaro1-dev.github.io/cauce/rpg9/",
-  "versionJuegoPrincipal": "0.11.0",
+  "versionJuegoPrincipal": "0.12.0",
   "juegoPrincipal": "https://pieromazaro1-dev.github.io/cauce/",
   "primeraMuestra": "https://pieromazaro1-dev.github.io/cauce/v1/",
   "puntoDeEntrada": {
@@ -99,8 +99,8 @@
   "resultados": {
     "build": "pasó",
     "typecheck": "pasó",
-    "tests": "pasó (224/224)",
-    "e2e": "pasó (65/65)",
+    "tests": "pasó (241/241)",
+    "e2e": "pasó (72/72)",
     "ci": "pendiente"
   },
   "consola": {
@@ -490,6 +490,21 @@
       "estado": "hecho",
       "archivo": "src/core/lore.ts",
       "captura": "docs/capturas/97-jefe-habla-y-aldea.jpg"
+    },
+    "semillas": {
+      "estado": "hecho",
+      "archivo": "src/core/dungeon.ts",
+      "captura": "docs/capturas/99-tres-semillas.jpg"
+    },
+    "sucesos": {
+      "estado": "hecho",
+      "archivo": "src/core/room.ts",
+      "captura": "docs/capturas/100-sucesos-y-semilla.jpg"
+    },
+    "aguaContinua": {
+      "estado": "hecho",
+      "archivo": "src/view/alive.ts",
+      "captura": "docs/capturas/98-rio-antes-despues.jpg"
     }
   },
   "capturas": {
@@ -504,6 +519,7 @@
       "docs/capturas/08-habilidades.png",
       "docs/capturas/09-equipo.png",
       "docs/capturas/10-mapa.png",
+      "docs/capturas/100-sucesos-y-semilla.jpg",
       "docs/capturas/11-combate.png",
       "docs/capturas/12-zona-o-nivel.png",
       "docs/capturas/13-movil-vertical.png",
@@ -593,7 +609,9 @@
       "docs/capturas/94-intro-cinematica.jpg",
       "docs/capturas/95-prologo.jpg",
       "docs/capturas/96-diario.jpg",
-      "docs/capturas/97-jefe-habla-y-aldea.jpg"
+      "docs/capturas/97-jefe-habla-y-aldea.jpg",
+      "docs/capturas/98-rio-antes-despues.jpg",
+      "docs/capturas/99-tres-semillas.jpg"
     ],
     "pendientes": []
   },

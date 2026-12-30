@@ -7,6 +7,7 @@ import { MAX_PATCHES, PLATE, SPROUT } from '../core/wilds';
 import { Batch } from './assets';
 import { Shafts, Flames, Motes, turf } from './alive';
 import { anchors, glow } from './fx';
+import { FLOOD, flood } from './mine';
 import { reflectable } from './mirror';
 import { KIND, surface, swayDepth } from './surface';
 import type { Place } from './places';
@@ -17,10 +18,12 @@ const HALF = Math.PI / 2, TAU = Math.PI * 2;
 const VERTEX = surface({ flat: true }), THORN = surface({ flat: true });
 type Tone = { bg: number; sky: number; low: number; sun: number; power: number };
 const WOOD: Partial<Record<RoomType, Tone>> & { combat: Tone } = {
+  dark: { bg: 0x0c1826, sky: 0x7f98c8, low: 0x24402c, sun: 0x9ab4e8, power: 1.1 }, flood: { bg: 0x2a5a60, sky: 0xa8dce0, low: 0x34584c, sun: 0xe8e0b0, power: 1.8 }, sleeper: { bg: 0x33304c, sky: 0xc0a8d8, low: 0x3c4a34, sun: 0xffb890, power: 1.6 }, hoard: { bg: 0x5a5a2a, sky: 0xfff0a8, low: 0x5a6a30, sun: 0xffe080, power: 2 },
   combat: { bg: 0x1f4a44, sky: 0x9fe0c8, low: 0x3a5a30, sun: 0xffd08a, power: 1.7 }, elite: { bg: 0x4a2a48, sky: 0xe0a8c8, low: 0x4a4030, sun: 0xff9a70, power: 1.8 },
   boss: { bg: 0x16283f, sky: 0x9ab8e8, low: 0x2c4a38, sun: 0xc8e0ff, power: 1.6 }, story: { bg: 0x5a7a58, sky: 0xe8f0c0, low: 0x4a6a34, sun: 0xffe8a8, power: 2.2 }, secret: { bg: 0x5a5a2a, sky: 0xfff0a8, low: 0x5a6a30, sun: 0xffe080, power: 2 },
 };
 const DUST: Partial<Record<RoomType, Tone>> & { combat: Tone } = {
+  dark: { bg: 0x1c1a34, sky: 0x9a98d0, low: 0x4a4058, sun: 0xb0b8f0, power: 1.2 }, flood: { bg: 0xa8d0c8, sky: 0xe8fff4, low: 0x8a9a78, sun: 0xfff0d0, power: 2.3 }, sleeper: { bg: 0xc88a78, sky: 0xffd0c8, low: 0x946454, sun: 0xffb088, power: 2.2 }, hoard: { bg: 0xf0d080, sky: 0xfff0b0, low: 0xb08a48, sun: 0xffe090, power: 2.5 },
   combat: { bg: 0xe8cf98, sky: 0xfff0d0, low: 0xb08a58, sun: 0xfff2d0, power: 2.5 }, elite: { bg: 0xe09a68, sky: 0xffd8b8, low: 0xa06a48, sun: 0xffc890, power: 2.4 },
   boss: { bg: 0x8a5a78, sky: 0xf0c0d0, low: 0x8a5a48, sun: 0xffb070, power: 2.2 }, story: { bg: 0xf2dcae, sky: 0xffffff, low: 0xb89868, sun: 0xfff6dc, power: 2.4 }, secret: { bg: 0xf0d080, sky: 0xfff0b0, low: 0xb08a48, sun: 0xffe090, power: 2.5 },
 };
@@ -77,7 +80,7 @@ export function wilderness(room: Room): Place {
 
   // Obstáculos. En la sala del jefe las columnas van sueltas porque algunas caen.
   const loose: { o: Obstacle; m: T.Mesh; t: number }[] = [];
-  for (const o of room.obstacles) { if (!('r' in o)) continue; const heart = room.sun && !o.x && !o.z; if (heart || !['combat', 'elite', 'boss'].includes(room.type)) continue; const one = wood ? trunk(r, o.r) : pillar(r, o.r, r.range(2.6, 3.6)); if (!wood && room.type === 'boss') { const m = mesh(one); m.position.set(o.x, 0, o.z); group.add(m); loose.push({ o, m, t: 0 }); } else bits.push(...place(one, o.x, o.z, r.next() * 6)); }
+  for (const o of room.obstacles) { if (!('r' in o)) continue; const heart = room.sun && !o.x && !o.z; if (heart || !room.solid.has(o)) continue; const one = wood ? trunk(r, o.r) : pillar(r, o.r, r.range(2.6, 3.6)); if (!wood && room.type === 'boss') { const m = mesh(one); m.position.set(o.x, 0, o.z); group.add(m); loose.push({ o, m, t: 0 }); } else bits.push(...place(one, o.x, o.z, r.next() * 6)); }
   if (room.type === 'story') { if (wood) { b.add('mazmorra', 'table_medium', -1.9, -2.6, { s: 0.8 }).add('aldea', 'tent', 3.2, -4.6, { s: 6, rot: -0.5 }).add('aldea', 'resource_lumber', -3.4, -3.4, { s: 3 }); } else { bits.push([box(3.4, 2.4, 0.5, -2.6, 1.2, -3.9), 0xead6a6]); for (let k = 0; k < 12; k++) bits.push([box(0.5, 0.1, 0.06, -3.9 + (k % 4) * 0.86, 0.6 + Math.floor(k / 4) * 0.62, -3.62), 0x9a7a4a]); b.add('aldea', 'resource_stone', 2.8, -3.4, { s: 3.4 }).add('aldea', 'wheelbarrow', 3.6, -1.8, { s: 4, rot: 0.7 }); } }
   if (room.type === 'merchant' || room.type === 'story' || room.type === 'shrine') for (const q of [-1, 1]) { bits.push([new T.CylinderGeometry(0.06, 0.08, 2.4, 6).translate(q * 4.6, 1.2, -4.4), 0x5a402e], [new T.CylinderGeometry(0.2, 0.16, 0.36, 6).translate(q * 4.6, 2.5, -4.4), 0xffe0a0]); const g = glow(0xffc870, 2.6, wood ? 0.7 : 0.3); g.position.set(q * 4.6, 2.5, -4.4); group.add(g); lights.push([q * 4.6, 2.5, -4.2, 0xffc070]); }
   // Aire y hierba: en el Bosque, hojas y luciérnagas; en las Ruinas, arena que corre.
@@ -90,11 +93,12 @@ export function wilderness(room: Room): Place {
   const rays = new Shafts(); for (let k = 0; k < (wood ? 9 : 6); k++) { const q = k % 2 ? 1 : -1, x = q * r.range(hw * 0.35, hw + 0.8), z = -hd + (k + 0.5) * (hd * 2 + 2) / (wood ? 9 : 6); if (wood) { rays.put([x - 3.4, 8, z - 2.2], [x, 0.05, z], 0.7 + r.next() * 0.9, k % 3 ? 0xf4f0a0 : 0xc8f0a0, 0.12); air.put('fly', 4, [x - 2, x + 0.3, 0.3, 3.4, z - 1.2, z + 0.3], { life: 8, size: 0.1, color: [0xfff4b0], vel: [0.03, -0.04, 0.02], wander: 0.3 }); } else rays.put([x + 3.6, 7, z - 3.4], [x, 0.05, z], 1.2 + r.next() * 1.2, 0xffdf9c, 0.12); }
   for (const d of doors) rays.put([d, 2.9, -hd - 0.6], [d, 0.05, -hd + 3], 1.3, wood ? 0xe8f0a0 : 0xffe0a0, 0.18);
   group.add(rays.build());
-  if (['combat', 'elite', 'boss'].includes(room.type)) group.add(anchors(room.obstacles.flatMap((o): [number, number, number][] => 'r' in o ? [[o.x, o.z, o.r * 2.5]] : []), 0.045));
+  const stones = massif(room); if (stones) group.add(stones); const wet = flood(room, group, b);
+  if (room.solid.size) group.add(anchors([...room.solid].flatMap((o): [number, number, number][] => 'r' in o ? [[o.x, o.z, o.r * 2.5]] : []), 0.045));
   group.add(reflectable(mesh(bits)), reflectable(b.build()), air.build(), fire.build());
 
-  const ticks = [thorns(room, group), sun(room, group, t.power)];
-  return { group, bg: t.bg, fog: wood ? [24, 46] : [30, 62], hemi: [t.sky, t.low, wood ? 1.9 : 1.75], sun: [t.sun, t.power, wood ? new T.Vector3(-7, 11, 5) : new T.Vector3(6, 14, 7)], hero: [0xffe6c0, wood ? 9 : 0], lights, marks, sky: wood ? [0.42, 0.9] : [0.24, 1.5], mirror: () => wood ? 0 : undefined, tick: (now, dt) => {
+  const ticks = [wet, lamps(room, group, lights), thorns(room, group), sun(room, group, t.power)];
+  return { group, bg: t.bg, fog: wood ? [24, 46] : [30, 62], hemi: [t.sky, t.low, wood ? 1.9 : 1.75], sun: [t.sun, t.power, wood ? new T.Vector3(-7, 11, 5) : new T.Vector3(6, 14, 7)], hero: [0xffe6c0, room.lamps.length ? 18 : wood ? 9 : 0], lights, marks, sky: wood ? [0.42, 0.9] : [0.24, 1.5], mirror: () => room.tide && room.tide.level > 0.01 ? room.tide.level * (FLOOD + 0.3) - 0.3 : wood ? 0 : undefined, tick: (now, dt) => {
     for (const f of ticks) f(now, dt);
     for (const c of loose) if (c.t || !room.obstacles.includes(c.o)) { c.t += dt; const k = Math.min(1, c.t / 0.8); c.m.rotation.x = -k * k * 1.5; c.m.position.y = -Math.max(0, c.t - 1.4) * 1.4; if (c.t > 3) c.m.visible = false; }
   } };
@@ -122,9 +126,22 @@ function sun(room: Room, group: T.Group, _power: number): Tick {
     rays.forEach((g, k) => { const a = beams[k]; g.visible = a !== undefined; if (a === undefined) return; const l = room.ray(a), w = on ? 0.72 : 0.16 + Math.abs(Math.sin(t * 9)) * 0.1; g.rotation.y = a; g.children[0].scale.set(w, 1, l); g.children[1].scale.set(w * 0.4, 1, l); g.children[2].scale.set(1, on ? 1.7 : 0.01, l); g.children[1].visible = g.children[2].visible = on; });
   };
 }
+/** Los macizos que dan forma a la sala, con la piedra de cada zona. Bajos por delante para no tapar la pelea. */
+const ROCK: Record<Room['place'], { c: number[]; top: number }> = { crypt: { c: [0x7d7896, 0x6c6786, 0x8d88a6], top: 0x9d98b6 }, forest: { c: [0x6a6a5a, 0x5a5c4c, 0x7a7866], top: 0x5f8f44 }, mines: { c: [0x5c686c, 0x4c585e, 0x6d7a7c], top: 0x7f8f90 }, ruins: { c: [0xead6a6, 0xe0c890, 0xd0b27a], top: 0xf4e4b8 }, palace: { c: [0x6a5880, 0x5c4a72, 0x7a688f], top: 0xb8892f } };
+export function massif(room: Room): T.Mesh | undefined {
+  if (!room.walls.size) return; const r = new Rng(room.run!.seed + 41), { c, top } = ROCK[room.place], bits: Bit[] = [];
+  for (const o of room.walls) { if (!('hw' in o)) continue; const low = o.z > 2 ? 0.8 : 1.35, nx = Math.max(1, Math.round(o.hw * 2 / 1.15)), nz = Math.max(1, Math.round(o.hd * 2 / 1.15)), w = o.hw * 2 / nx, l = o.hd * 2 / nz;
+    for (let i = 0; i < nx; i++) for (let k = 0; k < nz; k++) { const h = low * r.range(0.82, 1.25), x = o.x - o.hw + w * (i + 0.5), z = o.z - o.hd + l * (k + 0.5); bits.push([box(w - 0.03, h, l - 0.03, x, h / 2, z), c[r.int(3)]], [box(w - 0.14, 0.1, l - 0.14, x, h + 0.04, z), room.place === 'forest' || room.place === 'palace' ? top : r.next() < 0.5 ? top : c[2]]); if (r.next() < 0.3) bits.push(...place(room.place === 'forest' ? [[new T.IcosahedronGeometry(0.42, 0).scale(1, 0.7, 1), 0x6f9a48, 0.05]] : [[new T.DodecahedronGeometry(0.26, 0), c[r.int(3)]]], x, z, r.next() * 6, 1, h + 0.2)); } }
+  return mesh(bits);
+}
+/** Faroles de pie: apagados hasta que alguien se acerca. Cada uno enciende su propia llama y pasa a alumbrar la sala. */
+export function lamps(room: Room, group: T.Group, lights: Place['lights']): Tick {
+  if (!room.lamps.length) return () => {}; const all = room.lamps.map(o => { const post = mesh(place([[new T.CylinderGeometry(0.34, 0.44, 0.2, 8).translate(0, 0.1, 0), 0x5a5668], [new T.CylinderGeometry(0.09, 0.13, 1.1, 7).translate(0, 0.7, 0), 0x6a5a48], [new T.CylinderGeometry(0.46, 0.2, 0.36, 8).translate(0, 1.38, 0), 0x7a6a58], [new T.CylinderGeometry(0.36, 0.36, 0.05, 8).translate(0, 1.55, 0), 0x2a2028]], o.x, o.z)), fire = new Flames().put(o.x, 1.5, o.z, 0.95, 0xffa040), flame = fire.build(), halo = glow(0xffb050, 5, 0.7), ring = new T.Mesh(new T.RingGeometry(1.12, 1.24, 32).rotateX(-HALF), new T.MeshBasicMaterial({ color: 0xffd890, transparent: true, opacity: 0.5, depthWrite: false, fog: false })); halo.position.set(o.x, 1.9, o.z); ring.position.set(o.x, 0.08, o.z); ring.renderOrder = 2; ring.userData.own = true; fire.on.value = 0; group.add(post, flame, halo, ring); return { o, fire, halo, ring, k: 0 }; });
+  return (t, dt) => { for (const a of all) { if (a.o.lit && !a.k) lights.push([a.o.x, 2.6, a.o.z, 0xffb050, 1]); a.k += ((a.o.lit ? 1 : 0) - a.k) * Math.min(1, dt * 6); if (a.o.lit) a.k = Math.max(a.k, 0.01); a.fire.on.value = a.k; a.halo.visible = a.k > 0.005; a.halo.scale.setScalar(5 * a.k * (1 + Math.sin(t * 9 + a.o.x) * 0.04)); (a.ring.material as T.MeshBasicMaterial).opacity = (1 - a.k) * (0.45 + 0.25 * Math.sin(t * 3 + a.o.z)); } };
+}
 /** Placas de pinchos y sarcófagos de las salas nuevas de la Cripta. */
 export function vault(room: Room, group: T.Group, tint: number): Tick {
-  const bits: Bit[] = []; for (const o of room.obstacles) if ('hw' in o) { const long = o.hd > o.hw, w = (long ? o.hw : o.hd) * 2, l = (long ? o.hd : o.hw) * 2; bits.push(...place([[box(w, 0.2, l, 0, 0.1, 0), 0x5d5870], [box(w * 0.86, 0.75, l * 0.92, 0, 0.55, 0), 0x857f9c], [box(w * 0.98, 0.18, l, 0, 1, 0), 0xa29cba], [box(w * 0.5, 0.12, l * 0.72, 0, 1.14, 0), 0x857f9c], [box(w * 0.14, 0.06, l * 0.5, 0, 1.22, 0), 0xc9a94a], [box(w * 0.4, 0.06, w * 0.14, 0, 1.22, -l * 0.12), 0xc9a94a]], o.x, o.z, long ? 0 : HALF)); }
+  const bits: Bit[] = []; for (const o of room.obstacles) if ('hw' in o && !room.walls.has(o)) { const long = o.hd > o.hw, w = (long ? o.hw : o.hd) * 2, l = (long ? o.hd : o.hw) * 2; bits.push(...place([[box(w, 0.2, l, 0, 0.1, 0), 0x5d5870], [box(w * 0.86, 0.75, l * 0.92, 0, 0.55, 0), 0x857f9c], [box(w * 0.98, 0.18, l, 0, 1, 0), 0xa29cba], [box(w * 0.5, 0.12, l * 0.72, 0, 1.14, 0), 0x857f9c], [box(w * 0.14, 0.06, l * 0.5, 0, 1.22, 0), 0xc9a94a], [box(w * 0.4, 0.06, w * 0.14, 0, 1.22, -l * 0.12), 0xc9a94a]], o.x, o.z, long ? 0 : HALF)); }
   if (bits.length) { const m = mesh(bits); m.material = surface({ flat: true, color: tint }); group.add(m); }
   const s = room.spikes; if (!s) return () => {}; const n = s.cells.length;
   const holes = Array.from({ length: 9 }, (_, k) => [(k % 3 - 1) * 0.56, (Math.floor(k / 3) - 1) * 0.56]);

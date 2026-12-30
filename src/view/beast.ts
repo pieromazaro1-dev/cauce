@@ -101,6 +101,7 @@ export class Beast implements Figure {
     const stone = !!e?.stone, run = Math.min(1, this.speed / 2.5); if (!stone) this.step += dt * (3 + this.speed * 2.4) * (run > 0.05 ? 1 : 0); const s = Math.sin(this.step), breath = stone ? 0 : Math.sin(t * 2.2);
     if (a && b) { a.rotation.x = s * 0.6 * run; b.rotation.x = -s * 0.6 * run; }
     body.position.y += breath * 0.02 * this.tall + Math.abs(s) * 0.05 * run; if (head) { head.position.y += breath * 0.03 * this.tall; head.rotation.z = Math.sin(t * 1.3) * (stone ? 0 : 0.06); }
+    if (e?.asleep) { I.scale.set(1.06, 0.74 + breath * 0.035, 1.06); if (head) { head.rotation.x = 0.55; head.position.y -= 0.12 * this.tall; } }
     // Tomar impulso: la figura se encoge al avisar y se estira al golpear.
     const load = Math.sin(clamp(w * 1.15) * Math.PI / 2);
     if (k === 'wolf') { if (tail) tail.rotation.y = Math.sin(t * 6) * 0.4; if (wind) { I.position.z = gone ? 0.2 : -0.3 * load; I.rotation.x = gone ? -0.25 : 0.16 * load; I.position.y = gone ? 0.5 : -0.14 * load; if (gone) { a.rotation.x = -0.9; b.rotation.x = 0.9; } } }
@@ -116,7 +117,7 @@ export class Beast implements Figure {
     if (stun && k !== 'scarab') { I.rotation.z = Math.sin(t * 16) * 0.05 + 0.14; I.rotation.x = 0.12; }
     // Al caer se tumban de lado; los jefes y las piedras se hunden donde están.
     this.down = e?.state === 'dead' ? Math.min(1, this.down + dt * 2.6) : 0; if (this.down) { const q = this.down * this.down; if (boss || k === 'spitter') { I.scale.set(1 + q * 0.12, 1 - q * 0.55, 1 + q * 0.12); if (head) head.rotation.x = q * 0.7; } else { I.rotation.z = q * 1.45; I.position.y = q * 0.3; } }
-    for (const o of this.eyes) o.visible = !stone && !this.down && !(stun && k === 'scarab');
+    for (const o of this.eyes) o.visible = !stone && !e?.asleep && !this.down && !(stun && k === 'scarab');
     this.mat.color.set(stone ? 0x8f8c92 : 0xffffff);
     this.flash = Math.max(0, this.flash - dt * 7); this.mat.emissive.copy(this.glow); if (e && e.weak > 0 && !this.down) this.mat.emissive.set(0x6a5a18); this.mat.emissive.lerp(WHITE, this.flash * 0.8);
   }

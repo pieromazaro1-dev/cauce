@@ -1,4 +1,4 @@
-import { BRIDGE, FEAST, GATES, HOMES, SPOTS, STALL, river } from '../core/village';
+import { bed, BRIDGE, FEAST, GATES, HOMES, SPOTS, STALL, river } from '../core/village';
 import * as T from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { Profile, Building } from '../core/profile';
@@ -16,12 +16,14 @@ import { FLOOD, MINE, flood } from './mine';
 import { PALACE, court, feast } from './palace';
 import { chapter } from '../core/lore';
 import { ZONES } from '../core/run';
-import { gateways, vault, waystone, wilderness } from './wild';
+import { gateways, lamps, massif, vault, waystone, wilderness } from './wild';
 
-export interface Place { group: T.Group; bg: number; fog: [number, number]; hemi: [number, number, number]; sun: [number, number, T.Vector3]; hero: [number, number]; lights: [number, number, number, number][]; tick?: (t: number, dt: number) => void; marks: Map<number, T.Object3D>; /** Cuánta sombra de nube pasa por encima y con qué fuerza sopla. */ sky?: [number, number]; /** Altura del agua o suelo que refleja, si ahora se ve. */ mirror?: () => number | undefined }
+export interface Place { group: T.Group; bg: number; fog: [number, number]; hemi: [number, number, number]; sun: [number, number, T.Vector3]; hero: [number, number]; lights: [number, number, number, number, number?][]; tick?: (t: number, dt: number) => void; marks: Map<number, T.Object3D>; /** Cuánta sombra de nube pasa por encima y con qué fuerza sopla. */ sky?: [number, number]; /** Altura del agua o suelo que refleja, si ahora se ve. */ mirror?: () => number | undefined }
 const HALF = Math.PI / 2, FIRE = [FEAST[0], 0.5, FEAST[1]] as const;
 
 const THEMES: Record<Exclude<RoomType, 'village'>, { bg: number; torch: number; tint: number; floor: number; sky: number; banner: string }> = {
+  dark: { bg: 0x07060f, torch: 0xffb45a, tint: 0xa8a4cc, floor: 0x9490b8, sky: 0x6a68b0, banner: 'banner_patternA_red' }, flood: { bg: 0x0a1722, torch: 0x8fe0ff, tint: 0xb0cade, floor: 0x9cb4c6, sky: 0x74aacc, banner: 'banner_red' },
+  sleeper: { bg: 0x160f1c, torch: 0xff8a6a, tint: 0xdcb8cc, floor: 0xbca6b8, sky: 0xb080a8, banner: 'banner_patternA_red' }, hoard: { bg: 0x1f160a, torch: 0xffd060, tint: 0xf4dca6, floor: 0xd2c09c, sky: 0xd4ac60, banner: 'banner_yellow' },
   combat: { bg: 0x120f1f, torch: 0xffa04a, tint: 0xc9c2e6, floor: 0xb4aed0, sky: 0x8f8ad6, banner: 'banner_red' }, elite: { bg: 0x1d0b14, torch: 0xff5a3c, tint: 0xe3b5b8, floor: 0xc4a4ac, sky: 0xc8788a, banner: 'banner_patternA_red' },
   treasure: { bg: 0x1b140a, torch: 0xffc45a, tint: 0xf0dcb0, floor: 0xcfc0a8, sky: 0xc9a86a, banner: 'banner_yellow' }, shrine: { bg: 0x081a18, torch: 0x5affc0, tint: 0xb6e6d8, floor: 0xa9c0bc, sky: 0x6bd1bd, banner: 'banner_patternB_yellow' },
   merchant: { bg: 0x18102a, torch: 0xc98bff, tint: 0xd9c4f2, floor: 0xb4a8c8, sky: 0xa98be0, banner: 'banner_patternB_yellow' }, story: { bg: 0x101722, torch: 0xffd9a0, tint: 0xc2d2e6, floor: 0xa3b4cb, sky: 0x92b4dd, banner: 'banner_red' },
@@ -56,13 +58,13 @@ export function dungeon(room: Room): Place {
     b.add('mazmorra', 'torch_mounted', x, z, { y: 2.2, rot }); const g = glow(t.torch, 3.2, 0.75); g.position.set(x + Math.sin(rot) * 0.5, 3, z + Math.cos(rot) * 0.5); group.add(g); flames.push(g); motes.put('ember', 7, [g.position.x - 0.15, g.position.x + 0.15, 2.8, 3, g.position.z - 0.1, g.position.z + 0.1], { life: 1.7, size: 0.075, color: [t.torch, 0xffd9a0], vel: [0, 0.9, 0], wander: 0.12 }); lights.push([g.position.x, 2.8, g.position.z, t.torch]);
   }
   if (doors.length !== 1) for (const x of [-1.6, 1.6]) if (room.type === 'boss' || doors.length === 0) b.add('mazmorra', t.banner, x * 2, -hd + 0.0, { y: 0.3 });
-  if (deep) for (const o of room.obstacles) { if ('r' in o && ['combat', 'elite'].includes(room.type)) b.add('mazmorra', 'pillar', o.x, o.z, { s: 0.75, sy: 1.1, tint: 0x9a7452 }); }
-  else for (const o of room.obstacles) if ('r' in o && ['combat', 'elite', 'boss'].includes(room.type)) b.add('mazmorra', royal || r.next() < 0.5 || room.type === 'boss' ? 'pillar_decorated' : 'pillar', o.x, o.z, { sy: 0.8, tint: t.tint });
+  if (deep) for (const o of room.obstacles) { if ('r' in o && room.solid.has(o)) b.add('mazmorra', 'pillar', o.x, o.z, { s: 0.75, sy: 1.1, tint: 0x9a7452 }); }
+  else for (const o of room.obstacles) if ('r' in o && room.solid.has(o)) b.add('mazmorra', royal || r.next() < 0.5 || room.type === 'boss' ? 'pillar_decorated' : 'pillar', o.x, o.z, { sy: 0.8, tint: t.tint });
   // Decorado pegado a los muros: da vida sin estorbar el combate.
-  const junk = royal || room.type === 'boss' && !deep || room.type === 'treasure' || room.type === 'secret' ? ['coin_stack_large', 'coin_stack_medium', 'chest_gold', 'coin_stack_large', 'coin_stack_small'] : deep ? ['barrel_large', 'crates_stacked', 'rubble_half', 'keg', 'box_large', 'rubble_large'] : ['barrel_large', 'barrel_small_stack', 'box_large', 'crates_stacked', 'box_small', 'keg', 'candle_triple'];
-  for (let k = 0; k < (room.type === 'boss' ? 12 : 7); k++) { const s = k % 2 ? 1 : -1, z = r.range(-hd + 1, hd - 3); if (crack && Math.sign(crack.x) === s && Math.abs(z - crack.z) < 2.6 || Math.abs(z) > hd - 2.4 && s < 0) continue; b.add('mazmorra', junk[r.int(junk.length)], s * (hw - 0.55), z, { rot: r.next() * 6, s: 0.72 }); }
-  if (deep && room.type !== 'boss') for (const [n, x, z, s] of [['resource_stone', -hw + 1.3, -hd + 1.4, 2.6], ['wheelbarrow', hw - 1.4, -hd + 1.6, 3.4], ['resource_lumber', hw - 1.1, hd - 2.6, 2.4]] as const) if (!room.uses.some(u => Math.hypot(u.x - x, u.z - z) < 2)) b.add('aldea', n, x, z, { s, rot: r.next() * 6 });
-  const tideTick = royal ? court(room, group) : deep ? flood(room, group, b) : vault(room, group, t.tint);
+  const junk = royal || room.type === 'boss' && !deep || room.type === 'treasure' || room.type === 'hoard' || room.type === 'secret' ? ['coin_stack_large', 'coin_stack_medium', 'chest_gold', 'coin_stack_large', 'coin_stack_small'] : deep ? ['barrel_large', 'crates_stacked', 'rubble_half', 'keg', 'box_large', 'rubble_large'] : ['barrel_large', 'barrel_small_stack', 'box_large', 'crates_stacked', 'box_small', 'keg', 'candle_triple'];
+  for (let k = 0; k < (room.type === 'boss' ? 12 : 7); k++) { const s = k % 2 ? 1 : -1, z = r.range(-hd + 1, hd - 3); if (crack && Math.sign(crack.x) === s && Math.abs(z - crack.z) < 2.6 || Math.abs(z) > hd - 2.4 && s < 0 || [...room.walls].some(o => 'hw' in o && Math.abs(o.x - s * (hw - 0.55)) < o.hw + 0.4 && Math.abs(o.z - z) < o.hd + 0.6)) continue; b.add('mazmorra', junk[r.int(junk.length)], s * (hw - 0.55), z, { rot: r.next() * 6, s: 0.72 }); }
+  if (deep && room.type !== 'boss') for (const [n, x, z, s] of [['resource_stone', -hw + 1.3, -hd + 1.4, 2.6], ['wheelbarrow', hw - 1.4, -hd + 1.6, 3.4], ['resource_lumber', hw - 1.1, hd - 2.6, 2.4]] as const) if (!room.uses.some(u => Math.hypot(u.x - x, u.z - z) < 2) && ![...room.walls].some(o => 'hw' in o && Math.abs(o.x - x) < o.hw + 1 && Math.abs(o.z - z) < o.hd + 1)) b.add('aldea', n, x, z, { s, rot: r.next() * 6 });
+  const stones = massif(room); if (stones) group.add(stones); const lampTick = lamps(room, group, lights), wet = room.tide ? flood(room, group, b) : undefined, floorTick = royal ? court(room, group) : deep ? undefined : vault(room, group, t.tint), tideTick = (now: number, dt: number) => { wet?.(now, dt); floorTick?.(now, dt); lampTick(now, dt); };
   if (room.type === 'story' && royal) b.add('mazmorra', 'table_medium', -1.8, -2.6, { s: 0.9 }).add('mazmorra', 'candle_triple', -1.8, -2.6, { y: 0.95, s: 0.8 }).add('mazmorra', 'stool', -3, -2);
   else if (room.type === 'story' && !deep) { b.add('mazmorra', 'table_long_broken', -4, -4, { rot: 0.6 }).add('mazmorra', 'bed_floor', 4.2, -5, { rot: 0.2 }).add('mazmorra', 'stool', 2.8, -3).add('mazmorra', 'candle_triple', 1.6, -3, {}); }
   for (const u of room.uses) mark(u, group, marks, b);
@@ -71,14 +73,14 @@ export function dungeon(room: Room): Place {
   motes.put('dust', 46, [-hw, hw, 0.4, 4, -hd, hd], { life: 9, size: 0.09, color: [deep ? 0x9fd8d8 : royal ? 0xffe0a0 : 0xb8c4f0], vel: [0.06, 0.05, 0.04], wander: 0.5 });
   if (deep || !royal) motes.put('drip', deep ? 14 : 7, [-hw + 0.5, hw - 0.5, 4.6, 5, -hd + 0.5, hd - 1], { life: 1, size: 0.16, color: [deep ? 0xa8e8f0 : 0x8098c8] });
   if (royal) motes.put('fly', 16, [-hw, hw, 0.4, 3, -hd, hd], { life: 6, size: 0.1, color: [0xffd070], vel: [0, 0.12, 0], wander: 0.4 });
-  if (['combat', 'elite', 'boss'].includes(room.type) && !deep) group.add(anchors(room.obstacles.flatMap((o): [number, number, number][] => 'r' in o ? [[o.x, o.z, o.r * 2.3]] : []), 0.04));
+  if (room.solid.size && !deep) group.add(anchors([...room.solid].flatMap((o): [number, number, number][] => 'r' in o ? [[o.x, o.z, o.r * 2.3]] : []), 0.04));
   // Haces: de las ventanas en el Palacio, de los respiraderos en las Minas y de las grietas del techo en la Cripta.
   const rays = new Shafts(), ray = royal ? 0xffd890 : deep ? 0x9fe8e0 : 0xa8c0ff; for (const [x, z, w, k] of [[-hw + 2.2, -hd + 3.4, 1.3, 0.2], [hw - 2.6, -hd * 0.1, 1.1, 0.16], [-hw + 1.8, hd * 0.45, 1.2, 0.14], [hw - 1.6, hd * 0.75, 1.5, 0.14]] as const) { rays.put([x - 2.6, 6.6, z - 2.4], [x, 0.05, z], w, ray, k * (royal ? 1.15 : 1)); motes.put('fly', 5, [x - 1.8, x + 0.3, 0.4, 3.6, z - 1.6, z + 0.3], { life: 8, size: 0.09, color: [ray, 0xffffff], vel: [0.03, -0.05, 0.02], wander: 0.3 }); }
   for (const d of doors) rays.put([d, 2.7, -hd - 0.5], [d, 0.05, -hd + 3], 1.25, t.torch, 0.16);
   group.add(rays.build()); const fade = (dt: number) => { rays.power.value += ((room.dark ? 0.15 : 1) - rays.power.value) * Math.min(1, dt * 4); };
   group.add(reflectable(b.build()), reflectable(fire.build()), motes.build());
   let time = 0;
-  return { group, bg: t.bg, fog: [24, 44], hemi: [new T.Color(t.sky).lerp(new T.Color(0xb8b4c8), 0.55).getHex(), 0x3a2c40, 1.75], sun: [0xfff0dc, 1.5, new T.Vector3(-5, 14, 7)], hero: [0xffd9a8, 26], lights, marks, sky: [0, 0.8], mirror: () => deep && room.tide && room.tide.level > 0.01 ? room.tide.level * (FLOOD + 0.3) - 0.3 : 0.03, tick: (now, dt) => { time += dt; tideTick(now, dt); fade(dt); fire.on.value = room.dark ? 0 : 1; flames.forEach((f, k) => { f.visible = !room.dark; const v = 1 + Math.sin(time * 11 + k * 7) * 0.05 + Math.sin(time * 23 + k) * 0.04; f.scale.setScalar(3.2 * v); }); } };
+  return { group, bg: t.bg, fog: [24, 44], hemi: [new T.Color(t.sky).lerp(new T.Color(0xb8b4c8), 0.55).getHex(), 0x3a2c40, 1.75], sun: [0xfff0dc, 1.5, new T.Vector3(-5, 14, 7)], hero: [0xffd9a8, 26], lights, marks, sky: [0, 0.8], mirror: () => room.tide && room.tide.level > 0.01 ? room.tide.level * (FLOOD + 0.3) - 0.3 : 0.03, tick: (now, dt) => { time += dt; tideTick(now, dt); fade(dt); fire.on.value = room.dark ? 0 : 1; flames.forEach((f, k) => { f.visible = !room.dark; const v = 1 + Math.sin(time * 11 + k * 7) * 0.05 + Math.sin(time * 23 + k) * 0.04; f.scale.setScalar(3.2 * v); }); } };
 }
 
 /** Señal visible de cada cosa con la que se puede interactuar. */
@@ -88,6 +90,7 @@ export function mark(u: Usable, group: T.Group, marks: Map<number, T.Object3D>, 
   if (u.kind === 'chest') add(prop('mazmorra', 'chest')).userData.shy = u.ref === 'mimic';
   if (u.kind === 'gold') { add(prop('mazmorra', 'chest_gold')); add(glow(0xffc83c, 4, 0.35), 1); }
   if (u.kind === 'cursed') { const c = prop('mazmorra', 'chest_gold'); c.material = surface({ map: (c.material as T.MeshStandardMaterial).map, color: 0xb070ff }); add(c); add(glow(0xa040ff, 4.4, 0.6), 1); }
+  if (u.kind === 'hoard') { for (const [n, x, z, s, y] of [['coin_stack_large', 0, 0, 1.5, 0], ['coin_stack_large', -0.75, 0.25, 1.1, 0], ['coin_stack_large', 0.7, 0.3, 1.15, 0], ['coin_stack_medium', 0.1, 0.8, 1.2, 0], ['coin_stack_medium', -0.4, -0.7, 1.3, 0], ['chest_gold', 0.15, -0.35, 0.85, 0.55]] as const) { const c = prop('mazmorra', n, s); c.position.set(x, y, z); c.rotation.y = x * 2 + z; g.add(c); } add(glow(0xffc83c, 6, 0.5), 1.2); add(beam(0xffd060, 2.6, 4.5, 0.4)); }
   if (u.kind === 'altar') { add(prop('mazmorra', 'column', 1.5)); add(prop('mazmorra', 'candle_triple', 0.8), 2.05); add(beam(0x5affc0, 2.4, 5, 0.5)); add(glow(0x5affc0, 4, 0.6), 2.4); }
   if (u.kind === 'merchant' && b) { b.add('mazmorra', 'table_medium', u.x, u.z + 0.9, { s: 0.9 }).add('mazmorra', 'bottle_A_green', u.x - 0.5, u.z + 1, { y: 0.9 }).add('mazmorra', 'bottle_B_brown', u.x + 0.4, u.z + 1, { y: 0.9 }).add('mazmorra', 'crates_stacked', u.x + 2.6, u.z - 0.6).add('mazmorra', 'trunk_large_A', u.x - 2.4, u.z - 0.4); }
   if (u.kind === 'note') { add(prop('mazmorra', 'stool', 0.9)); add(prop('armas', 'spellbook_open', 0.95), 0.72).rotation.x = -HALF; add(glow(0xfff0c0, 2.6, 0.5), 1); add(beam(0xfff0c0, 1.2, 3, 0.35)); }
@@ -135,7 +138,7 @@ export function village(room: Room, p: Profile): Place {
     b.add('aldea', r.next() < 0.5 ? 'tree_single_A' : 'tree_single_B', x, z, { s: 2.6 + r.next() * 1.4, rot: r.next() * 6 });
   }
   for (const [x, z] of [[-13.8, -4], [8.6, 3], [1.6, -14.2], [-8, -10.6], [-17.4, 8.4], [7.8, 9.2], [-10.4, 13]]) b.add('aldea', r.next() < 0.5 ? 'tree_single_A' : 'tree_single_B', x, z, { s: 3, rot: r.next() * 6 });
-  for (let k = 0; k < 26; k++) { const z = r.range(-13, 14), s = r.next() < 0.5 ? -1 : 1; if (Math.abs(z - BRIDGE) < 2.4) continue; b.add('aldea', 'rock_single_' + 'ABCD'[r.int(4)], river(z) + s * r.range(1.9, 2.5), z, { s: 2.6, rot: r.next() * 6 }); if (k % 2) b.add('aldea', k % 4 === 1 ? 'waterlily_A' : 'waterplant_A', river(z + 1) + r.range(-0.9, 0.9), z + 1, { s: 4, y: -0.42 }); }
+  for (let k = 0; k < 26; k++) { const z = r.range(-13, 14), s = r.next() < 0.5 ? -1 : 1; if (Math.abs(z - BRIDGE) < 2.4) continue; b.add('aldea', 'rock_single_' + 'ABCD'[r.int(4)], river(z) + s * r.range(0.1, 0.7), z, { s: 2.2, y: -0.62, rot: r.next() * 6 }); if (k % 2) b.add('aldea', k % 4 === 1 ? 'waterlily_A' : 'waterplant_A', river(z + 1) + r.range(-0.9, 0.9), z + 1, { s: 4, y: -0.42 }); }
   // Puente de tablas hacia las Minas.
   const planks = new T.Mesh(new T.BoxGeometry(4.8, 0.22, 2.8), surface({ color: 0x9a6a42, tint: false, kind: 2.4 })); planks.position.set(river(BRIDGE), 0.05, BRIDGE); planks.receiveShadow = true; group.add(planks);
   for (const s of [-1, 1]) for (let k = 0; k < 3; k++) { const q = new T.Mesh(new T.BoxGeometry(0.22, 1, 0.22), planks.material); q.position.set(river(BRIDGE) - 2 + k * 2, 0.5, BRIDGE + s * 1.45); group.add(q); if (k < 2) { const h = new T.Mesh(new T.BoxGeometry(2, 0.14, 0.14), planks.material); h.position.set(river(BRIDGE) - 1 + k * 2, 0.85, BRIDGE + s * 1.45); group.add(h); } }
@@ -167,24 +170,32 @@ export function village(room: Room, p: Profile): Place {
   { const rays = new Shafts(); for (const [x, z, w] of [[-13.4, -5, 1.6], [-9.6, 1.6, 1.3], [-16, 7.2, 1.8], [1.2, -11.6, 1.7], [10.2, 3.6, 1.5], [7.4, 8.4, 1.6], [-9.4, 11.6, 1.6], [14, -7.4, 1.8]] as const) rays.put([x - 4.6, 8.2, z + 1.4], [x, 0.05, z], w, 0xffdc98, 0.13); if (p.build.tavern) rays.put([5.6, 1.9, -5.2], [5.7, 0.3, -2.6], 0.9, 0xffc070, 0.16); if (p.build.forge) rays.put([-8, 1.7, -3.6], [-7.7, 0.1, -1.2], 1, 0xff9040, 0.2); group.add(rays.build()); }
   const birds = flock(5, { size: 0.26, colors: [0xf4f0ea, 0x4a4458], y: [6.5, 9], r: [7, 13], speed: 2.6, flap: 9 }), flutter = flock(6, { size: 0.13, colors: [0xffd45e, 0xf09ab0, 0x9ad0ff], y: [0.6, 1.3], r: [0.7, 1.6], speed: 0.9, flap: 16, at: [[-3.4, 5.6], [8.4, 5], [-11, 1], [2.4, -8.6], [-8.6, 9.2], [7.4, -0.6]] }); group.add(birds.g, flutter.g);
   const E = p.flags.ending;
-  return { group, bg: E === 1 ? 0xffd9b0 : E === 2 ? 0xc4b4ec : sky[0], fog: [at ? 38 : 28, at ? 78 : 62], hemi: [E === 1 ? 0xffeedd : E === 2 ? 0xe8dcff : sky[1], 0x7a8a5a, sky[2]], sun: [E === 1 ? 0xffdca0 : sky[3], sky[4], new T.Vector3(-9, 16, 8)], hero: [0xffffff, 0], lights, marks, sky: [0.3, 1], mirror: () => -0.5, tick: t => { if (spin) spin.rotation.z = t * 0.55 + Math.sin(t * 0.37) * 0.5; birds.move(t); flutter.move(t); } };
+  return { group, bg: E === 1 ? 0xffd9b0 : E === 2 ? 0xc4b4ec : sky[0], fog: [at ? 38 : 28, at ? 78 : 62], hemi: [E === 1 ? 0xffeedd : E === 2 ? 0xe8dcff : sky[1], 0x7a8a5a, sky[2]], sun: [E === 1 ? 0xffdca0 : sky[3], sky[4], new T.Vector3(-9, 16, 8)], hero: [0xffffff, 0], lights, marks, sky: [0.3, 1], mirror: () => RIVER_Y, tick: t => { if (spin) spin.rotation.z = t * 0.55 + Math.sin(t * 0.37) * 0.5; birds.move(t); flutter.move(t); } };
 }
 /** Río y mar en una malla: la corriente sigue el cauce, y en la costa las olas entran hacia la arena. */
 function water() {
-  const strip = new T.PlaneGeometry(1, 1, 10, 90), p = strip.getAttribute('position'); for (let i = 0; i < p.count; i++) { const z = -5 - p.getY(i) * 46; p.setXYZ(i, river(z) + p.getX(i) * 6.4, 0, z); }
+  const strip = new T.PlaneGeometry(1, 1, 16, 90), p = strip.getAttribute('position'); for (let i = 0; i < p.count; i++) { const z = -5 - p.getY(i) * 46; p.setXYZ(i, river(z) + p.getX(i) * 5.2, 0, z); }
   const sea = new T.PlaneGeometry(130, 60, 50, 30).rotateX(-HALF).translate(0, 0, 48); for (const g of [strip, sea]) { g.deleteAttribute('uv'); g.deleteAttribute('normal'); }
   const all = mergeGeometries([strip, sea]); strip.dispose(); sea.dispose();
-  const m = new T.Mesh(flowing(all, (x, z) => { const k = Math.max(0, Math.min(1, (z - 15) / 4)), run = 1 - k, turn = (river(z + 0.4) - river(z - 0.4)) / 0.8, bank = Math.abs(x - river(z)) / 1.95, coast = (1 - (z - 17) / 5) * Math.min(1, Math.max(0, Math.abs(x - river(z)) / 2 - 0.6)); return [turn * run * 0.5 + Math.sin(x * 0.4) * 0.1 * k, run * 0.62 - 0.16 * k, Math.max(0, Math.min(1.1, run > 0.5 ? (bank - 0.35) / 0.62 : coast))]; }), waterMat({ deep: 0x1d6f9a, shallow: 0x4fb4c8, foam: 0xf2fbff, sun: [0xfff0c8, -9, 16, -8] }));
-  m.position.y = -0.5; m.userData.own = true; return m;
+  const m = new T.Mesh(flowing(all, (x, z) => { const k = Math.max(0, Math.min(1, (z - 14) / 5)), w = Math.abs(x - river(z)), bank = (w - 0.75) / 0.98, coast = (1 - (z - 17) / 5) * Math.min(1, Math.max(0, w / 2 - 0.6)); return [x - river(z), z, Math.max(0, Math.min(1.1, bank * (1 - k) + coast * k)), k]; }), waterMat({ deep: 0x1d6f9a, shallow: 0x4fb4c8, foam: 0xf2fbff, sun: [0xfff0c8, -9, 16, -8] }));
+  m.position.y = RIVER_Y; m.userData.own = true; return m;
 }
 /** Qué hay en cada punto de la aldea: distancia al camino, al río y a la costa. */
 const PATHS: [number, number, number, number][] = [[0, 0, 0, -13], [0, 0, -7, -1.8], [0, 0, 4, -2], [4, -2.4, 17, -4], [0, 0, 0, 5], [0, 5, -7, 8], [0, 5, 3, 9.5], [-7, -1.8, -15.6, -10], [-7, 0.6, -12.6, 1.8], [-12.6, 1.8, -17.6, 3.6], [15.4, -4, 15.6, -10], [-5, 8.6, -5, 12]];
 function soil(x: number, z: number) { let path = 9; for (const [x1, z1, x2, z2] of PATHS) { const dx = x2 - x1, dz = z2 - z1, k = Math.max(0, Math.min(1, ((x - x1) * dx + (z - z1) * dz) / (dx * dx + dz * dz))); path = Math.min(path, Math.hypot(x - x1 - dx * k, z - z1 - dz * k)); } return { path, river: Math.abs(x - river(z)), shore: 17.5 + Math.sin(x * 0.4) * 0.7 }; }
+/** Altura del suelo de la aldea en cualquier punto: la misma malla que se ve, para que nadie flote ni se hunda al vadear. */
+const GX = 210, GZ = 120, heights = new Float32Array((GX + 1) * (GZ + 1));
+export function groundAt(x: number, z: number) {
+  if (Math.abs(z - BRIDGE) < 1.5 && Math.abs(x - river(BRIDGE)) < 2.45) return 0.14; const u = Math.max(0, Math.min(GX - 0.001, (x + 42) / 84 * GX)), v = Math.max(0, Math.min(GZ - 0.001, (z + 44) / 72 * GZ)), i = Math.floor(u), k = Math.floor(v), a = u - i, b = v - k, at = (p: number, q: number) => heights[(k + q) * (GX + 1) + i + p];
+  return (at(0, 0) * (1 - a) + at(1, 0) * a) * (1 - b) + (at(0, 1) * (1 - a) + at(1, 1) * a) * b;
+}
+/** Altura del agua del río y del mar. */
+export const RIVER_Y = -0.5;
 function ground() {
-  const g = new T.PlaneGeometry(84, 72, 140, 120); g.rotateX(-HALF); g.translate(0, 0, -8); const a = g.getAttribute('position'), col = new Float32Array(a.count * 3), c = new T.Color(), r = new Rng(12);
+  const g = new T.PlaneGeometry(84, 72, GX, GZ); g.rotateX(-HALF); g.translate(0, 0, -8); const a = g.getAttribute('position'), col = new Float32Array(a.count * 3), c = new T.Color(), r = new Rng(12);
   for (let i = 0; i < a.count; i++) {
     const x = a.getX(i), z = a.getZ(i), { path, river: w, shore } = soil(x, z); let y = 0;
-    if (w < 1.9) y = -1.1 * Math.min(1, (1.9 - w) * 1.4); if (z > shore) y = Math.min(y, -(z - shore) * 0.35); a.setY(i, y);
+    y = bed(w); if (z > shore) y = Math.min(y, -(z - shore) * 0.35); a.setY(i, y); heights[i] = y;
     // Distancias, no colores: el material mezcla hierba, camino y arena con bordes naturales.
     c.setRGB(Math.min(path - 1.05, Math.hypot(x, z) - 3.2) * 0.9, Math.min(w - 2.3, shore - 2 - z) * 0.9, 0.96 + r.next() * 0.06); c.toArray(col, i * 3);
   }

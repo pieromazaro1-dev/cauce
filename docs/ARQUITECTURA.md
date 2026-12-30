@@ -63,6 +63,7 @@ La sala no conoce los gráficos: deja **eventos** (`hit`, `hurt`, `die`, `pick`�
 | Ventanas | `dialog()` en `src/ui/ui.ts` | Una a la vez: las demás hacen cola. No responden a un toque empezado antes de abrirse |
 | Botín y mejora | `makeItem()`, `upgradeCost()` en `src/core/profile.ts` | |
 | Aldea | Posiciones y colisiones: `src/core/village.ts`. Aspecto: `village()` en `src/view/places.ts` | `tests/aldea.test.ts` comprueba que todo queda al alcance |
+| Forma de las salas y semillas | `plan()`, `encode()` y `route()` en `src/core/dungeon.ts` | Si cambia lo que sale de una semilla, sube `GEN`: los códigos viejos se rechazan en vez de dar otra mazmorra. Pasa `tests/semillas.test.ts` |
 | Orden de salas | `doors()` y `LAST` en `src/core/run.ts` | Los precios y textos dicen «seis salas» |
 | Oleadas y obstáculos | `build()` en `src/core/room.ts` | |
 | Enemigos: números | `ENEMIES`, `TRAITS` en `src/core/data.ts` | |

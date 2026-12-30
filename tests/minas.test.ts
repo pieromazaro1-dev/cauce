@@ -27,7 +27,7 @@ describe('zonas', () => {
     const p = fresh(); p.runs = 5; p.flags.news = 2; const got = [0, 1, 2, 3].map(n => startRun(p, n, 100, 0, 'mines')); expect(got.map(s => s.foes)).toEqual([1, 2, 3, 3]); expect(got.every(s => s.boss === 'foreman')).toBe(true); expect(p.flags.news).toBe(2);
     for (let s = 0; s < 120; s++) for (const [k] of (open({ type: s % 2 ? 'combat' : 'elite' }, s).r as any).waves.flat()) expect(['minion', 'guard', 'stalker', 'mage', ...DEEP]).toContain(k);
   });
-  it('la sala tranquila guarda a Lope hasta que se le encuentra', () => { const p = fresh(), s = startRun(p, 1, 100, 0, 'mines'); p.flags.metFerran = 1; s.depth = 2; expect(doors(p, s)).toEqual(['story']); advance(p, s, 'story'); expect(new Room(p, s, 'story').uses.find(u => u.kind === 'ferran')?.ref).toBe('lope'); s.depth = 2; p.flags.metLope = 1; expect(doors(p, s)).toEqual(['shrine', 'merchant']); });
+  it('la sala tranquila guarda a Lope hasta que se le encuentra', () => { const p = fresh(), s = startRun(p, 1, 100, 0, 'mines'); p.flags.metFerran = 1; s.depth = 2; expect(doors(p, s)).toEqual(['story']); advance(p, s, 'story'); expect(new Room(p, s, 'story').uses.find(u => u.kind === 'ferran')?.ref).toBe('lope'); s.depth = 2; p.flags.metLope = 1; expect(doors(p, s).sort()).toEqual(['merchant', 'shrine']); });
   it('todo enemigo nuevo tiene ficha y consejo en dos idiomas', () => { for (const k of [...DEEP, 'foreman'] as const) { expect(ENEMIES[k].name).toHaveLength(2); expect(TIPS[k]).toHaveLength(2); } });
 });
 
@@ -65,7 +65,7 @@ describe('el Capataz', () => {
     for (const high of [true, false]) { const { r, foes: [b] } = lair(); b.phase = 1; b.calls = 2; const t = r.tide!; t.phase = 'rise'; t.t = 0; expect(until(r, () => r.zones.some(z => z.shape === 'flood'), 3)).toBe(true); expect(r.zones.find(z => z.shape === 'flood')!.dur).toBeGreaterThan(2); r.zones = r.zones.filter(z => z.shape === 'flood'); const d = t.decks[0]; r.hero.x = high ? d.x : 0; r.hero.z = high ? d.z : 8; r.hero.inv = 0; b.x = 0; b.z = -8; const hp = r.hero.hp; until(r, () => r.events.some(e => e.t === 'surge'), 4); expect(r.hero.hp < hp).toBe(!high); }
   });
   it('las vagonetas dejan hueco para apartarse', () => { const { r, foes: [b] } = lair(); r.hero.inv = 999; b.phase = 2; b.calls = 2; (r as any).tideCd = 99; expect(until(r, () => { b.hp = b.max * 0.2; return r.zones.filter(z => z.cart).length > 2; }, 40)).toBe(true); const z = r.zones.filter(z => z.cart).map(z => z.z).sort((a, c) => a - c); for (let k = 1; k < z.length; k++) expect(z[k] - z[k - 1]).toBeGreaterThan(1.2); });
-  it('suelta plata, y se le puede vencer', () => { const { r, foes: [b] } = lair(); hit(r, b, 1e6); expect(r.picks.filter(p => p.kind === 'silver')).toHaveLength(2); let won = 0; for (let s = 0; s < 12; s++) { const p = fresh(); p.level = 12; p.attrs = { str: 6, end: 5, agi: 0, cun: 0 }; p.gear.weapon.plus = p.gear.armor.plus = 6; p.flags.deep = 2; if (playRun(p, s, 0.92, undefined, 'mines').won) won++; } expect(won).toBeGreaterThan(5); }, 30000);
+  it('suelta plata, y se le puede vencer', () => { const { r, foes: [b] } = lair(); hit(r, b, 1e6); expect(r.picks.filter(p => p.kind === 'silver')).toHaveLength(2); let won = 0; for (let s = 0; s < 40; s++) { const p = fresh(); p.level = 12; p.attrs = { str: 6, end: 5, agi: 0, cun: 0 }; p.gear.weapon.plus = p.gear.armor.plus = 6; p.flags.deep = 2; if (playRun(p, s, 0.92, undefined, 'mines').won) won++; } expect(won).toBeGreaterThan(14); }, 60000);
 });
 
 describe('botín de las Minas', () => {

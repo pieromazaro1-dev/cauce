@@ -31,8 +31,8 @@ function draw(p: Profile) {
 const SHORT: Record<Spot, [string, string]> = { crypt: ['Cripta', 'Crypt'], forest: ['Bosque', 'Wood'], mines: ['Minas', 'Mines'], ruins: ['Ruinas', 'Ruins'], palace: ['Palacio', 'Palace'] };
 const AT: Record<Spot | 'home', [number, number]> = { home: [190, 240], crypt: [180, 138], forest: [72, 230], mines: [290, 186], ruins: [294, 104], palace: [76, 92] };
 
-export const mapPanel = (p: Profile): Promise<ZoneId | ''> => dialog<ZoneId | ''>('', done => {
-  const goal = tracked(p)?.at, aim = goal && 'zone' in goal ? goal.zone : undefined; let sel: Spot = aim ?? 'crypt'; const box = el('<div class="card map"></div>');
+export const mapPanel = (p: Profile): Promise<string> => dialog<string>('', done => {
+  const goal = tracked(p)?.at, aim = goal && 'zone' in goal ? goal.zone : undefined; let sel: Spot = aim ?? 'crypt', code = ''; const box = el('<div class="card map"></div>');
   const name = (z: Spot) => tx(ZONES[z].name), open = (z: Spot) => ZONES[z].open(p);
   const PLACE: Record<Spot, [string, string]> = {
     crypt: [L('Primer anillo, al norte, bajo las montañas.', 'First ring, to the north, under the mountains.'), ''],
@@ -48,7 +48,7 @@ export const mapPanel = (p: Profile): Promise<ZoneId | ''> => dialog<ZoneId | ''
   };
   const paint = () => {
     const tag = (z: Spot) => `<button class="spot ${sel === z ? 'on' : ''}" data-z="${z}" aria-pressed="${sel === z}" aria-label="${name(z)}" style="left:${AT[z][0] / 3.6}%;top:${AT[z][1] / 3.4}%">${open(z) ? '' : '🔒 '}${z === aim ? '❗ ' : ''}${tx(SHORT[z])}${p.flags[ZONES[z].kills] ? ' ✔' : ''}</button>`;
-    box.innerHTML = `<div class="row"><h2>${L('Mapa', 'Map')}</h2><button class="x" data-x aria-label="${L('Cerrar', 'Close')}">✕</button></div><div class="two"><div class="land">${draw(p)}<span class="spot home" style="left:${AT.home[0] / 3.6}%;top:${AT.home[1] / 3.4}%">Valdehondo</span>${ORDER.map(tag).join('')}</div><div><div class="det"><h3>${name(sel)}</h3>${info(sel)}</div><button class="go" data-go ${open(sel) ? '' : 'disabled'}>${open(sel) ? L('Ir allí', 'Go there') : L('Cerrado', 'Closed')}</button></div></div>`;
+    box.innerHTML = `<div class="row"><h2>${L('Mapa', 'Map')}</h2><button class="x" data-x aria-label="${L('Cerrar', 'Close')}">✕</button></div><div class="two"><div class="land">${draw(p)}<span class="spot home" style="left:${AT.home[0] / 3.6}%;top:${AT.home[1] / 3.4}%">Valdehondo</span>${ORDER.map(tag).join('')}</div><div><div class="det"><h3>${name(sel)}</h3>${info(sel)}</div><button class="go" data-go ${open(sel) ? '' : 'disabled'}>${open(sel) ? L('Ir allí', 'Go there') : L('Cerrado', 'Closed')}</button><form class="row seed"><input data-code maxlength="14" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="${L('🌱 Semilla', '🌱 Seed')} XXX-XXX-XXX" aria-label="${L('Código de semilla', 'Seed code')}" value="${code}"><button>${L('Usar', 'Use')}</button></form></div></div>`; const f = box.querySelector('form')!; f.addEventListener('submit', e => { e.preventDefault(); if (code.trim()) done('🌱' + code); }); f.querySelector('input')!.addEventListener('input', e => { code = (e.target as HTMLInputElement).value.replace(/[^0-9a-zA-Z -]/g, ''); });
     on(box, '[data-x]', () => done('')); on(box, '[data-z]', b => { sel = b.dataset.z as Spot; paint(); }); on(box, '[data-go]', () => done(sel as ZoneId));
   };
   paint(); return box;

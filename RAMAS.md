@@ -2,11 +2,12 @@
 
 Revisado el 2026-12-29 en GitHub, no en una copia local. Todas las ramas locales están subidas.
 
-**Rama oficial de trabajo: [`fase-rpg-9`](https://github.com/pieromazaro1-dev/cauce/tree/fase-rpg-9)**, versión 0.11.0. Tiene el juego más avanzado y de ella sale la web: **https://pieromazaro1-dev.github.io/cauce/**
+**Rama oficial de trabajo: [`fase-rpg-9`](https://github.com/pieromazaro1-dev/cauce/tree/fase-rpg-9)**, versión 0.12.0. Tiene el juego más avanzado y de ella sale la web: **https://pieromazaro1-dev.github.io/cauce/**
 
 | Rama | Último commit | Fecha | Versión | Qué contiene |
 |---|---|---|---|---|
-| [`fase-rpg-9`](https://github.com/pieromazaro1-dev/cauce/tree/fase-rpg-9) | [el último](https://github.com/pieromazaro1-dev/cauce/commits/fase-rpg-9) | 2026-12-30 | 0.11.0 | **El juego más avanzado:** todo lo anterior, cierre y auditoría. **Rama oficial** |
+| [`fase-rpg-9`](https://github.com/pieromazaro1-dev/cauce/tree/fase-rpg-9) | [el último](https://github.com/pieromazaro1-dev/cauce/commits/fase-rpg-9) | 2026-12-30 | 0.12.0 | **El juego más avanzado:** todo lo anterior, cierre y auditoría. **Rama oficial** |
+| [`mejora-2-procedural`](https://github.com/pieromazaro1-dev/cauce/tree/mejora-2-procedural) | [el último](https://github.com/pieromazaro1-dev/cauce/commits/mejora-2-procedural) | 2026-12-30 | 0.12.0 | Mejora 2 de 8: mazmorras por semilla, sucesos y agua. Ya está en la oficial |
 | [`mejora-1-historia`](https://github.com/pieromazaro1-dev/cauce/tree/mejora-1-historia) | [el último](https://github.com/pieromazaro1-dev/cauce/commits/mejora-1-historia) | 2026-12-30 | 0.11.0 | Mejora 1 de 8: historia, intro, prólogo y diario. Ya está en la oficial |
 | [`main`](https://github.com/pieromazaro1-dev/cauce/tree/main) | [el último](https://github.com/pieromazaro1-dev/cauce/commits/main) | 2026-12-29 | 0.10.1 | El mismo juego que la oficial, desde el merge aprobado por el dueño. Antes solo tenía la investigación inicial (`5e426ef`) |
 | [`fase-4-definitiva`](https://github.com/pieromazaro1-dev/cauce/tree/fase-4-definitiva) | [`ba3bb93`](https://github.com/pieromazaro1-dev/cauce/commit/ba3bb93) | 2026-12-29 23:27 | 0.2.0 (código) | Fuente de código 0.2.0 y, encima, el juego compilado de cada versión. Sirvió la web hasta el 2026-12-29 |

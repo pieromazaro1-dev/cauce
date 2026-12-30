@@ -2,7 +2,7 @@
 
 | Rama | Commit de partida | Fecha |
 |---|---|---|
-| `fase-rpg-9` | `92e3705` | 2026-12-29 |
+| `fase-rpg-9` | `49dbad2` | 2026-12-30 |
 
 Un archivo no puede contener el código de su propio commit: se anota el inmediatamente anterior.
 
@@ -58,7 +58,7 @@ Un archivo no puede contener el código de su propio commit: se anota el inmedia
 | `e2e/` | Pruebas en navegador |
 | `tools/` | Utilidades de desarrollo |
 
-## Árbol completo (268 archivos)
+## Árbol completo (274 archivos)
 ```text
 cauce/
 ├── .github/
@@ -66,9 +66,9 @@ cauce/
 │       └── ci.yml                           Build y tests en cada subida
 ├── docs/
 │   ├── assets/
-│   │   ├── index-BRYiDCLK.js
+│   │   ├── index-CJL1jrWy.css
+│   │   ├── index-D7yFazJI.js
 │   │   ├── index-D8aiaymq.css
-│   │   ├── index-DFGpCQJN.css
 │   │   └── index-Dq4FFpLx.js
 │   ├── capturas/
 │   │   ├── 01-creacion-personaje.png
@@ -81,6 +81,7 @@ cauce/
 │   │   ├── 08-habilidades.png
 │   │   ├── 09-equipo.png
 │   │   ├── 10-mapa.png
+│   │   ├── 100-sucesos-y-semilla.jpg
 │   │   ├── 11-combate.png
 │   │   ├── 12-zona-o-nivel.png
 │   │   ├── 13-movil-vertical.png
@@ -170,7 +171,9 @@ cauce/
 │   │   ├── 94-intro-cinematica.jpg
 │   │   ├── 95-prologo.jpg
 │   │   ├── 96-diario.jpg
-│   │   └── 97-jefe-habla-y-aldea.jpg
+│   │   ├── 97-jefe-habla-y-aldea.jpg
+│   │   ├── 98-rio-antes-despues.jpg
+│   │   └── 99-tres-semillas.jpg
 │   ├── docs/modelos/
 │   │   ├── aldea.glb
 │   │   ├── animaciones.glb
@@ -218,6 +221,7 @@ cauce/
 │   ├── juego.spec.ts                        Recorridos en navegador
 │   ├── rendimiento.perf.ts                  Fluidez con 12 enemigos
 │   ├── safari.webkit.ts                     Recorrido en motor de Safari
+│   ├── semillas.spec.ts                     Semilla compartida, sucesos y vado del río en navegador
 │   └── zonas.spec.ts                        Zonas nuevas en navegador
 ├── muestra/
 │   ├── 1-titulo.png
@@ -259,6 +263,7 @@ cauce/
 │   ├── core/
 │   │   ├── beasts.ts                        Conducta de criaturas y jefes de Bosque y Ruinas
 │   │   ├── data.ts                          Equipo, enemigos, favores, talentos
+│   │   ├── dungeon.ts                       Salas por semilla, códigos para compartir y camino de cada expedición
 │   │   ├── hero.ts                          Clases, aspecto y habilidades
 │   │   ├── lesson.ts                        Pasos del prólogo
 │   │   ├── lore.ts                          Capítulos, misterios, hojas sueltas, historia de objetos y frases de jefes
@@ -316,6 +321,7 @@ cauce/
 │   ├── piezas.test.js                       Comprueba que cada pieza pedida existe
 │   ├── reglas.test.ts                       45 pruebas de reglas
 │   ├── rutinas.test.ts
+│   ├── semillas.test.ts                     13 500 salas generadas, códigos y sucesos
 │   └── zonas.test.ts                        Reglas de las zonas nuevas, misiones y aldea
 ├── tools/
 │   ├── capturas.mjs                         Capturas de cada escena

@@ -22,6 +22,13 @@ export class Tide {
     return this.phase !== p ? this.phase : undefined;
   }
 }
+/** Agua que ya estaba: no sube ni baja hasta que la sala queda en calma, y entonces se va. */
+export class Pool extends Tide {
+  private gone = false;
+  constructor(decks: Deck[], side: 1 | -1) { super(decks, side, false); this.phase = 'high'; this.level = 1; this.count = 9; }
+  drain() { this.gone = true; }
+  override step(dt: number): TidePhase | undefined { return this.gone ? super.step(dt, false) : undefined; }
+}
 /** Cuatro formas de sala: tarimas a salvo y puntales que estorban, como [x, z, medio ancho, medio fondo]. */
 export const MINE_ROOMS: { decks: [number, number, number, number][]; posts: [number, number][] }[] = [
   { decks: [[0, 0, 2.2, 1.7]], posts: [[-3.6, -3.4], [3.6, -3.4], [-3.6, 3.4], [3.6, 3.4]] },

@@ -1,8 +1,9 @@
 import { BOONS, type BoonId, type EnemyKind, type Tx } from './data';
 import type { Item, Profile } from './profile';
 import { Rng } from './rng';
+import { GEN, route, SEED_MAX, sub, type Shared } from './dungeon';
 
-export type RoomType = 'combat' | 'elite' | 'treasure' | 'shrine' | 'merchant' | 'story' | 'secret' | 'boss' | 'village';
+export type RoomType = 'combat' | 'elite' | 'treasure' | 'shrine' | 'merchant' | 'story' | 'secret' | 'boss' | 'village' | 'dark' | 'flood' | 'sleeper' | 'hoard';
 export const LAST = 5;
 export type ZoneId = 'crypt' | 'forest' | 'mines' | 'ruins' | 'palace';
 /** Orden de dificultad. Las Minas son un desvío: no hacen falta para llegar al Palacio. */
@@ -27,6 +28,10 @@ export interface RunState {
   cloth?: number; essence?: number;
   /** Remedio de Ágata para esta expedición. Falta antes de la 0.9.0. */
   remedy?: RemedyId;
+  /** Versión del generador de salas. Sin ella, la expedición empezó antes de la 0.12.0 y sigue con las salas de entonces. */
+  gen?: number;
+  /** Se empezó con el código de otra persona. */
+  shared?: boolean;
 }
 export type RemedyId = 'salve' | 'tonic' | 'balm';
 export const MAX_DANGER = 10;
@@ -69,18 +74,26 @@ export const NEWCOMERS: Record<ZoneId, EnemyKind[]> = { crypt: NEWS, forest: GRO
 /** En qué casilla de la partida se cuenta cuántos se han presentado. */
 const MET: Record<ZoneId, string> = { crypt: 'news', forest: 'grove', mines: 'deep', ruins: 'stone', palace: 'court' };
 const BOSS: Record<Exclude<ZoneId, 'crypt'>, BossKind> = { forest: 'matron', mines: 'foreman', ruins: 'archivist', palace: 'king' };
-export function startRun(p: Profile, seed: number, hp: number, level?: number, zone: ZoneId = 'crypt', way = false): RunState {
+export function startRun(p: Profile, seed: number, hp: number, level?: number, zone: ZoneId = 'crypt', way = false, from?: Shared): RunState {
+  if (from) { seed = from.seed; level = from.danger; zone = from.zone; }
   level ??= danger(p, zone);
   const r = new Rng(seed);
   // Un enemigo nuevo por expedición, empiece la partida de cero o venga de antes.
   if (zone !== 'crypt' || p.runs > 1) p.flags[MET[zone]] = Math.min(NEWCOMERS[zone].length, (p.flags[MET[zone]] ?? 0) + 1);
   const gift = Object.values(p.gear).some(i => i.base === 'ownname') ? [(Object.keys(BOONS) as BoonId[])[new Rng(seed + 9).int(Object.keys(BOONS).length)]] : [];
   const s: RunState = { seed, depth: 0, type: 'combat', hp, coins: 0, iron: 0, items: [], boons: gift, keys: 0, names: [], secretAt: 1 + r.int(3), secretDone: false, spared: false, kills: 0, next: [], home: structuredClone(p.gear), danger: level, zone, foes: p.flags[MET[zone]] ?? 0, boss: zone !== 'crypt' ? BOSS[zone] : level > 0 && (p.flags.bossKills ?? 0) % 2 ? 'bell' : 'boss' };
+  s.gen = GEN; if (from) { s.foes = from.foes; s.shared = true; } if (zone === 'crypt' && s.foes) s.boss = bossOf(seed, level);
   // Por la piedra de camino se empieza en la sala tranquila, con un favor en vez de los de las salas saltadas.
   if (way && wayOpen(p, zone)) { s.depth = WAY; s.type = 'shrine'; s.secretDone = true; }
   if (p.remedy) { s.remedy = p.remedy; delete p.remedy; }
   s.next = doors(p, s); return s;
 }
+/** En la Cripta, qué jefe espera también sale de la semilla. */
+export const bossOf = (seed: number, level: number): BossKind => level > 0 && sub(seed, 'jefe').next() < 0.5 ? 'bell' : 'boss';
+/** Semilla nueva. En la Cripta se busca una que traiga al jefe que toca: así siguen turnándose. */
+export function newSeed(p: Profile, from: number, level: number, zone: ZoneId): number { let s = sub(from, 'nueva').int(SEED_MAX); if (zone === 'crypt') { const want: BossKind = level > 0 && (p.flags.bossKills ?? 0) % 2 ? 'bell' : 'boss'; for (let k = 0; k < 40 && bossOf(s, level) !== want; k++) s = (s + 1) % SEED_MAX; } return s; }
+/** Lo que hace falta para repetir esta expedición. */
+export const shareOf = (s: RunState): Shared | undefined => s.gen && !s.prologue && s.foes ? { zone: s.zone ?? 'crypt', danger: s.danger ?? 0, foes: s.foes, seed: s.seed } : undefined;
 /** Piedra de camino encendida: se llegó a ella, o ya se venció a su jefe antes de que existiera. */
 export const wayOpen = (p: Profile, z: ZoneId) => !!p.zones[z]?.way || !!p.flags[ZONES[z].kills];
 /** Cuenta la expedición en su zona. */
@@ -90,11 +103,12 @@ export const PAGES: Record<ZoneId, string> = { crypt: 'pageCrypt', forest: 'page
 /** Bastan tres de las cinco: el final secreto no obliga a pasar por todas las zonas. */
 export const pages = (p: Profile) => Math.min(3, Object.values(PAGES).filter(f => p.flags[f]).length);
 /** Primer minuto del juego: se aprende peleando, y no se puede perder. */
-export function prologue(p: Profile, hp: number): RunState { return { ...startRun(p, 4242, hp), prologue: true, danger: 0, foes: 0, ult: 70, secretAt: 9, next: [] }; }
+export function prologue(p: Profile, hp: number): RunState { return { ...startRun(p, 4242, hp), gen: undefined, prologue: true, danger: 0, foes: 0, ult: 70, secretAt: 9, next: [] }; }
 /** A quién se encuentra en la sala tranquila de cada zona. */
 export const FOUND: Record<ZoneId, string> = { crypt: 'metFerran', forest: 'metIria', mines: 'metLope', ruins: 'metTeo', palace: 'metClerk' };
 /** Dos puertas por sala, siempre con un camino seguro y otro más arriesgado. */
 export function doors(p: Profile, s: RunState): RoomType[] {
+  if (s.gen && s.foes) return route(s.seed, s.depth + 1, !!p.flags[FOUND[s.zone ?? 'crypt']]);
   const r = new Rng(s.seed + s.depth * 977 + 5);
   switch (s.depth + 1) {
     case 1: return ['combat', 'treasure'];

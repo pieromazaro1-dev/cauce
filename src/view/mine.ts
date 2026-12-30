@@ -18,7 +18,7 @@ export function flood(room: Room, group: T.Group, b: Batch): (t: number, dt: num
   const r = new Rng(room.run!.seed + 5), { hw, hd } = room;
   // Desagües: hacia ese muro arrastra el agua las monedas.
   for (const z of [-hd * 0.55, 0, hd * 0.55]) b.add('mazmorra', 'floor_tile_big_grate', tide.side * (hw - 0.9), z, { s: 0.42, y: 0.04, tint: 0x8fa4ac });
-  const mat = waterMat({ deep: 0x0f5a68, shallow: 0x2f9aa4, foam: 0xc8f4f4, danger: 0xd04a34, scale: 0.13, pace: 0.34 }, true), edge = (x: number) => Math.max(0, Math.min(0.72, (Math.abs(x) - hw + 1.6) / 1.8)), water = new T.Mesh(flowing(new T.PlaneGeometry(hw * 2 + 0.4, hd * 2 + 14, 16, 1).rotateX(-Math.PI / 2), x => [tide.side * 0.5, 0.06, edge(x)]), mat);
+  const mat = waterMat({ deep: 0x0f5a68, shallow: 0x2f9aa4, foam: 0xc8f4f4, danger: 0xd04a34, scale: 0.13, pace: 0.7 }, true), edge = (x: number) => Math.max(0, Math.min(0.72, (Math.abs(x) - hw + 1.6) / 1.8)), water = new T.Mesh(flowing(new T.PlaneGeometry(hw * 2 + 0.4, hd * 2 + 14, 16, 1).rotateX(-Math.PI / 2), (x, z) => [z, x * tide.side, edge(x), 0]), mat);
   water.position.set(0, -0.3, 6.6); water.renderOrder = 1; water.userData.own = true; water.visible = false; group.add(water);
   const wood = surface(), decks = new Map<Deck, { g: T.Group; rim: T.MeshBasicMaterial; gone: number }>();
   for (const d of tide.decks) {
@@ -33,7 +33,7 @@ export function flood(room: Room, group: T.Group, b: Batch): (t: number, dt: num
   }
   return (t, dt) => {
     const surge = room.zones.find(z => z.shape === 'flood'), wake = tide.phase !== 'dry' && tide.phase !== 'fall';
-    water.visible = tide.level > 0.01 || tide.phase === 'warn'; const seep = tide.phase === 'warn' ? 0.04 + Math.sin(t * 9) * 0.015 : -0.3 + tide.level * (FLOOD + 0.3); water.position.y = Math.max(seep, tide.level > 0 ? -0.3 + tide.level * (FLOOD + 0.3) : seep); mat.uniforms.alpha.value = tide.phase === 'warn' ? 0.4 : 0.84;
+    water.visible = tide.level > 0.01 || tide.phase === 'warn'; const seep = tide.phase === 'warn' ? 0.04 + Math.sin(t * 9) * 0.015 : -0.3 + tide.level * (FLOOD + 0.3); { const k = Math.min(1, dt * 7), goal = Math.max(seep, tide.level > 0 ? -0.3 + tide.level * (FLOOD + 0.3) : seep); water.position.y += (goal - water.position.y) * k; mat.uniforms.alpha.value += ((tide.phase === 'warn' ? 0.4 : 0.84) - mat.uniforms.alpha.value) * k; }
     mat.uniforms.alarm.value = surge ? 0.35 + 0.6 * surge.t / surge.dur : 0;
     for (const [d, k] of decks) {
       const alive = tide.decks.includes(d); if (!alive) { k.gone += dt; k.g.position.y = -k.gone * 0.9; k.g.rotation.z = k.gone * 0.25; if (k.gone > 1.2) k.g.visible = false; k.rim.opacity = 0; continue; }
