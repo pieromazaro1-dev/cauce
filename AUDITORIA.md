@@ -396,7 +396,7 @@ Commit del juego: [`cd64d6e`](https://github.com/pieromazaro1-dev/valdehondo/com
 **Skill usada:** `gamedev:save-systems` (copia de la última buena, no sustituir en silencio, ranura aparte).
 
 ### Sonido en móvil (0.19.1)
-Commit del juego: HASH11. El dueño avisó de que en su móvil no se oía nada.
+Commit del juego: [`868a375`](https://github.com/pieromazaro1-dev/valdehondo/commit/868a375). El dueño avisó de que en su móvil no se oía nada.
 
 **Causa hallada en el código:** el audio se activaba solo en `pointerdown`. Con el dedo, ese momento no cuenta como permiso; cuenta al levantarlo. Reproducido con una prueba que imita esa norma: 4 toques, 4 intentos rechazados. Tampoco se atendía el estado `interrupted` del iPhone ni su interruptor de silencio.
 
