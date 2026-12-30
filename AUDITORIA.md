@@ -148,7 +148,7 @@ Cien partidas por casilla en la 0.14.0. **El Guerrero queda fuerte en Cripta y B
 **Sin comprobar:** móvil real, y compartir la tarjeta desde un móvil: en este PC se comprobó que se dibuja.
 
 ### Mejora 5: visual (0.15.0)
-Commit del juego: HASH5. Jugar: https://pieromazaro1-dev.github.io/cauce/
+Commit del juego: [`d6e315b`](https://github.com/pieromazaro1-dev/cauce/commit/d6e315b). Jugar: https://pieromazaro1-dev.github.io/cauce/
 
 Las capas 2, 4, 5 y 6 ya se hicieron a fondo en la 0.10.0 (abajo). Aquí se completa lo que faltaba. En cada captura, izquierda = 0.14.0 y derecha = 0.15.0, misma escena; donde hay cuatro imágenes se indica.
 
