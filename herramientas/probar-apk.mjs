@@ -20,9 +20,9 @@ const high = +/(\d+)\s*$/.exec(sh('wm', 'size'))[1];
 async function touch(sel) { const [x, y] = await js(`(()=>{const r=document.querySelector(${JSON.stringify(sel)}).getBoundingClientRect(),d=devicePixelRatio;return[(r.x+r.width/2)*d,(r.y+r.height/2)*d+(${high}-innerHeight*d)]})()`); sh('input', 'tap', String(Math.round(x)), String(Math.round(y))); }
 /** Toca hasta que pase lo esperado. Sin tarjeta gráfica, un fotograma puede tardar segundos y Android cancela el toque: se cuenta y se dice. */
 async function tap(sel, done) {
-  await js(`(()=>{if(window.__dedo)return;window.__dedo=[];for(const t of['pointerdown','pointerup','pointercancel','click'])addEventListener(t,e=>__dedo.push(t+'@'+(e.target.dataset?.e??e.target.id??e.target.tagName)),true)})()`);
-  for (let k = 1; k <= 6; k++) { await touch(sel); for (let j = 0; j < 12; j++) { await wait(500); try { if (await js(done)) { if (k > 1) console.log(`(${k} toques: ${await js('__dedo.join(" ")')})`); return; } } catch { /* cargando */ } } }
-  throw new Error(`Tocar ${sel} no hace nada: ${await js('__dedo.join(" ")')}`);
+  await js(`(()=>{if(window.__dedo)return;window.__dedo=[];let q=performance.now();window.__cuadro=0;(function f(){const n=performance.now();__cuadro=Math.max(__cuadro,n-q);q=n;requestAnimationFrame(f)})();for(const t of['pointerdown','pointerup','pointercancel','contextmenu','click'])addEventListener(t,e=>__dedo.push(t+'@'+(e.target.dataset?.e??e.target.id??e.target.tagName)+':'+Math.round(e.timeStamp)+'/'+Math.round(performance.now())),true)})()`);
+  for (let k = 1; k <= 6; k++) { await touch(sel); for (let j = 0; j < 12; j++) { await wait(500); try { if (await js(done)) { console.log(`(${k} toques: ${await js('__dedo.join(" ")')} · peor fotograma ${await js('Math.round(__cuadro)')} ms)`); return; } } catch { /* cargando */ } } }
+  throw new Error(`Tocar ${sel} no hace nada: ${await js('__dedo.join(" ")')} · peor fotograma ${await js('Math.round(__cuadro)')} ms`);
 }
 const back = () => sh('input', 'keyevent', '4'), front = () => sh('dumpsys', 'window').includes(`mCurrentFocus=Window{`) && /mCurrentFocus=.*com\.valdehondo\.juego/.test(sh('dumpsys', 'window'));
 async function open() { sh('am', 'start', '-W', '-n', `${ID}/.MainActivity`); for (let k = 0; k < 40; k++) { try { await attach(); return; } catch { await wait(1000); } } throw new Error('La app no abre'); }
