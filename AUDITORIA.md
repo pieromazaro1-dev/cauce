@@ -15,7 +15,7 @@ Fecha: 2026-12-30, versión 0.11.0. `fase-rpg-9` es la rama oficial y de ella sa
 | 8. Cierre | — | — | Pendiente |
 
 ### Mejora 1: historia e intro (0.11.0)
-Commit del juego: HASH1. Jugar: https://pieromazaro1-dev.github.io/cauce/
+Commit del juego: [`071d377`](https://github.com/pieromazaro1-dev/cauce/commit/071d377). Jugar: https://pieromazaro1-dev.github.io/cauce/
 
 | Pedido | Estado | Archivo | Cómo probarlo en 1 paso | Captura |
 |---|---|---|---|---|
