@@ -1,3 +1,4 @@
+import { nextNote } from './lore';
 import { isBoss, BOONS, ENEMIES, LOST, baseOf, type BoonId, type EnemyKind, type Shot, type Trait } from './data';
 import { CLASSES, SKILLS, type SkillId } from './hero';
 import { ULTS, type TalentId, type UltId } from './talents';
@@ -60,7 +61,7 @@ export interface Missile { id: number; look: Shot['look']; x: number; z: number;
 export interface Trap { id: number; x: number; z: number; t: number }
 export type PickKind = 'coin' | 'iron' | 'silver' | 'cloth' | 'essence' | 'heart' | 'item' | 'key' | 'name' | 'page';
 export interface Pickup { id: number; kind: PickKind; x: number; z: number; y: number; vx: number; vz: number; vy: number; age: number; item?: Item; name?: string; lure?: number }
-export type UseKind = 'chest' | 'gold' | 'cursed' | 'altar' | 'merchant' | 'crack' | 'ferran' | 'exit' | 'door' | 'npc' | 'crypt' | 'closed' | 'site' | 'shop';
+export type UseKind = 'chest' | 'gold' | 'cursed' | 'altar' | 'merchant' | 'crack' | 'ferran' | 'exit' | 'door' | 'npc' | 'crypt' | 'closed' | 'site' | 'shop' | 'note';
 export interface Usable { id: number; kind: UseKind; x: number; z: number; r: number; used: boolean; ref?: string; to?: RoomType; auto?: boolean }
 export type Ev =
   | { t: 'hit'; x: number; z: number; n: number; crit: boolean; id: number } | { t: 'block'; x: number; z: number }
@@ -217,10 +218,18 @@ export class Room {
       // En la sala tranquila de la mitad la salida es una piedra de camino: por ella también se vuelve.
       else if (this.run!.depth > 0 || !quiet) this.use('exit', -this.hw + 1.4, this.hd - 1.6, 1.4, this.run!.depth === WAY && this.type !== 'secret' ? { ref: 'way' } : {});
     }
+    this.leaf();
     for (const z of this.zones) if (!z.friendly) z.dmg = 0;
     if (!quiet) this.events.push({ t: 'clear' });
   }
 
+  /** Una hoja suelta por expedición, donde no estorbe. No gasta azar de la sala: el botín sale igual con ella o sin ella. */
+  private leaf() {
+    const s = this.run!, n = nextNote(this.p, this.place); if (!n || s.prologue || this.type === 'boss' || s.depth !== 1 + s.seed % 2 || this.uses.some(u => u.kind === 'note')) return;
+    for (const [x, z] of [[-1, 0.1], [1, 0.1], [-1, 0.4], [1, 0.4], [-1, -0.3], [1, -0.3]]) { const at = [x * (this.hw - 1.3), z * this.hd] as const; if (this.blocked(...at, 0.7) || this.uses.some(u => Math.hypot(u.x - at[0], u.z - at[1]) < 2.4)) continue; this.use('note', ...at, 1.5, { ref: n.id }); return; }
+  }
+  /** El prólogo retiene a los enemigos hasta que se aprende a andar y a esquivar. */
+  hold = false;
   /** Rutinas de los vecinos de la aldea. */
   folk?: (dt: number) => void;
   // ---------- Paso ----------
@@ -234,6 +243,7 @@ export class Room {
     this.stepPicks(dt);
     this.enemies = this.enemies.filter(e => e.state !== 'dead' || e.t < 2.2);
     if (this.type === 'village') { this.folk?.(dt); return; }
+    if (this.hold) return;
     const more = this.nextWave < this.waves.length; if (!this.cleared && this.alive <= (more && this.danger >= 2 ? 1 : 0)) { if (more) this.wave(); else if (this.ambush) { this.ambush = false; this.cleared = true; for (const z of this.zones) z.dmg = 0; } else this.clear(); }
     this.stepDebt(dt);
   }
@@ -687,7 +697,7 @@ export class Room {
     if (n <= 0 || !this.run) return;
     this.run.coins -= n; this.events.push({ t: 'spill', n });
     if (lost) return;
-    for (let k = 0; k < n; k++) { this.drop('coin', this.hero.x, this.hero.z); this.picks.at(-1)!.lure = 3.2; }
+    for (let k = 0; k < n; k++) { this.drop('coin', this.hero.x, this.hero.z); this.picks.at(-1)!.lure = this.run.prologue ? 1e9 : 3.2; }
   }
   private stepPicks(dt: number) {
     const h = this.hero;
@@ -719,7 +729,7 @@ export class Room {
     if (['chest', 'gold', 'cursed'].includes(u.kind)) {
       u.used = true; const luck = this.p.attrs.cun * 0.01 + this.danger * DANGER.luck + ZONES[this.place].luck;
       const [coins, items, min] = u.kind === 'chest' ? [7, 1, 0] : u.kind === 'gold' ? [12, 1, 2] : [Math.max(14, Math.round(this.st.carry * 0.8)), 2, 1];
-      for (let k = 0; k < coins; k++) this.drop('coin', u.x, u.z + 0.9);
+      for (let k = 0; k < (this.run!.prologue ? Math.max(coins, Math.ceil(this.st.carry * 1.05) - this.coins) : coins); k++) this.drop('coin', u.x, u.z + 0.9);
       if (this.run!.prologue) { this.drop('item', u.x, u.z + 0.9, { uid: this.p.nextUid++, base: CLASSES[classOf(this.p)].gift, rarity: 1, plus: 0, affixes: [['crit', 5]], need: 1 }); this.events.push({ t: 'open', u }); return; }
       for (let k = 0; k < items; k++) this.drop('item', u.x, u.z + 0.9, makeItem(this.p, this.rng, luck + 0.05, min, this.place));
       const find = ZONES[this.place].find; if (find && u.kind === 'gold') this.drop(find, u.x, u.z + 0.9);
@@ -732,7 +742,7 @@ export class Room {
   /** Cargar demasiado tiempo demasiado peso atrae al Cobrador. */
   private stepDebt(dt: number) {
     const e = this.enemies.find(e => e.kind === 'debt'), h = this.hero;
-    if (!e) { this.heavyFor = this.burden === 2 && this.type !== 'boss' && this.run!.depth < LAST ? this.heavyFor + dt : 0; if (this.heavyFor > 10) { this.heavyFor = -25; this.spawn('debt', h.x > 0 ? -this.hw + 1 : this.hw - 1, h.z > 0 ? -this.hd + 2 : this.hd - 2); this.events.push({ t: 'debt', on: true, took: 0 }); } return; }
+    if (!e) { this.heavyFor = this.burden === 2 && !this.run!.prologue && this.type !== 'boss' && this.run!.depth < LAST ? this.heavyFor + dt : 0; if (this.heavyFor > 10) { this.heavyFor = -25; this.spawn('debt', h.x > 0 ? -this.hw + 1 : this.hw - 1, h.z > 0 ? -this.hd + 2 : this.hd - 2); this.events.push({ t: 'debt', on: true, took: 0 }); } return; }
     const touch = Math.hypot(e.x - h.x, e.z - h.z) < 1.1 && e.state === 'move';
     if (touch || this.burden < 2) { const took = touch ? Math.min(this.coins, Math.ceil(this.coins * 0.4)) : 0; this.run!.coins -= took; this.enemies = this.enemies.filter(o => o !== e); this.events.push({ t: 'debt', on: false, took }); this.heavyFor = -15; }
   }

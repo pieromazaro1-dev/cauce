@@ -2,7 +2,7 @@
 
 | Rama | Commit de partida | Fecha |
 |---|---|---|
-| `fase-rpg-9` | `35ad542` | 2026-12-29 |
+| `fase-rpg-9` | `92e3705` | 2026-12-29 |
 
 Un archivo no puede contener el código de su propio commit: se anota el inmediatamente anterior.
 
@@ -58,7 +58,7 @@ Un archivo no puede contener el código de su propio commit: se anota el inmedia
 | `e2e/` | Pruebas en navegador |
 | `tools/` | Utilidades de desarrollo |
 
-## Árbol completo (257 archivos)
+## Árbol completo (268 archivos)
 ```text
 cauce/
 ├── .github/
@@ -67,7 +67,9 @@ cauce/
 ├── docs/
 │   ├── assets/
 │   │   ├── index-BRYiDCLK.js
-│   │   └── index-DFGpCQJN.css
+│   │   ├── index-D8aiaymq.css
+│   │   ├── index-DFGpCQJN.css
+│   │   └── index-Dq4FFpLx.js
 │   ├── capturas/
 │   │   ├── 01-creacion-personaje.png
 │   │   ├── 02-guerrero-masculino.png
@@ -164,7 +166,11 @@ cauce/
 │   │   ├── 90-final-palacio-jefe.jpg
 │   │   ├── 91-final-apaisado-jefa.jpg
 │   │   ├── 92-final-equipo.jpg
-│   │   └── 93-final-mapa.jpg
+│   │   ├── 93-final-mapa.jpg
+│   │   ├── 94-intro-cinematica.jpg
+│   │   ├── 95-prologo.jpg
+│   │   ├── 96-diario.jpg
+│   │   └── 97-jefe-habla-y-aldea.jpg
 │   ├── docs/modelos/
 │   │   ├── aldea.glb
 │   │   ├── animaciones.glb
@@ -208,6 +214,7 @@ cauce/
 │   ├── index.html                           ★ ENTRADA del juego compilado
 │   └── LICENCIAS-TERCEROS.txt
 ├── e2e/
+│   ├── historia.spec.ts                     Intro, diario, hojas y jefes en navegador
 │   ├── juego.spec.ts                        Recorridos en navegador
 │   ├── rendimiento.perf.ts                  Fluidez con 12 enemigos
 │   ├── safari.webkit.ts                     Recorrido en motor de Safari
@@ -253,6 +260,8 @@ cauce/
 │   │   ├── beasts.ts                        Conducta de criaturas y jefes de Bosque y Ruinas
 │   │   ├── data.ts                          Equipo, enemigos, favores, talentos
 │   │   ├── hero.ts                          Clases, aspecto y habilidades
+│   │   ├── lesson.ts                        Pasos del prólogo
+│   │   ├── lore.ts                          Capítulos, misterios, hojas sueltas, historia de objetos y frases de jefes
 │   │   ├── profile.ts                       Partida, nivel, botín, forja
 │   │   ├── quests.ts                        Encargos
 │   │   ├── rng.ts                           Azar repetible
@@ -277,6 +286,7 @@ cauce/
 │   │   ├── alive.ts                         Agua, partículas, aves, vecinos que andan y haces de luz
 │   │   ├── assets.ts                        Carga de figuras
 │   │   ├── beast.ts                         Criaturas hechas por código
+│   │   ├── film.ts                          Cinemática de entrada
 │   │   ├── foes.ts                          Figuras de enemigos y jefes
 │   │   ├── fx.ts                            Partículas, brillos, avisos
 │   │   ├── lens.ts                          Resplandor y color por zona
@@ -300,6 +310,7 @@ cauce/
 │   ├── equilibrio.ts                        Mide la dificultad
 │   ├── equipo.test.ts                       Reglas de equipo, mochila y peligro
 │   ├── extremo.ts                           Mide el peligro alto con equipo +8
+│   ├── historia.test.ts                     Reglas de historia, prólogo y hojas
 │   ├── minas.test.ts                        Reglas de las Minas
 │   ├── palacio.test.ts                      Reglas del Palacio, finales y encargos
 │   ├── piezas.test.js                       Comprueba que cada pieza pedida existe

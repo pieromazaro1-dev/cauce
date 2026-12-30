@@ -14,6 +14,7 @@ import { DECK, FLOOD, SINK } from './mine';
 import { dungeon, mark, village, type Place } from './places';
 import { AIR, LAMPS, plain, samples, surface } from './surface';
 import { GRADES, Lens } from './lens';
+import { Film } from './film';
 import { GLASS, Mirror, SHINY, reflectable } from './mirror';
 
 const CAST: Partial<Record<Who, () => Figure>> = {
@@ -85,6 +86,13 @@ export class Stage {
     this.studio = { scene: s, cam: new T.PerspectiveCamera(30, 1, 0.1, 40), spin: 0.3 }; s.add(this.hero.root); this.hero.root.position.set(0, 0.02, 0); this.hero.root.visible = true; this.pile.visible = false;
   }
   closeStudio() { if (!this.studio) return; if (this.room) this.lens.grade(GRADES[this.room.type === 'village' ? 'village' : this.room.place]); this.studio = undefined; this.pile.visible = true; this.scene.add(this.hero.root); this.gearKey = ''; }
+  private film?: Film; private filmS = 4;
+  get inFilm() { return !!this.film; }
+  /** Cinemática: ocupa la pantalla entera mientras el juego espera. */
+  openFilm() { this.film ??= new Film(); this.lens.grade(GRADES.crypt); this.lens.prepare(this.renderer, this.film.scene, this.film.cam); }
+  cut(k: number, seconds: number) { this.film?.show(k); this.filmS = seconds; }
+  closeFilm() { this.film?.dispose(); this.film = undefined; if (this.room) this.lens.grade(GRADES[this.room.type === 'village' ? 'village' : this.room.place]); }
+  renderFilm(dt: number) { const f = this.film!; f.update(dt, this.filmS, innerWidth, innerHeight); this.lens.render(this.renderer, f.scene, f.cam); }
   hold(weapon: string) { const w = baseOf(weapon).weapon!; this.hero.hold('r', w.model); this.hero.hold('l', w.shield); }
   pose(weapon: string) { this.hold(weapon); this.hero.play('Cheer', { once: true, again: true, speed: 1.1 }); }
   turn(a: number) { if (this.studio) this.studio.spin += a; }

@@ -1,6 +1,42 @@
 # Auditoría · `fase-rpg-9`
 
-Fecha: 2026-12-29, versión 0.10.1: cierre y auditoría, sin contenido nuevo. `fase-rpg-9` es la rama oficial y de ella sale la web; el resto, en [`RAMAS.md`](RAMAS.md). Es el juego principal: https://pieromazaro1-dev.github.io/cauce/. La carpeta de prueba `/rpg9/` usa una copia de la partida.
+Fecha: 2026-12-30, versión 0.11.0. `fase-rpg-9` es la rama oficial y de ella sale la web; el resto, en [`RAMAS.md`](RAMAS.md). Es el juego principal: https://pieromazaro1-dev.github.io/cauce/.
+
+## Cola de 8 mejoras
+| Mejora | Versión | Rama | Estado |
+|---|---|---|---|
+| 1. Historia e intro | 0.11.0 | `mejora-1-historia` | Publicada |
+| 2. Procedural y agua | — | — | Pendiente |
+| 3. Progresión y atributos | — | — | Pendiente |
+| 4. Peso, aldea y colección | — | — | Pendiente |
+| 5. Visual | — | — | Pendiente |
+| 6. Audio | — | — | Pendiente |
+| 7. Anuncios | — | — | Pendiente |
+| 8. Cierre | — | — | Pendiente |
+
+### Mejora 1: historia e intro (0.11.0)
+Commit del juego: HASH1. Jugar: https://pieromazaro1-dev.github.io/cauce/
+
+| Pedido | Estado | Archivo | Cómo probarlo en 1 paso | Captura |
+|---|---|---|---|---|
+| Intro con cinemática que se salta | Hecho: cinco planos, 22 s; tocar avanza, «Saltar» termina | `src/view/film.ts` | Diario → Ver la intro otra vez | [94](docs/capturas/94-intro-cinematica.jpg) |
+| Crear personaje dentro de la historia | Hecho: el agua te devuelve una cara sin nombre | `createPanel()` en `src/ui/ui.ts` | Partida nueva | [94](docs/capturas/94-intro-cinematica.jpg) |
+| Prólogo sin texto largo | Hecho: seis pasos, ocho palabras como mucho por paso. No bloquea: si algo se falla, sigue | `src/core/lesson.ts` | Partida nueva | [95](docs/capturas/95-prologo.jpg) |
+| En 1 minuto se sabe quién eres y qué buscas | La cinemática lo dice entre los segundos 14 y 22. Un recorrido automático sale de la Cripta en 36 a 49 s, con los enemigos vencidos por atajo; una persona tardará más. **Sin medir con personas** | — | Partida nueva | — |
+| Objetivo siempre visible | Hecho en aldea, salas, prólogo y jefe; probado en 4 tamaños sin tapar nada | `src/ui/ui.ts` | Mira arriba a la izquierda | [96](docs/capturas/96-diario.jpg), [97](docs/capturas/97-jefe-habla-y-aldea.jpg) |
+| Diario de misión | Hecho: 5 capítulos y 16 respuestas a 5 preguntas | `src/core/lore.ts` | Toca el objetivo en la aldea | [96](docs/capturas/96-diario.jpg) |
+| Vecinos con memoria | Hecho: Tomo, Brasa, Ágata, Lope y el Cobrador recuerdan respuestas; ocho charlas nuevas | `src/core/story.ts` | Contesta a Tomo y vuelve tras el primer jefe | Sin captura propia |
+| Historia en objetos | Hecho: 24 legendarias, 6 conjuntos y 15 hojas sueltas | `src/core/lore.ts` | Toca una legendaria | Sin captura propia |
+| Jefes que hablan | Hecho: los seis, en cada fase, al herirte y si vas con peso | `SHOUTS` en `src/core/lore.ts` | Baja a un jefe a dos tercios | [97](docs/capturas/97-jefe-habla-y-aldea.jpg) |
+| Aldea que cambia | Hecho: cielo, luz, flores y banderines por capítulo | `src/view/places.ts` | Vence al primer jefe | [97](docs/capturas/97-jefe-habla-y-aldea.jpg) |
+
+**La historia, entera (destripa el final):** el Rey no quiso morir. La muerte llama por el nombre, así que borró el suyo y fundió en monedas los de su pueblo. Cada moneda guarda los años que a esa persona le quedaban; por eso pesa, y él se los gasta. Tú llevabas sus cuentas y diste tu nombre a cambio del de Ágata. Romper el trato devuelve los nombres a todos, también al Rey, y nadie vuelve a tener poder sobre ellos. Heredarlo deja de cobrar, pero alguien tiene que quedarse de guardia: tú.
+
+**Pruebas:** tipos y compilación, bien; 224 reglas y 65 de navegador, todas bien, tres de ellas en una segunda pasada tras corregir un solape del objetivo y adaptar una prueba al diario. 60 fps y 95 % por debajo de 16,8 ms en las seis escenas, en un PC. Carga simulada: 4,7 s con 4G normal y 13 s con 4G lenta.
+
+**Skills usadas:** `gamedev:dialogue-systems` (memoria, condiciones y que ninguna charla quede vacía), `gamedev:rpg` (capítulos y misiones), `gamedev:level-design` (enseñar sin riesgo antes de exigir), `gamedev:game-ui-ux` (tamaños, solapes, objetivo visible).
+
+**Sin comprobar:** móvil real y personas. Las capturas 94 a 97 son de tamaños simulados, con salas y partidas preparadas.
 
 ## Lo que hay hoy
 | Parte | Estado real |

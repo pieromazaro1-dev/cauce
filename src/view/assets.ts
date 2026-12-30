@@ -11,7 +11,7 @@ import { KIND, classify, give, phaseAt, surface, swayDepth, type Hint } from './
 export type Kit = 'mazmorra' | 'aldea' | 'armas' | 'minas';
 export type CharId = 'Knight' | 'Barbarian' | 'Mage' | 'Rogue' | 'Rogue_Hooded' | 'Skeleton_Minion' | 'Skeleton_Warrior' | 'Skeleton_Rogue' | 'Skeleton_Mage';
 /** Descargas por orden: lo justo para el título, los trajes y peinados, la aldea y el resto de enemigos. */
-export const PACKS = { core: ['animaciones', 'mazmorra', 'armas', 'Knight', 'Skeleton_Minion'], heroes: ['Barbarian', 'Mage', 'Rogue'], village: ['aldea', 'Barbarian', 'Mage', 'Rogue', 'Rogue_Hooded'], foes: ['Skeleton_Warrior', 'Skeleton_Rogue', 'Skeleton_Mage'], mines: ['minas'] };
+export const PACKS = { core: ['animaciones', 'mazmorra', 'armas', 'Knight', 'Skeleton_Minion'], heroes: ['Barbarian', 'Mage', 'Rogue'], film: ['Barbarian', 'Mage', 'Rogue', 'Skeleton_Warrior'], village: ['aldea', 'Barbarian', 'Mage', 'Rogue', 'Rogue_Hooded'], foes: ['Skeleton_Warrior', 'Skeleton_Rogue', 'Skeleton_Mage'], mines: ['minas'] };
 /** Accesorios que ya vienen puestos y no queremos: las armas se eligen según el equipo. */
 const HIDE = /Sword|Shield|Axe|Knife|Crossbow|Throwable|Wand|Staff|Spellbook|Mug|Blade|Quiver|Arrow/i;
 

@@ -1,5 +1,16 @@
 # Cambios
 
+## 0.11.0 — 2026-12-30 · Quién eras (mejora 1 de 8)
+- **Intro:** título, cinemática de cinco planos con las figuras del juego (se avanza tocando o se salta), creación de personaje dentro de la historia y prólogo.
+- **Prólogo que enseña haciendo:** andar, esquivar, pelear, cargar peso, soltarlo y volver. Una frase corta por paso y el botón que toca, iluminado.
+- **Diario:** capítulo, misión principal, cinco preguntas que se van respondiendo, hojas encontradas y la intro otra vez.
+- **Objetivo principal siempre a la vista**, en la aldea, en las salas y ante el jefe.
+- **Vecinos con memoria:** recuerdan lo que les contestaste. Ocho conversaciones nuevas.
+- **15 hojas sueltas** en salas limpias, como mucho una por expedición; historia propia en las 24 legendarias y los 6 conjuntos.
+- **Los jefes hablan** en plena pelea, sin pararla.
+- **La aldea cambia** de cielo, luz, flores y banderines según el capítulo.
+- La partida de siempre sigue valiendo. El combate, el botín y la dificultad no cambian.
+
 ## 0.10.1 — 2026-12-29 · Cierre
 - Corregido: en pantallas táctiles, una ventana recién abierta podía cerrarse o elegir una opción sola al levantar el dedo.
 - Sin contenido nuevo. Las reglas, la dificultad y la partida no cambian.

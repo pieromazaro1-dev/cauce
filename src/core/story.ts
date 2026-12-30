@@ -7,33 +7,36 @@ export const WHO: Record<Who, { name: Tx; color: string }> = {
   agata: { name: ['Ágata, boticaria', 'Agata, apothecary'], color: '#9be88f' }, debt: { name: ['El Cobrador', 'The Debt Collector'], color: '#c9a0ff' }, ferran: { name: ['Peón que recuerda', 'Thrall who remembers'], color: '#e8e2cf' },
   boss: { name: ['El Tesorero', 'The Treasurer'], color: '#ffb52e' }, bell: { name: ['La Campanera', 'The Bell Warden'], color: '#7fd8d0' }, foreman: { name: ['El Capataz', 'The Foreman'], color: '#ffa860' }, king: { name: ['El Rey sin Nombre', 'The Nameless King'], color: '#e0c8ff' }, brother: { name: ['Ferrán, hermano de Tomo', 'Ferrán, Tomo\'s brother'], color: '#ffe0a0' }, lope: { name: ['Lope, minero', 'Lope, miner'], color: '#e8c48a' }, iria: { name: ['Iria, guía', 'Iria, guide'], color: '#a8e07a' }, teo: { name: ['Teo, cantero', 'Teo, stonemason'], color: '#e8d09a' }, matron: { name: ['La Madre Zarza', 'The Bramble Mother'], color: '#b8e070' }, archivist: { name: ['El Archivista', 'The Archivist'], color: '#ffe0a0' }, voice: { name: ['', ''], color: '#e8e2cf' },
 };
-export interface Line { who: Who; t: Tx; opts?: { t: Tx; fx?: string; then?: Line[] }[]; fx?: string }
+/** `if` guarda una frase para quien respondió algo antes: `m_x` la pide, `!m_x` la evita. */
+export interface Line { who: Who; t: Tx; opts?: { t: Tx; fx?: string; if?: string; then?: Line[] }[]; fx?: string; if?: string }
 interface Talk { id: string; who: Who; when: (p: Profile) => boolean; lines: Line[] }
 const L = (who: Who, es: string, en: string, more: Partial<Line> = {}): Line => ({ who, t: [es, en], ...more });
-
-export const INTRO: Line[] = [
-  L('voice', 'Hubo un rey que no quiso morir.', 'There was once a king who refused to die.'),
-  L('voice', 'Pagó su eternidad con lo único que su pueblo tenía: sus nombres. Los fundió y los acuñó en monedas.', 'He paid for eternity with all his people had: their names. He melted them down and struck them into coins.'),
-  L('voice', 'Quien pierde su nombre baja a la cripta. Y ya no sube.', 'Whoever loses their name goes down to the crypt. They do not come back up.'),
-  L('voice', 'Tú despiertas en Valdehondo. No recuerdas el tuyo.', 'You wake in Valdehondo. You cannot remember yours.'),
-];
 
 const TALKS: Talk[] = [
   // ----- Tomo: busca a su hermano -----
   { id: 'tomo1', who: 'tomo', when: () => true, lines: [
     L('tomo', '¡Anda, si respira! Te encontré junto al pozo, {abrazado|abrazada} a tu arma.', 'Well, look who\'s breathing! Found you by the well, hugging your weapon.'),
     L('tomo', '¿Cómo te llamas?', 'What do they call you?', { opts: [
-      { t: ['No lo sé.', 'I don\'t know.'], then: [L('tomo', 'Ya. Aquí es una respuesta bastante común.', 'Right. That\'s a fairly common answer around here.')] },
-      { t: ['¿Importa?', 'Does it matter?'], then: [L('tomo', 'En este pueblo es lo único que importa, {amigo|amiga}.', 'In this village it\'s the only thing that matters, friend.')] } ] }),
+      { t: ['No lo sé.', 'I don\'t know.'], fx: 'mem:tomoLost', then: [L('tomo', 'Ya. Aquí es una respuesta bastante común.', 'Right. That\'s a fairly common answer around here.')] },
+      { t: ['¿Importa?', 'Does it matter?'], fx: 'mem:tomoProud', then: [L('tomo', 'En este pueblo es lo único que importa, {amigo|amiga}.', 'In this village it\'s the only thing that matters, friend.')] } ] }),
     L('tomo', 'La cripta está al norte. Entra, trae monedas, y sal ANTES de que pesen. Los muertos oyen lo que llevas.', 'The crypt is to the north. Go in, bring coins, and get out BEFORE they grow heavy. The dead can hear what you carry.'),
     L('tomo', 'Y si ves a uno que tararea... mi hermano Ferrán siempre tarareaba.', 'And if you see one humming... my brother Ferrán was always humming.', { fx: 'quest' }) ] },
   { id: 'tomoFerran', who: 'tomo', when: p => !!p.flags.metFerran, lines: [
-    L('hero', 'Vi a tu hermano. Todavía tararea.', 'I saw your brother. He still hums.'),
+    L('hero', 'Vi a tu hermano. Todavía tararea.', 'I saw your brother. He still hums.'), L('hero', 'Le dije su nombre. Dijo que sonaba a pan.', 'I told him his name. He said it sounded like bread.', { if: 'm_ferranNamed' }),
     L('tomo', '...', '...'),
     L('tomo', '¿La de la cosecha? Desafinaba siempre en la misma nota.', 'The harvest one? He always missed the same note.', { opts: [
       { t: ['La misma nota.', 'The same note.'], then: [L('tomo', 'Entonces es él. Todavía es él.', 'Then it\'s him. It\'s still him.')] },
       { t: ['Me dejó pasar.', 'He let me through.'], then: [L('tomo', 'Pues claro. Ferrán no ha hecho daño ni a una gallina.', 'Of course he did. Ferrán never hurt so much as a hen.')] } ] }),
     L('tomo', 'Toma. Era suyo. Tráelo a casa cuando puedas, ¿quieres?', 'Here. This was his. Bring him home when you can, will you?', { fx: 'giftRing' }) ] },
+  { id: 'tomoNight', who: 'tomo', when: p => p.runs >= 2 && p.seen.includes('tomo1'), lines: [
+    L('tomo', 'Fue hace nueve años. Se acostó un pueblo entero y se levantó medio. Las sopas seguían calientes.', 'It was nine years ago. A whole village went to bed and half of one got up. The soup was still warm.'),
+    L('tomo', 'Yo dormía en la bodega. Ferrán, en mi cama, porque la suya tenía goteras. Vinieron a cobrarme a mí.', 'I was asleep in the cellar. Ferrán was in my bed, because his had a leak. It was me they came to collect.', { opts: [
+      { t: ['No fue culpa tuya.', 'It was not your fault.'], fx: 'mem:tomoKind', then: [L('tomo', 'Eso me digo. Luego oigo gotear y se me pasa.', 'So I tell myself. Then I hear a drip, and it wears off.')] },
+      { t: ['Vamos a traerlo.', 'We will bring him back.'], fx: 'mem:tomoVow', then: [L('tomo', '«Vamos». Hacía mucho que nadie decía «vamos».', '"We". It has been a long time since anyone said "we".')] } ] }) ] },
+  { id: 'tomoMemory', who: 'tomo', when: p => p.seen.includes('tomoBoss') && !!(p.flags.m_tomoProud || p.flags.m_tomoLost), lines: [
+    L('tomo', 'El primer día me preguntaste si un nombre importa. ¿Sigues pensando lo mismo?', 'On the first day you asked me whether a name matters. Do you still think the same?', { if: 'm_tomoProud' }),
+    L('tomo', 'El primer día no sabías ni cómo te llamabas. Mira ahora: te saluda hasta el pozo.', 'On the first day you did not even know what you were called. Look now: even the well says hello.', { if: '!m_tomoProud' }),
+    L('hero', 'Importa. Por eso bajo.', 'It matters. That is why I go down.') ] },
   { id: 'tomoTavern', who: 'tomo', when: p => p.build.tavern > 0, lines: [L('tomo', '¡Techo! ¡Tengo techo! Hoy ceno mirando vigas y no goteras.', 'A roof! I have a roof! Tonight I dine under beams, not drips.'), L('tomo', 'Desde ahora, plato caliente antes de cada bajada. Invita la casa.', 'From now on, a hot plate before every descent. On the house.')] },
   { id: 'tomoSecret', who: 'tomo', when: p => p.runs >= 1, lines: [L('tomo', 'Un consejo de quien levantó muros: si una pared está agrietada, está hueca. Y nadie construye huecos por gusto.', 'Advice from someone who\'s built walls: a cracked one is a hollow one. And nobody builds hollows for fun.')] },
   { id: 'tomoBoss', who: 'tomo', when: p => !!p.flags.bossKills, lines: [L('tomo', '¿El Tesorero? ¿TÚ? Mi abuela decía que ese contaba hasta los suspiros.', 'The Treasurer? YOU? My gran said he counted even the sighs.'), L('tomo', 'Mira la plaza. Hay gente. Hacía años que no había gente.', 'Look at the square. There are people. There haven\'t been people in years.')] },
@@ -41,28 +44,40 @@ const TALKS: Talk[] = [
   { id: 'brasa1', who: 'brasa', when: () => true, lines: [
     L('brasa', 'Esa arma está llorando. ¿La cuidas alguna vez o solo le echas la culpa?', 'That weapon is weeping. Do you ever look after it, or just blame it?'),
     L('brasa', 'Tráeme hierro de la cripta y monedas para el carbón. Yo pongo el mal genio.', 'Bring me iron from the crypt and coins for the coal. I\'ll supply the bad temper.', { opts: [
-      { t: ['¿No te importa usar esas monedas?', 'Doesn\'t it bother you, using those coins?'], then: [L('brasa', 'Al fundirlas, el nombre se suelta. Oigo cómo se va a su casa. ¿Por qué crees que tengo la fragua siempre encendida?', 'When they melt, the name comes loose. I hear it go home. Why do you think I never let the forge go out?')] },
-      { t: ['Trato hecho.', 'Deal.'], then: [L('brasa', 'Trato no. Aquí nadie usa ya esa palabra.', 'Not a deal. Nobody here uses that word any more.')] } ] }) ] },
+      { t: ['¿No te importa usar esas monedas?', 'Doesn\'t it bother you, using those coins?'], fx: 'mem:brasaAsk', then: [L('brasa', 'Al fundirlas, el nombre se suelta. Oigo cómo se va a su casa. ¿Por qué crees que tengo la fragua siempre encendida?', 'When they melt, the name comes loose. I hear it go home. Why do you think I never let the forge go out?')] },
+      { t: ['Trato hecho.', 'Deal.'], fx: 'mem:brasaDeal', then: [L('brasa', 'Trato no. Aquí nadie usa ya esa palabra.', 'Not a deal. Nobody here uses that word any more.')] } ] }) ] },
   { id: 'brasaDeath', who: 'brasa', when: p => p.deaths >= 1, lines: [L('brasa', 'Has vuelto {entero|entera}. Más o menos.', 'You came back in one piece. More or less.'), L('brasa', 'Los guardias son puro escudo. Rodéalos, o espera a que ataquen: entonces lo bajan.', 'The guards are all shield. Circle them, or wait until they swing: that\'s when it drops.')] },
   { id: 'brasaForge', who: 'brasa', when: p => p.build.forge > 0, lines: [L('brasa', 'Yunque nuevo. Fuelle nuevo. Casi me haces sonreír.', 'New anvil. New bellows. You almost made me smile.'), L('brasa', 'Casi.', 'Almost.')] },
   { id: 'brasaCrown', who: 'brasa', when: p => !!p.flags.bossKills, lines: [
     L('brasa', 'El Tesorero llevaba un sello en el pecho. ¿Lo viste?', 'The Treasurer wore a seal on his chest. Did you see it?', { opts: [
-      { t: ['Era tu marca.', 'It was your mark.'], then: [L('brasa', 'Yo hice la corona. Dijo que era para una boda. Eso es todo lo que vas a sacarme hoy.', 'I made the crown. He said it was for a wedding. That\'s all you\'ll get from me today.')] },
-      { t: ['No me fijé.', 'I didn\'t notice.'], then: [L('brasa', 'Mejor. No... mejor no. Fíjate la próxima vez.', 'Good. No... not good. Look next time.')] } ] }) ] },
+      { t: ['Era tu marca.', 'It was your mark.'], fx: 'mem:sealSeen', then: [L('brasa', 'Yo hice la corona. Dijo que era para una boda. Eso es todo lo que vas a sacarme hoy.', 'I made the crown. He said it was for a wedding. That\'s all you\'ll get from me today.')] },
+      { t: ['No me fijé.', 'I didn\'t notice.'], fx: 'mem:sealMissed', then: [L('brasa', 'Mejor. No... mejor no. Fíjate la próxima vez.', 'Good. No... not good. Look next time.')] } ] }) ] },
+  { id: 'brasaWeight', who: 'brasa', when: p => !!p.flags.bossKills && p.seen.includes('brasa1'), lines: [
+    L('brasa', 'Me preguntaste si me molestaba fundirlas. Hoy te contesto en serio.', 'You asked whether it bothered me to melt them. Today I will answer you properly.', { if: 'm_brasaAsk' }),
+    L('brasa', 'Llamaste «trato» a lo nuestro. Te lo perdono si escuchas esto.', 'You called what we have a "deal". I will forgive you if you listen to this.', { if: '!m_brasaAsk' }),
+    L('brasa', 'El oro pesa lo que pesa. Estas no. Una de un crío me dobló la muñeca. Pesan lo que les quedaba por vivir.', 'Gold weighs what it weighs. Not these. A child\'s bent my wrist. They weigh whatever life they had left.'),
+    L('brasa', 'Él se gasta esos años, uno a uno. Cada moneda que subes es un año que no se come.', 'He spends those years, one by one. Every coin you carry up is a year he does not get to eat.') ] },
+  { id: 'brasaSeal', who: 'brasa', when: p => !!p.flags.forestKills && !!(p.flags.m_sealMissed || p.flags.m_sealSeen), lines: [
+    L('brasa', '¿Te fijaste esta vez en el sello?', 'Did you look at the seal this time?', { if: 'm_sealMissed' }),
+    L('brasa', 'Reconociste mi marca y no se lo has contado a nadie. Lo sé: aquí las paredes son de tabla.', 'You recognised my mark and told nobody. I know: the walls here are planks.', { if: 'm_sealSeen' }),
+    L('brasa', 'Un martillo y una luna partida. La pongo en todo lo que no me avergüenza. Aquella vez me equivoqué de sitio.', 'A hammer and a broken moon. I put it on everything I am not ashamed of. That once, I put it in the wrong place.') ] },
   { id: 'brasaSilver', who: 'brasa', when: p => p.silver > 0 && p.build.forge > 0, lines: [L('brasa', 'Eso es plata ahogada. Se templó sola, bajo el agua, durante años.', 'That is drowned silver. It tempered itself, under water, for years.'), L('brasa', 'Con ella paso de seis martillazos a ocho. No me preguntes cómo. Pregúntame cuánto.', 'With it I can go from six hammerings to eight. Don\'t ask how. Ask how much.')] },
   // ----- Lope: el minero que volvió -----
   { id: 'lope1', who: 'lope', when: () => true, lines: [
     L('lope', 'Tres golpes y pausa. Así pedimos ayuda abajo. Llevaba tanto dando golpes que ya no esperaba respuesta.', 'Three knocks and a rest. That\'s how we call for help down there. I\'d knocked so long I no longer expected an answer.'),
     L('lope', 'El Capataz abre las compuertas cuando algo no le cuadra. Las tarimas son nuestras: las clavamos altas por eso.', 'The Foreman opens the gates whenever something won\'t add up. The decks are ours: that\'s why we nailed them high.', { opts: [
-      { t: ['¿Quedan más ahí abajo?', 'Are there more down there?'], then: [L('lope', 'Quedan cascos. Lo que hay debajo de los cascos… ya lo has visto.', 'There are helmets. What\'s under the helmets… you\'ve seen.')] },
-      { t: ['Descansa.', 'Rest.'], then: [L('lope', 'Luego. Primero quiero ver el río desde arriba. Desde abajo cansa.', 'Later. First I want to see the river from above. From below it gets old.')] } ] }) ] },
+      { t: ['¿Quedan más ahí abajo?', 'Are there more down there?'], fx: 'mem:lopeMore', then: [L('lope', 'Quedan cascos. Lo que hay debajo de los cascos… ya lo has visto.', 'There are helmets. What\'s under the helmets… you\'ve seen.')] },
+      { t: ['Descansa.', 'Rest.'], fx: 'mem:lopeRest', then: [L('lope', 'Luego. Primero quiero ver el río desde arriba. Desde abajo cansa.', 'Later. First I want to see the river from above. From below it gets old.')] } ] }) ] },
   { id: 'lopeForeman', who: 'lope', when: p => !!p.flags.mineKills, lines: [L('lope', 'He bajado hasta la boca de la mina. No suena el silbato.', 'I went down to the mouth of the mine. The whistle is quiet.'), L('lope', 'Era un buen capataz, antes. Contaba a la gente al salir. Un día empezó a contarla al entrar.', 'He was a good foreman, once. He counted people on their way out. One day he started counting them on the way in.')] },
+  { id: 'lopeMemory', who: 'lope', when: p => p.seen.includes('lope1') && !!p.flags.forestKills, lines: [
+    L('lope', 'Me mandaste descansar. Probé. Soñé que descansaba y me desperté cansado.', 'You told me to rest. I tried. I dreamt I was resting and woke up tired.', { if: 'm_lopeRest' }),
+    L('lope', 'Preguntaste si quedaban más abajo. Desde entonces dejo la puerta sin cerrar.', 'You asked if there were more down there. I have left my door unlocked ever since.', { if: '!m_lopeRest' }) ] },
   { id: 'tomoLope', who: 'tomo', when: p => !!p.flags.metLope, lines: [L('tomo', 'Ese Lope se ha comido tres platos y ha pedido la cuenta. ¡La cuenta! En este pueblo nadie pide eso.', 'That Lope ate three plates and asked for the tab. The tab! Nobody asks for that in this village.')] },
   // ----- Ágata: sabe quién eres -----
   { id: 'agata1', who: 'agata', when: () => true, lines: [
     L('agata', 'Tú...', 'You...'),
     L('agata', 'Perdona. Me has recordado a alguien. Pociones, vendas, consejos: lo que necesites.', 'Forgive me. You reminded me of someone. Potions, bandages, advice: whatever you need.', { opts: [
-      { t: ['¿A quién te recuerdo?', 'Who do I remind you of?'], then: [L('agata', 'A nadie que quieras conocer. Bebe esto antes de bajar.', 'Nobody you\'d want to meet. Drink this before you go down.', { fx: 'potion' })] },
+      { t: ['¿A quién te recuerdo?', 'Who do I remind you of?'], fx: 'mem:agataWho', then: [L('agata', 'A nadie que quieras conocer. Bebe esto antes de bajar.', 'Nobody you\'d want to meet. Drink this before you go down.', { fx: 'potion' })] },
       { t: ['Una poción, gracias.', 'A potion, thanks.'], then: [L('agata', 'La primera es un regalo. Por los viejos... por si acaso.', 'The first is a gift. For old times\'... just in case.', { fx: 'potion' })] } ] }) ] },
   { id: 'agataHeavy', who: 'agata', when: p => !!p.flags.diedHeavy, lines: [L('agata', 'Te encontraron con la espalda doblada. Cargabas con demasiados.', 'They found you bent double. You were carrying too many.'), L('agata', 'No puedes salvarlos a todos en un viaje. Alguien lo intentó una vez, y por eso estamos aquí.', 'You can\'t save them all in one trip. Someone tried that once, and that is why we are here.')] },
   { id: 'agataNames', who: 'agata', when: p => p.names.length >= 2, lines: [L('agata', 'Hoy ha venido una vecina a pedirme jarabe. Hace nueve años que la enterramos.', 'A neighbour came in for syrup today. We buried her nine years ago.'), L('agata', 'Tosía. Nunca me había alegrado tanto de oír una tos.', 'She was coughing. I have never been so glad to hear a cough.')] },
@@ -75,8 +90,13 @@ const TALKS: Talk[] = [
     L('hero', 'La segunda hoja. La primera deuda del libro es la mía. Y al lado hay un nombre raspado.', 'The second page. The first debt in the ledger is mine. And next to it, a name scratched out.'),
     L('agata', 'Lo raspé yo. Era el mío.', 'I scratched it out. It was mine.'),
     L('agata', 'Me iban a cobrar a mí. Tú ofreciste tu nombre en mi lugar, y el rey descubrió que un nombre se podía pagar con otro. Así empezó todo.', 'They were going to collect me. You offered your name in my place, and the king learned that one name could pay for another. That is how it all began.', { opts: [
-      { t: ['¿Por qué no me lo dijiste?', 'Why didn\'t you tell me?'], then: [L('agata', 'Porque cada mañana que no te acordabas, podía seguir fingiendo que no te debía nada.', 'Because every morning you didn\'t remember, I could go on pretending I owed you nothing.')] },
-      { t: ['Lo volvería a firmar.', 'I would sign it again.'], then: [L('agata', 'Eso es lo que me da miedo. Queda una hoja. Está en el Palacio, y la guarda él.', 'That is what frightens me. One page is left. It is in the Palace, and he keeps it himself.')] } ] }) ] },
+      { t: ['¿Por qué no me lo dijiste?', 'Why didn\'t you tell me?'], fx: 'mem:agataBlame', then: [L('agata', 'Porque cada mañana que no te acordabas, podía seguir fingiendo que no te debía nada.', 'Because every morning you didn\'t remember, I could go on pretending I owed you nothing.')] },
+      { t: ['Lo volvería a firmar.', 'I would sign it again.'], fx: 'mem:agataAgain', then: [L('agata', 'Eso es lo que me da miedo. Queda una hoja. Está en el Palacio, y la guarda él.', 'That is what frightens me. One page is left. It is in the Palace, and he keeps it himself.')] } ] }) ] },
+  { id: 'agataBefore', who: 'agata', when: p => !!p.flags.gate2 && p.seen.includes('agataSecond') && !p.flags.ending && !!(p.flags.m_agataBlame || p.flags.m_agataAgain), lines: [
+    L('agata', 'Me preguntaste por qué callé. He ensayado la respuesta tres noches. No hay ninguna buena.', 'You asked why I kept quiet. I rehearsed the answer for three nights. There is no good one.', { if: 'm_agataBlame' }),
+    L('agata', 'Dijiste que lo volverías a firmar. He escondido todas las plumas de la casa.', 'You said you would sign it again. I have hidden every pen in the house.', { if: '!m_agataBlame' }),
+    L('agata', 'Arriba te ofrecerán dos salidas. Quemar el trato es soltarlo: ya nadie podrá cobrar, ni tampoco proteger. Heredarlo es quedarte de guardia para siempre.', 'Up there you will be offered two ways out. To burn the deal is to let go: no one can collect any more, nor protect. To inherit it is to stand guard forever.'),
+    L('agata', 'No te diré cuál. Solo que te espero para cenar, elijas la que elijas.', 'I will not tell you which. Only that supper will be waiting, whichever you choose.') ] },
   { id: 'agataBreak', who: 'agata', when: p => p.flags.ending === 1, lines: [
     L('hero', 'Me llamo {yo}.', 'My name is {yo}.'),
     L('agata', 'Dilo otra vez.', 'Say it again.', { opts: [
@@ -135,8 +155,14 @@ const TALKS: Talk[] = [
     L('debt', 'El que cobra. Lo que llevabas encima ya está en su sitio. Tú, por desgracia, también.', 'The one who collects. What you were carrying is back where it belongs. So, sadly, are you.') ] },
   { id: 'debtHeavy', who: 'debt', when: p => !!p.flags.diedHeavy, lines: [
     L('debt', 'Muchas monedas. Muchas personas. ¿Pesaban?', 'So many coins. So many people. Were they heavy?', { opts: [
-      { t: ['Demasiado.', 'Too heavy.'], then: [L('debt', 'Al menos esta vez lo has notado.', 'At least this time you noticed.')] },
-      { t: ['Devuélvemelas.', 'Give them back.'], then: [L('debt', 'Eso mismo dijiste la primera vez que firmaste.', 'That is exactly what you said the first time you signed.')] } ] }) ] },
+      { t: ['Demasiado.', 'Too heavy.'], fx: 'mem:heavyKnew', then: [L('debt', 'Al menos esta vez lo has notado.', 'At least this time you noticed.')] },
+      { t: ['Devuélvemelas.', 'Give them back.'], fx: 'mem:heavyBack', then: [L('debt', 'Eso mismo dijiste la primera vez que firmaste.', 'That is exactly what you said the first time you signed.')] } ] }) ] },
+  { id: 'debtMemory', who: 'debt', when: p => !!(p.flags.m_heavyKnew || p.flags.m_heavyBack) && p.deaths >= 2, lines: [
+    L('debt', 'La otra vez me pediste que te las devolviera. He mirado el reglamento. No hay impreso para eso.', 'Last time you asked me to give them back. I checked the rules. There is no form for that.', { if: 'm_heavyBack' }),
+    L('debt', 'La otra vez admitiste que pesaban. Casi nadie lo admite. Lo apunté en el margen.', 'Last time you admitted they were heavy. Hardly anyone does. I noted it in the margin.', { if: '!m_heavyBack' }) ] },
+  { id: 'debtPalace', who: 'debt', when: p => !!p.flags.metClerk && !p.flags.ending && !!(p.flags.m_clerkAsked || p.flags.m_clerkInvited), lines: [
+    L('debt', '«¿Mereció la pena?» Llevo días sin poder sumar por culpa de tu pregunta.', '"Was it worth it?" I have not been able to add up for days because of your question.', { if: 'm_clerkAsked' }),
+    L('debt', 'Me dijiste «ven conmigo». Nadie me había invitado a ninguna parte. No sabía qué cara poner.', 'You told me "come with me". No one had ever invited me anywhere. I did not know what face to make.', { if: '!m_clerkAsked' }) ] },
   { id: 'debt3', who: 'debt', when: p => p.deaths >= 3, lines: [L('debt', 'Tres veces. Empiezo a reconocer tus pasos en la escalera.', 'Three times. I am starting to know your step on the stair.'), L('debt', 'No me malinterpretes. Es agradable. Aquí abajo nadie vuelve.', 'Don\'t misunderstand me. It is pleasant. Down here, nobody comes back.')] },
   { id: 'debtBoss', who: 'debt', when: p => !!p.flags.bossKills, lines: [L('debt', 'Has vaciado su tesoro. Mi señor ha preguntado por ti. Por tu nombre.', 'You emptied his treasury. My lord asked about you. By name.'), L('debt', 'Le dije que lo había olvidado. No me hagas mentir dos veces.', 'I told him I had forgotten it. Do not make me lie twice.')] },
 ];
@@ -151,17 +177,21 @@ const BARKS: Partial<Record<Who, Tx[]>> = {
   debt: [['Llevo la cuenta. Siempre llevo la cuenta.', 'I keep count. I always keep count.'], ['Suelta unas monedas y los muertos mirarán a otro lado.', 'Drop a few coins and the dead will look away.'], ['¿Otra vez? Ponte {cómodo|cómoda}.', 'Again? Make yourself comfortable.']],
 };
 export function pending(p: Profile, who: Who) { return TALKS.find(t => t.who === who && !p.seen.includes(t.id) && t.when(p)); }
+/** Deja solo lo que corresponde a lo que ya se respondió. */
+const holds = (p: Profile, c?: string) => !c || (c[0] === '!' ? !p.flags[c.slice(1)] : !!p.flags[c]);
+export function recall(p: Profile, ls: Line[]): Line[] { return ls.filter(l => holds(p, l.if)).map(l => l.opts ? { ...l, opts: l.opts.filter(o => holds(p, o.if)).map(o => o.then ? { ...o, then: recall(p, o.then) } : o) } : l); }
+export const talks = TALKS;
 /** Primero lo nuevo e importante; si no hay nada, una frase suelta. */
 export function talk(p: Profile, who: Who, roll: number): Line[] {
   const t = pending(p, who);
-  if (t) { p.seen.push(t.id); return t.lines; }
+  if (t) { p.seen.push(t.id); return recall(p, t.lines); }
   const b = BARKS[who] ?? [['...', '...'] as Tx]; return [{ who, t: b[Math.floor(roll * b.length) % b.length] }];
 }
 export const FERRAN: Line[] = [
   L('voice', 'Un esqueleto barre el suelo vacío. Tararea. Desafina siempre en la misma nota.', 'A skeleton sweeps the empty floor, humming. It always misses the same note.'),
   L('ferran', 'No... no debería hablar contigo. Hay turnos. Hay... ¿tú conoces esta canción?', 'I... I shouldn\'t talk to you. There are shifts. There are... do you know this song?', { opts: [
-    { t: ['Tomo te busca, Ferrán.', 'Tomo is looking for you, Ferrán.'], fx: 'ferranName', then: [L('ferran', 'Ferrán... Eso sonaba a pan. A domingo.', 'Ferrán... That sounded like bread. Like Sunday.'), L('ferran', 'Dile que la cosecha fue buena. Toma, esto no lo cuentan.', 'Tell him the harvest was good. Take this, they don\'t count it.')] },
-    { t: ['Sigue tarareando.', 'Keep humming.'], fx: 'ferranHum', then: [L('ferran', 'Sí. Mientras tarareo, no se me olvida del todo.', 'Yes. While I hum, I don\'t quite forget.'), L('ferran', 'Descansa aquí. Yo vigilo la puerta.', 'Rest here. I\'ll watch the door.')] } ] }),
+    { t: ['Tomo te busca, Ferrán.', 'Tomo is looking for you, Ferrán.'], fx: 'ferranName mem:ferranNamed', then: [L('ferran', 'Ferrán... Eso sonaba a pan. A domingo.', 'Ferrán... That sounded like bread. Like Sunday.'), L('ferran', 'Dile que la cosecha fue buena. Toma, esto no lo cuentan.', 'Tell him the harvest was good. Take this, they don\'t count it.')] },
+    { t: ['Sigue tarareando.', 'Keep humming.'], fx: 'ferranHum mem:ferranHummed', then: [L('ferran', 'Sí. Mientras tarareo, no se me olvida del todo.', 'Yes. While I hum, I don\'t quite forget.'), L('ferran', 'Descansa aquí. Yo vigilo la puerta.', 'Rest here. I\'ll watch the door.')] } ] }),
 ];
 /** La primera sala tranquila de las Minas. */
 export const LOPE: Line[] = [
@@ -274,8 +304,8 @@ export const CLERK: Line[] = [
   L('voice', 'Un despacho pequeño entre tanto mármol. Un farol, una silla coja y un libro abierto. Alguien te esperaba.', 'A small office amid all the marble. A lantern, a lame chair and an open ledger. Someone was waiting for you.'),
   L('debt', 'Aquí no cobro. Es mi descanso. Dura lo que tarda la vela.', 'I do not collect here. This is my break. It lasts as long as the candle.'),
   L('debt', 'Yo fui el primero, ¿sabes? Antes que tú, antes que el pueblo. Vendí mi nombre por un trabajo fijo.', 'I was the first, you know. Before you, before the village. I sold my name for steady work.', { opts: [
-    { t: ['¿Y mereció la pena?', 'Was it worth it?'], fx: 'clerk', then: [L('debt', 'Nadie me lo había preguntado. No.', 'No one had ever asked me. No.'), L('debt', 'Llévate esto. Y escucha: tras cada muro agrietado hay una página que arranqué del libro. Una por zona. Con las tres, el Rey tendría que negociar.', 'Take this. And listen: behind each cracked wall is a page I tore from the ledger. One per zone. With all three, the King would have to bargain.')] },
-    { t: ['Ven conmigo.', 'Come with me.'], fx: 'clerk', then: [L('debt', 'Si me voy, ¿quién te sube cuando caes?', 'If I leave, who carries you up when you fall?'), L('debt', 'Toma. Y busca tras los muros agrietados: escondí tres páginas del libro, una por zona. Con las tres, el Rey tendría que negociar.', 'Here. And look behind the cracked walls: I hid three pages of the ledger, one per zone. With all three, the King would have to bargain.')] } ] }),
+    { t: ['¿Y mereció la pena?', 'Was it worth it?'], fx: 'clerk mem:clerkAsked', then: [L('debt', 'Nadie me lo había preguntado. No.', 'No one had ever asked me. No.'), L('debt', 'Llévate esto. Y escucha: tras cada muro agrietado hay una página que arranqué del libro. Una por zona. Con las tres, el Rey tendría que negociar.', 'Take this. And listen: behind each cracked wall is a page I tore from the ledger. One per zone. With all three, the King would have to bargain.')] },
+    { t: ['Ven conmigo.', 'Come with me.'], fx: 'clerk mem:clerkInvited', then: [L('debt', 'Si me voy, ¿quién te sube cuando caes?', 'If I leave, who carries you up when you fall?'), L('debt', 'Toma. Y busca tras los muros agrietados: escondí tres páginas del libro, una por zona. Con las tres, el Rey tendría que negociar.', 'Here. And look behind the cracked walls: I hid three pages of the ledger, one per zone. With all three, the King would have to bargain.')] } ] }),
 ];
 /** Se cuenta una vez, cuando el Palacio se abre. */
 export const GATE_PALACE: Line[] = [
