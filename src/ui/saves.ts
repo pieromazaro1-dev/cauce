@@ -1,4 +1,5 @@
 /** Copiar, pasar y recuperar partidas. Todo ocurre en este navegador. */
+import { canShare, isApp, share } from './device';
 import { CLASSES } from '../core/hero';
 import { openProfile, played, type Profile } from '../core/profile';
 import { pack, unpack } from '../core/transfer';
@@ -32,9 +33,9 @@ export async function savesPanel() {
 async function give(raw: string, p: Profile) {
   const code = await pack(raw);
   return dialog<void>('', done => {
-    const share = typeof navigator.share === 'function', b = el(`<div class="card"><h2>${L('Código de tu partida', 'Your save code')}</h2><p><b>${who(p)}</b><br>${L('Cópialo entero y guárdalo en tus notas o en un correo. Quien lo tenga puede abrir una copia de tu partida.', 'Copy all of it and keep it in your notes or an email. Whoever has it can open a copy of your save.')}</p><input type="text" class="vault" readonly aria-label="${L('Código', 'Code')}"><button class="go" data-c>${L('Copiar código', 'Copy code')}</button>${share ? `<button data-s>${L('Compartir…', 'Share…')}</button>` : ''}<button data-f>${L('Guardar en un archivo', 'Save to a file')}</button><button data-x>${L('Cerrar', 'Close')}</button></div>`), i = $('.vault', b) as HTMLInputElement; i.value = code;
+    const can = canShare(), b = el(`<div class="card"><h2>${L('Código de tu partida', 'Your save code')}</h2><p><b>${who(p)}</b><br>${L('Cópialo entero y guárdalo en tus notas o en un correo. Quien lo tenga puede abrir una copia de tu partida.', 'Copy all of it and keep it in your notes or an email. Whoever has it can open a copy of your save.')}</p><input type="text" class="vault" readonly aria-label="${L('Código', 'Code')}"><button class="go" data-c>${L('Copiar código', 'Copy code')}</button>${can ? `<button data-s>${L('Compartir…', 'Share…')}</button>` : ''}${isApp ? '' : `<button data-f>${L('Guardar en un archivo', 'Save to a file')}</button>`}<button data-x>${L('Cerrar', 'Close')}</button></div>`), i = $('.vault', b) as HTMLInputElement; i.value = code;
     on(b, '[data-c]', x => { const ok = () => { x.textContent = L('Copiado', 'Copied'); }, hand = () => { i.focus(); i.select(); x.textContent = L('Mantén pulsado el código para copiar', 'Long-press the code to copy'); }; if (navigator.clipboard) navigator.clipboard.writeText(code).then(ok, hand); else hand(); });
-    on(b, '[data-s]', () => { navigator.share({ text: code }).catch(() => {}); });
+    on(b, '[data-s]', () => { share({ text: code }).catch(() => {}); });
     on(b, '[data-f]', () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([code], { type: 'text/plain' })); a.download = `valdehondo-${L('nivel', 'level')}-${p.level}.txt`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); });
     on(b, '[data-x]', () => done()); return b;
   });

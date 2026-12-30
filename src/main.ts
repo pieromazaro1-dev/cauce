@@ -1,3 +1,4 @@
+import { canShare, goBack as backKey, home, isApp, share as shareOut } from './ui/device';
 import { danger, raise, LAST, RULES, WAY, advance, logRun, pages, prologue, startRun, wayOpen, ZONES, newSeed, roomSeed, shareOf, type BossKind, type RoomType, type ZoneId, type RunState } from './core/run';
 import { ATTRS, BOONS, ENEMIES, LOST, NAMES, TIPS, baseOf, isBoss, type EnemyKind, type Tx } from './core/data';
 import { CLASSES, SKILLS, THIRD_SKILL, type Hero } from './core/hero';
@@ -74,6 +75,7 @@ class Game {
     void need(fresh ? 'film' : 'heroes').then(() => need('village')).then(() => need('foes')).catch(() => {});
     this.stage = new Stage($<HTMLCanvasElement>('#c')); applyControls(); this.stage.shaking = settings.shake; this.stage.onsplash = () => play('splash', this.room.burden / 2); this.stage.onstep = (on, load) => { play(on, this.room.burden / 2); if (load > 0.3) play('jingle', load); }; this.stage.start(this.p.hero); setPortrait(p => this.stage.shot(p).body); setIcons((b, p, paint) => this.stage.icon(b, p, paint)); this.draw();
     bindInput($('#c'), unlock); for (const e of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) addEventListener(e, unlock, { capture: true, passive: true }); addEventListener('keydown', e => this.key(e));
+    if (isApp) void import('./ui/native').then(n => n.start(leave => backKey(() => !this.busy, () => void this.press('pause'), leave)));
     document.addEventListener('visibilitychange', () => { hush(document.hidden); if (document.hidden && !this.busy && !paused() && this.room.type !== 'village') void this.press('pause'); });
     if (fresh) this.showPrologue(); else this.showVillage(); note('inicio', { s: +(performance.now() / 1000).toFixed(1) }); requestAnimationFrame(t => { this.last = t; this.frame(t); }); $('#boot').style.opacity = '0'; setTimeout(() => $('#boot').remove(), 450);
     await this.menu();
@@ -153,7 +155,7 @@ class Game {
     await this.launch(s.zone, level, false, { ...s, danger: level });
   }
   /** Copia o comparte el enlace de la expedición en curso. */
-  private async share(r: RunState) { const s = shareOf(r); if (!s) return; const code = encode(s), url = `${location.origin}${location.pathname}?semilla=${code}`; note('semilla', { zona: s.zone }); try { if (typeof navigator.share === 'function' && matchMedia('(pointer:coarse)').matches) await navigator.share({ title: 'Valdehondo', text: `${tx(ZONES[s.zone].name)} · ${code}`, url }); else { await navigator.clipboard.writeText(url); toast(L(`Enlace copiado: <b>${code}</b>`, `Link copied: <b>${code}</b>`)); } } catch (e) { if ((e as Error).name !== 'AbortError') toast(`🌱 <b>${code}</b>`); } }
+  private async share(r: RunState) { const s = shareOf(r); if (!s) return; const code = encode(s), url = `${home()}?semilla=${code}`; note('semilla', { zona: s.zone }); try { if (canShare() && matchMedia('(pointer:coarse)').matches) await shareOut({ title: 'Valdehondo', text: `${tx(ZONES[s.zone].name)} · ${code}`, url }); else { await navigator.clipboard.writeText(url); toast(L(`Enlace copiado: <b>${code}</b>`, `Link copied: <b>${code}</b>`)); } } catch (e) { if ((e as Error).name !== 'AbortError') toast(`🌱 <b>${code}</b>`); } }
   private async descend(zone: ZoneId = 'crypt') {
     const p = this.p, top = danger(p, zone), levels = [...new Set([top, top - 1, top - 2, 0])].filter(d => d >= 0), pick = await choose(tx(ZONES[zone].name), tx(CARE[zone]) + L('Seis salas. Lo que lleves encima se pierde si caes; lo que traigas a casa es tuyo.', 'Six rooms. What you carry is lost if you fall; what you bring home is yours.'), levels.map((d, k) => ({ icon: d ? '💀' : '⚔️', title: top ? `${L('Bajar', 'Descend')} · ${L('Peligro', 'Danger')} ${d}` : L('Bajar', 'Descend'), text: (d ? (RULES.filter(x => x.at <= d).map(x => tx(x.name)).join(' · ') || L('Enemigos más duros, mejor botín', 'Tougher enemies, better loot')) + '. ' : k ? L('Como la primera vez.', 'Like the first time.') : '') + (k ? '' : L(`Nivel ${p.level} · ${maxPotions(p)} pociones`, `Level ${p.level} · ${maxPotions(p)} potions`)), color: k ? '#8fd8ff' : '#ffc94d' })), L('Todavía no', 'Not yet')); if (pick < 0) return;
     // El atajo: con la torre en pie se puede empezar en la piedra de camino, con un favor en vez de los de las salas saltadas.

@@ -1,3 +1,4 @@
+import { canShare, share } from './device';
 import { CLASSES } from '../core/hero';
 import { renown, title } from '../core/growth';
 import { LEGENDS } from '../core/data';
@@ -25,9 +26,9 @@ export async function drawCard(p: Profile, body: string): Promise<HTMLCanvasElem
   say(L('Lo que bajes a buscar, pesa.', 'Whatever you go down for has weight.'), 90, 1270, 34, '#cbbfe6', serif, 900, '400'); return c;
 }
 export async function cardPanel(p: Profile, body: string) {
-  const c = await drawCard(p, body), blob = await new Promise<Blob>(ok => c.toBlob(b => ok(b!), 'image/png')), url = URL.createObjectURL(blob), file = new File([blob], 'valdehondo.png', { type: 'image/png' }), can = matchMedia('(pointer:coarse)').matches && !!navigator.canShare?.({ files: [file] });
+  const c = await drawCard(p, body), blob = await new Promise<Blob>(ok => c.toBlob(b => ok(b!), 'image/png')), url = URL.createObjectURL(blob), file = new File([blob], 'valdehondo.png', { type: 'image/png' }), can = matchMedia('(pointer:coarse)').matches && canShare(file);
   await dialog<void>('', done => {
     const b = el(`<div class="card hcard"><div class="row"><h2>${L('Tu tarjeta', 'Your card')}</h2><button class="x" data-x aria-label="${L('Cerrar', 'Close')}">✕</button></div><img alt="${L('Tarjeta de tu héroe', 'Your hero card')}" src="${url}"><p>${L('Lleva tu apodo y tus marcas. Solo sale de aquí si la compartes tú.', 'It shows your nickname and records. It only leaves here if you share it.')}</p><button class="go" data-s>${can ? L('Compartir', 'Share') : L('Guardar imagen', 'Save image')}</button></div>`);
-    on(b, '[data-x]', () => done()); on(b, '[data-s]', async () => { if (can) { try { await navigator.share({ files: [file], title: 'Valdehondo' }); } catch (e) { if ((e as Error).name !== 'AbortError') toast(L('No se pudo compartir.', 'Could not share.')); } return; } const a = document.createElement('a'); a.href = url; a.download = file.name; a.click(); toast(L('Imagen guardada.', 'Image saved.')); }); return b;
+    on(b, '[data-x]', () => done()); on(b, '[data-s]', async () => { if (can) { try { await share({ file, title: 'Valdehondo' }); } catch (e) { if ((e as Error).name !== 'AbortError') toast(L('No se pudo compartir.', 'Could not share.')); } return; } const a = document.createElement('a'); a.href = url; a.download = file.name; a.click(); toast(L('Imagen guardada.', 'Image saved.')); }); return b;
   }); URL.revokeObjectURL(url);
 }

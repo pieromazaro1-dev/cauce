@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Valdehondo</string>
+    <string name="title_activity_main">Valdehondo</string>
+    <string name="package_name">com.valdehondo.juego</string>
+    <string name="custom_url_scheme">com.valdehondo.juego</string>
+</resources>

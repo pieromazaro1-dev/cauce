@@ -1,4 +1,5 @@
 node_modules/
+prueba-apk/
 dist/
 .env*
 *.keystore

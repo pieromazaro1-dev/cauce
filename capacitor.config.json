@@ -1,0 +1,8 @@
+{
+  "appId": "com.valdehondo.juego",
+  "appName": "Valdehondo",
+  "webDir": "dist",
+  "backgroundColor": "#17131f",
+  "loggingBehavior": "none",
+  "plugins": { "SystemBars": { "hidden": true, "initialViewportFitValueHint": "cover", "style": "DARK" } }
+}

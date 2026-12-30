@@ -11,10 +11,12 @@
     "types": "tsc --noEmit",
     "test": "vitest run --dir tests --testTimeout=30000",
     "e2e": "playwright test",
+    "app": "npm run build && cap sync android",
     "equilibrio:armas": "vite build --ssr tests/armas.ts --outDir node_modules/.eqa --logLevel error && node node_modules/.eqa/armas.js",
     "equilibrio": "vite build --ssr tests/equilibrio.ts --outDir node_modules/.eq --logLevel error && node node_modules/.eq/equilibrio.js"
   },
   "devDependencies": {
+    "@capacitor/cli": "9.2.1",
     "@gltf-transform/core": "4.5.1",
     "@gltf-transform/extensions": "4.5.1",
     "@gltf-transform/functions": "4.5.1",
@@ -26,6 +28,11 @@
     "vitest": "5.1.2"
   },
   "dependencies": {
+    "@capacitor/android": "9.2.1",
+    "@capacitor/app": "9.0.3",
+    "@capacitor/core": "9.2.1",
+    "@capacitor/filesystem": "9.0.0",
+    "@capacitor/share": "9.0.3",
     "firebase": "13.5.1",
     "three": "0.188.0"
   }
