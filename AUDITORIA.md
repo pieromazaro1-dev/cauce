@@ -1,6 +1,6 @@
 # Auditoría · `fase-rpg-9`
 
-Fecha: 2026-12-30, versión 0.18.0. `fase-rpg-9` es la rama oficial y de ella sale la web; el resto, en [`RAMAS.md`](RAMAS.md). Es el juego principal: https://pieromazaro1-dev.github.io/cauce/.
+Fecha: 2026-12-30, versión 0.18.1. `fase-rpg-9` es la rama oficial y de ella sale la web; el resto, en [`RAMAS.md`](RAMAS.md). Es el juego principal: https://pieromazaro1-dev.github.io/cauce/.
 
 ## Cola de 8 mejoras
 | Mejora | Versión | Rama | Estado |
@@ -376,6 +376,24 @@ Un programa jugó la versión compilada pulsando teclas y botones reales, sin to
 7. Versión Android, cuenta de Google Play y política de privacidad.
 
 **Skills usadas:** `gamedev:web-game-playtest` (jugar con teclado real y revisar capturas; de ahí salieron los fallos), `gamedev:rpg` (metas y tablas de equilibrio), `verify-and-stop` (qué comprobar y cuándo parar), `gamedev:itch-publish` (límites y declaración de IA en la guía de tienda), `gamedev:router` (elegir las anteriores). **No hay ninguna skill de ASO para juegos;** `expo:eas-app-stores` es para subir aplicaciones compiladas y no aplica.
+
+### Partidas a salvo (0.18.1)
+Commit del juego: HASH9. Jugar: https://pieromazaro1-dev.github.io/cauce/. Captura: [121](docs/capturas/121-mis-partidas.jpg).
+
+**Por qué:** una persona que juega en Safari avisó de que había perdido su progreso. La causa **no se ha confirmado**. En el motor de Safari se probó una partida guardada por cada versión, de la 0.10.0 a la 0.17.0, y la 0.18.0 abrió las nueve sin cambios. Sí había huecos en el código, y se cerraron:
+
+| Hueco | Arreglo | Archivo |
+|---|---|---|
+| Una partida que fallaba después de validarse se cambiaba por una vacía, sin aviso ni copia | Se aparta y se avisa | `openProfile()` en `src/core/profile.ts` |
+| «Empezar de nuevo» borraba la anterior | Se aparta | `wipe()` en `src/ui/store.ts` |
+| Una pestaña vieja podía pisar lo jugado en otra | Deja de guardar y ofrece abrir lo último | `saveProfile()` en `src/ui/store.ts` |
+| Si el navegador no dejaba guardar, no se decía | Se avisa | `trouble()` en `src/main.ts` |
+| Los enlaces de prueba guardan aparte y nadie lo sabía | Se buscan y se ofrecen | `findSaves()` en `src/ui/store.ts` |
+| No había forma de sacar la partida del navegador | Código copiable o en archivo | `src/core/transfer.ts`, `src/ui/saves.ts` |
+
+**Pruebas:** 321 reglas (3 nuevas) y 96 de navegador (5 nuevas), todas bien. Fluidez: con el PC ocupado por otros programas, 4 de 5 mediciones de la 0.18.1 se salieron del límite (95 % por debajo de 34 ms). Alternada con la 0.18.0 con el PC tranquilo, las dos dieron lo mismo y pasaron. **Límite:** si se borran los datos del navegador y no hay código guardado, no se puede recuperar. Eso solo lo resuelven las cuentas.
+
+**Skill usada:** `gamedev:save-systems` (copia de la última buena, no sustituir en silencio, ranura aparte).
 
 ## Lo que hay hoy
 | Parte | Estado real |
@@ -829,7 +847,7 @@ Equipo: Windows 11, NVIDIA GTX 750 Ti, Chrome 159, WebKit 27.2. En la 0.6.0 dos 
 | Pregunta | Respuesta |
 |---|---|
 | Dónde | `localStorage` del navegador, solo en ese dispositivo |
-| Nombres | `valdehondo.partida`, `valdehondo.ajustes`, `valdehondo.diario` y, si hizo falta, `valdehondo.partida.copia`. La primera muestra usa `valdehondo.v1.partida`; las carpetas de prueba `/rpg1/` a `/rpg9/`, `valdehondo.rpgN.partida`; lo avanzado allí no pasa a la partida principal |
+| Nombres | `valdehondo.partida`, `valdehondo.ajustes`, `valdehondo.diario`; `valdehondo.partida.previa`, la última que se abrió bien; `valdehondo.partida.borrada`, la que se apartó; y, si hizo falta, `valdehondo.partida.copia`. La primera muestra usa `valdehondo.v1.partida`; las carpetas de prueba `/rpg1/` a `/rpg9/`, `valdehondo.rpgN.partida`; lo avanzado allí no pasa a la partida principal |
 | Formato | JSON. Esquema: `Profile` en `src/core/profile.ts` |
 | Versión | `v: 1` |
 | Contenido | Personaje, habilidades, nivel, atributos, talentos, equipo, mochila, monedas, hierro, retales, esencia, género de la tienda, pociones, edificios, nombres rescatados, conversaciones vistas y expedición en curso |

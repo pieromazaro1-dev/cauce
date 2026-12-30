@@ -1,5 +1,11 @@
 # Cambios
 
+## 0.18.1 — 2026-12-30 · Partidas a salvo
+- **«Mis partidas»,** en el título y en Pausa: un código para guardar tu partida fuera del juego o pasarla a otro teléfono o navegador.
+- **El juego busca por ti:** si entras sin partida y hay otra en ese navegador, por ejemplo de un enlace de prueba, te la ofrece.
+- **Siempre hay copia** de la última que se abrió bien. «Empezar de nuevo» ya no borra la anterior: la aparta.
+- **Una pestaña vieja ya no pisa** lo que jugaste en otra, y si el navegador no deja guardar, se avisa.
+
 ## 0.18.0 — 2026-12-30 · Cierre y equilibrio (mejora 8 de 8)
 - **Clases más parejas al empezar:** el Guerrero tiene 7 de vida menos y el Mago 7 más. También en las partidas guardadas; lo demás queda igual.
 - **Las Minas cuestan más:** eran un paseo, con un 92 a 95 % de victorias en la medida. Ahora rondan el 70 %, como las demás zonas.

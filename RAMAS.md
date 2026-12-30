@@ -2,11 +2,12 @@
 
 Revisado el 2026-12-30 en GitHub, no en una copia local. Todas las ramas locales están subidas.
 
-**Rama oficial de trabajo: [`fase-rpg-9`](https://github.com/pieromazaro1-dev/cauce/tree/fase-rpg-9)**, versión 0.18.0. Tiene el juego más avanzado y de ella sale la web: **https://pieromazaro1-dev.github.io/cauce/**
+**Rama oficial de trabajo: [`fase-rpg-9`](https://github.com/pieromazaro1-dev/cauce/tree/fase-rpg-9)**, versión 0.18.1. Tiene el juego más avanzado y de ella sale la web: **https://pieromazaro1-dev.github.io/cauce/**
 
 | Rama | Último commit | Fecha | Versión | Qué contiene |
 |---|---|---|---|---|
-| [`fase-rpg-9`](https://github.com/pieromazaro1-dev/cauce/tree/fase-rpg-9) | [el último](https://github.com/pieromazaro1-dev/cauce/commits/fase-rpg-9) | 2026-12-30 | 0.18.0 | **El juego más avanzado:** todo lo anterior, cierre y auditoría. **Rama oficial** |
+| [`fase-rpg-9`](https://github.com/pieromazaro1-dev/cauce/tree/fase-rpg-9) | [el último](https://github.com/pieromazaro1-dev/cauce/commits/fase-rpg-9) | 2026-12-30 | 0.18.1 | **El juego más avanzado:** todo lo anterior, cierre y auditoría. **Rama oficial** |
+| [`arreglo-guardado`](https://github.com/pieromazaro1-dev/cauce/tree/arreglo-guardado) | [el último](https://github.com/pieromazaro1-dev/cauce/commits/arreglo-guardado) | 2026-12-30 | 0.18.1 | Copias, código para pasar la partida y recuperación. Ya está en la oficial |
 | [`mejora-8-cierre`](https://github.com/pieromazaro1-dev/cauce/tree/mejora-8-cierre) | [el último](https://github.com/pieromazaro1-dev/cauce/commits/mejora-8-cierre) | 2026-12-30 | 0.18.0 | Mejora 8 de 8: equilibrio, arreglos y cierre. Ya está en la oficial y en `main` |
 | [`mejora-7-anuncios`](https://github.com/pieromazaro1-dev/cauce/tree/mejora-7-anuncios) | [el último](https://github.com/pieromazaro1-dev/cauce/commits/mejora-7-anuncios) | 2026-12-30 | 0.17.0 | Mejora 7 de 8: anuncios opcionales simulados. Ya está en la oficial |
 | [`mejora-6-audio`](https://github.com/pieromazaro1-dev/cauce/tree/mejora-6-audio) | [el último](https://github.com/pieromazaro1-dev/cauce/commits/mejora-6-audio) | 2026-12-30 | 0.16.0 | Mejora 6 de 8: nueve piezas, efectos por clase, ambiente y volúmenes. Ya está en la oficial |

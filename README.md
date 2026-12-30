@@ -6,7 +6,7 @@ Con lo que traigas a casa mejoras tu equipo y reconstruyes la aldea.
 
 ![Valdehondo: aldea, combate, jefe, equipo y mapa](docs/capturas/119-m8-tienda.jpg)
 
-> **Versión 0.18.0**, 2026-12-30. Rama oficial: `fase-rpg-9`; de ella sale la web, y `main` lleva lo mismo. Las demás ramas: [`RAMAS.md`](RAMAS.md).
+> **Versión 0.18.1**, 2026-12-30. Rama oficial: `fase-rpg-9`; de ella sale la web, y `main` lleva la 0.18.0. Las demás ramas: [`RAMAS.md`](RAMAS.md).
 > Se puede jugar de principio a fin. Sin probar todavía en teléfonos reales ni con personas. Estado detallado: [`AUDITORIA.md`](AUDITORIA.md).
 
 ## Qué hay hoy
@@ -68,6 +68,8 @@ Crea tu personaje: Guerrero, Mago o Cazador. Sal del prólogo, camina hasta la p
 | Mapa | Botón inferior en la aldea | M |
 | Silencio | 🔊 | N |
 | Pausa y ajustes | ❚❚ | Esc |
+
+**Tu partida vive solo en tu navegador.** En «Mis partidas» puedes copiar un código para guardarla fuera o pasarla a otro teléfono.
 
 ## Requisitos
 - **Node 26.15.1** (versión probada) y npm 11.21.3.

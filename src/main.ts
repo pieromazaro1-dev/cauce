@@ -1,7 +1,7 @@
 import { danger, raise, LAST, RULES, WAY, advance, logRun, pages, prologue, startRun, wayOpen, ZONES, newSeed, roomSeed, shareOf, type BossKind, type RoomType, type ZoneId, type RunState } from './core/run';
 import { ATTRS, BOONS, ENEMIES, LOST, NAMES, TIPS, baseOf, isBoss, type EnemyKind, type Tx } from './core/data';
 import { CLASSES, SKILLS, THIRD_SKILL, type Hero } from './core/hero';
-import { BUILD, canBuild, construct, gainXp, makeItem, maxPotions, setHero, stats, store, swapCommon, type Building } from './core/profile';
+import { BUILD, canBuild, construct, gainXp, makeItem, maxPotions, played, setHero, stats, store, swapCommon, type Building } from './core/profile';
 import { ULTS } from './core/talents';
 import { claim, claimBounty, tracked } from './core/quests';
 import { FALLEN, behind, goBack, leave, type Bag } from './core/bags';
@@ -17,9 +17,10 @@ import { ARCHIVIST_AGAIN, ARCHIVIST_COPY, ARCHIVIST_IN, ARCHIVIST_OUT, GATE_FORE
 import { CHAPTERS, NOTES, SHOUTS, WAKE, chapter } from './core/lore';
 import { COACH, Lesson } from './core/lesson';
 import { around, hitOf, hush, mix, nowPlaying, play, record, setMood, setNight, threat, unlock } from './ui/audio';
+import { offerFound, savesPanel } from './ui/saves';
 import { frameTime, note, saveFlow, summary, wipeDiary } from './ui/diary';
 import { bindInput, readInput } from './ui/input';
-import { applyControls, loadProfile, lost, saveProfile, saveSettings, settings, tx, voice, wipe } from './ui/store';
+import { applyControls, keepSafe, loadProfile, lost, saveProfile, saveSettings, settings, tx, voice, wipe } from './ui/store';
 import { carePanel, cost, shopPanel, $, Hud, L, banner, choose, converse, createPanel, diary, faces, gearPanel, heroPanel, itemIcon, number, paused, pickBoon, questPanel, report, setFaces, setIcons, setPortrait, settingsPanel, survey, title, toast, coach, film, leaf, shout, type Press } from './ui/ui';
 import { mapPanel } from './ui/map';
 import { adPanel, offered, reviveOffer, simulated } from './ui/ads';
@@ -77,17 +78,18 @@ class Game {
   private async menu() {
     this.hud.hide(); this.busy = true;
     if (lost.save) { lost.save = false; await choose(L('No se pudo abrir tu partida', 'Your save could not be opened'), L('Está dañada o es de otra versión. Guardamos una copia en este navegador y empiezas una nueva.', 'It is damaged or from another version. We kept a copy in this browser and you start a new one.'), [], L('Entendido', 'Got it')); }
+    if (!played(this.p)) await offerFound();
     for (;;) {
-      const r = await title(this.p); unlock();
+      const r = await title(this.p); unlock(); if (r === 'saves') { await savesPanel(); continue; }
       if (r === 'lang') { settings.lang = settings.lang ? 0 : 1; saveSettings(); document.documentElement.lang = settings.lang ? 'en' : 'es'; continue; }
-      if (r === 'new') { if (await choose(L('¿Empezar de nuevo?', 'Start over?'), L('Se borrará tu partida: nivel, equipo y aldea.', 'Your save will be erased: level, gear and village.'), [{ icon: '🗑', title: L('Borrar y empezar', 'Erase and start'), text: '' }], L('Volver', 'Back')) !== 0) continue; this.p = wipe(); }
+      if (r === 'new') { if (await choose(L('¿Empezar de nuevo?', 'Start over?'), L('Empiezas de cero: nivel, equipo y aldea. La partida de ahora se guarda aparte en «Mis partidas», hasta que borres otra.', 'You start from zero: level, gear and village. The current save is set aside in “My saves” until you erase another one.'), [{ icon: '↺', title: L('Empezar de cero', 'Start from zero'), text: '' }], L('Volver', 'Back')) !== 0) continue; this.p = wipe(); }
       break;
     }
     // Partidas de antes de las clases también pasan por aquí una vez, sin perder nada.
     if (!this.p.hero) { if (!this.p.flags.intro) await this.film(); await this.create(); if (!this.p.flags.intro) this.showPrologue(); else this.showVillage(); }
     if (this.p.run) { this.busy = false; return this.go(this.p.run); }
     if (!this.p.flags.intro) { this.busy = false; this.hud.build(false, this.p); setMood('fight'); this.lesson = new Lesson(this.room); this.teach(); return; }
-    this.busy = false; this.hud.build(true, this.p); setMood('village'); saveProfile(this.p); this.tip(); await this.gate(); this.chapter(); await this.invited();
+    this.busy = false; this.hud.build(true, this.p); setMood('village'); saveProfile(this.p); keepSafe(); this.tip(); await this.gate(); this.chapter(); await this.invited();
   }
   /** Cinemática de entrada: se puede tocar para avanzar o saltar entera. */
   private async film() {
@@ -273,7 +275,7 @@ class Game {
     if (k === 'ads') return this.support();
     if (k === 'dodge' || k === 'skill' || k === 'skill2' || k === 'skill3' || k === 'ult' || k === 'drop' || k === 'use' || k === 'potion') { this.want[k] = true; return; }
     if (k === 'gear') { await gearPanel(this.p, false, () => this.changed(), this.room.run?.items, this.room.run?.boons); return; } if (k === 'hero') { if (await heroPanel(this.p, () => { this.changed(); this.hud.build(!this.room.run, this.p); }, !this.room.run, t => note('talento', { id: t }), this.room.run?.boons) === 'edit') { await this.create(); this.showVillage(); this.hud.build(true, this.p); this.busy = false; } return; } if (k === 'quests') return questPanel(this.p, k => this.stage.mug(k), () => this.retrack(), 'd', () => void this.replay(), { icon: b => this.stage.icon(b, this.p, true), wear: k => { this.p.hero!.cloth = k; this.stage.dress(this.p.hero!); this.changed(); }, card: () => void cardPanel(this.p, this.stage.shot(this.p).body) }); if (k === 'map') { const z = await mapPanel(this.p); if (z.startsWith('👝')) await this.rescue(+z.slice(2)); else if (z === '🌙') await this.dream(); else if (z === '📅') await this.week(); else if (z.startsWith('🌱')) await this.sow(z.slice(2)); else if (z) await this.descend(z as ZoneId); return; }
-    const share = this.room.run && shareOf(this.room.run), r = await settingsPanel(() => [...(share ? [{ id: 'seed', label: `🌱 ${L('Compartir semilla', 'Share seed')} · ${encode(share)}` }] : []), ...(this.room.run && !this.room.run.prologue ? [{ id: 'quit', label: L('Salir al título (se guarda la sala)', 'Quit to title (room is saved)') }] : []), ...(offered() && this.p.runs && !this.room.run?.prologue ? [{ id: 'ads', label: L('🎬 Anuncio opcional', '🎬 Optional ad') }] : []), { id: 'diary', label: L('Diario', 'Journal') }, { id: 'rate', label: L('Dar mi opinión', 'Give my opinion') }, { id: 'data', label: L('Datos de prueba', 'Test data') }], () => { mix(); this.stage.shaking = settings.shake; this.hud.build(!this.room.run, this.p); this.hud.update(this.p, this.room, this.useText(this.room)); this.relabel(); }); if (r === 'seed') return this.share(this.room.run!); if (r === 'ads') return this.support(); if (r === 'diary') return this.press('quests'); if (r === 'rate') return this.ask(); if (r === 'data') { saveFlow(); return diary(summary(), wipeDiary); } if (r === 'quit') { note('salir', { sala: this.room.type }); this.p = loadProfile(); setMood('none'); this.showVillage(); await this.menu(); }
+    const share = this.room.run && shareOf(this.room.run), r = await settingsPanel(() => [...(share ? [{ id: 'seed', label: `🌱 ${L('Compartir semilla', 'Share seed')} · ${encode(share)}` }] : []), ...(this.room.run && !this.room.run.prologue ? [{ id: 'quit', label: L('Salir al título (se guarda la sala)', 'Quit to title (room is saved)') }] : []), ...(offered() && this.p.runs && !this.room.run?.prologue ? [{ id: 'ads', label: L('🎬 Anuncio opcional', '🎬 Optional ad') }] : []), ...(this.room.run ? [] : [{ id: 'saves', label: L('💾 Mis partidas', '💾 My saves') }]), { id: 'diary', label: L('Diario', 'Journal') }, { id: 'rate', label: L('Dar mi opinión', 'Give my opinion') }, { id: 'data', label: L('Datos de prueba', 'Test data') }], () => { mix(); this.stage.shaking = settings.shake; this.hud.build(!this.room.run, this.p); this.hud.update(this.p, this.room, this.useText(this.room)); this.relabel(); }); if (r === 'seed') return this.share(this.room.run!); if (r === 'ads') return this.support(); if (r === 'saves') { saveProfile(this.p); return savesPanel(); } if (r === 'diary') return this.press('quests'); if (r === 'rate') return this.ask(); if (r === 'data') { saveFlow(); return diary(summary(), wipeDiary); } if (r === 'quit') { note('salir', { sala: this.room.type }); this.p = loadProfile(); setMood('none'); this.showVillage(); await this.menu(); }
   }
 
   // ---------- Anuncios opcionales ----------
@@ -312,8 +314,14 @@ class Game {
   private water(r: Room): [number, number] { const h = r.hero; if (r.type !== 'village') return [(r.tide?.level ?? 0) * 0.55, 0]; const dx = river(h.z) - h.x, sea = 17 - h.z, d = Math.min(Math.abs(dx), sea); return [Math.max(0, 1 - Math.max(0, d - 1.2) / 10) ** 2, Math.abs(dx) < sea ? Math.max(-0.8, Math.min(0.8, dx / 8)) : 0]; }
 
   // ---------- Bucle ----------
+  /** El guardado ha fallado: se dice en el momento, no cuando ya se ha perdido. */
+  private async trouble() {
+    if (lost.full) { lost.full = false; if (!this.told) { this.told = true; toast(L('⚠ Este navegador no deja guardar. Si cierras, se pierde. ¿Es una pestaña privada?', '⚠ This browser is not letting the game save. If you close it, progress is lost. Is this a private tab?')); } }
+    if (lost.other && !this.stale) { this.stale = true; await choose(L('Partida abierta en otra pestaña', 'Save open in another tab'), L('Allí se siguió jugando. Para no pisar ese progreso, esta pestaña ya no guarda. Al continuar se abre lo último.', 'It was played further there. To protect that progress, this tab no longer saves. Continue to load the latest.'), [], L('Abrir lo último', 'Load the latest')); location.reload(); }
+  }
+  private told = false; private stale = false;
   private frame = (t: number) => {
-    requestAnimationFrame(this.frame); const real = Math.min(0.1, (t - this.last) / 1000); this.last = t; if (this.stage.inFilm) return this.stage.renderFilm(real); if (this.stage.inStudio) return this.stage.renderStudio(real); let dt = Math.min(0.05, real) * this.speed; const r = this.room, live = !this.busy && !paused();
+    requestAnimationFrame(this.frame); if (lost.full || lost.other) void this.trouble(); const real = Math.min(0.1, (t - this.last) / 1000); this.last = t; if (this.stage.inFilm) return this.stage.renderFilm(real); if (this.stage.inStudio) return this.stage.renderStudio(real); let dt = Math.min(0.05, real) * this.speed; const r = this.room, live = !this.busy && !paused();
     if (this.freeze > 0) { this.freeze -= real; dt *= 0.08; } else if (live && this.lesson?.room === r && this.lesson.step === 'dodge') dt *= 0.75;
     if (live) { const [x, z] = readInput(), n = Math.max(1, Math.ceil(dt * 60)); for (let k = 0; k < n && this.room === r; k++) { r.step(dt / n, { ...this.want, x, z }); if (this.want.use || this.want.dodge || this.want.skill || this.want.skill2 || this.want.skill3 || this.want.ult || this.want.drop || this.want.potion) this.want = { x: 0, z: 0 }; } for (const e of r.events.splice(0)) this.event(e); if (this.lesson?.room === r && this.lesson.update(dt)) this.teach(); }
     // Una pulsación espera al siguiente paso del juego aunque haya un tirón; en pausa se olvida.

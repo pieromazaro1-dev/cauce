@@ -2,7 +2,7 @@
 
 | Rama | Commit de partida | Fecha |
 |---|---|---|
-| `fase-rpg-9` | `8bcbb5f` | 2026-12-30 |
+| `fase-rpg-9` | `a5bd455` | 2026-12-30 |
 
 Un archivo no puede contener el código de su propio commit: se anota el inmediatamente anterior.
 
@@ -58,7 +58,7 @@ Un archivo no puede contener el código de su propio commit: se anota el inmedia
 | `e2e/` | Pruebas en navegador |
 | `tools/` | Utilidades de desarrollo |
 
-## Árbol completo (374 archivos)
+## Árbol completo (379 archivos)
 ```text
 cauce/
 ├── .github/
@@ -68,8 +68,8 @@ cauce/
 │   ├── assets/
 │   │   ├── index-BC9FGpO7.js
 │   │   ├── index-BMfamxpi.css
-│   │   ├── index-CaOLXGzf.js
-│   │   └── index-CnSyzfS1.css
+│   │   ├── index-Cx2ouS-j.js
+│   │   └── index-DT6GOxyc.css
 │   ├── audio/
 │   │   ├── ambiente.mp3
 │   │   ├── boss.mp3
@@ -117,6 +117,7 @@ cauce/
 │   │   ├── 119-m8-tienda.jpg
 │   │   ├── 12-zona-o-nivel.png
 │   │   ├── 120-m8-arreglos.jpg
+│   │   ├── 121-mis-partidas.jpg
 │   │   ├── 13-movil-vertical.png
 │   │   ├── 14-movil-horizontal.png
 │   │   ├── 15-jefe-atajo-de-prueba.png
@@ -256,6 +257,7 @@ cauce/
 │   ├── anuncios.spec.ts                     Flujo de anuncios en navegador
 │   ├── audio.spec.ts                        Música por zona, volúmenes y silencio en navegador
 │   ├── cielo.spec.ts                        Hora, tiempo y capa en navegador
+│   ├── guardado.spec.ts                     Recuperar, pasar y proteger partidas en navegador
 │   ├── historia.spec.ts                     Intro, diario, hojas y jefes en navegador
 │   ├── juego.spec.ts                        Recorridos en navegador
 │   ├── peso.spec.ts                         Colección, bolsas y primera caída en navegador
@@ -335,6 +337,7 @@ cauce/
 │   │   ├── talents.ts                       Definitivas y talentos
 │   │   ├── today.ts                         Precios del día, hora y comentarios de la última bajada
 │   │   ├── toll.ts                          Losas del tributo del Palacio
+│   │   ├── transfer.ts                      Código para pasar la partida
 │   │   ├── village.ts                       Posiciones y colisiones de la aldea
 │   │   ├── water.ts                         Agua que sube y formas de sala de las Minas
 │   │   └── wilds.ts                         Zarzas, obelisco, pinchos y formas de sala nuevas
@@ -345,6 +348,7 @@ cauce/
 │   │   ├── diary.ts                         Diario de prueba local
 │   │   ├── input.ts                         Joystick y teclado
 │   │   ├── map.ts                           Mapa por anillos
+│   │   ├── saves.ts                         Pantallas de «Mis partidas»
 │   │   ├── store.ts                         Guardado y ajustes
 │   │   ├── ui.css                           Estilos
 │   │   └── ui.ts                            Menús y marcador
@@ -382,6 +386,7 @@ cauce/
 │   ├── equilibrio.ts                        Mide la dificultad
 │   ├── equipo.test.ts                       Reglas de equipo, mochila y peligro
 │   ├── extremo.ts                           Mide el peligro alto con equipo +8
+│   ├── guardado.test.ts                     Copias y código de partida
 │   ├── historia.test.ts                     Reglas de historia, prólogo y hojas
 │   ├── hondo.ts                             Mide pisos de Pesadilla por nivel
 │   ├── minas.test.ts                        Reglas de las Minas

@@ -1,9 +1,9 @@
 {
   "nombre": "Valdehondo",
   "rama": "fase-rpg-9",
-  "commit": "ada2126",
+  "commit": "a5bd455",
   "notaCommit": "Commit de partida: un archivo no puede contener el suyo propio",
-  "version": "0.18.0",
+  "version": "0.18.1",
   "ramaOficial": "fase-rpg-9",
   "webDesde": "fase-rpg-9:/docs",
   "ramas": "RAMAS.md",
@@ -77,7 +77,7 @@
   "estado": "muestra, no versión final",
   "linkJugable": "https://pieromazaro1-dev.github.io/cauce/",
   "linkPrueba": "https://pieromazaro1-dev.github.io/cauce/rpg9/",
-  "versionJuegoPrincipal": "0.18.0",
+  "versionJuegoPrincipal": "0.18.1",
   "juegoPrincipal": "https://pieromazaro1-dev.github.io/cauce/",
   "primeraMuestra": "https://pieromazaro1-dev.github.io/cauce/v1/",
   "puntoDeEntrada": {
@@ -99,8 +99,8 @@
   "resultados": {
     "build": "pasó",
     "typecheck": "pasó",
-    "tests": "pasó (318/318)",
-    "e2e": "pasó (91/91)",
+    "tests": "pasó (321/321)",
+    "e2e": "pasó (96/96)",
     "ci": "pendiente"
   },
   "consola": {
@@ -559,6 +559,11 @@
       "estado": "hecho, simulado",
       "archivo": "src/core/ads.ts",
       "captura": "docs/capturas/117-m7-flujo-anuncio.jpg"
+    },
+    "partidas": {
+      "estado": "hecho",
+      "archivo": "src/ui/store.ts",
+      "captura": "docs/capturas/121-mis-partidas.jpg"
     }
   },
   "capturas": {
@@ -596,6 +601,7 @@
       "docs/capturas/119-m8-tienda.jpg",
       "docs/capturas/12-zona-o-nivel.png",
       "docs/capturas/120-m8-arreglos.jpg",
+      "docs/capturas/121-mis-partidas.jpg",
       "docs/capturas/13-movil-vertical.png",
       "docs/capturas/14-movil-horizontal.png",
       "docs/capturas/15-jefe-atajo-de-prueba.png",

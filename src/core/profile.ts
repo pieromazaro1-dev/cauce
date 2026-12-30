@@ -65,11 +65,11 @@ export function newProfile(): Profile {
 export function canRead(raw: string | null): boolean {
   try { const p = JSON.parse(raw ?? 'null'); return !!p && p.v === 1 && !!p.gear && Object.values(p.gear).every((i: unknown) => !!baseOf((i as Item)?.base)); } catch { return false; }
 }
-/** Acepta solo partidas con forma válida; ante la duda, empieza de cero sin romperse. */
-export function readProfile(raw: string | null): Profile {
+/** Abre una partida, o `null` si no se puede. Quien llama decide qué hacer: aquí nunca se cambia por una vacía a escondidas. */
+export function openProfile(raw: string | null): Profile | null {
   const fresh = newProfile();
   try {
-    if (!canRead(raw)) return fresh;
+    if (!canRead(raw)) return null;
     const p = JSON.parse(raw!);
     const hero = readHero(p.hero), own = CLASSES[hero?.cls ?? 'warrior'].skills, sk = [...new Set<SkillId>([...(Array.isArray(p.skills) ? p.skills as SkillId[] : []).filter(s => own.includes(s)), ...own])];
     const talents = (Array.isArray(p.talents) ? p.talents as TalentId[] : []).filter((t, k, all) => t in TALENTS && TALENTS[t].level <= p.level && all.findIndex(o => TALENTS[o]?.cls === TALENTS[t].cls && TALENTS[o].level === TALENTS[t].level) === k);
@@ -80,8 +80,12 @@ export function readProfile(raw: string | null): Profile {
     const attrs = { ...fresh.attrs, ...p.attrs }; if (p.attrs && !('int' in p.attrs)) { const m = MAIN[hero?.cls ?? 'warrior']; if (m !== 'str') { attrs[m] += attrs.str; attrs.str = 0; } }
     const q: Profile = { ...fresh, ...p, flags, zones: { ...p.zones }, nextUid: uid, hero, talents, skills: sk, attrs, mastery: { ...p.mastery }, tally: { ...p.tally }, records: { ...p.records }, found: Array.isArray(p.found) ? p.found : [], bags: Array.isArray(p.bags) ? p.bags : [], build: { ...fresh.build, ...p.build }, bag: (p.bag ?? []).filter((i: Item) => baseOf(i.base)), ads: readAds(p.ads) };
     if (!p.rep) backfill(q); return q;
-  } catch { return fresh; }
+  } catch { return null; }
 }
+/** Ante la duda, empieza de cero sin romperse. */
+export const readProfile = (raw: string | null): Profile => openProfile(raw) ?? newProfile();
+/** Hay algo que perder. */
+export const played = (p: Profile) => !!(p.flags.intro || p.runs || p.run || p.level > 1);
 
 export const classOf = (p: Profile) => p.hero?.cls ?? 'warrior';
 /** Las armas, algunas armaduras y los conjuntos son de una clase; el resto sirve a cualquiera. */
