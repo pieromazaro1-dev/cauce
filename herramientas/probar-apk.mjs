@@ -17,17 +17,23 @@ async function until(what, e, ms = 60000) { for (const t = Date.now(); Date.now(
 // La página empieza por debajo de la cámara: lo que falta de alto está arriba.
 const high = +/(\d+)\s*$/.exec(sh('wm', 'size'))[1];
 /** Toca de verdad la pantalla, no el botón por código. */
-async function tap(sel) { const [x, y] = await js(`(()=>{const r=document.querySelector(${JSON.stringify(sel)}).getBoundingClientRect(),d=devicePixelRatio;return[(r.x+r.width/2)*d,(r.y+r.height/2)*d+(${high}-innerHeight*d)]})()`); sh('input', 'tap', String(Math.round(x)), String(Math.round(y))); }
+async function touch(sel) { const [x, y] = await js(`(()=>{const r=document.querySelector(${JSON.stringify(sel)}).getBoundingClientRect(),d=devicePixelRatio;return[(r.x+r.width/2)*d,(r.y+r.height/2)*d+(${high}-innerHeight*d)]})()`); sh('input', 'tap', String(Math.round(x)), String(Math.round(y))); }
+/** Toca hasta que pase lo esperado. Sin tarjeta gráfica, un fotograma puede tardar segundos y Android cancela el toque: se cuenta y se dice. */
+async function tap(sel, done) {
+  await js(`(()=>{if(window.__dedo)return;window.__dedo=[];for(const t of['pointerdown','pointerup','pointercancel','click'])addEventListener(t,e=>__dedo.push(t+'@'+(e.target.dataset?.e??e.target.id??e.target.tagName)),true)})()`);
+  for (let k = 1; k <= 6; k++) { await touch(sel); for (let j = 0; j < 12; j++) { await wait(500); try { if (await js(done)) { if (k > 1) console.log(`(${k} toques: ${await js('__dedo.join(" ")')})`); return; } } catch { /* cargando */ } } }
+  throw new Error(`Tocar ${sel} no hace nada: ${await js('__dedo.join(" ")')}`);
+}
 const back = () => sh('input', 'keyevent', '4'), front = () => sh('dumpsys', 'window').includes(`mCurrentFocus=Window{`) && /mCurrentFocus=.*com\.valdehondo\.juego/.test(sh('dumpsys', 'window'));
 async function open() { sh('am', 'start', '-W', '-n', `${ID}/.MainActivity`); for (let k = 0; k < 40; k++) { try { await attach(); return; } catch { await wait(1000); } } throw new Error('La app no abre'); }
 
 process.on('uncaughtException', e => { console.error('FALLO ·', e.message); if (errors.length) console.error(errors.join('\n')); try { shot('fallo'); fs.writeFileSync(OUT + 'registro.txt', adb('logcat', '-d', '-t', '4000')); } catch { /* sin teléfono */ } process.exit(1); });
 console.log('abriendo'); await open(); console.log('conectado'); await until('portada', `!!document.querySelector('[data-e=play]')`, 120000); await until('fin de la carga', `!document.querySelector('#boot')`); await wait(500); shot('portada');
 console.log(await js(`JSON.stringify({app:Capacitor.isNativePlatform(),ancho:innerWidth,alto:innerHeight,dpr:devicePixelRatio,navegador:navigator.userAgent.match(/Chrome.[0-9]+/)[0],graficos:document.createElement('canvas').getContext('webgl2')?'webgl2':'no'})`));
-await tap('[data-e=play]'); await until('sonido en marcha tras tocar', `__vhSound.nowPlaying().state==='running'`); await wait(2500); shot('empezar');
+const gone = `!document.querySelector('[data-e=play]')`; await tap('[data-e=play]', gone); console.log('bien · tocar Jugar'); await until('sonido en marcha tras tocar', `__vhSound.nowPlaying().state==='running'`); await wait(2500); shot('empezar');
 // Partida ya empezada, para llegar a la aldea sin repetir el prólogo.
 await js(`(()=>{const p=__vh.p;p.hero={cls:'warrior',sex:'f',name:'',style:0,skin:1,hair:3,cloth:0,hat:false};p.level=10;p.runs=4;p.bank=321;Object.assign(p.flags,{intro:1,world:1,bossKills:2,bossSeen:1,tipDodge:1,metFerran:1,gate:1,gateForest:1,gateRuins:1,gate2:1,news:99});localStorage.setItem('valdehondo.partida',JSON.stringify(p));location.reload()})()`).catch(() => {});
-await wait(3000); await attach(); await until('portada otra vez', `!!document.querySelector('[data-e=play]')&&!!window.__vh`, 90000); await tap('[data-e=play]'); await until('aldea', `!!document.querySelector('.vil')`); await wait(2500);
+await wait(3000); await attach(); await until('portada otra vez', `!!document.querySelector('[data-e=play]')&&!!window.__vh`, 90000); await until('fin de la carga', `!document.querySelector('#boot')`); await tap('[data-e=play]', gone); await until('aldea', `!!document.querySelector('.vil')`); await wait(2500);
 for (let k = 0; k < 6 && await js(`!!document.querySelector('[data-skip]')`); k++) { back(); await wait(700); } await until('Atrás cierra los diálogos', `!document.querySelector('#modal').children.length`, 8000); shot('aldea');
 back(); await until('Atrás abre Pausa', `!!document.querySelector('[data-vol=music]')`, 8000); shot('pausa'); back(); await until('Atrás cierra Pausa', `!document.querySelector('[data-vol=music]')`, 8000);
 await js(`void __vh.go({seed:5,depth:1,type:'combat',hp:100,coins:0,iron:0,items:[],boons:[],keys:0,names:[],secretAt:9,secretDone:true,spared:false,kills:0,next:['elite','shrine'],danger:0,foes:4,zone:'crypt'})`); await until('sala de combate', `__vh.room.type==='combat'&&!__vh.busy`); await wait(1500); shot('combate');
