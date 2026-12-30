@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 const errors: string[] = [];
 test.beforeEach(({ page }) => { errors.length = 0; page.on('pageerror', e => errors.push(e.message)); page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); }); });
 test.afterEach(() => expect(errors).toEqual([]));
-type Now = { track?: string; danger: number; state?: string };
+type Now = { track?: string; danger: number; phase?: number; state?: string };
 const now = (p: Page) => p.evaluate(() => (window as any).__vhSound.nowPlaying() as Now), track = (p: Page) => async () => (await now(p)).track;
 async function partida(page: Page, set: object = {}) {
   await page.goto('/'); await page.waitForSelector('[data-e=play]');
@@ -15,6 +15,8 @@ test('cada zona tiene su música y el peligro sube en combate', async ({ page })
   await partida(page); await expect.poll(async () => (await now(page)).state).toBe('running'); await expect.poll(track(page)).toBe('village'); expect((await now(page)).danger).toBe(0);
   for (const z of ['forest', 'ruins', 'crypt', 'mines', 'palace']) { await page.evaluate(o => void (window as any).__vh.go(o), sala(z)); await expect.poll(track(page)).toBe(z); await expect.poll(async () => (await now(page)).danger).toBeGreaterThan(0.5); }
   await page.evaluate(o => void (window as any).__vh.go(o), sala('crypt', 'boss')); await expect.poll(track(page)).toBe('boss');
+  // Al bajar de dos tercios de vida, la música cambia de fase en el siguiente compás.
+  await expect.poll(() => page.evaluate(() => !!(window as any).__vh.room.boss && !(window as any).__vh.busy)).toBe(true); expect((await now(page)).phase).toBe(0); await page.locator('[data-skip]').first().click({ timeout: 6000 }); await expect(page.locator('[data-skip]')).toHaveCount(0); await page.evaluate(() => { const g = (window as any).__vh, b = g.room.boss; g.room.st.maxHp = g.room.hero.hp = 1e5; b.state = 'rest'; b.hp = b.max * 0.6; g.room.damage(b, 1, false); }); await expect.poll(async () => (await now(page)).phase, { timeout: 9000 }).toBe(1);
 });
 test('silenciar de un toque, volúmenes por separado y se recuerdan', async ({ page }) => {
   await partida(page); const set = () => page.evaluate(() => JSON.parse(localStorage.getItem('valdehondo.ajustes')!)); const b = page.locator('.mute'); await expect(b).toHaveText('🔊'); const box = (await b.boundingBox())!; expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(48);

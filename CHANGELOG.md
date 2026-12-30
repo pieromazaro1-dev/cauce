@@ -1,5 +1,11 @@
 # Cambios
 
+## 0.21.0 — 2026-12-30 · Combates con más fuerza
+- **La música de combate empuja:** cuerdas, tambores y redobles que sí se oyen en un móvil, y un ritmo que se acelera con el peligro.
+- **En apuros entra la furia:** metales y platillos cuando te rodean o te queda poca vida.
+- **Los jefes crecen:** cada fase entra con un golpe y sube el tono.
+- **Tus golpes se oyen mejor:** la música se aparta más cuando pasa algo importante.
+
 ## 0.20.1 — 2026-12-30 · Sin anuncios
 - **Fuera los anuncios simulados,** hasta que haya un proveedor real. Lo que ya habías ganado con ellos se conserva.
 - **Licencia del proyecto:** todos los derechos reservados.

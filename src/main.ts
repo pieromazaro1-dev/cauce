@@ -17,7 +17,7 @@ import { Rng } from './core/rng';
 import { ARCHIVIST_AGAIN, ARCHIVIST_COPY, ARCHIVIST_IN, ARCHIVIST_OUT, GATE_FOREST, GATE_RUINS, IRIA, MATRON_AGAIN, MATRON_IN, MATRON_OUT, TEO, BELL_AGAIN, BELL_IN, BELL_OUT, BOSS_AGAIN, BOSS_IN, BOSS_OUT, CLERK, CREDITS, ENDINGS, FERRAN, FOREMAN_AGAIN, FOREMAN_IN, FOREMAN_OUT, GATE, GATE_PALACE, KING_AGAIN, KING_IN, KING_OUT, LOPE, WHO, pending, talk, type Line, type Who } from './core/story';
 import { CHAPTERS, NOTES, SHOUTS, WAKE, chapter } from './core/lore';
 import { COACH, Lesson } from './core/lesson';
-import { around, hitOf, hush, mix, nowPlaying, play, record, setMood, setNight, threat, unlock } from './ui/audio';
+import { around, hitOf, hush, mix, nowPlaying, play, record, bossPhase, setMood, setNight, threat, unlock } from './ui/audio';
 import { offerFound, savesPanel } from './ui/saves';
 import { askClash } from './ui/account';
 import { resume } from './cloud/account';
@@ -401,7 +401,7 @@ class Game {
       case 'open': play('open'); break;
       case 'met': toast(`<b>${L('Nuevo', 'New')}: ${tx(ENEMIES[e.kind].name)}</b><br>${tx(TIPS[e.kind]!)}`); break;
       case 'mimic': play('hurt'); setMood('fight'); banner(L('¡Mímico!', 'Mimic!'), L('El cofre tenía dientes', 'The chest had teeth')); break;
-      case 'phase': play('quake'); banner(tx(ENEMIES[this.room.boss?.kind ?? 'boss'].name), e.n === 2 ? L('Última fase', 'Final phase') : L('Segunda fase', 'Second phase')); break;
+      case 'phase': play('quake'); bossPhase(e.n); banner(tx(ENEMIES[this.room.boss?.kind ?? 'boss'].name), e.n === 2 ? L('Última fase', 'Final phase') : L('Segunda fase', 'Second phase')); break;
       case 'tide': if (e.phase === 'warn') { play(this.room.type === 'boss' ? 'whistle' : 'water'); banner(L('¡Sube el agua!', 'The water is rising!'), L('Súbete a una tarima', 'Climb onto a deck')); if (!this.p.flags.tipTide) { this.p.flags.tipTide = 1; toast(L('El agua te frena y se lleva las monedas del suelo. Las tarimas iluminadas quedan secas.', 'Water slows you and carries off coins on the floor. The lit decks stay dry.')); } } else if (e.phase === 'rise') play('water'); break;
       case 'douse': play('douse'); this.pop(e.x, 1.2, e.z, L('apagada', 'doused'), 'blk'); break; case 'emerge': play('water'); break;
       case 'crackdeck': play('wood'); toast(L('¡La tarima se rompe! Busca otra.', 'The deck is breaking! Find another.')); break; case 'sink': play('boom'); break; case 'surge': play('water'); play('quake'); break; case 'cart': play('boom'); break;

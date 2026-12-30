@@ -2,7 +2,7 @@
 
 | Rama | Commit de partida | Fecha |
 |---|---|---|
-| `fase-rpg-9` | `6132bd4` | 2026-12-30 |
+| `fase-rpg-9` | `e6345fb` | 2026-12-30 |
 
 Un archivo no puede contener el código de su propio commit: se anota el inmediatamente anterior.
 
@@ -58,7 +58,7 @@ Un archivo no puede contener el código de su propio commit: se anota el inmedia
 | `e2e/` | Pruebas en navegador |
 | `tools/` | Utilidades de desarrollo |
 
-## Árbol completo (403 archivos)
+## Árbol completo (404 archivos)
 ```text
 cauce/
 ├── .github/
@@ -66,10 +66,10 @@ cauce/
 │       └── ci.yml                           Build y tests en cada subida
 ├── docs/
 │   ├── assets/
-│   │   ├── firebase-6ogYj7Vh.js
 │   │   ├── firebase-BNZqSYOm.js
+│   │   ├── firebase-ceCwvfxc.js
 │   │   ├── iconos-BOd42zng.woff
-│   │   ├── index-oItPPJqk.js
+│   │   ├── index-CJTJlS6O.js
 │   │   ├── index-u1s3JT7K.js
 │   │   └── index-UiztNHk8.css
 │   ├── audio/
@@ -123,6 +123,7 @@ cauce/
 │   │   ├── 122-cuenta.jpg
 │   │   ├── 123-pozo-y-obras.jpg
 │   │   ├── 124-iconos-propios.jpg
+│   │   ├── 125-musica-combate.jpg
 │   │   ├── 13-movil-vertical.png
 │   │   ├── 14-movil-horizontal.png
 │   │   ├── 15-jefe-atajo-de-prueba.png

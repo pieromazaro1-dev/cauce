@@ -17,7 +17,7 @@ export class Desk {
   }
   /** El volumen va al cuadrado: así cada paso del control se nota igual. */
   mix(now = false) { const t = this.ctx.currentTime, set = (n: GainNode, v: number) => now ? n.gain.setValueAtTime(v, t) : n.gain.setTargetAtTime(v, t, 0.03), v = settings.vol, k = (x: number) => (x / 10) ** 2; set(this.g.music, k(v.music) * 0.8); set(this.g.fx, k(v.fx) * 2.7); set(this.g.amb, k(v.amb) * 1.9); set(this.master, settings.mute ? 0 : 1.2); }
-  play(s: Sound, v = 0) { SFX[s](this.synth, v); const d = LOUD[s]; if (d) { const t = this.ctx.currentTime, g = this.duck.gain; g.cancelScheduledValues(t); g.setTargetAtTime(d, t, 0.03); g.setTargetAtTime(1, t + (d < 0.5 ? 0.9 : 0.25), 0.35); } }
+  play(s: Sound, v = 0) { SFX[s](this.synth, v); const loud = LOUD[s]; if (loud) { const d = loud * (1 - this.band.level * 0.45); const t = this.ctx.currentTime, g = this.duck.gain; g.cancelScheduledValues(t); g.setTargetAtTime(d, t, 0.03); g.setTargetAtTime(1, t + (d < 0.5 ? 0.9 : 0.25), 0.35); } }
 }
 let desk: Desk | undefined, live: AudioContext | undefined;
 /** En iPhone, «playback» hace que el juego suene aunque el interruptor lateral esté en silencio. Silenciado en el juego, deja sonar la música de otras aplicaciones. */
@@ -49,7 +49,9 @@ export function setMood(m: Mood, z = '') { mood = m; if (z) zone = z; score(); }
 export function setNight(on: boolean) { if (night !== on) { night = on; if (mood === 'village') score(); } }
 /** Cuánto aprieta el combate, de 0 a 1: sube la percusión sin cambiar de pieza. */
 export function threat(v: number) { if (mood === 'fight' || mood === 'boss') desk?.band.threat(v); }
+/** El jefe cambia de fase: la música lo acusa en el siguiente compás. */
+export function bossPhase(n: number) { if (mood === 'boss') desk?.band.phase(n); }
 /** Lo que suena ahora, para las pruebas. */
-export const nowPlaying = () => ({ track: desk?.band.playing, danger: desk?.band.level ?? 0, state: live?.state, mood });
+export const nowPlaying = () => ({ track: desk?.band.playing, danger: desk?.band.level ?? 0, phase: desk?.band.air.phase ?? 0, state: live?.state, mood });
 /** Graba sin altavoz: para medir el volumen y escuchar cada pieza fuera del juego. */
 export async function record(seconds: number, act: (d: Desk, at: number) => void, rate = 44100): Promise<Float32Array> { let n = 7; const rnd = () => { n = (n * 16807) % 2147483647; return n / 2147483647; }, off = new OfflineAudioContext(1, Math.ceil(seconds * rate), rate), d = new Desk(off, rnd); act(d, 0); for (let t = 0.128 * 2; t < seconds; t += 0.128 * 2) void off.suspend(t).then(() => { act(d, off.currentTime); return off.resume(); }); return (await off.startRendering()).getChannelData(0); }

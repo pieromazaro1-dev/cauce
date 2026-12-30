@@ -275,7 +275,8 @@ test('tres habilidades: candado hasta el nivel 4, cada botón con sus segundos',
   const go = () => page.evaluate(() => { const g = (window as any).__vh; g.go({ seed: 5, depth: 1, type: 'combat', hp: 100, coins: 0, iron: 0, items: [], boons: [], keys: 0, names: [], secretAt: 9, secretDone: false, spared: false, kills: 0, next: ['shrine'] }); });
   await kit(page, 'q.level = 3;'); await go(); await expect.poll(() => val(page, '!g.busy && g.room.type')).toBe('combat'); await page.evaluate(() => { const r = (window as any).__vh.room; setInterval(() => { r.hero.hp = 100; }, 30); }); await expect(page.locator('[data-v=cd2]')).toHaveText('🔒'); await page.locator('.b-skill3').tap(); await page.waitForTimeout(300); expect(await val(page, 'g.room.hero.skillCd[2]')).toBe(0);
   await page.evaluate(() => { (window as any).__vh.p.level = 4; }); for (const [b, k] of [['.b-skill3', 2], ['.b-skill', 0]] as const) { await page.locator(b).tap(); await expect(page.locator(`[data-v=cd${k}]`)).toHaveText(/^\d+$/); await page.waitForTimeout(700); }
-  await page.keyboard.press('KeyX'); await expect(page.locator('[data-v=cd1]')).toHaveText(/^\d+$/);
+  // Una habilidad no corta a otra: si el equipo va cargado, la anterior puede durar más de 700 ms de reloj.
+  await expect.poll(() => val(page, 'g.room.hero.state')).not.toBe('skill'); await page.keyboard.press('KeyX'); await expect(page.locator('[data-v=cd1]')).toHaveText(/^\d+$/);
 });
 test('rutas: dominar una sube su número, y las fichas caben en móvil pequeño', async ({ page }) => {
   await kit(page, ''); await page.setViewportSize({ width: 320, height: 568 }); await page.click('.vil [data-p=hero]'); await page.click('[data-tab=skills]'); expect(await cut(page)).toEqual([]); await expect(page.locator('.kit')).toHaveCount(2); await page.click('[data-tab=talents]'); expect(await cut(page)).toEqual([]);

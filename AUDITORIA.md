@@ -1,6 +1,6 @@
 # Auditoría · `fase-rpg-9`
 
-Fecha: 2026-12-30, versión 0.20.1. `fase-rpg-9` es la rama oficial y de ella sale la web; el resto, en [`RAMAS.md`](RAMAS.md). Es el juego principal: https://pieromazaro1-dev.github.io/valdehondo/.
+Fecha: 2026-12-30, versión 0.21.0. `fase-rpg-9` es la rama oficial y de ella sale la web; el resto, en [`RAMAS.md`](RAMAS.md). Es el juego principal: https://pieromazaro1-dev.github.io/valdehondo/.
 
 ## Cola de 8 mejoras
 | Mejora | Versión | Rama | Estado |
@@ -394,6 +394,36 @@ Commit del juego: [`cd64d6e`](https://github.com/pieromazaro1-dev/valdehondo/com
 **Pruebas:** 321 reglas (3 nuevas) y 96 de navegador (5 nuevas), todas bien. Fluidez: con el PC ocupado por otros programas, 4 de 5 mediciones de la 0.18.1 se salieron del límite (95 % por debajo de 34 ms). Alternada con la 0.18.0 con el PC tranquilo, las dos dieron lo mismo y pasaron. **Límite:** si se borran los datos del navegador y no hay código guardado, no se puede recuperar. Eso solo lo resuelven las cuentas.
 
 **Skill usada:** `gamedev:save-systems` (copia de la última buena, no sustituir en silencio, ranura aparte).
+
+### Música de combate (0.21.0)
+Commit del juego: HASH14. Captura: [125](docs/capturas/125-musica-combate.jpg) (espectro antes y después; no es una grabación de móvil).
+
+**El problema, medido:** por encima de 300 Hz, lo que de verdad reproduce un móvil, la cripta sonaba igual en combate que en calma (−26,5 LUFS). Las capas de peligro eran casi todo graves.
+
+| Pieza | Calma | Combate antes | Combate ahora | En apuros ahora |
+|---|---|---|---|---|
+| Cripta | −26,5 | −26,5 | −25,0 | −21,9 |
+| Bosque | −22,6 | −23,6 | −22,3 | −20,5 |
+| Minas | −28,1 | −28,1 | −26,4 | −22,8 |
+| Ruinas | −26,3 | −26,7 | −25,1 | −22,5 |
+| Palacio | −25,8 | −26,3 | −24,4 | −21,8 |
+| Jefe de la cripta | — | −25,5 al empezar, −25,7 al final | −24,4 al empezar | −21,8 en la última fase |
+
+Volumen en LUFS por encima de 300 Hz, 24 segundos por pieza, solo música.
+
+| Qué | Dónde |
+|---|---|
+| Cuerdas, tambores, redobles y capa de furia | `battle()` en `src/audio/score.ts` |
+| Aceleración con el peligro y fases del jefe | `src/audio/band.ts` |
+| La música se aparta más en los golpes fuertes | `Desk.play()` en `src/ui/audio.ts` |
+
+**Coste:** en el PC, generar la música del jefe al máximo pasa del 3,2 % al 3,7 % de un núcleo. En plena furia callan los adornos para compensar.
+
+**Lo que no sé:** no puedo oírla. Está medida, no escuchada; que emocione lo decide el dueño. Tampoco se ha medido en un teléfono. En apuros la música sube unos 2,5 dB frente a los golpes pequeños, que no la apartan.
+
+**Pruebas:** 336 reglas y 108 de navegador. En la pasada completa fallaron dos de navegador, con otro juego abierto en el PC: la de la nube pasó 4 de 4 al repetirla; la de tres habilidades fallaba también en la versión anterior (6 de 8), porque pulsaba antes de que acabara la habilidad previa. Corregida la prueba, 8 de 8. 60 fps de mediana en las seis escenas.
+
+**Skills usadas:** `gamedev:audio-design` (capas verticales, cambios al compás, medir volumen).
 
 ### Decisiones del dueño (0.20.1)
 Commit del juego: [`1855066`](https://github.com/pieromazaro1-dev/valdehondo/commit/1855066).

@@ -2,11 +2,12 @@
 
 Revisado el 2026-12-30 en GitHub, no en una copia local. Todas las ramas locales están subidas.
 
-**Rama oficial de trabajo: [`fase-rpg-9`](https://github.com/pieromazaro1-dev/valdehondo/tree/fase-rpg-9)**, versión 0.20.1. Tiene el juego más avanzado y de ella sale la web: **https://pieromazaro1-dev.github.io/valdehondo/**
+**Rama oficial de trabajo: [`fase-rpg-9`](https://github.com/pieromazaro1-dev/valdehondo/tree/fase-rpg-9)**, versión 0.21.0. Tiene el juego más avanzado y de ella sale la web: **https://pieromazaro1-dev.github.io/valdehondo/**
 
 | Rama | Último commit | Fecha | Versión | Qué contiene |
 |---|---|---|---|---|
-| [`fase-rpg-9`](https://github.com/pieromazaro1-dev/valdehondo/tree/fase-rpg-9) | [el último](https://github.com/pieromazaro1-dev/valdehondo/commits/fase-rpg-9) | 2026-12-30 | 0.20.1 | **El juego más avanzado:** todo lo anterior, cierre y auditoría. **Rama oficial** |
+| [`fase-rpg-9`](https://github.com/pieromazaro1-dev/valdehondo/tree/fase-rpg-9) | [el último](https://github.com/pieromazaro1-dev/valdehondo/commits/fase-rpg-9) | 2026-12-30 | 0.21.0 | **El juego más avanzado:** todo lo anterior, cierre y auditoría. **Rama oficial** |
+| [`musica-combate-2`](https://github.com/pieromazaro1-dev/valdehondo/tree/musica-combate-2) | [el último](https://github.com/pieromazaro1-dev/valdehondo/commits/musica-combate-2) | 2026-12-30 | 0.21.0 | Música de combate y jefes con más fuerza. Ya está en la oficial |
 | [`sin-anuncios`](https://github.com/pieromazaro1-dev/valdehondo/tree/sin-anuncios) | [el último](https://github.com/pieromazaro1-dev/valdehondo/commits/sin-anuncios) | 2026-12-30 | 0.20.1 | Quita los anuncios simulados y añade la licencia. Ya está en la oficial |
 | [`monedas-final`](https://github.com/pieromazaro1-dev/valdehondo/tree/monedas-final) | [el último](https://github.com/pieromazaro1-dev/valdehondo/commits/monedas-final) | 2026-12-30 | 0.20.0 | El pozo, obras de la aldea e iconos propios. Ya está en la oficial |
 | [`audio-movil`](https://github.com/pieromazaro1-dev/valdehondo/tree/audio-movil) | [el último](https://github.com/pieromazaro1-dev/valdehondo/commits/audio-movil) | 2026-12-30 | 0.19.1 | Arreglo del sonido en móvil. Ya está en la oficial |
