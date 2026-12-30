@@ -1,12 +1,13 @@
 {
   "nombre": "Valdehondo",
-  "rama": "fase-rpg-6",
-  "commit": "5858a6f",
+  "rama": "fase-rpg-7",
+  "commit": "c5f4e4b",
   "notaCommit": "Commit de partida: un archivo no puede contener el suyo propio",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "fecha": "2026-12-29",
   "estado": "muestra, no versión final",
-  "linkJugable": "https://pieromazaro1-dev.github.io/cauce/",
+  "linkJugable": "https://pieromazaro1-dev.github.io/cauce/rpg7/",
+  "juegoPrincipal": "https://pieromazaro1-dev.github.io/cauce/",
   "primeraMuestra": "https://pieromazaro1-dev.github.io/cauce/v1/",
   "puntoDeEntrada": {
     "codigo": "src/main.ts",
@@ -27,9 +28,9 @@
   "resultados": {
     "build": "pasó",
     "typecheck": "pasó",
-    "tests": "pasó (161/161)",
-    "e2e": "pasó (44/44)",
-    "ci": "pasó"
+    "tests": "pasó (211/211)",
+    "e2e": "pasó (58/58)",
+    "ci": "pendiente"
   },
   "consola": {
     "estado": "limpia",
@@ -38,13 +39,15 @@
   "rendimiento": {
     "fpsMedianaAldea": 60,
     "fpsMedianaCombate12Enemigos": 60,
-    "p95CombateMs": 33.5,
-    "p95MinaInundadaMs": 33.4,
-    "p95PalacioLlenoMs": 33.5,
-    "cargaSegundos4GNormal": 4.7,
-    "cargaSegundos4GLenta": 12.9,
-    "buildMB": 4.98,
-    "descargaInicialMB": 2.6,
+    "p95CombateMs": 16.9,
+    "p95MinaInundadaMs": 16.8,
+    "p95PalacioLlenoMs": 16.8,
+    "p95BosqueMs": 16.8,
+    "p95RuinasMs": 16.8,
+    "cargaSegundos4GNormal": 4.5,
+    "cargaSegundos4GLenta": 12.8,
+    "buildMB": 5.1,
+    "descargaInicialMB": 2.7,
     "assetsMB": 3.96,
     "equipo": "Windows 11, GTX 750 Ti, Chrome 159; procesador frenado 4 veces",
     "sinMedir": [
@@ -54,6 +57,46 @@
     ]
   },
   "sistemas": {
+    "bosque": {
+      "estado": "hecho",
+      "archivo": "src/view/wild.ts",
+      "captura": "docs/capturas/61-bosque-movil.png"
+    },
+    "ruinas": {
+      "estado": "hecho",
+      "archivo": "src/view/wild.ts",
+      "captura": "docs/capturas/63-ruinas-obelisco-movil.png"
+    },
+    "criaturasNuevas": {
+      "estado": "hecho",
+      "archivo": "src/view/beast.ts",
+      "captura": "docs/capturas/66-criaturas-nuevas.png"
+    },
+    "jefaMadreZarza": {
+      "estado": "hecho",
+      "archivo": "src/core/beasts.ts",
+      "captura": "docs/capturas/62-madre-zarza-apaisado.png"
+    },
+    "jefeArchivista": {
+      "estado": "hecho",
+      "archivo": "src/core/beasts.ts",
+      "captura": "docs/capturas/64-archivista-apaisado.png"
+    },
+    "misiones": {
+      "estado": "hecho",
+      "archivo": "src/core/quests.ts",
+      "captura": "docs/capturas/58-misiones-movil.png"
+    },
+    "curacion": {
+      "estado": "hecho",
+      "archivo": "src/core/profile.ts",
+      "captura": "docs/capturas/59-botica-agata-movil.png"
+    },
+    "piedraDeCamino": {
+      "estado": "hecho",
+      "archivo": "src/core/run.ts",
+      "captura": "docs/capturas/65-iria-piedra-de-camino-movil.png"
+    },
     "palacio": {
       "estado": "hecho",
       "archivo": "src/core/run.ts",
@@ -408,7 +451,20 @@
       "docs/capturas/51-rutas-talentos-movil.png",
       "docs/capturas/52-tres-habilidades-apaisado.png",
       "docs/capturas/53-tres-habilidades-320.png",
-      "docs/capturas/54-seis-conjuntos.png"
+      "docs/capturas/54-seis-conjuntos.png",
+      "docs/capturas/55-aldea-por-reconstruir-movil.png",
+      "docs/capturas/56-aldea-reconstruida-movil.png",
+      "docs/capturas/57-mapa-cinco-zonas-movil.png",
+      "docs/capturas/58-misiones-movil.png",
+      "docs/capturas/59-botica-agata-movil.png",
+      "docs/capturas/60-cripta-pinchos-movil.png",
+      "docs/capturas/61-bosque-movil.png",
+      "docs/capturas/62-madre-zarza-apaisado.png",
+      "docs/capturas/63-ruinas-obelisco-movil.png",
+      "docs/capturas/64-archivista-apaisado.png",
+      "docs/capturas/65-iria-piedra-de-camino-movil.png",
+      "docs/capturas/66-criaturas-nuevas.png",
+      "docs/capturas/67-palacio-movil.png"
     ],
     "pendientes": []
   },

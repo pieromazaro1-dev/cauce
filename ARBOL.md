@@ -2,7 +2,7 @@
 
 | Rama | Commit de partida | Fecha |
 |---|---|---|
-| `fase-rpg-6` | `5858a6f` | 2026-12-29 |
+| `fase-rpg-7` | `c5f4e4b` | 2026-12-29 |
 
 Un archivo no puede contener el código de su propio commit: se anota el inmediatamente anterior.
 
@@ -57,7 +57,7 @@ Un archivo no puede contener el código de su propio commit: se anota el inmedia
 | `e2e/` | Pruebas en navegador |
 | `tools/` | Utilidades de desarrollo |
 
-## Árbol completo (205 archivos)
+## Árbol completo (225 archivos)
 ```text
 cauce/
 ├── .github/
@@ -65,8 +65,8 @@ cauce/
 │       └── ci.yml                           Build y tests en cada subida
 ├── docs/
 │   ├── assets/
-│   │   ├── index-Mz6hRaLI.js
-│   │   └── index-ZY8mqw1X.css
+│   │   ├── index-B9PtspFm.css
+│   │   └── index-Dexnn9lM.js
 │   ├── capturas/
 │   │   ├── 01-creacion-personaje.png
 │   │   ├── 02-guerrero-masculino.png
@@ -124,7 +124,20 @@ cauce/
 │   │   ├── 51-rutas-talentos-movil.png
 │   │   ├── 52-tres-habilidades-apaisado.png
 │   │   ├── 53-tres-habilidades-320.png
-│   │   └── 54-seis-conjuntos.png
+│   │   ├── 54-seis-conjuntos.png
+│   │   ├── 55-aldea-por-reconstruir-movil.png
+│   │   ├── 56-aldea-reconstruida-movil.png
+│   │   ├── 57-mapa-cinco-zonas-movil.png
+│   │   ├── 58-misiones-movil.png
+│   │   ├── 59-botica-agata-movil.png
+│   │   ├── 60-cripta-pinchos-movil.png
+│   │   ├── 61-bosque-movil.png
+│   │   ├── 62-madre-zarza-apaisado.png
+│   │   ├── 63-ruinas-obelisco-movil.png
+│   │   ├── 64-archivista-apaisado.png
+│   │   ├── 65-iria-piedra-de-camino-movil.png
+│   │   ├── 66-criaturas-nuevas.png
+│   │   └── 67-palacio-movil.png
 │   ├── docs/modelos/
 │   │   ├── aldea.glb
 │   │   ├── animaciones.glb
@@ -170,7 +183,8 @@ cauce/
 ├── e2e/
 │   ├── juego.spec.ts                        Recorridos en navegador
 │   ├── rendimiento.perf.ts                  Fluidez con 12 enemigos
-│   └── safari.webkit.ts                     Recorrido en motor de Safari
+│   ├── safari.webkit.ts                     Recorrido en motor de Safari
+│   └── zonas.spec.ts                        Zonas nuevas en navegador
 ├── muestra/
 │   ├── 1-titulo.png
 │   ├── 2-aldea.png
@@ -209,6 +223,7 @@ cauce/
 │   └── LICENCIAS-TERCEROS.txt               Avisos de licencia
 ├── src/
 │   ├── core/
+│   │   ├── beasts.ts                        Conducta de criaturas y jefes de Bosque y Ruinas
 │   │   ├── data.ts                          Equipo, enemigos, favores, talentos
 │   │   ├── hero.ts                          Clases, aspecto y habilidades
 │   │   ├── profile.ts                       Partida, nivel, botín, forja
@@ -221,7 +236,8 @@ cauce/
 │   │   ├── talents.ts                       Definitivas y talentos
 │   │   ├── toll.ts                          Losas del tributo del Palacio
 │   │   ├── village.ts                       Posiciones y colisiones de la aldea
-│   │   └── water.ts                         Agua que sube y formas de sala de las Minas
+│   │   ├── water.ts                         Agua que sube y formas de sala de las Minas
+│   │   └── wilds.ts                         Zarzas, obelisco, pinchos y formas de sala nuevas
 │   ├── ui/
 │   │   ├── audio.ts                         Sonido y música
 │   │   ├── diary.ts                         Diario de prueba local
@@ -232,6 +248,7 @@ cauce/
 │   │   └── ui.ts                            Menús y marcador
 │   ├── view/
 │   │   ├── assets.ts                        Carga de figuras
+│   │   ├── beast.ts                         Criaturas hechas por código
 │   │   ├── foes.ts                          Figuras de enemigos y jefes
 │   │   ├── fx.ts                            Partículas, brillos, avisos
 │   │   ├── mine.ts                          Aspecto de las Minas
@@ -240,7 +257,8 @@ cauce/
 │   │   ├── relics.ts                        Iconos de objetos, amuletos y mochilas
 │   │   ├── stage.ts                         Cámara, luces, personajes
 │   │   ├── tools.ts                         Piezas propias hechas por código
-│   │   └── wear.ts                          Cascos y botas hechos por código
+│   │   ├── wear.ts                          Cascos y botas hechos por código
+│   │   └── wild.ts                          Decorado de Bosque y Ruinas
 │   └── main.ts                              ★ ENTRADA del código
 ├── tests/
 │   ├── aldea.test.ts                        Recorre la aldea: río, puente y alcance
@@ -253,7 +271,9 @@ cauce/
 │   ├── extremo.ts                           Mide el peligro alto con equipo +8
 │   ├── minas.test.ts                        Reglas de las Minas
 │   ├── palacio.test.ts                      Reglas del Palacio, finales y encargos
-│   └── reglas.test.ts                       45 pruebas de reglas
+│   ├── piezas.test.js                       Comprueba que cada pieza pedida existe
+│   ├── reglas.test.ts                       45 pruebas de reglas
+│   └── zonas.test.ts                        Reglas de las zonas nuevas, misiones y aldea
 ├── tools/
 │   ├── capturas.mjs                         Capturas de cada escena
 │   ├── empaquetar.mjs                       Genera las figuras ligeras
