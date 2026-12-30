@@ -2,7 +2,7 @@
 
 | Rama | Commit de partida | Fecha |
 |---|---|---|
-| `fase-rpg-9` | `e1175ae` | 2026-12-29 |
+| `fase-rpg-9` | `35ad542` | 2026-12-29 |
 
 Un archivo no puede contener el código de su propio commit: se anota el inmediatamente anterior.
 
@@ -51,13 +51,14 @@ Un archivo no puede contener el código de su propio commit: se anota el inmedia
 | `docs/assets/` | Código y estilos compilados |
 | `docs/modelos/` | Copia de `public/modelos/` |
 | `docs/v1/` | Primera muestra, compilada |
+| `docs/rpg1/` a `docs/rpg9/` | Versiones anteriores compiladas, con su propia partida. No se listan abajo |
 | `docs/capturas/` | Capturas de la auditoría |
 | `muestra/` | Capturas y vídeo de la primera entrega |
 | `tests/` | Pruebas de reglas y jugador artificial |
 | `e2e/` | Pruebas en navegador |
 | `tools/` | Utilidades de desarrollo |
 
-## Árbol completo (256 archivos)
+## Árbol completo (257 archivos)
 ```text
 cauce/
 ├── .github/
@@ -331,6 +332,7 @@ cauce/
 ├── package.json                             Comandos y dependencias
 ├── playwright.config.ts                     Ajustes de las e2e
 ├── PRUEBA_MOVIL.md                          Guion de prueba con personas
+├── RAMAS.md                                 Qué hay en cada rama y cuál es la oficial
 ├── README.md                                Portada
 ├── RESUMEN_FASE.md                          Resumen de la entrega 1
 ├── tsconfig.json                            Ajustes de TypeScript
