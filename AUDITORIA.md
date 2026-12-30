@@ -396,7 +396,7 @@ Commit del juego: [`cd64d6e`](https://github.com/pieromazaro1-dev/valdehondo/com
 **Skill usada:** `gamedev:save-systems` (copia de la última buena, no sustituir en silencio, ranura aparte).
 
 ### Música de combate (0.21.0)
-Commit del juego: HASH14. Captura: [125](docs/capturas/125-musica-combate.jpg) (espectro antes y después; no es una grabación de móvil).
+Commit del juego: [`d05bb17`](https://github.com/pieromazaro1-dev/valdehondo/commit/d05bb17). Captura: [125](docs/capturas/125-musica-combate.jpg) (espectro antes y después; no es una grabación de móvil).
 
 **El problema, medido:** por encima de 300 Hz, lo que de verdad reproduce un móvil, la cripta sonaba igual en combate que en calma (−26,5 LUFS). Las capas de peligro eran casi todo graves.
 
