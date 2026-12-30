@@ -378,7 +378,7 @@ Un programa jugó la versión compilada pulsando teclas y botones reales, sin to
 **Skills usadas:** `gamedev:web-game-playtest` (jugar con teclado real y revisar capturas; de ahí salieron los fallos), `gamedev:rpg` (metas y tablas de equilibrio), `verify-and-stop` (qué comprobar y cuándo parar), `gamedev:itch-publish` (límites y declaración de IA en la guía de tienda), `gamedev:router` (elegir las anteriores). **No hay ninguna skill de ASO para juegos;** `expo:eas-app-stores` es para subir aplicaciones compiladas y no aplica.
 
 ### Partidas a salvo (0.18.1)
-Commit del juego: HASH9. Jugar: https://pieromazaro1-dev.github.io/cauce/. Captura: [121](docs/capturas/121-mis-partidas.jpg).
+Commit del juego: [`cd64d6e`](https://github.com/pieromazaro1-dev/cauce/commit/cd64d6e). Jugar: https://pieromazaro1-dev.github.io/cauce/. Captura: [121](docs/capturas/121-mis-partidas.jpg).
 
 **Por qué:** una persona que juega en Safari avisó de que había perdido su progreso. La causa **no se ha confirmado**. En el motor de Safari se probó una partida guardada por cada versión, de la 0.10.0 a la 0.17.0, y la 0.18.0 abrió las nueve sin cambios. Sí había huecos en el código, y se cerraron:
 
