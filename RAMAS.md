@@ -7,6 +7,7 @@ Revisado el 2026-12-29 en GitHub, no en una copia local. Todas las ramas locales
 | Rama | Último commit | Fecha | Versión | Qué contiene |
 |---|---|---|---|---|
 | [`fase-rpg-9`](https://github.com/pieromazaro1-dev/cauce/tree/fase-rpg-9) | [el último](https://github.com/pieromazaro1-dev/cauce/commits/fase-rpg-9) | 2026-12-29 | 0.10.1 | **El juego más avanzado:** todo lo anterior, cierre y auditoría. **Rama oficial** |
+| [`main`](https://github.com/pieromazaro1-dev/cauce/tree/main) | [el último](https://github.com/pieromazaro1-dev/cauce/commits/main) | 2026-12-29 | 0.10.1 | El mismo juego que la oficial, desde el merge aprobado por el dueño. Antes solo tenía la investigación inicial (`5e426ef`) |
 | [`fase-4-definitiva`](https://github.com/pieromazaro1-dev/cauce/tree/fase-4-definitiva) | [`ba3bb93`](https://github.com/pieromazaro1-dev/cauce/commit/ba3bb93) | 2026-12-29 23:27 | 0.2.0 (código) | Fuente de código 0.2.0 y, encima, el juego compilado de cada versión. Sirvió la web hasta el 2026-12-29 |
 | [`fase-rpg-8`](https://github.com/pieromazaro1-dev/cauce/tree/fase-rpg-8) | [`3a8d81f`](https://github.com/pieromazaro1-dev/cauce/commit/3a8d81f) | 2026-12-29 21:42 | 0.10.0 | Seis capas visuales |
 | [`fase-rpg-7`](https://github.com/pieromazaro1-dev/cauce/tree/fase-rpg-7) | [`b6a892a`](https://github.com/pieromazaro1-dev/cauce/commit/b6a892a) | 2026-12-29 19:16 | 0.9.0 | Cinco zonas: se añaden Bosque y Ruinas; misiones |
@@ -22,14 +23,14 @@ Revisado el 2026-12-29 en GitHub, no en una copia local. Todas las ramas locales
 | [`fase-1-valdehondo`](https://github.com/pieromazaro1-dev/cauce/tree/fase-1-valdehondo) | [`cf0ec71`](https://github.com/pieromazaro1-dev/cauce/commit/cf0ec71) | 2026-12-29 10:53 | 0.1.0 | Primer Valdehondo 3D, solo con el caballero |
 | [`fase-0-reestudio`](https://github.com/pieromazaro1-dev/cauce/tree/fase-0-reestudio) | [`daa7aef`](https://github.com/pieromazaro1-dev/cauce/commit/daa7aef) | 2026-12-29 09:39 | — | Diseño del RPG 3D (documentos) |
 | [`fase-1-prototipo`](https://github.com/pieromazaro1-dev/cauce/tree/fase-1-prototipo) | [`2ea4e07`](https://github.com/pieromazaro1-dev/cauce/commit/2ea4e07) | 2026-12-29 09:27 | 0.1.0 | Cauce, el primer prototipo 2D, descartado y guardado en `IDEAS_FUTURAS.md`. Única rama con código que no está en la oficial |
-| [`main`](https://github.com/pieromazaro1-dev/cauce/tree/main) | [`5e426ef`](https://github.com/pieromazaro1-dev/cauce/commit/5e426ef) | 2026-12-29 09:17 | — | Solo la investigación inicial y las ideas futuras. **No tiene juego** |
 
-El último commit de `fase-rpg-9` se enlaza, no se escribe: un archivo no puede contener el código de su propio commit.
+El último commit de `fase-rpg-9` y de `main` se enlaza, no se escribe: un archivo no puede contener el código de su propio commit.
 
 ## Cómo se relacionan
 - `fase-rpg-9` contiene la historia completa de `main`, `muestra-v1` y de todas las ramas `fase-rpg-*` anteriores, más `fase-0-reestudio`, `fase-1-valdehondo`, `fase-2-pulido` y `fase-3-clases`.
 - `fase-4-definitiva` tiene 16 commits propios. Solo tocan `docs/`: son publicaciones del juego compilado. Todo lo que servía está copiado aquí.
 - `fase-1-prototipo` tiene 4 commits propios: es otro juego, en 2D.
-- **`main` y `muestra-v1` no enseñan el juego actual.** GitHub abre `main` al entrar en el repositorio, por eso desde fuera parece que solo hay investigación.
+- `main` es la portada del repositorio: recibe lo de la rama oficial cuando el dueño aprueba el merge. Se trabaja en `fase-rpg-9`, y de ella sale la web.
+- **`muestra-v1` no enseña el juego actual:** es la muestra 0.2.0, guardada como historia.
 
-No se ha borrado ninguna rama ni se ha hecho merge a `main`: esperan aprobación del dueño.
+No se ha borrado ninguna rama.
