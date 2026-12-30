@@ -57,7 +57,7 @@ export function playRun(p: Profile, seed: number, skill: number, check?: (r: Roo
       const d = Math.hypot(tx - h.x, tz - h.z); if (d > 0.05) { i.x = (tx - h.x) / d; i.z = (tz - h.z) / d; }
       [i.x, i.z] = r.steer(walk, i.x, i.z); walk.x = h.x; walk.z = h.z;
       // Como cualquiera: si lleva un rato sin avanzar, da un paso de lado.
-      if (!foe && k % 60 === 0) { idle = d > was - 0.5 && d > 0.05 ? idle + 1 : Math.max(0, idle - 1); was = d; } if (!foe && idle > 2 && d > 0.05) { const s = Math.floor(k / 240) % 2 ? 1 : -1; [i.x, i.z] = [i.z * s, -i.x * s]; }
+      if (!foe && k % 60 === 0) { idle = d > was - 0.5 && d > 0.05 ? idle + 1 : Math.max(0, idle - 1); was = d; } if (!foe && idle > 2 && d > 0.05) { const s = Math.floor(k / (idle > 6 ? 600 : 240)) % 2 ? 1 : -1; [i.x, i.z] = [i.z * s, -i.x * s]; }
       if (foe && k % 90 > 75) [i.x, i.z] = [i.z, -i.x];
       r.step(dt, i); time += dt; check?.(r);
       for (const e of r.events.splice(0)) {

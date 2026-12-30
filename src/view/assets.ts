@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { trimOf } from '../core/looks';
 import { CLOTHS, HAIRS, SKINS, type Hero } from '../core/hero';
 import { GLTFLoader, type GLTF } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
@@ -106,7 +107,7 @@ function onBody(t: Template, w: Wear) {
 }
 /** Lo que distingue a cada clase y sexo de lejos: hombreras, túnica, aljaba o faldón. */
 function extras(t: Template, h: Hero) {
-  const out: T.BufferGeometry[] = [], f = h.sex === 'f', cloth = new T.Color(CLOTHS[h.cloth]), dark = cloth.clone().multiplyScalar(0.55), steel = new T.Color(0x8d97ab), gold = new T.Color(0xd9a640), wood = new T.Color(0x6b4326);
+  const out: T.BufferGeometry[] = [], f = h.sex === 'f', cloth = new T.Color(CLOTHS[h.cloth]), dark = cloth.clone().multiplyScalar(0.55), steel = new T.Color(0x8d97ab), gold = new T.Color(trimOf(h.cloth)), wood = new T.Color(0x6b4326);
   const add = (g: T.BufferGeometry, c: T.Color, w: (x: number, y: number) => [string, number][]) => out.push(rigged(t, g, c, w));
   // Por detrás los faldones cortos quedan bajo la capa. La falda sigue a cada pierna según el lado y la altura: se abre al correr sin partirse.
   const skirt = (top: number, low: number, r0: number, r1: number) => { const fall = (x: number, y: number): [string, number][] => { const k = 0.75 * Math.min(1, Math.max(0, (top - y) / (top - low))), l = Math.min(1, Math.max(0, 0.5 + x * 1.6)); return [['hips', 1 - k], ['upperlegl', k * l], ['upperlegr', k * (1 - l)]]; }; const h1 = top - low, tuck = (g: T.BufferGeometry) => { const p = g.getAttribute('position'); for (let i = 0; i < p.count; i++) p.setZ(i, Math.max(p.getZ(i), h.cls === 'mage' ? -9 : -0.3)); return g; }; add(tuck(new T.CylinderGeometry(r0, r1, h1, 12, 3, true).translate(0, low + h1 / 2, 0)), cloth, fall); add(tuck(new T.CylinderGeometry(r1 + 0.005, r1 + 0.03, 0.07, 12, 1, true).translate(0, low, 0)), h.cls === 'mage' ? gold : dark, fall); };

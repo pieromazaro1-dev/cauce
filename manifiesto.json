@@ -1,9 +1,9 @@
 {
   "nombre": "Valdehondo",
   "rama": "fase-rpg-9",
-  "commit": "134b227",
+  "commit": "b51a525",
   "notaCommit": "Commit de partida: un archivo no puede contener el suyo propio",
-  "version": "0.13.0",
+  "version": "0.14.0",
   "ramaOficial": "fase-rpg-9",
   "webDesde": "fase-rpg-9:/docs",
   "ramas": "RAMAS.md",
@@ -77,7 +77,7 @@
   "estado": "muestra, no versión final",
   "linkJugable": "https://pieromazaro1-dev.github.io/cauce/",
   "linkPrueba": "https://pieromazaro1-dev.github.io/cauce/rpg9/",
-  "versionJuegoPrincipal": "0.13.0",
+  "versionJuegoPrincipal": "0.14.0",
   "juegoPrincipal": "https://pieromazaro1-dev.github.io/cauce/",
   "primeraMuestra": "https://pieromazaro1-dev.github.io/cauce/v1/",
   "puntoDeEntrada": {
@@ -99,8 +99,8 @@
   "resultados": {
     "build": "pasó",
     "typecheck": "pasó",
-    "tests": "pasó (272/272)",
-    "e2e": "pasó (76/76)",
+    "tests": "pasó (293/293)",
+    "e2e": "pasó (79/79)",
     "ci": "pendiente"
   },
   "consola": {
@@ -520,6 +520,21 @@
       "estado": "hecho",
       "archivo": "src/core/night.ts",
       "captura": "docs/capturas/103-pesadilla.jpg"
+    },
+    "peso": {
+      "estado": "hecho",
+      "archivo": "src/core/bags.ts",
+      "captura": "docs/capturas/105-peso-y-bolsas.jpg"
+    },
+    "aldeaViva": {
+      "estado": "hecho",
+      "archivo": "src/core/today.ts",
+      "captura": "docs/capturas/104-aldea-y-coleccion.jpg"
+    },
+    "coleccion": {
+      "estado": "hecho",
+      "archivo": "src/core/looks.ts",
+      "captura": "docs/capturas/104-aldea-y-coleccion.jpg"
     }
   },
   "capturas": {
@@ -538,6 +553,8 @@
       "docs/capturas/101-dano-y-maestria.jpg",
       "docs/capturas/102-contratos-y-renombre.jpg",
       "docs/capturas/103-pesadilla.jpg",
+      "docs/capturas/104-aldea-y-coleccion.jpg",
+      "docs/capturas/105-peso-y-bolsas.jpg",
       "docs/capturas/11-combate.png",
       "docs/capturas/12-zona-o-nivel.png",
       "docs/capturas/13-movil-vertical.png",

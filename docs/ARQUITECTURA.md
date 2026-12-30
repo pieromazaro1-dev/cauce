@@ -92,6 +92,9 @@ La sala no conoce los gráficos: deja **eventos** (`hit`, `hurt`, `die`, `pick`�
 | Mapa | `src/ui/map.ts` | Los rótulos se prueban a 320×568 |
 | Piezas propias (casco, vagoneta, armas) | `src/view/tools.ts` | Su nombre empieza por `~` |
 | Reglas de peligro | `RULES` en `src/core/run.ts`; efecto en `build()`, `step()` y `kill()` de `room.ts` | Cambia los dos |
+| Peso y bolsas | `WEIGHT`, `BAGS` y `FALLEN` en `src/core/bags.ts`; ruido en `loud()` de `room.ts` | Medir con `npm run equilibrio`: un 8 % más de golpe sube mucho las victorias |
+| Día, precios y frases de la aldea | `src/core/today.ts`; rutinas en `HOURS` de `src/core/village.ts` | `tests/peso.test.ts` comprueba que nadie atraviesa paredes |
+| Aspectos | `src/core/looks.ts` y `CLOTHS` en `hero.ts` | Añadir siempre al final: la partida guarda el número |
 | Precios | `BUILD` en `profile.ts`; mercader y altar en `using()` de `src/main.ts` | El precio del mercader está escrito dos veces |
 | Historia | `src/core/story.ts`, `quests.ts` | Siempre pareja `[español, inglés]` |
 | Balance | Cambiar números y ejecutar `npm run equilibrio` y `npm run equilibrio:armas` | Comparar con la tabla de [DATOS.md](DATOS.md) |

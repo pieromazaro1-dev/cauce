@@ -679,3 +679,21 @@ Perfil normal, 80 partidas por casilla, con el nivel y el equipo que dejan las z
 | Guerrero | Espada y escudo 78 % | Mandoble 69 % | Hacha de leñador 75 % | Hacha de verdugo 68 % | Pico de veta 85 % | Alabarda de corte 76 % |
 | Mago | Bastón de fresno 73 % | Varita inquieta 69 % | Grimorio 80 % | Báculo de hueso 75 % | Farol de mina 79 % | Cetro sin dueño 82 % |
 | Cazador | Ballesta de mano 93 % | Ballesta pesada 93 % | Cuchillos 90 % | Ballestas gemelas 92 % | Arpón de pozo 94 % | Colmillos de corte 93 % |
+
+## Peso y aldea
+Desde la 0.14.0. Archivos: `src/core/bags.ts` y `src/core/today.ts`.
+
+| Carga | Golpe | Experiencia | Esquiva | Ruido por segundo andando | Ruido por esquiva |
+| --- | --- | --- | --- | --- | --- |
+| Ligera | igual | igual | entera | 0 | 0 |
+| Media | +3 % | +4 % | 86 % | 5,5 % | 7 % |
+| Pesada | +8 % | +10 % | 68 % | 11 % | 14 % |
+
+Al llegar al 100 % acude un enemigo, dos por sala como mucho. Parado, el ruido baja un 16 % por segundo. Bolsas a la vez: 3. Al caer se guarda el 60 % de las monedas; la primera vez, todo.
+
+| Precio del día | Lo bueno | Lo malo |
+| --- | --- | --- |
+| Comprar equipo, hierro, retales o pociones | −25 % | +25 % |
+| Vender | +25 % | −15 % |
+
+Con el trato roto, comprar cuesta un 8 % menos. Con la corona, 25 monedas de tributo al día.

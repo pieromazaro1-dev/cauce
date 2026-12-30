@@ -34,6 +34,8 @@ export interface RunState {
   night?: number; mods?: string[];
   /** Segundos de juego, y si se saltó parte del camino: entonces no hay récord de tiempo. */
   time?: number; cut?: boolean;
+  /** Se ha vuelto atrás a por una bolsa, y si ya se había vencido al jefe. */
+  back?: boolean; won?: boolean;
   /** Se empezó con el código de otra persona. */
   shared?: boolean;
 }

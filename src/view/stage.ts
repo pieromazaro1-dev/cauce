@@ -259,7 +259,7 @@ export class Stage {
     for (const [id, f] of this.foes) if (!f.seen) { f.a.dispose(); f.ring?.removeFromParent(); this.foes.delete(id); }
     // El cofre que no es un cofre se delata: da un respingo cada poco.
     for (const u of room.uses) if (u.ref === 'mimic') { const g = pl.marks.get(u.id); if (g) { const k = this.time % 2.6; g.visible = !u.used; g.rotation.z = k < 0.35 ? Math.sin(k * 36) * 0.1 : 0; g.position.y = k < 0.35 ? Math.abs(Math.sin(k * 18)) * 0.12 : 0; } }
-    for (const u of room.uses) { const n = this.npcs.get(u.id); if (n) { const d = Math.hypot(h.x - u.x, h.z - u.z), a = this.busy(u, n, d, dt) ?? Math.atan2(h.x - u.x, h.z - u.z); n.root.rotation.y += Math.atan2(Math.sin(a - n.root.rotation.y), Math.cos(a - n.root.rotation.y)) * Math.min(1, dt * 5); n.update(dt); shadow(u.x, u.z, 1.9); } if (!pl.marks.has(u.id) && (u.kind === 'door' || u.kind === 'exit')) mark(u, pl.group, pl.marks); }
+    for (const u of room.uses) { const n = this.npcs.get(u.id); if (n) { const d = Math.hypot(h.x - u.x, h.z - u.z), a = this.busy(u, n, d, dt) ?? Math.atan2(h.x - u.x, h.z - u.z); n.root.rotation.y += Math.atan2(Math.sin(a - n.root.rotation.y), Math.cos(a - n.root.rotation.y)) * Math.min(1, dt * 5); n.update(dt); shadow(u.x, u.z, 1.9); } if (!pl.marks.has(u.id) && (u.kind === 'door' || u.kind === 'exit' || u.kind === 'bag')) mark(u, pl.group, pl.marks); }
     this.bars.count = bar; this.bars.instanceMatrix.needsUpdate = true; if (this.bars.instanceColor) this.bars.instanceColor.needsUpdate = true; this.blobs.count = blob; this.blobs.instanceMatrix.needsUpdate = true;
 
     for (const z of room.zones) { let k = this.zones.get(z.id); if (!k) { k = new ZoneMark(z.shape, z.r, z.len, z.ang, z.x, z.z, z.friendly, z.inr, z.raise, z.half); if (tide) k.mesh.position.y = DECK + 0.05; if (z.shape === 'flood') k.mesh.visible = false; if (z.disc) k.disc = z; if (z.row) k.mesh.position.y = 0.17; this.zones.set(z.id, k); this.scene.add(k.mesh); } k.set(z.t / z.dur); }
@@ -289,6 +289,8 @@ export class Stage {
     if (this.time > k.next) { k.next = this.time + job[1] * (0.8 + Math.random() * 0.5); n.play(job[0], { once: true, again: true, dur: job[2], fade: 0.15 }); if (u.ref === 'brasa') setTimeout(() => { if (this.room?.type === 'village' && this.npcs.has(u.id)) this.bits.burst(u.x - 0.5, 1, u.z - 0.7, 0xffb050, 7, 2.2, { up: 3 }); }, 420); } else if (!n.busy) n.stand();
     return job[3];
   }
+  /** Farolillos de colores al volver con una victoria. */
+  party() { let n = 0; const go = () => { if (this.room?.type !== 'village' || n++ > 9) return; const x = (Math.random() - 0.5) * 9, c = [0xffd34d, 0xff7a5c, 0x8fd8ff, 0xa8e07a][n % 4]; this.bits.burst(x, 3.4 + Math.random(), 1 - Math.random() * 5, c, 22, 3.6, { up: 2, life: 1.1, grav: 5 }); setTimeout(go, 520); }; setTimeout(go, 700); }
   /** El disco recorre la línea que acaba de cumplirse. */
   private throwDisc(z: { x: number; z: number; ang: number; len: number; from: number }) { const m = prop('armas', '~disc', 1.5), g = new T.Group(); m.rotation.x = -Math.PI / 2; m.position.y = 1; g.add(m); this.scene.add(g); const back = z.from < 0 && this.room!.place === 'ruins' && !this.room!.boss; this.carts.push({ m: g, t: 0, x: back ? z.x + Math.sin(z.ang) * z.len : z.x, z: back ? z.z + Math.cos(z.ang) * z.len : z.z, ang: back ? z.ang + Math.PI : z.ang, len: z.len }); }
   /** Saetas, orbes, trampas y el muro del guerrero. */

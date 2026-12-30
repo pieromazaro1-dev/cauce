@@ -3,6 +3,8 @@ import { MASTERY, ROUTES, TALENTS, type TalentId } from './talents';
 import { CLASSES, THIRD_SKILL, readHero, type Hero, type SkillId } from './hero';
 import { MAIN, PER_POINT, backfill, collect, collection, eff, knee, masteryNeed, masteryOpen, nightTrack, node, repTrack, soft, xpNeed, type Faction, type NodeId } from './growth';
 import type { Work } from './contracts';
+import type { Bag } from './bags';
+import { factor, type Last } from './today';
 import { Rng } from './rng';
 import type { RemedyId, RunState, ZoneId } from './run';
 
@@ -38,6 +40,8 @@ export interface Profile {
   /** Reputación por facción, piezas distintas encontradas, contadores para contratos y mejores marcas. */
   rep: Partial<Record<Faction, number>>; found: string[]; tally: Record<string, number>; work?: Work;
   records: { deep?: number; coins?: number; kills?: number; time?: Partial<Record<ZoneId, number>> };
+  /** Bolsas que esperan abajo, día de mercado y cómo fue la última bajada. */
+  bags: Bag[]; day?: number; last?: Last;
   /** Falta hasta que se crea el personaje. */
   hero: Hero | null; skills: SkillId[];
 }
@@ -50,7 +54,7 @@ export const STARTER: Record<Exclude<Slot, 'weapon'>, string> = { helm: 'hood', 
 function fill(gear: Partial<Profile['gear']>, uid: () => number) { for (const s of SLOTS) if (!gear[s]) gear[s] = starter(uid(), s === 'weapon' ? 'sword' : STARTER[s]); return gear as Profile['gear']; }
 export function newProfile(): Profile {
   return {
-    v: 1, level: 1, xp: 0, points: 0, attrs: { str: 0, int: 0, agi: 0, end: 0, cun: 0 }, talents: [], mlevel: 0, mxp: 0, mastery: {}, rep: {}, found: [], tally: {}, records: {},
+    v: 1, level: 1, xp: 0, points: 0, attrs: { str: 0, int: 0, agi: 0, end: 0, cun: 0 }, talents: [], mlevel: 0, mxp: 0, mastery: {}, rep: {}, found: [], bags: [], tally: {}, records: {},
     gear: { weapon: starter(1, 'sword'), armor: starter(2, 'mail'), amulet: starter(3, 'tooth'), pack: starter(4, 'sack'), helm: starter(5, 'hood'), boots: starter(6, 'wraps') },
     bag: [], bank: 0, iron: 0, silver: 0, cloth: 0, essence: 0, potions: 1, meal: false, names: [], build: { forge: 0, tavern: 0, church: 0, tower: 0, market: 0, chapel: 0 }, zones: {}, seen: [], flags: { world: 1 }, slain: {}, runs: 0, deaths: 0, best: 0, nextUid: 7, run: null, hero: null, skills: ['spin', 'charge', 'ward'],
   };
@@ -72,7 +76,7 @@ export function readProfile(raw: string | null): Profile {
     const flags = { ...p.flags }; if (!flags.world) { flags.world = 1; if (flags.mineKills || flags.kingKills) flags.palaceKept = 1; }
     // Hasta la 0.12.0 la Fuerza valía para todos: ahora cada clase tiene su atributo y los puntos van con él.
     const attrs = { ...fresh.attrs, ...p.attrs }; if (p.attrs && !('int' in p.attrs)) { const m = MAIN[hero?.cls ?? 'warrior']; if (m !== 'str') { attrs[m] += attrs.str; attrs.str = 0; } }
-    const q: Profile = { ...fresh, ...p, flags, zones: { ...p.zones }, nextUid: uid, hero, talents, skills: sk, attrs, mastery: { ...p.mastery }, tally: { ...p.tally }, records: { ...p.records }, found: Array.isArray(p.found) ? p.found : [], build: { ...fresh.build, ...p.build }, bag: (p.bag ?? []).filter((i: Item) => baseOf(i.base)) };
+    const q: Profile = { ...fresh, ...p, flags, zones: { ...p.zones }, nextUid: uid, hero, talents, skills: sk, attrs, mastery: { ...p.mastery }, tally: { ...p.tally }, records: { ...p.records }, found: Array.isArray(p.found) ? p.found : [], bags: Array.isArray(p.bags) ? p.bags : [], build: { ...fresh.build, ...p.build }, bag: (p.bag ?? []).filter((i: Item) => baseOf(i.base)) };
     if (!p.rep) backfill(q); return q;
   } catch { return fresh; }
 }
@@ -205,8 +209,10 @@ export function store(p: Profile, items: Item[]) {
 // ---------- Tienda y creación ----------
 export interface Shop { /** Ya se pidió otra remesa en esta expedición. */ again?: boolean; /** Expedición y clase para las que se surtió. */ at: string; items: Item[]; iron: number; cloth: number }
 export const PRICE = { buy: [10, 22, 55, 0], sell: [3, 7, 16, 40], plus: 4, iron: 5, cloth: 4, potion: 12, stock: 5, potions: 4, again: 15 };
-export const buyPrice = (i: Item, p?: Profile) => cut(p, PRICE.buy[i.rarity]);
-export const sellPrice = (i: Item) => PRICE.sell[i.rarity] + i.plus * PRICE.plus + (i.deep ?? 0) * 2;
+export const buyPrice = (i: Item, p?: Profile) => cut(p, Math.round(PRICE.buy[i.rarity] * (p ? factor(p, 'gear') : 1)));
+export const sellPrice = (i: Item, p?: Profile) => Math.floor((PRICE.sell[i.rarity] + i.plus * PRICE.plus + (i.deep ?? 0) * 2) * (p ? factor(p, 'sell') : 1));
+/** Lo que cuesta hoy un material o una poción. */
+export const goodPrice = (p: Profile, g: 'potion' | 'iron' | 'cloth') => Math.max(1, Math.round(PRICE[g] * factor(p, g)));
 /** El puesto cambia con cada expedición. Nunca vende legendarias: esas se ganan. */
 export function stock(p: Profile, again = false): Shop {
   const at = `${p.runs}-${classOf(p)}`; if (p.shop?.at === at && !again) return p.shop;
@@ -224,11 +230,11 @@ export function buy(p: Profile, uid: number): boolean {
   const [i] = s.items.splice(k, 1); p.bank -= buyPrice(i, p); p.bag.push(i); collect(p, i.base); return true;
 }
 export function buyGood(p: Profile, g: 'iron' | 'cloth' | 'potion'): boolean {
-  const s = stock(p); if (p.bank < PRICE[g] || (g === 'potion' ? p.potions >= PRICE.potions : !s[g])) return false;
-  p.bank -= PRICE[g]; if (g === 'potion') p.potions++; else { s[g]--; p[g]++; } return true;
+  const s = stock(p); if (p.bank < goodPrice(p, g) || (g === 'potion' ? p.potions >= PRICE.potions : !s[g])) return false;
+  p.bank -= goodPrice(p, g); if (g === 'potion') p.potions++; else { s[g]--; p[g]++; } return true;
 }
 /** Vende algo de la mochila. Lo puesto y lo bloqueado no se vende. */
-export function sell(p: Profile, uid: number): boolean { const k = p.bag.findIndex(i => i.uid === uid && !i.lock); if (k < 0) return false; p.bank += sellPrice(p.bag.splice(k, 1)[0]); return true; }
+export function sell(p: Profile, uid: number): boolean { const k = p.bag.findIndex(i => i.uid === uid && !i.lock); if (k < 0) return false; p.bank += sellPrice(p.bag.splice(k, 1)[0], p); return true; }
 
 export interface Cost { coins: number; iron: number; cloth: number; essence: number }
 const COST: Record<Slot, [number, number, number]> = { weapon: [24, 5, 2], armor: [20, 4, 5], helm: [14, 3, 3], boots: [14, 1, 5], amulet: [16, 2, 1], pack: [12, 0, 6] };
@@ -246,10 +252,10 @@ export function craft(p: Profile, id: string): Item | null {
 /** `mats` son los materiales además de las monedas; `when`, cuándo se puede levantar. */
 export const BUILD: Record<Building, { cost: number; name: Tx; gain: Tx; mats?: Partial<Record<'iron' | 'cloth' | 'essence', number>>; when?: (p: Profile) => boolean; wait?: Tx }> = {
   forge: { cost: 40, name: ['la forja', 'the forge'], gain: ['El equipo llega hasta +6, y con plata de las Minas hasta +8', 'Gear can reach +6, and +8 with silver from the Mines'] },
-  tavern: { cost: 30, name: ['la taberna', 'the tavern'], gain: ['Comida caliente gratis: +15 de vida en cada expedición', 'Free hot meal: +15 health every run'] },
+  tavern: { cost: 30, name: ['la taberna', 'the tavern'], gain: ['Comida caliente gratis: +15 de vida. Abre la vitrina de legendarias y la tarjeta de héroe', 'Free hot meal: +15 health. Opens the legendary display and the hero card'] },
   church: { cost: 35, name: ['la botica', 'the apothecary'], gain: ['Llevas una poción más, y Ágata prepara dos remedios nuevos', 'Carry one more potion, and Agata brews two new remedies'] },
-  tower: { cost: 60, mats: { iron: 6 }, name: ['la torre de vigía', 'the watchtower'], gain: ['Empieza una expedición en la piedra de camino de cada zona', 'Start a run at each zone\'s waystone'], when: p => !!p.flags.metIria, wait: ['Hace falta alguien que conozca los caminos. Quizá en el Bosque.', 'It needs someone who knows the paths. Perhaps in the Wood.'] },
-  market: { cost: 50, mats: { cloth: 6 }, name: ['el mercado', 'the market'], gain: ['Olmo trae siempre una pieza épica y puede cambiar el género una vez por expedición', 'Olmo always brings an epic piece and can swap his goods once per run'] },
+  tower: { cost: 60, mats: { iron: 6 }, name: ['la torre de vigía', 'the watchtower'], gain: ['Empieza en la piedra de camino de cada zona y ve directo a una bolsa que dejaste', 'Start at each zone\'s waystone and go straight to a bag you left'], when: p => !!p.flags.metIria, wait: ['Hace falta alguien que conozca los caminos. Quizá en el Bosque.', 'It needs someone who knows the paths. Perhaps in the Wood.'] },
+  market: { cost: 50, mats: { cloth: 6 }, name: ['el mercado', 'the market'], gain: ['Olmo trae siempre una pieza épica y puede cambiar el género una vez por expedición. Avisa del precio de mañana', 'Olmo always brings an epic piece and can swap his goods once per run. He tells you tomorrow\'s price'] },
   chapel: { cost: 80, mats: { essence: 4 }, name: ['la capilla', 'the chapel'], gain: ['Eliges un favor antes de cada expedición', 'Choose a favour before every run'], when: p => !!p.flags.metTeo, wait: ['Solo un cantero podría levantarla. Quizá quede alguno en las Ruinas.', 'Only a stonemason could raise it. Perhaps one is left in the Ruins.'] },
 };
 export const maxPotions = (p: Profile) => 2 + p.build.church;

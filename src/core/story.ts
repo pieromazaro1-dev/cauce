@@ -1,3 +1,4 @@
+import { echo } from './today';
 import type { Tx } from './data';
 import type { Profile } from './profile';
 
@@ -185,6 +186,7 @@ export const talks = TALKS;
 export function talk(p: Profile, who: Who, roll: number): Line[] {
   const t = pending(p, who);
   if (t) { p.seen.push(t.id); return recall(p, t.lines); }
+  const now = echo(p, who); if (now) return [{ who, t: now }];
   const b = BARKS[who] ?? [['...', '...'] as Tx]; return [{ who, t: b[Math.floor(roll * b.length) % b.length] }];
 }
 export const FERRAN: Line[] = [

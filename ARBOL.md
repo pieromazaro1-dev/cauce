@@ -2,7 +2,7 @@
 
 | Rama | Commit de partida | Fecha |
 |---|---|---|
-| `fase-rpg-9` | `a992b4a` | 2026-12-30 |
+| `fase-rpg-9` | `b51a525` | 2026-12-30 |
 
 Un archivo no puede contener el código de su propio commit: se anota el inmediatamente anterior.
 
@@ -58,7 +58,7 @@ Un archivo no puede contener el código de su propio commit: se anota el inmedia
 | `e2e/` | Pruebas en navegador |
 | `tools/` | Utilidades de desarrollo |
 
-## Árbol completo (285 archivos)
+## Árbol completo (293 archivos)
 ```text
 cauce/
 ├── .github/
@@ -66,8 +66,8 @@ cauce/
 │       └── ci.yml                           Build y tests en cada subida
 ├── docs/
 │   ├── assets/
-│   │   ├── index-CJL1jrWy.css
-│   │   ├── index-D7yFazJI.js
+│   │   ├── index-8NtVJJS6.css
+│   │   ├── index-DQ5I4YQc.js
 │   │   ├── index-oBGrmxWr.css
 │   │   └── index-pkwOuCnb.js
 │   ├── capturas/
@@ -85,6 +85,8 @@ cauce/
 │   │   ├── 101-dano-y-maestria.jpg
 │   │   ├── 102-contratos-y-renombre.jpg
 │   │   ├── 103-pesadilla.jpg
+│   │   ├── 104-aldea-y-coleccion.jpg
+│   │   ├── 105-peso-y-bolsas.jpg
 │   │   ├── 11-combate.png
 │   │   ├── 12-zona-o-nivel.png
 │   │   ├── 13-movil-vertical.png
@@ -222,6 +224,7 @@ cauce/
 ├── e2e/
 │   ├── historia.spec.ts                     Intro, diario, hojas y jefes en navegador
 │   ├── juego.spec.ts                        Recorridos en navegador
+│   ├── peso.spec.ts                         Colección, bolsas y primera caída en navegador
 │   ├── progreso.spec.ts                     Daño, maestría, Pesadilla y contratos en navegador
 │   ├── rendimiento.perf.ts                  Fluidez con 12 enemigos
 │   ├── safari.webkit.ts                     Recorrido en motor de Safari
@@ -265,6 +268,7 @@ cauce/
 │   └── LICENCIAS-TERCEROS.txt               Avisos de licencia
 ├── src/
 │   ├── core/
+│   │   ├── bags.ts                          Peso por tramos y bolsas que esperan en su sala
 │   │   ├── beasts.ts                        Conducta de criaturas y jefes de Bosque y Ruinas
 │   │   ├── contracts.ts                     Contratos diarios y semanales, y marcas
 │   │   ├── data.ts                          Equipo, enemigos, favores, talentos
@@ -272,6 +276,7 @@ cauce/
 │   │   ├── growth.ts                        Curvas sin techo, atributo por clase, maestría y renombre
 │   │   ├── hero.ts                          Clases, aspecto y habilidades
 │   │   ├── lesson.ts                        Pasos del prólogo
+│   │   ├── looks.ts                         Aspectos por logros
 │   │   ├── lore.ts                          Capítulos, misterios, hojas sueltas, historia de objetos y frases de jefes
 │   │   ├── night.ts                         Pesadilla: pisos, reglas y jefe de la semana
 │   │   ├── profile.ts                       Partida, nivel, botín, forja
@@ -282,12 +287,14 @@ cauce/
 │   │   ├── sheet.ts                         Los seis números del héroe y sus comparaciones
 │   │   ├── story.ts                         Diálogos
 │   │   ├── talents.ts                       Definitivas y talentos
+│   │   ├── today.ts                         Precios del día, hora y comentarios de la última bajada
 │   │   ├── toll.ts                          Losas del tributo del Palacio
 │   │   ├── village.ts                       Posiciones y colisiones de la aldea
 │   │   ├── water.ts                         Agua que sube y formas de sala de las Minas
 │   │   └── wilds.ts                         Zarzas, obelisco, pinchos y formas de sala nuevas
 │   ├── ui/
 │   │   ├── audio.ts                         Sonido y música
+│   │   ├── card.ts                          Tarjeta de héroe
 │   │   ├── diary.ts                         Diario de prueba local
 │   │   ├── input.ts                         Joystick y teclado
 │   │   ├── map.ts                           Mapa por anillos
@@ -326,6 +333,7 @@ cauce/
 │   ├── hondo.ts                             Mide pisos de Pesadilla por nivel
 │   ├── minas.test.ts                        Reglas de las Minas
 │   ├── palacio.test.ts                      Reglas del Palacio, finales y encargos
+│   ├── peso.test.ts                         Reglas de peso, bolsas, aldea y colección
 │   ├── piezas.test.js                       Comprueba que cada pieza pedida existe
 │   ├── progreso.test.ts                     Reglas de progresión, Pesadilla, contratos y partidas anteriores
 │   ├── reglas.test.ts                       45 pruebas de reglas

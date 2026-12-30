@@ -2,6 +2,7 @@
 import { Rng } from './rng';
 import type { Building, Profile } from './profile';
 import type { Room } from './room';
+import type { Hour } from './today';
 import { ORDER, ZONES, type ZoneId } from './run';
 
 export const river = (z: number) => 11.5 + Math.sin(z * 0.22) * 1.6;
@@ -22,9 +23,20 @@ export const FOLK: [number, number][] = [[1.8, 7], [-12, 1.8], [2.6, 10.6], [-2.
 
 /** Paseo de cada vecino: va y vuelve por sus puntos, con paradas. Empieza donde dice FOLK. */
 export const WALKS: [number, number][][] = [[[1.8, 3.6], [-1.6, 4.6], [-1.4, 7]], [[-9, 1.2], [-5, 0.6]], [[3.4, 13.8], [2.3, 9.2]], [[-4.8, -0.6], [-4.4, -3.2], [-2.4, -3.8]], [[4.4, 3.2], [6.5, 3.2]]];
+/** Rutinas: por la mañana al río y al molino; de día, los paseos de siempre; al caer la tarde, alrededor de la fuente; de noche, cerca de casa. */
+const HOURS: Partial<Record<Hour, { at: [number, number][]; walks: [number, number][][] }>> = {
+  morning: { at: [[1.8, 7], [-12, 1.8], [8.4, 9], [8.6, 3.4], [8.2, 5.8]], walks: [[[1.8, 3.6], [4.4, 3.4]], [[-9, 1.2], [-5, 0.6]], [[8.7, 6.8]], [[8.4, 1.4]], [[8.7, 4.4]]] },
+  evening: { at: [[1.9, 2], [-2.1, 1.9], [2.5, -0.5], [-2.7, 0.3], [0.2, 2.7]], walks: [[[2.4, 1.2]], [[-2.6, 1.4]], [[2.6, -1.1]], [[-2.8, 0.9]], [[-0.7, 2.9]]] },
+  night: { at: [[2.4, 6.6], [-12, 1.8], [2.6, 10.6], [-2.8, 3], [3.2, 2]], walks: [[[2.4, 7.6]], [[-13.2, 1.6]], [[2.6, 9.8]], [[-2, 3.4]], [[3.6, 2.6]]] },
+};
+/** Tras una victoria salen a recibirte al pie del camino; si caíste, esperan junto a la puerta de la Cripta. */
+const MOOD = { won: [[-1.9, 3], [1.9, 3], [-2.6, 5], [2.6, 5], [0, 6.6]], died: [[-1.7, -9], [1.7, -9], [-2.2, -7.4], [2.2, -7.4], [1.4, -5.8]] } as const;
+/** Quien no trabaja en un puesto cambia de sitio al atardecer. */
+const DUSK: Partial<Record<string, [number, number]>> = { tomo: [3, 0.9], lope: [6.6, 1.8], teo: [-2.2, 12.2] };
 /** Mueve a los vecinos rescatados. Se paran a mirar a quien se acerca. */
-function routines(room: Room) {
-  const all = room.uses.filter(u => u.kind === 'npc' && u.ref!.startsWith('lost:')).map((u, k) => ({ u, path: [FOLK[k], ...WALKS[k]], at: 0, dir: 1, wait: 1 + k * 1.7, speed: 0.85 + k * 0.09, r: new Rng(k + 3) }));
+function routines(room: Room, hour: Hour, mood?: 'won' | 'died') {
+  const plan = HOURS[hour];
+  const all = room.uses.filter(u => u.kind === 'npc' && u.ref!.startsWith('lost:')).map((u, k) => ({ u, path: mood ? [[u.x, u.z], [u.x, u.z + 0.9]] as [number, number][] : plan ? [plan.at[k], ...plan.walks[k]] : [FOLK[k], ...WALKS[k]], at: 0, dir: 1, wait: (mood ? 14 : 1) + k * 1.7, speed: 0.85 + k * 0.09, r: new Rng(k + 3) }));
   return (dt: number) => { for (const w of all) {
     if (Math.hypot(room.hero.x - w.u.x, room.hero.z - w.u.z) < 2.4) { w.wait = Math.max(w.wait, 0.8); continue; } if ((w.wait -= dt) > 0) continue;
     const [x, z] = w.path[w.at + w.dir], dx = x - w.u.x, dz = z - w.u.z, d = Math.hypot(dx, dz), step = w.speed * dt;
@@ -42,7 +54,9 @@ export const GATES: Record<ZoneId, [number, number]> = { crypt: [0, -12.2], fore
 /** Puesto de Olmo: figura y mostrador. */
 export const STALL: [number, number] = [-3.6, -6.2];
 
-export function villageRules(room: Room, p: Profile) {
+/** `fresh`: se acaba de volver de abajo y la aldea lo nota. */
+export function villageRules(room: Room, p: Profile, hour: Hour = 'day', fresh = false) {
+  const mood = fresh && p.last ? p.last.died ? 'died' : p.last.won ? 'won' : undefined : undefined, late = hour === 'evening' || hour === 'night';
   room.hw = 18.5; room.hd = 14.5; room.hero.x = 0; room.hero.z = 4.2; room.obstacles.length = 0; room.uses.length = 0;
   const box = (x: number, z: number, hw: number, hd: number) => room.obstacles.push({ x, z, hw, hd });
   for (const [b, s] of Object.entries(SPOTS)) if (s.piece || p.build[b as Building]) box(s.x, s.z, s.hw ?? 2.7, s.hd ?? 2.4);
@@ -51,10 +65,10 @@ export function villageRules(room: Room, p: Profile) {
   // Solo cierra el cauce hondo: en la orilla se hace pie y se mojan los pies.
   for (let z = -14; z < 16; z += 0.5) if (Math.abs(z - BRIDGE) > 1.6) box(river(z), z, DEEP, 0.3);
   for (const s of [-1, 1]) box(river(BRIDGE), BRIDGE + s * 1.75, 2.4, 0.25);
-  for (const [who, [x, z]] of Object.entries(PEOPLE)) { if (who === 'debt' && !p.deaths && !p.flags.ending || who === 'lope' && !p.flags.metLope || who === 'iria' && !p.flags.metIria || who === 'teo' && !p.flags.metTeo) continue; room.addUse('npc', x, z, 2, { ref: who }); room.obstacles.push({ x, z, r: 0.5 }); }
+  for (const [who, spot] of Object.entries(PEOPLE)) { const [x, z] = late && DUSK[who] || spot; if (who === 'debt' && !p.deaths && !p.flags.ending || who === 'lope' && !p.flags.metLope || who === 'iria' && !p.flags.metIria || who === 'teo' && !p.flags.metTeo) continue; room.addUse('npc', x, z, 2, { ref: who }); room.obstacles.push({ x, z, r: 0.5 }); }
   room.addUse('shop', ...STALL, 2); room.obstacles.push({ x: STALL[0], z: STALL[1], r: 0.5 }, { x: STALL[0] - 0.1, z: STALL[1] - 1.7, hw: 1.5, hd: 0.8 });
-  p.names.forEach((n, k) => { if (FOLK[k]) room.addUse('npc', FOLK[k][0], FOLK[k][1], 1.6, { ref: 'lost:' + n }); });
-  room.folk = routines(room);
+  p.names.forEach((n, k) => { const at = mood ? MOOD[mood][k] : HOURS[hour]?.at[k] ?? FOLK[k]; if (at) room.addUse('npc', at[0], at[1], 1.6, { ref: 'lost:' + n }); });
+  room.folk = routines(room, hour, mood);
   for (const [b, s] of Object.entries(SPOTS)) if (!p.build[b as Building]) room.addUse('site', s.sx, s.sz, 1.5, { ref: b });
   for (const z of ORDER) room.addUse(ZONES[z].open(p) ? 'crypt' : 'closed', ...GATES[z], 2, { ref: z });
   if (p.flags.ending) { room.addUse('npc', ...BROTHER, 2, { ref: 'brother' }); room.obstacles.push({ x: BROTHER[0], z: BROTHER[1], r: 0.5 }, { x: FEAST[0], z: FEAST[1], r: 0.75 }); }

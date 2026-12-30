@@ -1,6 +1,6 @@
 # Auditoría · `fase-rpg-9`
 
-Fecha: 2026-12-30, versión 0.13.0. `fase-rpg-9` es la rama oficial y de ella sale la web; el resto, en [`RAMAS.md`](RAMAS.md). Es el juego principal: https://pieromazaro1-dev.github.io/cauce/.
+Fecha: 2026-12-30, versión 0.14.0. `fase-rpg-9` es la rama oficial y de ella sale la web; el resto, en [`RAMAS.md`](RAMAS.md). Es el juego principal: https://pieromazaro1-dev.github.io/cauce/.
 
 ## Cola de 8 mejoras
 | Mejora | Versión | Rama | Estado |
@@ -8,7 +8,7 @@ Fecha: 2026-12-30, versión 0.13.0. `fase-rpg-9` es la rama oficial y de ella sa
 | 1. Historia e intro | 0.11.0 | `mejora-1-historia` | Publicada |
 | 2. Procedural y agua | 0.12.0 | `mejora-2-procedural` | Publicada |
 | 3. Progresión y atributos | 0.13.0 | `mejora-3-progresion` | Publicada |
-| 4. Peso, aldea y colección | — | — | Pendiente |
+| 4. Peso, aldea y colección | 0.14.0 | `mejora-4-peso-aldea` | Publicada |
 | 5. Visual | — | — | Pendiente |
 | 6. Audio | — | — | Pendiente |
 | 7. Anuncios | — | — | Pendiente |
@@ -79,7 +79,7 @@ Con 100 partidas por casilla, cada cifra baila unos 10 puntos arriba o abajo. La
 **Sin comprobar:** móvil real, oído humano y si los sucesos divierten.
 
 ### Mejora 3: progresión y atributos (0.13.0)
-Commit del juego: [`[`134b227`](https://github.com/pieromazaro1-dev/cauce/commit/134b227)`](https://github.com/pieromazaro1-dev/cauce/commit/HASH3). Jugar: https://pieromazaro1-dev.github.io/cauce/
+Commit del juego: [`134b227`](https://github.com/pieromazaro1-dev/cauce/commit/134b227). Jugar: https://pieromazaro1-dev.github.io/cauce/
 
 | Pedido | Estado | Archivo | Cómo probarlo en 1 paso | Captura |
 |---|---|---|---|---|
@@ -106,11 +106,46 @@ Tablas de curva y daño: [`docs/DATOS.md`](docs/DATOS.md#progresión).
 
 Con 60 partidas por casilla, cada cifra baila unos 12 puntos. Las Minas siguen siendo fáciles: se miran en la mejora 8. Tras la historia, el jugador simulado gana entre el 56 y el 70 % de los pisos de Pesadilla y sigue subiendo a las 40 expediciones.
 
-**Pruebas:** 272 reglas (31 nuevas), todas bien. Navegador: 76 pruebas en Chrome y en el motor de Safari, todas bien, consola limpia. Rendimiento en este PC: dentro del límite de 60 fps. Partidas guardadas de las versiones 0.8.0 a 0.12.0: abren y conservan todos los puntos. Un año entero de contratos simulado: todos se pueden cumplir.
+**Pruebas:** 272 reglas (31 nuevas), todas bien. Navegador: 76 pruebas en Chrome y en el motor de Safari, todas bien, consola limpia. Rendimiento en este PC: dentro del límite de 60 fps. Partidas con el formato anterior a la 0.8.0 y con el de la 0.12.0: abren y conservan todos los puntos. Un año entero de contratos simulado: todos se pueden cumplir.
 
 **Skills usadas:** `gamedev:rpg` (curva por objetivos, daño en capas y prueba de que nada se queda sin efecto), `gamedev:roguelike` (semilla por semana, dificultad que se apila tras ganar y marcas), `gamedev:router` (elegirlas). **De economía no hay ninguna general:** la única, `gamedev:roblox-simulator-economy`, es solo para Roblox y no se usó.
 
 **Sin comprobar:** móvil real, y si la subida larga engancha a una persona.
+
+### Mejora 4: peso, aldea y colección (0.14.0)
+Commit del juego: HASH4. Jugar: https://pieromazaro1-dev.github.io/cauce/
+
+| Pedido | Estado | Archivo | Cómo probarlo en 1 paso | Captura |
+|---|---|---|---|---|
+| Ruido que atrae enemigos | Hecho: dos por sala como mucho, y no dan experiencia ni botín, para que no salga a cuenta provocarlo | `loud()` en `src/core/room.ts` | Anda cargado en plena pelea y mira 👂 | [105](docs/capturas/105-peso-y-bolsas.jpg) |
+| Esquiva más corta, más golpe y experiencia | Hecho, por tramos | `WEIGHT` en `src/core/bags.ts` | Junta monedas hasta «PESADA» | [105](docs/capturas/105-peso-y-bolsas.jpg) |
+| Soltar bolsa marcada y volver por ella | Hecho. Hasta tres a la vez | `leave()` y `goBack()` en `src/core/bags.ts` | Sala tranquila → botón de soltar; luego, Mapa | [105](docs/capturas/105-peso-y-bolsas.jpg) |
+| Aldea que reacciona a la última bajada | Hecho: seis vecinos con frases propias y dos recibimientos | `echo()` en `src/core/today.ts` | Vuelve de una expedición y habla con Tomo | [104](docs/capturas/104-aldea-y-coleccion.jpg) |
+| Precios por día | Hecho. Una prueba comprueba en 120 días que nunca se gana comprando y vendiendo | `market()` en `src/core/today.ts` | Puesto de Olmo | — |
+| Edificios que desbloquean sistemas | Hecho: taberna, torre y mercado abren algo nuevo; forja, botica y capilla ya lo hacían | `BUILD` en `src/core/profile.ts` | Reconstruye la taberna; Diario → Colección | [104](docs/capturas/104-aldea-y-coleccion.jpg) |
+| Rutinas | Hecho: cuatro momentos del día según el reloj del móvil. **La luz todavía no cambia con la hora:** es de la mejora 5 | `HOURS` en `src/core/village.ts` | Entra por la mañana y por la noche | — |
+| Cambios por historia y finales | Hecho: precios más bajos con un final, tributo diario con el otro | `factor()` y `newDay()` en `src/core/today.ts` | Termina la historia | — |
+| Bestiario y vitrina | Hecho. El bestiario ya existía; la vitrina es nueva | `questPanel` en `src/ui/ui.ts` | Diario → Colección | [104](docs/capturas/104-aldea-y-coleccion.jpg) |
+| Aspectos por logros | Hecho: nueve, solo cambian colores de ropa y adornos | `src/core/looks.ts` | Diario → Colección → Aspectos | [104](docs/capturas/104-aldea-y-coleccion.jpg) |
+| Tarjeta de héroe | Hecho: se dibuja en el móvil y solo sale si la compartes | `src/ui/card.ts` | Diario → Colección → Tarjeta | [104](docs/capturas/104-aldea-y-coleccion.jpg) |
+| Primera victoria enseñada | Hecho; quien ya había ganado no la ve | `spoils()` en `src/main.ts` | Vence al primer jefe con partida nueva | — |
+| Primera muerte sin castigo duro | Hecho: equipo y materiales a casa, monedas en la bolsa | `fall()` en `src/main.ts` | Cae por primera vez | [105](docs/capturas/105-peso-y-bolsas.jpg) |
+
+**Equilibrio, jugador normal simulado, primera vez en cada zona (0.13.0 → 0.14.0):**
+
+| Clase | Cripta | Bosque | Minas | Ruinas | Palacio |
+|---|---|---|---|---|---|
+| Guerrero | 48 → 74 % | 72 → 86 % | 92 → 97 % | 65 → 75 % | 63 → 62 % |
+| Mago | 53 → 56 % | 60 → 63 % | 90 → 92 % | 62 → 54 % | 63 → 69 % |
+| Cazador | 58 → 72 % | 72 → 74 % | 93 → 90 % | 68 → 71 % | 70 → 59 % |
+
+Cien partidas por casilla en la 0.14.0. **El Guerrero queda fuerte en Cripta y Bosque:** el jugador simulado va siempre cargado y es quien más partido le saca. Se ajusta en la mejora 8, junto con las Minas.
+
+**Pruebas:** 293 reglas (21 nuevas), todas bien. Navegador: 79 pruebas en Chrome y en el motor de Safari, todas bien, consola limpia. Rendimiento en este PC: 60 fps en las cinco zonas. Una partida con el formato de la 0.13.0 abre sin perder nada.
+
+**Skills usadas:** `gamedev:game-ai` (el ruido como sentido del enemigo, con tope y aviso; rutinas por estados), `gamedev:survival-crafting` (carga por tramos y alivio en la aldea), `gamedev:save-systems` (bolsas y día como datos, con valor inicial para partidas viejas), `gamedev:game-ui-ux` (medidor, colección y mapa). No hay una skill general de economía: los precios se comprobaron con pruebas propias.
+
+**Sin comprobar:** móvil real, y compartir la tarjeta desde un móvil: en este PC se comprobó que se dibuja.
 
 ## Lo que hay hoy
 | Parte | Estado real |

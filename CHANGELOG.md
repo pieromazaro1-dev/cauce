@@ -1,5 +1,18 @@
 # Cambios
 
+## 0.14.0 — 2026-12-30 · Lo que cargas, se oye (mejora 4 de 8)
+- **El peso se oye.** Con carga media o pesada, andar y esquivar hace ruido y puede atraer hasta a dos enemigos por sala. Quedarse quieto lo baja.
+- **Ir cargado compensa y cuesta:** más golpe (+3 % y +8 %) y más experiencia (+4 % y +10 %), pero la esquiva recorre menos.
+- **Bolsas.** Con la sala tranquila, soltar deja la bolsa entera ahí, marcada en el mapa. Se recoge volviendo antes de salir, en otra expedición o, con la torre, yendo directo a esa sala.
+- **Caer duele menos.** La primera vez conservas todo; después, el 60 % de las monedas te espera en una bolsa.
+- **La aldea se entera:** los vecinos comentan tu última bajada, salen a recibirte si ganas y te esperan junto a la Cripta si caes.
+- **Hora y día:** los vecinos cambian de sitio por la mañana, de día, al atardecer y de noche, y Olmo cambia de precios cada día.
+- **Edificios:** la taberna abre la vitrina y la tarjeta; la torre, el camino directo a tus bolsas; el mercado avisa del precio de mañana.
+- **Finales:** romper el trato abarata la aldea; ponerse la corona trae un tributo diario.
+- **Colección:** bestiario, vitrina de 24 legendarias, nueve aspectos por logros y tarjeta de héroe para compartir.
+- **Primera victoria guiada:** qué hacer con lo que traes, en tres pasos y sin obligar.
+- Los enemigos tienen un 6 % más de vida, para compensar la ventaja de ir cargado.
+
 ## 0.13.0 — 2026-12-30 · Sin techo (mejora 3 de 8)
 - **No hay nivel máximo.** Hasta el 20 cuesta lo mismo que antes; después la cuesta crece poco a poco.
 - **Cada clase, su atributo:** Fuerza para Guerrero, Inteligencia (nueva) para Mago y Agilidad para Cazador. Todos los atributos dan además algo a cualquier clase.

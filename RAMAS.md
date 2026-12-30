@@ -2,11 +2,12 @@
 
 Revisado el 2026-12-29 en GitHub, no en una copia local. Todas las ramas locales están subidas.
 
-**Rama oficial de trabajo: [`fase-rpg-9`](https://github.com/pieromazaro1-dev/cauce/tree/fase-rpg-9)**, versión 0.13.0. Tiene el juego más avanzado y de ella sale la web: **https://pieromazaro1-dev.github.io/cauce/**
+**Rama oficial de trabajo: [`fase-rpg-9`](https://github.com/pieromazaro1-dev/cauce/tree/fase-rpg-9)**, versión 0.14.0. Tiene el juego más avanzado y de ella sale la web: **https://pieromazaro1-dev.github.io/cauce/**
 
 | Rama | Último commit | Fecha | Versión | Qué contiene |
 |---|---|---|---|---|
-| [`fase-rpg-9`](https://github.com/pieromazaro1-dev/cauce/tree/fase-rpg-9) | [el último](https://github.com/pieromazaro1-dev/cauce/commits/fase-rpg-9) | 2026-12-30 | 0.13.0 | **El juego más avanzado:** todo lo anterior, cierre y auditoría. **Rama oficial** |
+| [`fase-rpg-9`](https://github.com/pieromazaro1-dev/cauce/tree/fase-rpg-9) | [el último](https://github.com/pieromazaro1-dev/cauce/commits/fase-rpg-9) | 2026-12-30 | 0.14.0 | **El juego más avanzado:** todo lo anterior, cierre y auditoría. **Rama oficial** |
+| [`mejora-4-peso-aldea`](https://github.com/pieromazaro1-dev/cauce/tree/mejora-4-peso-aldea) | [el último](https://github.com/pieromazaro1-dev/cauce/commits/mejora-4-peso-aldea) | 2026-12-30 | 0.14.0 | Mejora 4 de 8: ruido por peso, bolsas, aldea que reacciona, colección y tarjeta. Ya está en la oficial |
 | [`mejora-3-progresion`](https://github.com/pieromazaro1-dev/cauce/tree/mejora-3-progresion) | [el último](https://github.com/pieromazaro1-dev/cauce/commits/mejora-3-progresion) | 2026-12-30 | 0.13.0 | Mejora 3 de 8: progresión sin techo, atributos por clase, maestría, Pesadilla y contratos |
 | [`mejora-2-procedural`](https://github.com/pieromazaro1-dev/cauce/tree/mejora-2-procedural) | [el último](https://github.com/pieromazaro1-dev/cauce/commits/mejora-2-procedural) | 2026-12-30 | 0.12.0 | Mejora 2 de 8: mazmorras por semilla, sucesos y agua. Ya está en la oficial |
 | [`mejora-1-historia`](https://github.com/pieromazaro1-dev/cauce/tree/mejora-1-historia) | [el último](https://github.com/pieromazaro1-dev/cauce/commits/mejora-1-historia) | 2026-12-30 | 0.11.0 | Mejora 1 de 8: historia, intro, prólogo y diario. Ya está en la oficial |

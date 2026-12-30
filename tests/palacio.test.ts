@@ -75,7 +75,7 @@ describe('encargos y botín', () => {
   });
   it('las legendarias hacen lo que dicen', () => {
     const dmg = (base: string, slot: 'pack' | 'amulet', kind: EnemyKind, coins: number) => { const p = fresh(); p.gear[slot] = item(base); const { r, foes: [e] } = arena([[kind, 0, 0]], { coins }, p); (r as any).rng = new Rng(1); const b = e.hp; r.st.crit = 0; (r as any).land(e, 1, false, true, 0); return b - e.hp; };
-    expect(dmg('paidoff', 'pack', 'king', 50) / dmg('paidoff', 'pack', 'king', 0)).toBeCloseTo(1.2, 1); expect(dmg('kingsbane', 'amulet', 'king', 0) / dmg('claw', 'amulet', 'king', 0)).toBeGreaterThan(1.1);
+    /* Con la misma carga: el peso ya pega por su cuenta. */ expect(dmg('paidoff', 'pack', 'king', 50) / dmg('satchel', 'pack', 'king', 50)).toBeGreaterThan(1.1); expect(dmg('paidoff', 'pack', 'king', 50)).toBeGreaterThan(dmg('paidoff', 'pack', 'king', 0)); expect(dmg('kingsbane', 'amulet', 'king', 0) / dmg('claw', 'amulet', 'king', 0)).toBeGreaterThan(1.1);
     const p = fresh(); p.gear.amulet = item('ownname'); expect(startRun(p, 2, stats(p).maxHp).boons).toHaveLength(1); expect(startRun(fresh(), 2, 100).boons).toHaveLength(0);
   });
 });
