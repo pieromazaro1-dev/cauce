@@ -1,6 +1,30 @@
-# Auditoría · `fase-rpg-7`
+# Auditoría · `fase-rpg-8`
 
-Fecha: 2026-12-29, versión 0.9.0, el valle entero. Sale de `fase-rpg-6`. **En prueba:** https://pieromazaro1-dev.github.io/cauce/rpg7/, con una copia de la partida. El juego principal sigue en la 0.8.0.
+Fecha: 2026-12-29, versión 0.10.0 en curso: corrección de las seis capas visuales. Sale de `fase-rpg-7`. El juego principal sigue en la 0.8.0 y la 0.9.0, en prueba en https://pieromazaro1-dev.github.io/cauce/rpg7/.
+
+## Las seis capas, antes de tocar nada (0.9.0)
+Medido y mirado sobre la 0.9.0 compilada, en salas preparadas y detenidas tras 150 pasos exactos, para repetir después la misma escena con la misma cámara.
+
+| Capa | Qué hay | Qué se ve plano o falso | Qué cuesta rendimiento | Captura |
+|---|---|---|---|---|
+| 1. Movimiento | Agua que se desliza, halos que laten, luciérnagas y animaciones de personajes | En rojo, lo que no cambia en 10 segundos: tres cuartos de la aldea y el 93 % de las Ruinas. Árboles, hierba, estandartes, humo y molino están congelados. No hay llamas: solo un halo. Los vecinos no andan nunca | Las luciérnagas se mueven una a una en el procesador | [68](docs/capturas/68-auditoria-1-movimiento.jpg) |
+| 2. Materiales | Un único material mate para todo; color plano por cara | Piedra, madera, metal, tela y hierba responden igual a la luz: todo parece plástico. Los caminos de la aldea tienen el borde en zigzag. Ninguna zona tiene materiales propios, solo otro tinte | Casi nada: es lo más barato posible, y ahí está el margen | [69](docs/capturas/69-auditoria-2-materiales.jpg) |
+| 3. Reflejos | Ninguno | El agua es una lámina de color con rayas. El suelo del Palacio y los metales no reflejan nada. No existe hielo en el suelo | Nada | [70](docs/capturas/70-auditoria-3-reflejos.jpg) |
+| 4. Luces | Halos pegados sobre las antorchas y el botín | El halo no ilumina ni desborda; las ventanas están apagadas. Barriles y columnas flotan: casi no hay sombra de contacto | Tres luces puntuales se calculan también en la aldea, donde están a cero | [71](docs/capturas/71-auditoria-4-luces.jpg) |
+| 5. Aire | Niebla uniforme por distancia y columnas de luz planas en las salidas | No hay rayos entre los árboles, ni bruma a ras de suelo, ni polvo. El aire no existe | La superposición de halos grandes | [72](docs/capturas/72-auditoria-5-aire.jpg) |
+| 6. Color | Una paleta por sala, sin ajuste final | La aldea es verde chillón, no cálida; la Cripta es marrón rosada, no fría; el Palacio final está tan saturado como el resto | Nada | [73](docs/capturas/73-auditoria-6-color.jpg) |
+
+### De dónde se parte
+| Escena, 412×915 con nitidez 1,75 | Parte de la imagen que cambia en 10 s | Tarjeta gráfica | Procesador al dibujar | Dibujos |
+|---|---|---|---|---|
+| Aldea junto al río | 25 % | 1,9 ms | 0,9 ms | 65 |
+| Cripta | 26 % | 1,4 ms | 0,5 ms | 45 |
+| Minas inundadas | 66 % | 1,4 ms | 0,6 ms | 53 |
+| Palacio | 34 % | 1,6 ms | 0,8 ms | 53 |
+| Bosque | 18 % | 1,1 ms | 0,5 ms | 63 |
+| Ruinas | 7 % | 1,1 ms | 0,4 ms | 65 |
+
+La tarjeta es una GTX 750 Ti a plena frecuencia, unas tres veces más rápida que la de un móvil de gama media: es una estimación por potencia de cálculo, no una medida en un teléfono. **Presupuesto que se pone esta fase:** 4,5 ms por fotograma en esta tarjeta, para dejar sitio dentro de los 16,7 ms de los 60 fps. En el porcentaje de movimiento cuentan también los personajes; el vídeo se comprime, así que es aproximado.
 
 ## El valle entero (0.9.0)
 | Pedido | Estado | Archivo | Cómo probarlo en 1 paso | Captura |
