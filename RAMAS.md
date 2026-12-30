@@ -2,11 +2,12 @@
 
 Revisado el 2026-12-30 en GitHub, no en una copia local. Todas las ramas locales están subidas.
 
-**Rama oficial de trabajo: [`fase-rpg-9`](https://github.com/pieromazaro1-dev/valdehondo/tree/fase-rpg-9)**, versión 0.19.0. Tiene el juego más avanzado y de ella sale la web: **https://pieromazaro1-dev.github.io/valdehondo/**
+**Rama oficial de trabajo: [`fase-rpg-9`](https://github.com/pieromazaro1-dev/valdehondo/tree/fase-rpg-9)**, versión 0.19.1. Tiene el juego más avanzado y de ella sale la web: **https://pieromazaro1-dev.github.io/valdehondo/**
 
 | Rama | Último commit | Fecha | Versión | Qué contiene |
 |---|---|---|---|---|
-| [`fase-rpg-9`](https://github.com/pieromazaro1-dev/valdehondo/tree/fase-rpg-9) | [el último](https://github.com/pieromazaro1-dev/valdehondo/commits/fase-rpg-9) | 2026-12-30 | 0.19.0 | **El juego más avanzado:** todo lo anterior, cierre y auditoría. **Rama oficial** |
+| [`fase-rpg-9`](https://github.com/pieromazaro1-dev/valdehondo/tree/fase-rpg-9) | [el último](https://github.com/pieromazaro1-dev/valdehondo/commits/fase-rpg-9) | 2026-12-30 | 0.19.1 | **El juego más avanzado:** todo lo anterior, cierre y auditoría. **Rama oficial** |
+| [`audio-movil`](https://github.com/pieromazaro1-dev/valdehondo/tree/audio-movil) | [el último](https://github.com/pieromazaro1-dev/valdehondo/commits/audio-movil) | 2026-12-30 | 0.19.1 | Arreglo del sonido en móvil. Ya está en la oficial |
 | [`cuentas-1`](https://github.com/pieromazaro1-dev/valdehondo/tree/cuentas-1) | [el último](https://github.com/pieromazaro1-dev/valdehondo/commits/cuentas-1) | 2026-12-30 | 0.19.0 | Cuentas opcionales con Google o correo. Ya está en la oficial |
 | [`arreglo-guardado`](https://github.com/pieromazaro1-dev/valdehondo/tree/arreglo-guardado) | [el último](https://github.com/pieromazaro1-dev/valdehondo/commits/arreglo-guardado) | 2026-12-30 | 0.18.1 | Copias, código para pasar la partida y recuperación. Ya está en la oficial |
 | [`mejora-8-cierre`](https://github.com/pieromazaro1-dev/valdehondo/tree/mejora-8-cierre) | [el último](https://github.com/pieromazaro1-dev/valdehondo/commits/mejora-8-cierre) | 2026-12-30 | 0.18.0 | Mejora 8 de 8: equilibrio, arreglos y cierre. Ya está en la oficial y en `main` |

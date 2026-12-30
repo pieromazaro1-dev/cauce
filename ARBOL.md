@@ -2,7 +2,7 @@
 
 | Rama | Commit de partida | Fecha |
 |---|---|---|
-| `fase-rpg-9` | `0c85451` | 2026-12-30 |
+| `fase-rpg-9` | `867ca43` | 2026-12-30 |
 
 Un archivo no puede contener el código de su propio commit: se anota el inmediatamente anterior.
 
@@ -66,11 +66,11 @@ cauce/
 │       └── ci.yml                           Build y tests en cada subida
 ├── docs/
 │   ├── assets/
+│   │   ├── firebase-BGdy3LFd.js
 │   │   ├── firebase-BSHCkBx-.js
 │   │   ├── index-BVEFHYQ5.js
-│   │   ├── index-Cx2ouS-j.js
-│   │   ├── index-DT6GOxyc.css
-│   │   └── index-sonyBTrK.css
+│   │   ├── index-sonyBTrK.css
+│   │   └── index-ZE3TeyXV.js
 │   ├── audio/
 │   │   ├── ambiente.mp3
 │   │   ├── boss.mp3

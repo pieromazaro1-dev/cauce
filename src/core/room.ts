@@ -517,7 +517,7 @@ export class Room {
     // La primera victoria en el Bosque y en las Ruinas trae seguro una legendaria de allí.
     if (isBoss(e.kind) && (e.kind === 'matron' || e.kind === 'archivist') && this.p.slain[e.kind] === 1) { let i: Item; do i = this.make(r, 0, 3, this.place); while (baseOf(i.base).zone !== this.place); this.drop('item', e.x, e.z, i); }
     if (e.elite && r.next() < 0.7) this.drop('key', e.x, e.z);
-    if (isBoss(e.kind)) { this.drop('name', e.x, e.z); for (let k = 0; k < 3; k++) this.drop('iron', e.x, e.z); for (const o of this.targets()) this.damage(o, 1e6, false); }
+    if (isBoss(e.kind)) { this.drop('name', e.x, e.z); for (let k = 0; k < 3; k++) this.drop('iron', e.x, e.z); for (const o of this.enemies) if (o.state !== 'dead' && o.kind !== 'debt') { o.hide = false; this.damage(o, 1e6, false); } }
     if (this.st.leech) this.heal(this.st.leech);
     if (e.elite === 'explosive') this.zone(e.x, e.z, 2.6, 0.9, 22, -1);
     if (has(this.p, 'widow') && this.burden > 0) { this.events.push({ t: 'boom', x: e.x, z: e.z, r: 2.6 }); for (const o of this.targets()) if (Math.hypot(o.x - e.x, o.z - e.z) < 2.6) this.damage(o, this.st.dmg * 0.8, true); }

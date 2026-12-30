@@ -72,7 +72,7 @@ class Game {
     voice.f = this.p.hero?.sex === 'f'; voice.name = this.p.hero?.name ?? ''; await need('core', bar(0, fresh ? 1 : 0.5)); if (!fresh) await need('village', bar(0.5, 1));
     void need(fresh ? 'film' : 'heroes').then(() => need('village')).then(() => need('foes')).catch(() => {});
     this.stage = new Stage($<HTMLCanvasElement>('#c')); applyControls(); this.stage.shaking = settings.shake; this.stage.onsplash = () => play('splash', this.room.burden / 2); this.stage.onstep = (on, load) => { play(on, this.room.burden / 2); if (load > 0.3) play('jingle', load); }; this.stage.start(this.p.hero); setPortrait(p => this.stage.shot(p).body); setIcons((b, p, paint) => this.stage.icon(b, p, paint)); this.draw();
-    bindInput($('#c'), unlock); addEventListener('pointerdown', unlock); addEventListener('keydown', e => this.key(e));
+    bindInput($('#c'), unlock); for (const e of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) addEventListener(e, unlock, { capture: true, passive: true }); addEventListener('keydown', e => this.key(e));
     document.addEventListener('visibilitychange', () => { hush(document.hidden); if (document.hidden && !this.busy && !paused() && this.room.type !== 'village') void this.press('pause'); });
     if (fresh) this.showPrologue(); else this.showVillage(); note('inicio', { s: +(performance.now() / 1000).toFixed(1) }); requestAnimationFrame(t => { this.last = t; this.frame(t); }); $('#boot').style.opacity = '0'; setTimeout(() => $('#boot').remove(), 450);
     await this.menu();

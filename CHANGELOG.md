@@ -1,5 +1,11 @@
 # Cambios
 
+## 0.19.1 — 2026-12-30 · Sonido en móvil
+- **El sonido arranca al primer toque en el móvil.** Antes se pedía permiso en un momento del toque que el navegador no acepta.
+- **Vuelve solo al tocar** después de una llamada o de bloquear la pantalla.
+- **iPhone:** suena aunque el interruptor lateral esté en silencio. Para callarlo, usa el botón 🔊 del juego.
+- **Al caer un jefe, caen todos sus ayudantes.** Los que estaban apareciendo sobrevivían y la salida no se abría hasta vencerlos.
+
 ## 0.19.0 — 2026-12-30 · Cuentas
 - **Tu partida en la nube, si quieres:** entra con Google o con tu correo en «Mis partidas → Cuenta» y síguela en otro teléfono, aunque se borre el navegador.
 - **Nunca pisa progreso sin preguntar.** Si las dos partidas cambiaron, eliges tú.

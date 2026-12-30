@@ -150,3 +150,10 @@ describe('partidas anteriores a la 0.9.0', () => {
   it('una expedición a medias sigue igual, sin remedio ni zona nueva', () => { const p = old({ bossKills: 1 }), s: any = startRun({ ...p, zones: {} }, 5, 120); delete s.remedy; s.depth = 2; s.type = 'elite'; p.run = s; const q = readProfile(JSON.stringify(p)); expect(q.run).toMatchObject({ depth: 2, type: 'elite' }); expect(() => new Room(q, q.run, 'elite')).not.toThrow(); expect(() => advance(q, q.run!, 'story')).not.toThrow(); expect(q.zones.crypt?.way).toBe(true); });
   it('las tres páginas de antes siguen bastando, y ahora hay cinco donde buscar', () => { const p = fresh(); Object.assign(p.flags, { pageCrypt: 1, pageMines: 1, pagePalace: 1 }); expect(pages(p)).toBe(3); p.flags.pageForest = 1; expect(pages(p)).toBe(3); expect(Object.keys(PAGES)).toHaveLength(5); });
 });
+
+it('al caer un jefe caen todos sus ayudantes, también los que aparecen, se esconden o se desdoblan, y se abre la salida', () => {
+  for (const [zone, boss] of [['crypt', 'boss'], ['forest', 'matron'], ['ruins', 'archivist'], ['mines', 'foreman']] as const) {
+    const { r, foes } = arena(zone, [[boss, 0, -4], ['stag', 3, 0], ['stag', -3, 0]], newProfile(), { depth: 5, type: 'boss', boss, next: [] }); foes[1].state = 'spawn'; foes[2].hide = true; r.spawn('stag', 5, 0, 'twin'); r.hero.inv = 1e6;
+    r.damage(foes[0], 1e6, false); expect(r.alive, boss).toBe(0); expect(until(r, () => r.uses.some(u => u.kind === 'exit'), 3), boss).toBe(true);
+  }
+});

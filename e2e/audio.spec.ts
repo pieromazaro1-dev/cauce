@@ -33,3 +33,13 @@ test('el sonido sale, no satura y el silencio es silencio', async ({ page }) => 
   const loud = await peak("(d, t) => { if (!t) d.band.play('boss', { zone: 'mines' }); d.band.threat(1); d.band.run(.6); d.play('boom'); d.play('ultWarrior'); d.play('hurt'); }"); expect(loud).toBeGreaterThan(0.3); expect(loud).toBeLessThan(0.89);
   await page.locator('.mute').tap(); expect(await peak("(d, t) => { if (!t) d.band.play('village'); d.band.run(.6); d.play('boom'); }")).toBe(0);
 });
+test('en un móvil el sonido arranca al primer toque, y vuelve tras una llamada', async ({ page }) => {
+  // Como un iPhone: resume() solo vale dentro de un gesto que el navegador reconoce, y pointerdown con el dedo no lo es.
+  await page.addInitScript(() => {
+    const w = window as any, go = AudioContext.prototype.resume, real = Object.getOwnPropertyDescriptor(BaseAudioContext.prototype, 'state')!; w.locked = 'suspended'; Object.defineProperty(navigator, 'audioSession', { value: { type: 'auto' } });
+    AudioContext.prototype.resume = function () { if (!['touchend', 'pointerup', 'click', 'keydown'].includes(window.event?.type ?? '')) return new Promise(() => {}); w.locked = ''; return go.call(this); };
+    Object.defineProperty(BaseAudioContext.prototype, 'state', { get() { return this instanceof AudioContext && w.locked || real.get!.call(this); } });
+  });
+  await page.goto('/'); await page.waitForSelector('[data-e=play]'); await page.touchscreen.tap(20, 20); await expect.poll(async () => (await now(page)).state).toBe('running'); expect(await page.evaluate(() => (navigator as any).audioSession.type)).toBe('playback');
+  await page.evaluate(() => { (window as any).locked = 'interrupted'; }); await page.touchscreen.tap(20, 20); await expect.poll(async () => (await now(page)).state).toBe('running');
+});

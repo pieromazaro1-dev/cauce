@@ -24,7 +24,7 @@ Las capturas son del juego real, sin retocar. La partida estaba preparada: perso
 - **Declarar uso de IA generativa:** código, textos, música y sonido se hicieron con Claude. Las figuras 3D son de KayKit, CC0.
 
 ## Google Play
-- Hace falta cuenta de desarrollador (de pago), un paquete Android firmado y una política de privacidad con dirección pública. Nada de eso existe todavía.
+- Hace falta cuenta de desarrollador (de pago), un paquete Android firmado y una política de privacidad con dirección pública. La política ya existe (`privacidad.html`); lo demás no.
 - Datos: sin cuenta, ninguno. Con cuenta, correo y partida; hay que declararlo. Borrado: desde el juego y en `privacidad.html#borrar`.
 - Edad: violencia fantástica sin sangre. La clasificación la da el cuestionario de la tienda.
 - No existe una skill de posicionamiento en tiendas (ASO) para juegos. Los textos siguen los límites de longitud; las palabras de búsqueda son una propuesta sin datos detrás.

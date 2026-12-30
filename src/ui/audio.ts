@@ -20,16 +20,22 @@ export class Desk {
   play(s: Sound, v = 0) { SFX[s](this.synth, v); const d = LOUD[s]; if (d) { const t = this.ctx.currentTime, g = this.duck.gain; g.cancelScheduledValues(t); g.setTargetAtTime(d, t, 0.03); g.setTargetAtTime(1, t + (d < 0.5 ? 0.9 : 0.25), 0.35); } }
 }
 let desk: Desk | undefined, live: AudioContext | undefined;
-/** Los navegadores solo permiten sonido tras un gesto del jugador. */
+/** En iPhone, «playback» hace que el juego suene aunque el interruptor lateral esté en silencio. Silenciado en el juego, deja sonar la música de otras aplicaciones. */
+const session = () => { const s = (navigator as { audioSession?: { type: string } }).audioSession; try { if (s) s.type = settings.mute ? 'ambient' : 'playback'; } catch { /* sin permiso */ } };
+/**
+ * Los navegadores solo permiten sonido tras un gesto del jugador. Con el dedo, el gesto vale al levantarlo:
+ * `pointerdown` no cuenta, así que hay que llamarla desde `pointerup`, `touchend` o `click`.
+ */
 export function unlock() {
   try {
-    if (!live) { live = new AudioContext(); desk = new Desk(live); score(); setInterval(() => { if (live!.state === 'running' && !settings.mute) { if (settings.vol.music) desk!.band.run(); if (settings.vol.amb) desk!.around.run(); } }, 110); }
-    if (live.state === 'suspended' && !document.hidden) void live.resume();
+    if (!live) { session(); live = new AudioContext(); desk = new Desk(live); score(); setInterval(() => { if (live!.state === 'running' && !settings.mute) { if (settings.vol.music) desk!.band.run(); if (settings.vol.amb) desk!.around.run(); } }, 110); }
+    // iPhone usa además «interrupted», tras una llamada o al bloquear la pantalla.
+    if (live.state !== 'running' && !document.hidden) live.resume().catch(() => {});
   } catch { /* sin audio */ }
 }
-export function hush(on: boolean) { if (live) void (on ? live.suspend() : live.resume()); }
+export function hush(on: boolean) { if (live) (on ? live.suspend() : live.resume()).catch(() => {}); }
 /** Aplica los volúmenes elegidos en Pausa. */
-export const mix = () => desk?.mix();
+export const mix = () => { session(); desk?.mix(); };
 const last: Partial<Record<Sound, number>> = {};
 export function play(s: Sound, v = 0) { if (!desk || settings.mute || !settings.vol.fx || live!.state !== 'running') return; const n = performance.now(); if (n - (last[s] ?? 0) < 35) return; last[s] = n; desk.play(s, v); }
 export function around(a: Around) { if (desk && live!.state === 'running') desk.around.set(a); }

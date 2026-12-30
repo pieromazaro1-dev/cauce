@@ -1,6 +1,6 @@
 # Auditoría · `fase-rpg-9`
 
-Fecha: 2026-12-30, versión 0.19.0. `fase-rpg-9` es la rama oficial y de ella sale la web; el resto, en [`RAMAS.md`](RAMAS.md). Es el juego principal: https://pieromazaro1-dev.github.io/valdehondo/.
+Fecha: 2026-12-30, versión 0.19.1. `fase-rpg-9` es la rama oficial y de ella sale la web; el resto, en [`RAMAS.md`](RAMAS.md). Es el juego principal: https://pieromazaro1-dev.github.io/valdehondo/.
 
 ## Cola de 8 mejoras
 | Mejora | Versión | Rama | Estado |
@@ -394,6 +394,17 @@ Commit del juego: [`cd64d6e`](https://github.com/pieromazaro1-dev/valdehondo/com
 **Pruebas:** 321 reglas (3 nuevas) y 96 de navegador (5 nuevas), todas bien. Fluidez: con el PC ocupado por otros programas, 4 de 5 mediciones de la 0.18.1 se salieron del límite (95 % por debajo de 34 ms). Alternada con la 0.18.0 con el PC tranquilo, las dos dieron lo mismo y pasaron. **Límite:** si se borran los datos del navegador y no hay código guardado, no se puede recuperar. Eso solo lo resuelven las cuentas.
 
 **Skill usada:** `gamedev:save-systems` (copia de la última buena, no sustituir en silencio, ranura aparte).
+
+### Sonido en móvil (0.19.1)
+Commit del juego: HASH11. El dueño avisó de que en su móvil no se oía nada.
+
+**Causa hallada en el código:** el audio se activaba solo en `pointerdown`. Con el dedo, ese momento no cuenta como permiso; cuenta al levantarlo. Reproducido con una prueba que imita esa norma: 4 toques, 4 intentos rechazados. Tampoco se atendía el estado `interrupted` del iPhone ni su interruptor de silencio.
+
+**De paso, otro fallo:** al morir un jefe, los ayudantes que estaban apareciendo o escondidos seguían vivos y la salida tardaba en abrirse. Lo destapó una prueba que fallaba a ratos. Corregido en `src/core/room.ts`, con prueba para los jefes de Cripta, Bosque, Ruinas y Minas.
+
+**Pruebas:** 326 reglas bien. Navegador: 104 de 105 en la pasada completa; «el obelisco avisa, gira y quema» agotó su tiempo con otro juego pesado abierto en el PC, y repetida pasó 6 de 6. Fluidez: falló una medición en esas condiciones (Minas y Palacio) y pasaron las dos siguientes, a 60 fps de mediana. Una prueba nueva imita el permiso del iPhone. **Sin comprobar:** que se oiga en un teléfono real.
+
+**Skill usada:** `gamedev:audio-design` (contexto de audio suspendido y primer sonido con entrada real).
 
 ### Cuentas (0.19.0)
 Commit del juego: [`93187a6`](https://github.com/pieromazaro1-dev/valdehondo/commit/93187a6). Jugar: https://pieromazaro1-dev.github.io/valdehondo/. Captura: [122](docs/capturas/122-cuenta.jpg). Guía: [docs/CUENTAS.md](docs/CUENTAS.md).
