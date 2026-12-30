@@ -27,7 +27,7 @@ export const GRADES: Record<'village' | 'crypt' | 'mines' | 'palace' | 'forest' 
 };
 /**
  * La lente del juego: la escena se pinta con luz sin recortar, lo que brilla se reparte alrededor en
- * cuatro pasadas diminutas y el resultado se corrige una sola vez al llegar a la pantalla.
+ * unas pocas pasadas diminutas y el resultado se corrige una sola vez al llegar a la pantalla.
  */
 export class Lens {
   private rt?: T.WebGLRenderTarget; private small: T.WebGLRenderTarget[] = []; private up: T.WebGLRenderTarget[] = []; private quad = new T.Mesh(new T.PlaneGeometry(2, 2)); private cam = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1); private scene = new T.Scene();
@@ -42,15 +42,17 @@ export class Lens {
     for (const t of [this.rt, ...this.small, ...this.up]) t?.dispose();
     // Formato compacto sin transparencia: la mitad de memoria que el normal, que en un móvil es lo que manda.
     const hdr = r.extensions.has('EXT_color_buffer_float'), kind = hdr ? { format: T.RGBFormat, type: T.UnsignedInt101111Type } : r.extensions.has('EXT_color_buffer_half_float') ? { type: T.HalfFloatType } : {}, make = (k: number) => new T.WebGLRenderTarget(Math.max(2, Math.round(w / k)), Math.max(2, Math.round(h / k)), { ...kind, depthBuffer: false });
-    this.rt = new T.WebGLRenderTarget(Math.round(w), Math.round(h), { ...kind, samples: 4, resolveDepthBuffer: false }); this.small = [4, 8, 16, 32].map(make); this.up = [4, 8, 16].map(make);
+    this.rt = new T.WebGLRenderTarget(Math.round(w), Math.round(h), { ...kind, samples: 4, resolveDepthBuffer: false }); this.small = [4, 10, 25].map(make); this.up = [4, 10].map(make);
   }
   private draw(r: T.WebGLRenderer, m: T.ShaderMaterial, to: T.WebGLRenderTarget | null) { this.quad.material = m; r.setRenderTarget(to); r.render(this.scene, this.cam); }
+  /** Pide todos los programas gráficos a la vez, para que el móvil los prepare en paralelo y no de uno en uno. */
+  prepare(r: T.WebGLRenderer, what: T.Object3D, cam: T.Camera, into?: T.Scene) { r.setRenderTarget(this.rt!); r.compile(what, cam, into); r.setRenderTarget(null); }
   render(r: T.WebGLRenderer, scene: T.Scene, cam: T.Camera) {
     const rt = this.rt!; r.setRenderTarget(rt); r.render(scene, cam); this.calls = r.info.render.calls; this.tris = r.info.render.triangles; const auto = r.autoClear; r.autoClear = false; const f = this.final.uniforms;
     if (this.glow) {
       const s = this.small, b = this.bright.uniforms, d = this.smaller.uniforms, l = this.larger.uniforms; b.t.value = rt.texture; b.px.value.set(1 / rt.width, 1 / rt.height); this.draw(r, this.bright, s[0]);
       for (let k = 1; k < s.length; k++) { d.t.value = s[k - 1].texture; d.px.value.set(1 / s[k - 1].width, 1 / s[k - 1].height); this.draw(r, this.smaller, s[k]); }
-      let from = s[3]; for (let k = 2; k >= 0; k--) { l.t.value = from.texture; l.base.value = s[k].texture; l.px.value.set(0.8 / from.width, 0.8 / from.height); this.draw(r, this.larger, this.up[k]); from = this.up[k]; }
+      let from = s[2]; for (let k = 1; k >= 0; k--) { l.t.value = from.texture; l.base.value = s[k].texture; l.px.value.set(0.8 / from.width, 0.8 / from.height); this.draw(r, this.larger, this.up[k]); from = this.up[k]; }
     }
     f.t.value = rt.texture; f.bloom.value = this.up[0].texture; f.power.value = this.glow ? 0.55 : 0; this.draw(r, this.final, null); r.autoClear = auto;
   }

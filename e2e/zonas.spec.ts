@@ -71,3 +71,17 @@ test('misiones: principal y secundarias, seguir una mueve el marcador de la alde
 test('quien se encuentra en Bosque y Ruinas vive luego en la aldea', async ({ page }) => {
   await partida(page, { metIria: 1, metTeo: 1 }); for (const [who, name] of [['iria', 'Iria'], ['teo', 'Teo']]) { await expect.poll(() => val(page, 'g.busy')).toBe(false); await junto(page, `u.ref === "${who}"`); await expect(page.locator('.say')).toContainText(name); await callar(page); await page.waitForTimeout(300); if (await page.locator('#modal [data-x]').count()) await page.click('#modal [data-x]'); }
 });
+
+// Las seis capas visuales: cada zona pinta sin avisos, con su color, y los escalones de calidad no rompen nada.
+test('capas visuales: color propio por zona, reflejos y todos los escalones de calidad sin errores', async ({ page }) => {
+  const noise: string[] = []; page.on('console', m => { if (m.type() === 'warning') noise.push(m.text()); }); await partida(page); const seen = new Set<string>(), tone = () => val<string>(page, 'JSON.stringify([g.stage.lens.final.uniforms.low.value, g.stage.lens.final.uniforms.high.value])'); seen.add(await tone());
+  for (const z of ['crypt', 'mines', 'palace', 'forest', 'ruins']) { await ir(page, z); await page.waitForTimeout(300); seen.add(await tone()); }
+  expect(seen.size).toBe(6); await ir(page, 'palace');
+  for (const q of [1, 2, 3, 4, 5, 0]) { await page.evaluate(q => (window as any).__vh.stage.quality(q), q); await page.waitForTimeout(150); expect(await val(page, 'g.stage.calls')).toBeGreaterThan(10); }
+  expect(noise.filter(n => /THREE|WebGL|shader/i.test(n))).toEqual([]);
+});
+// Un material compartido entre una malla suelta y otra repetida obliga a recalcularlo en cada fotograma: así se perdió fluidez una vez.
+test('ningún material se recalcula en cada fotograma', async ({ page }) => {
+  await partida(page); for (const z of ['palace', 'forest']) { await ir(page, z); await page.waitForTimeout(900);
+    expect(await page.evaluate(async () => { const st = (window as any).__vh.stage; let n = 0; const seen = new Set<any>(); st.scene.traverse((o: any) => { for (const m of [].concat(o.material ?? []) as any[]) if (!seen.has(m)) { seen.add(m); const f = m.customProgramCacheKey.bind(m); m.customProgramCacheKey = () => { n++; return f(); }; } }); await new Promise<void>(r => { let k = 0; const f = () => ++k < 40 ? requestAnimationFrame(f) : r(); f(); }); return n; })).toBeLessThan(30); }
+});

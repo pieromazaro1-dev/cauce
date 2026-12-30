@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { plain } from './surface';
 import { baseOf } from '../core/data';
 import type { Hero } from '../core/hero';
 import { Actor, prop } from './assets';
@@ -53,6 +54,7 @@ export function drawIcon(renderer: T.WebGLRenderer, base: string, hero: Hero, si
     else { hold.add(model(id)); hold.rotation.set(0.12, -0.45, 0); }
     hold.updateMatrixWorld(true); box.setFromObject(hold, true); const c = box.getCenter(new T.Vector3()), z = box.getSize(new T.Vector3()); half = Math.max(z.x, z.y) / 2 * 1.12; cam.position.set(c.x, c.y, c.z + 15);
   }
+  plain(hold);
   // Una legendaria comparte forma con su pieza normal: fondo dorado y destellos propios la distinguen.
   if (b.legend) { const seed = [...base].reduce((n, c) => n * 31 + c.charCodeAt(0) >>> 0, 7); for (let k = 0; k < 4; k++) { const a = ((seed >> k * 5) % 32) / 32 * 1.4 + k * 1.571, m = new T.Mesh(new T.OctahedronGeometry(half * (0.06 + ((seed >> k * 3) % 4) * 0.018)).scale(0.55, 1.5, 0.55), new T.MeshBasicMaterial({ color: 0xffe9a0 })); m.position.set(cam.position.x + Math.sin(a) * half * 0.82, cam.position.y + Math.cos(a) * half * 0.8, cam.position.z - 3); s.add(m); } }
   cam.left = cam.bottom = -half; cam.right = cam.top = half; cam.updateProjectionMatrix();

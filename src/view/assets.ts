@@ -196,15 +196,17 @@ function heroTemplate(h: Hero, wear: Wear): Template {
 export function piece(kit: Kit, name: string, skip = '') {
   const key = kit + name + skip, hit = pieces.get(key); if (hit) return hit;
   // Las herramientas de las Minas están hechas por código: se piden igual que las demás.
-  if (name[0] === '~') { const own = { geo: TOOLS[name](), mat: material(null) }; pieces.set(key, own); return own; }
+  if (name[0] === '~') { const own = { geo: TOOLS[name](), mat: material(null, true) }; pieces.set(key, own); return own; }
   const root = kits.get(kit)!.scene.children.flatMap(c => [c, ...c.children]).find(o => realName(o) === '#' + name);
   if (!root) throw new Error('Falta la pieza ' + name);
   const inv = root.matrixWorld.clone().invert(), geos: T.BufferGeometry[] = []; let map: T.Texture | null = null;
   root.traverse(o => { const m = o as T.Mesh; if (!m.isMesh || skip && realName(o).includes(skip)) return; const p = plain(m.geometry, ['position', 'normal', 'uv']); p.applyMatrix4(inv.clone().multiply(m.matrixWorld)); geos.push(p); map = (m.material as T.MeshStandardMaterial).map; });
-  const made = { geo: sort(geos.length > 1 ? mergeGeometries(geos) : geos[0], map, kit, /chest|barrel|keg|sword|shield|key|coin|torch|grate|gated|anvil|rack|pick/.test(name)), mat: material(map) }; pieces.set(key, made); return made;
+  const made = { geo: sort(geos.length > 1 ? mergeGeometries(geos) : geos[0], map, kit, /chest|barrel|keg|sword|shield|key|coin|torch|grate|gated|anvil|rack|pick/.test(name)), mat: material(map, kit === 'armas') }; pieces.set(key, made); return made;
 }
 const mats = new Map<T.Texture | null, T.MeshStandardMaterial>();
-function material(map: T.Texture | null) { let m = mats.get(map); if (!m) { m = surface({ map }); mats.set(map, m); } return m; }
+/** Lo que se lleva en la mano está cuidado: ni polvo encima ni casi óxido. */
+const held = new Map<T.Texture | null, T.MeshStandardMaterial>();
+function material(map: T.Texture | null, carried = false) { const all = carried ? held : mats; let m = all.get(map); if (!m) { m = surface({ map, body: carried }); all.set(map, m); } return m; }
 const white = (g: T.BufferGeometry, c: T.Color) => { const n = g.getAttribute('position').count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) c.toArray(a, i * 3); g.setAttribute('color', new T.BufferAttribute(a, 3)); return g; };
 export function prop(kit: Kit, name: string, scale = 1) { const p = piece(kit, name), g = p.geo.getAttribute('color') ? p.geo : white(p.geo, new T.Color(1, 1, 1)); const m = new T.Mesh(g, p.mat); m.scale.setScalar(scale); return m; }
 

@@ -5,7 +5,7 @@ const soft = (s: { vertexShader: string; fragmentShader: string }) => { s.vertex
 export function glow(color: number, size: number, opacity = 0.7) { const m = new T.SpriteMaterial({ map: glowTex, color, blending: T.AdditiveBlending, depthWrite: false, transparent: true, opacity, fog: false }); m.onBeforeCompile = soft; const s = new T.Sprite(m); s.scale.setScalar(size); return s; }
 /** Columna de luz para marcar botín, salidas y secretos. */
 const beamTex = (() => { const c = document.createElement('canvas'); c.width = 32; c.height = 64; const x = c.getContext('2d')!; for (let i = 0; i < 32; i++) for (let j = 0; j < 64; j++) { x.fillStyle = `rgba(255,255,255,${Math.sin(i / 31 * Math.PI) ** 2 * (j / 63) ** 1.6 * Math.min(1, (63 - j) / (6 + 16 * Math.sin(i / 31 * Math.PI)))})`; x.fillRect(i, j, 1, 1); } return new T.CanvasTexture(c); })();
-export function beam(color: number, w: number, h: number, opacity = 0.7) { const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ map: beamTex, color, blending: T.AdditiveBlending, transparent: true, depthWrite: false, opacity, side: T.DoubleSide, fog: false })); m.position.y = h / 2; m.userData.own = true; return m; }
+export function beam(color: number, w: number, h: number, opacity = 0.7) { const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ map: beamTex, color, blending: T.AdditiveBlending, transparent: true, depthWrite: false, opacity, side: T.DoubleSide, forceSinglePass: true, fog: false })); m.position.y = h / 2; m.userData.own = true; return m; }
 
 /** Sombras de contacto: manchas suaves al pie de lo que está quieto, todas en una malla. */
 export function anchors(at: [x: number, z: number, r: number][], y = 0.03, dark = 0.6) {
@@ -69,7 +69,7 @@ const PLANE = new T.PlaneGeometry(1, 1);
 export class Arcs {
   readonly group = new T.Group(); private list: { m: T.Mesh<T.BufferGeometry, T.MeshBasicMaterial>; t: number; d: number; grow: number }[] = [];
   add(x: number, z: number, face: number, r: number, arc: number, color: number, d = 0.2, grow = 0.15, y = 1) {
-    const g = new T.RingGeometry(r * (arc > 6 ? 0.86 : 0.74), r, 26, 1, -arc / 2, arc); const m = new T.Mesh(g, new T.MeshBasicMaterial({ color, transparent: true, opacity: 0.8, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide, fog: false }));
+    const g = new T.RingGeometry(r * (arc > 6 ? 0.86 : 0.74), r, 26, 1, -arc / 2, arc); const m = new T.Mesh(g, new T.MeshBasicMaterial({ color, transparent: true, opacity: 0.8, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide, forceSinglePass: true, fog: false }));
     m.rotation.set(-Math.PI / 2, 0, face - Math.PI / 2); m.position.set(x, y, z); this.group.add(m); this.list.push({ m, t: 0, d, grow });
   }
   update(dt: number) { this.list = this.list.filter(a => { a.t += dt; const k = a.t / a.d; if (k >= 1) { a.m.removeFromParent(); a.m.geometry.dispose(); a.m.material.dispose(); return false; } a.m.material.opacity = 0.5 * (1 - k); a.m.scale.setScalar(1 + k * a.grow); return true; }); }
