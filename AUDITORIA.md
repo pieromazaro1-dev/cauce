@@ -225,7 +225,7 @@ De la mitad en adelante, las de zona y la de jefe llevan la capa de peligro. [To
 **Sin comprobar:** **nadie ha escuchado esto todavía.** Yo mido volumen, picos, notas y timbre, pero no oigo: si gusta, lo dices tú. Tampoco se ha probado en el altavoz de un móvil.
 
 ### Mejora 7: anuncios opcionales (0.17.0)
-Commit del juego: HASH7. Jugar: https://pieromazaro1-dev.github.io/cauce/
+Commit del juego: [`1ff143f`](https://github.com/pieromazaro1-dev/cauce/commit/1ff143f). Jugar: https://pieromazaro1-dev.github.io/cauce/
 
 Flujo completo: [117](docs/capturas/117-m7-flujo-anuncio.jpg) (aldea, elegir, ver, espera y tabla, efecto en la sala, caída) · [118](docs/capturas/118-m7-apaisado.jpg) apaisado.
 
