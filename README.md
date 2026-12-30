@@ -7,7 +7,7 @@ Con lo que traigas a casa mejoras tu equipo y reconstruyes la aldea.
 ![Aldea de Valdehondo](docs/capturas/10-mapa.png)
 
 > **Estado: muestra, no versión final.** Tres clases, dos sexos, cinco zonas y dos finales. Qué está hecho y qué no: [`AUDITORIA.md`](AUDITORIA.md).
-> Rama `fase-rpg-8`, versión 0.10.0, **en prueba** en https://pieromazaro1-dev.github.io/cauce/rpg8/ con una copia de tu partida. El juego principal sigue en la 0.8.0.
+> Rama `fase-rpg-8`, versión 0.10.0: es el juego principal, con la partida de siempre. La carpeta de prueba https://pieromazaro1-dev.github.io/cauce/rpg8/ usa una copia.
 > La primera muestra sigue en https://pieromazaro1-dev.github.io/cauce/v1/ con su propio guardado.
 
 ## Cómo se juega

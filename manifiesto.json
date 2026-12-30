@@ -1,12 +1,12 @@
 {
   "nombre": "Valdehondo",
   "rama": "fase-rpg-8",
-  "commit": "1931abd",
+  "commit": "02af04d",
   "notaCommit": "Commit de partida: un archivo no puede contener el suyo propio",
   "version": "0.10.0",
   "fecha": "2026-12-29",
   "estado": "muestra, no versión final",
-  "linkJugable": "https://pieromazaro1-dev.github.io/cauce/rpg8/",
+  "linkJugable": "https://pieromazaro1-dev.github.io/cauce/",
   "juegoPrincipal": "https://pieromazaro1-dev.github.io/cauce/",
   "primeraMuestra": "https://pieromazaro1-dev.github.io/cauce/v1/",
   "puntoDeEntrada": {

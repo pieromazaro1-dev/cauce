@@ -1,6 +1,6 @@
 # Auditoría · `fase-rpg-8`
 
-Fecha: 2026-12-29, versión 0.10.0: corrección de las seis capas visuales. Sale de `fase-rpg-7`. En prueba en https://pieromazaro1-dev.github.io/cauce/rpg8/ con una copia de la partida. El juego principal sigue en la 0.8.0.
+Fecha: 2026-12-29, versión 0.10.0: corrección de las seis capas visuales. Sale de `fase-rpg-7`. Es el juego principal: https://pieromazaro1-dev.github.io/cauce/. La carpeta de prueba `/rpg8/` usa una copia de la partida.
 
 ## Las seis capas, corregidas (0.10.0)
 Misma escena y misma cámara que en la auditoría de abajo. Cada captura enseña el antes y el después. Las escenas están preparadas, no ganadas jugando.

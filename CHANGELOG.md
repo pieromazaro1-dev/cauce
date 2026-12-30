@@ -9,6 +9,7 @@
 - **Color** propio en cada zona, sin apagar avisos, héroe ni enemigos.
 - Si el móvil no llega a 60 fps, el juego baja calidad por pasos y la devuelve si no sirve.
 - Las reglas, la dificultad y la partida no cambian. No se añade ningún archivo de figuras ni de imagen.
+- Publicada como juego principal con la partida de siempre; incluye la 0.9.0. La carpeta de prueba `/rpg8/` usa una copia.
 
 ## 0.9.0 — 2026-12-29 · El valle entero
 - Orden nuevo: Cripta, Bosque, Ruinas y Palacio. Cada jefe abre la puerta siguiente. Las Minas quedan como zona opcional.
