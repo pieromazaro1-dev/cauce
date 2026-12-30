@@ -6,7 +6,7 @@ import type { RoomType } from '../core/run';
 import { MAX_PATCHES, PLATE, SPROUT } from '../core/wilds';
 import { Batch } from './assets';
 import { Flames, Motes, turf } from './alive';
-import { glow } from './fx';
+import { anchors, glow } from './fx';
 import { reflectable } from './mirror';
 import { KIND, surface, swayDepth } from './surface';
 import type { Place } from './places';
@@ -86,6 +86,7 @@ export function wilderness(room: Room): Place {
     group.add(turf(s.seed + s.depth, 1500, [-hw - 1.5, hw + 1.5, -hd - 1, hd + 3], (x, z, q) => { if (Math.abs(x - bend(z)) < 1.6 + q.next() * 0.8) return undefined; const edge = Math.abs(x) > hw - 1.2; return { color: [0x5f9a44, 0x74ac4c, 0x4f8a48][q.int(3)], h: edge ? 0.4 + q.next() * 0.25 : 0.16 + q.next() * 0.14, y: Math.abs(x) > hw + 0.4 ? 0.1 : 0, flower: q.next() < 0.03 ? [0xf0e8ff, 0x9ad8ff][q.int(2)] : undefined }; })); }
   else { air.put('sand', 60, [-hw - 6, hw, 0.12, 1.6, -hd - 2, hd + 2], { life: 2.6, size: 0.95, color: [0xffe8b8, 0xf0c888], vel: [3.4, 0.12, 0.9], wander: 0.25 }).put('dust', 46, [-hw, hw, 0.4, 4, -hd, hd], { life: 8, size: 0.09, color: [0xfff0c8], vel: [0.5, 0.06, 0.15], wander: 0.4 });
     group.add(turf(s.seed + s.depth, 420, [-hw - 1, hw + 1, -hd - 1, hd + 2], (x, _z, q) => q.next() < (Math.abs(x) > hw - 1.6 ? 0.9 : 0.35) ? { color: [0xc0a850, 0xa89848, 0xd0b868][q.int(3)], h: 0.2 + q.next() * 0.24 } : undefined)); }
+  if (['combat', 'elite', 'boss'].includes(room.type)) group.add(anchors(room.obstacles.flatMap((o): [number, number, number][] => 'r' in o ? [[o.x, o.z, o.r * 2.5]] : []), 0.045));
   group.add(reflectable(mesh(bits)), reflectable(b.build()), air.build(), fire.build());
 
   const ticks = [thorns(room, group), sun(room, group, t.power)];

@@ -12,7 +12,8 @@ import { foeActor } from './foes';
 import { Arcs, Particles, ZoneMark, beam, glow, glowTex } from './fx';
 import { DECK, FLOOD, SINK } from './mine';
 import { dungeon, mark, village, type Place } from './places';
-import { AIR } from './surface';
+import { AIR, LAMPS } from './surface';
+import { Lens } from './lens';
 import { AROUND, GLASS, Mirror, SHINY, reflectable, surroundings } from './mirror';
 
 const CAST: Partial<Record<Who, () => Figure>> = {
@@ -40,10 +41,10 @@ export class Stage {
   readonly renderer: T.WebGLRenderer;
   readonly scene = new T.Scene();
   readonly cam = new T.PerspectiveCamera(45, 1, 0.5, 160);
-  readonly glass = new Mirror(); readonly bits = new Particles(); readonly arcs = new Arcs();
+  readonly glass = new Mirror(); readonly lens = new Lens(); get calls() { return this.lens.calls; } get tris() { return this.lens.tris; } readonly bits = new Particles(); readonly arcs = new Arcs();
   hero!: Actor;
   private place?: Place; private room?: Room;
-  private hemi = new T.HemisphereLight(); private sun = new T.DirectionalLight(); private lamp = new T.PointLight(0xffffff, 0, 13, 1.6); private torches = [0, 1].map(() => new T.PointLight(0xffffff, 0, 13, 1.6));
+  private hemi = new T.HemisphereLight(); private sun = new T.DirectionalLight();
   private foes = new Map<number, Foe>(); private npcs = new Map<number, Figure>(); private zones = new Map<number, ZoneMark>(); private loot = new Map<number, T.Object3D>();
   private flying = new Map<number, T.Object3D>(); private shell?: T.Mesh;
   private coins: T.InstancedMesh; private bars: T.InstancedMesh; private blobs: T.InstancedMesh;
@@ -51,19 +52,19 @@ export class Stage {
   private focus = new T.Vector3(); private shake = 0; private time = 0; private dist = 22; private heroState = '';
   private lift = 0; private dim = 1; private carts: { m: T.Object3D; t: number; x: number; z: number; ang: number; len: number }[] = []; private slowT = 0; private slowN = 0; ratio = 2; shaking = true;
   constructor(canvas: HTMLCanvasElement) {
-    this.renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-    this.renderer.shadowMap.enabled = true; this.renderer.shadowMap.type = T.PCFShadowMap;
+    this.renderer = new T.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
+    this.renderer.shadowMap.enabled = true; this.renderer.shadowMap.type = T.PCFShadowMap; this.renderer.shadowMap.autoUpdate = false;
     this.ratio = Math.min(devicePixelRatio, 1.75);
     this.sun.castShadow = true; this.sun.shadow.mapSize.set(1024, 1024); Object.assign(this.sun.shadow.camera, { left: -13, right: 13, top: 13, bottom: -13, near: 1, far: 50 }); this.sun.shadow.normalBias = 0.05; this.sun.shadow.intensity = 0.65;
     const coin = piece('mazmorra', 'coin').geo, inst = (g: T.BufferGeometry, m: T.Material, n: number) => { const i = new T.InstancedMesh(g, m, n); i.count = 0; i.frustumCulled = false; this.scene.add(i); return i; };
     prop('mazmorra', 'coin'); this.coins = inst(coin, piece('mazmorra', 'coin').mat, 160); this.coins.castShadow = false;
     this.bars = inst(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({ depthTest: false, transparent: true, fog: false }), 40); this.bars.renderOrder = 9;
-    this.blobs = inst(new T.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ map: glowTex, color: 0, transparent: true, opacity: 0.55, depthWrite: false }), 30); this.blobs.renderOrder = 1;
-    this.scene.add(this.hemi, this.sun, this.sun.target, this.lamp, ...this.torches, this.bits.points, this.arcs.group); for (const l of [this.hemi, this.sun, this.lamp, ...this.torches]) l.layers.enable(SHINY); this.scene.fog = new T.Fog(0, 20, 50);
+    this.blobs = inst(new T.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ map: glowTex, color: 0, transparent: true, opacity: 0.8, depthWrite: false }), 30); this.blobs.renderOrder = 1;
+    this.scene.add(this.hemi, this.sun, this.sun.target, this.bits.points, this.arcs.group); for (const l of [this.hemi, this.sun]) l.layers.enable(SHINY); this.scene.fog = new T.Fog(0, 20, 50);
     addEventListener('resize', () => this.resize()); this.resize();
   }
   resize() {
-    const w = innerWidth, h = innerHeight; this.renderer.setPixelRatio(this.ratio); this.renderer.setSize(w, h, false); AIR.px.value = h * this.ratio / 2; this.glass.resize(w * 0.5, h * 0.5); this.cam.aspect = w / h; this.dist = (w < h ? 25 : 19.5) * (this.room?.type === 'village' ? 1.1 : 1); this.cam.updateProjectionMatrix();
+    const w = innerWidth, h = innerHeight; this.renderer.setPixelRatio(this.ratio); this.renderer.setSize(w, h, false); AIR.px.value = h * this.ratio / 2; this.glass.resize(w * 0.42, h * 0.42); this.lens.resize(w * this.ratio, h * this.ratio, this.renderer); this.cam.aspect = w / h; this.dist = (w < h ? 25 : 19.5) * (this.room?.type === 'village' ? 1.1 : 1); this.cam.updateProjectionMatrix();
   }
   start(h: Hero | null) { this.dress(h ?? look); }
   /** Cambia el personaje entero: clase, sexo, peinado y colores. */
@@ -89,7 +90,7 @@ export class Stage {
   renderStudio(dt: number) {
     const s = this.studio!, w = innerWidth, h = innerHeight, wide = w > h, H = this.hero; if (!H.busy) H.stand(); H.update(dt); H.root.rotation.y = s.spin + Math.sin((this.time += dt) * 0.7) * 0.12;
     // Se deja libre la zona que ocupa el panel: abajo en vertical, a la derecha en horizontal.
-    s.cam.aspect = w / h; s.cam.position.set(0, 1.75, wide ? 7.6 : 12); s.cam.lookAt(0, wide ? 1.3 : 1.35, 0); s.cam.setViewOffset(w, h, wide ? w * 0.22 : 0, wide ? 0 : h * 0.27, w, h); this.renderer.render(s.scene, s.cam);
+    s.cam.aspect = w / h; s.cam.position.set(0, 1.75, wide ? 7.6 : 12); s.cam.lookAt(0, wide ? 1.3 : 1.35, 0); s.cam.setViewOffset(w, h, wide ? w * 0.22 : 0, wide ? 0 : h * 0.27, w, h); this.lens.render(this.renderer, s.scene, s.cam);
   }
 
   private shots = new Map<string, { face: string; body: string }>();
@@ -97,7 +98,7 @@ export class Stage {
   shot(p: Profile): { face: string; body: string } {
     const h = p.hero ?? look, key = [JSON.stringify(h), p.gear.weapon.base, JSON.stringify(wearOf(p)), p.gear.armor.base].join(), hit = this.shots.get(key); if (hit) return hit;
     const a = new Actor(h, { wear: wearOf(p) }), s = new T.Scene(), c = document.createElement('canvas'), x = c.getContext('2d')!; this.wear(a, p); a.stand(twoHanded(baseOf(p.gear.weapon.base).weapon!.model)); a.root.scale.setScalar(1); a.root.rotation.y = 0.35; a.update(0.4); s.add(a.root);
-    const key1 = new T.DirectionalLight(0xfff0dd, 2.6); key1.position.set(2, 3, 4); s.add(new T.HemisphereLight(0xffffff, 0x665577, 2), key1); s.background = new T.Color(0x35517c); this.renderer.setPixelRatio(1);
+    const key1 = new T.DirectionalLight(0xfff0dd, 2.6); key1.position.set(2, 3, 4); s.add(new T.HemisphereLight(0xffffff, 0x665577, 2), key1); s.background = new T.Color(0x35517c); this.renderer.setPixelRatio(2);
     const take = (w: number, hh: number, fov: number, y: number, dx = 0) => { const cam = new T.PerspectiveCamera(fov, w / hh, 0.1, 30); cam.position.set(dx, y + 0.15, 5.2); cam.lookAt(dx, y, 0); c.width = w; c.height = hh; this.renderer.setSize(w, hh, false); this.renderer.render(s, cam); x.drawImage(this.renderer.domElement, 0, 0, w, hh); return c.toDataURL('image/webp', 0.88); };
     const out = { face: take(144, 144, 26, 1.75), body: take(264, 336, 34, 1.2, -0.16) }; a.dispose(); this.resize(); if (this.shots.size > 30) this.shots.clear(); this.shots.set(key, out); return out;
   }
@@ -105,7 +106,7 @@ export class Stage {
   portraits(have: Record<string, string>): Record<string, string> {
     const all = [['brasa', 0x8a3f26, 'Rogue'], ['tomo', 0x8a6420, 'Barbarian'], ['agata', 0x2f6b45, 'Mage'], ['debt', 0x3c2a63, 'Rogue_Hooded'], ['ferran', 0x4a4a58, 'Skeleton_Minion'], ['boss', 0x7a4412, 'Skeleton_Warrior'], ['bell', 0x1f5a58, 'Skeleton_Mage'], ['foreman', 0x5a3a20, 'Skeleton_Warrior'], ['lope', 0x5a4a30, 'Barbarian'], ['brother', 0x6a5a30, 'Barbarian'], ['king', 0x4a2a5a, 'Skeleton_Warrior'], ['iria', 0x3f6a30, 'Mage'], ['teo', 0x7a6236, 'Barbarian'], ['matron', 0x4a2a3a, 'Knight'], ['archivist', 0x6a4a28, 'Knight']] as const, todo = all.filter(([w, , c]) => !have[w] && loaded(c)); if (!todo.length) return have;
     const out: Record<string, string> = { ...have }, s = new T.Scene(), cam = new T.PerspectiveCamera(26, 1, 0.1, 30), c = document.createElement('canvas'); c.width = c.height = 144;
-    const key = new T.DirectionalLight(0xfff0dd, 2.6); key.position.set(2, 3, 4); s.add(new T.HemisphereLight(0xffffff, 0x665577, 2), key); this.renderer.setPixelRatio(1); this.renderer.setSize(144, 144, false);
+    const key = new T.DirectionalLight(0xfff0dd, 2.6); key.position.set(2, 3, 4); s.add(new T.HemisphereLight(0xffffff, 0x665577, 2), key); this.renderer.setPixelRatio(2); this.renderer.setSize(144, 144, false);
     for (const [who, bg] of todo) {
       const a = castNpc(who); if (a instanceof Beast) a.portrait(); else a.root.scale.setScalar(1); a.root.rotation.y = 0.35; a.update(0.4); s.background = new T.Color(bg); s.add(a.root); const y = 1.75; cam.position.set(0, y + 0.15, 5.2); cam.lookAt(0, y, 0);
       this.renderer.render(s, cam); c.getContext('2d')!.drawImage(this.renderer.domElement, 0, 0, 144, 144); out[who] = c.toDataURL('image/webp', 0.85); a.dispose();
@@ -119,13 +120,13 @@ export class Stage {
     const had = this.mugs.get(kind); if (had || kind === 'debt') return had ?? '';
     const s = new T.Scene(), cam = new T.PerspectiveCamera(26, 1, 0.1, 30), c = document.createElement('canvas'), key = new T.DirectionalLight(0xfff0dd, 2.6), a = foeActor(kind); c.width = c.height = 144; key.position.set(2, 3, 4); s.add(new T.HemisphereLight(0xffffff, 0x665577, 2), key, a.root); s.background = new T.Color(0x33284a);
     const aura = a.root.getObjectByName('aura'); if (aura) aura.visible = false; if (a instanceof Beast) a.portrait(); else a.root.scale.setScalar(1); a.root.rotation.y = 0.4; a.update(0.4); cam.position.set(0, 1.6, 6); cam.lookAt(0, 1.3, 0);
-    this.renderer.setPixelRatio(1); this.renderer.setSize(144, 144, false); this.renderer.render(s, cam); c.getContext('2d')!.drawImage(this.renderer.domElement, 0, 0, 144, 144); a.dispose(); this.resize(); const out = c.toDataURL('image/webp', 0.85); this.mugs.set(kind, out); return out;
+    this.renderer.setPixelRatio(2); this.renderer.setSize(144, 144, false); this.renderer.render(s, cam); c.getContext('2d')!.drawImage(this.renderer.domElement, 0, 0, 144, 144); a.dispose(); this.resize(); const out = c.toDataURL('image/webp', 0.85); this.mugs.set(kind, out); return out;
   }
 
   enter(room: Room, p: Profile) {
     this.leave(); this.room = room; this.resize(); const pl = this.place = room.type === 'village' ? village(room, p) : dungeon(room); this.scene.add(pl.group);
     this.scene.background = new T.Color(pl.bg); const f = this.scene.fog as T.Fog; f.color.set(pl.bg); f.near = pl.fog[0]; f.far = pl.fog[1];
-    this.hemi.color.set(pl.hemi[0]); this.hemi.groundColor.set(pl.hemi[1]); this.hemi.intensity = pl.hemi[2]; this.sun.color.set(pl.sun[0]); this.sun.intensity = pl.sun[1]; this.lamp.color.set(pl.hero[0]); this.lamp.intensity = pl.hero[1]; AIR.cloud.value = pl.sky?.[0] ?? 0; const zone = room.type === 'village' ? 'village' : room.place; this.scene.environment = surroundings(this.renderer, zone, AROUND[zone]); this.scene.environmentIntensity = 0.55; this.hemi.intensity *= 0.8; pl.hemi[2] = this.hemi.intensity;
+    this.hemi.color.set(pl.hemi[0]); this.hemi.groundColor.set(pl.hemi[1]); this.hemi.intensity = pl.hemi[2]; this.sun.color.set(pl.sun[0]); this.sun.intensity = pl.sun[1]; LAMPS.lampHue.value[0].set(pl.hero[0]); LAMPS.lampAt.value[0].w = pl.hero[1]; LAMPS.hall.value.set(room.hw, -room.hd, room.type === 'village' ? 0 : pl.sky?.[0] ? 0.16 : 0.5); AIR.cloud.value = pl.sky?.[0] ?? 0; const zone = room.type === 'village' ? 'village' : room.place; this.scene.environment = surroundings(this.renderer, zone, AROUND[zone]); this.scene.environmentIntensity = 0.55; 
     for (const u of room.uses) { const who = u.kind === 'npc' ? u.ref! : u.kind === 'ferran' ? u.ref ?? 'ferran' : u.kind === 'merchant' ? 'debt' : u.kind === 'shop' ? 'olmo' : ''; if (who) { const a = castNpc(who); a.root.position.set(u.x, 0, u.z); this.scene.add(reflectable(a.root)); this.npcs.set(u.id, a); if (who === 'ferran') a.play('Interact', { speed: 0.6 }); } }
     this.hero.play('Idle', { again: true }); this.heroState = ''; this.focus.set(room.hero.x, 0, room.hero.z); this.gear(p, true);
   }
@@ -255,8 +256,8 @@ export class Stage {
     for (const p of room.picks) { if (p.kind === 'coin') { if (n < 160) this.coins.setMatrixAt(n++, m.compose(v.set(p.x, p.y + 0.18 + (tide?.wet(p.x, p.z) ? FLOOD - 0.1 : up(p.x, p.z)), p.z), new T.Quaternion().setFromEuler(e.set(1.1, this.time * 3 + p.id, 0)), sc.setScalar(1.35))); } else { live.add(p.id); let o = this.loot.get(p.id); if (!o) { o = this.addLoot(p); this.loot.set(p.id, o); this.scene.add(o); } o.position.set(p.x, p.y + Math.max(0, up(p.x, p.z)), p.z); o.children[0].rotation.y = this.time * 2; o.children[0].position.y = 0.5 + Math.sin(this.time * 3 + p.id) * 0.12; } }
     this.coins.count = n; this.coins.instanceMatrix.needsUpdate = true; for (const [id, o] of this.loot) if (!live.has(id)) { o.removeFromParent(); this.loot.delete(id); }
 
-    const near = [...pl.lights].sort((a, b) => Math.hypot(a[0] - h.x, a[2] - h.z) - Math.hypot(b[0] - h.x, b[2] - h.z)); this.torches.forEach((l, k) => { const s = near[k]; if (s) { l.position.set(s[0] * 0.88, s[1], s[2] * 0.94); l.color.set(s[3]); l.intensity = (34 + Math.sin(this.time * 9 + k * 4) * 3) * (this.dim > 0.95 ? 1 : this.dim * 0.4); } else l.intensity = 0; });
-    this.lamp.position.set(h.x, 3.4, h.z + 0.6); AIR.gust.value = (this.place!.sky?.[1] ?? 1) * (1 + 0.35 * Math.sin(this.time * 0.29) + 0.2 * Math.sin(this.time * 0.71)); pl.tick?.(this.time, dt); this.bits.update(dt); this.arcs.update(dt); this.camera(room, dt);
+    const near = [...pl.lights].sort((a, b) => Math.hypot(a[0] - h.x, a[2] - h.z) - Math.hypot(b[0] - h.x, b[2] - h.z)); [0, 1].forEach(k => { const s = near[k], l = LAMPS.lampAt.value[k + 1]; if (s) { l.set(s[0] * 0.88, s[1], s[2] * 0.94, (34 + Math.sin(this.time * 9 + k * 4) * 2 + Math.sin(this.time * 23 + k * 2) * 1.5) * (this.dim > 0.95 ? 1 : this.dim * 0.4)); LAMPS.lampHue.value[k + 1].set(s[3]); } else l.w = 0; });
+    { const l = LAMPS.lampAt.value[0]; l.set(h.x, 3.4, h.z + 0.6, l.w); } AIR.gust.value = (this.place!.sky?.[1] ?? 1) * (1 + 0.35 * Math.sin(this.time * 0.29) + 0.2 * Math.sin(this.time * 0.71)); pl.tick?.(this.time, dt); this.bits.update(dt); this.arcs.update(dt); this.camera(room, dt);
   }
   private tasks = new Map<number, { x: number; z: number; next: number; face: number }>();
   /** Lo que hace cada vecino cuando nadie le habla: andar, o su oficio a su ritmo. Devuelve hacia dónde mira. */
@@ -328,11 +329,14 @@ export class Stage {
   }
   /** Posición en pantalla de un punto del mundo, para los rótulos. */
   project(x: number, y: number, z: number, out: { x: number; y: number }) { const v = PV.set(x, y, z).project(this.cam); out.x = (v.x + 1) / 2 * innerWidth; out.y = (1 - v.y) / 2 * innerHeight; }
+  private mirrors = true; private beat = 0;
   render(dt: number) {
-    const level = this.place?.mirror?.(); GLASS.power.value = level === undefined ? 0 : 1; if (level !== undefined) this.glass.render(this.renderer, this.scene, this.cam, level);
-    this.renderer.render(this.scene, this.cam);
-    // Si el móvil no llega, primero baja la nitidez y luego se quitan las sombras.
-    this.slowT += dt; this.slowN++; if (this.slowT > 2.5) { const fps = this.slowN / this.slowT; this.slowT = this.slowN = 0; if (fps < 48 && document.visibilityState === 'visible') { if (this.ratio > 1) { this.ratio = Math.max(1, this.ratio - 0.35); this.resize(); } else if (this.sun.castShadow) this.sun.castShadow = false; } }
+    const level = this.place?.mirror?.(); GLASS.power.value = level === undefined || !this.mirrors ? 0 : 1; LAMPS.lampOn.value = 1; 
+    // Reflejos y sombras se turnan: un fotograma cada uno. A 60 por segundo no se nota y cuesta la mitad.
+    const turn = this.beat++ % 2; this.renderer.shadowMap.needsUpdate = !turn; if (level !== undefined && this.mirrors && turn) this.glass.render(this.renderer, this.scene, this.cam, level, LAMPS.quick);
+    this.lens.render(this.renderer, this.scene, this.cam); LAMPS.lampOn.value = 0;
+    // Si el móvil no llega: menos nitidez, luego sin brillo ni reflejos, y al final sin sombras.
+    this.slowT += dt; this.slowN++; if (this.slowT > 2.5) { const fps = this.slowN / this.slowT; this.slowT = this.slowN = 0; if (fps < 48 && document.visibilityState === 'visible') { if (this.ratio > 1.3) { this.ratio = Math.max(1.3, this.ratio - 0.35); this.resize(); } else if (this.lens.glow) this.lens.glow = this.mirrors = false; else if (this.ratio > 1) { this.ratio = 1; this.resize(); } else if (this.sun.castShadow) this.sun.castShadow = false; } }
   }
 }
 /** Qué se ve puesto. La capucha y las botas de inicio no se dibujan: dejan ver el peinado y el gorro elegidos. */

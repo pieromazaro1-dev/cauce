@@ -1,9 +1,18 @@
 import * as T from 'three';
 export const glowTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d')!, g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, '#fff'); g.addColorStop(0.3, '#ffffff88'); g.addColorStop(1, '#ffffff00'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new T.CanvasTexture(c); })();
-export function glow(color: number, size: number, opacity = 0.7) { const s = new T.Sprite(new T.SpriteMaterial({ map: glowTex, color, blending: T.AdditiveBlending, depthWrite: false, transparent: true, opacity, fog: false })); s.scale.setScalar(size); return s; }
+/** Un halo no es una lámina: se compara con lo que tiene detrás como si estuviera más cerca, y así el suelo no lo corta en línea recta. */
+const soft = (s: { vertexShader: string; fragmentShader: string }) => { s.vertexShader = s.vertexShader.replace('#include <fog_vertex>', '#include <fog_vertex>\n{ vec4 q = projectionMatrix * (mvPosition + vec4(0., 0., 1.8, 0.)); gl_Position.z = q.z / q.w * gl_Position.w; }'); s.fragmentShader = s.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.a *= sampledDiffuseColor.a;'); };
+export function glow(color: number, size: number, opacity = 0.7) { const m = new T.SpriteMaterial({ map: glowTex, color, blending: T.AdditiveBlending, depthWrite: false, transparent: true, opacity, fog: false }); m.onBeforeCompile = soft; const s = new T.Sprite(m); s.scale.setScalar(size); return s; }
 /** Columna de luz para marcar botín, salidas y secretos. */
-const beamTex = (() => { const c = document.createElement('canvas'); c.width = 32; c.height = 64; const x = c.getContext('2d')!; for (let i = 0; i < 32; i++) for (let j = 0; j < 64; j++) { x.fillStyle = `rgba(255,255,255,${Math.sin(i / 31 * Math.PI) ** 2 * (j / 63) ** 1.6})`; x.fillRect(i, j, 1, 1); } return new T.CanvasTexture(c); })();
+const beamTex = (() => { const c = document.createElement('canvas'); c.width = 32; c.height = 64; const x = c.getContext('2d')!; for (let i = 0; i < 32; i++) for (let j = 0; j < 64; j++) { x.fillStyle = `rgba(255,255,255,${Math.sin(i / 31 * Math.PI) ** 2 * (j / 63) ** 1.6 * Math.min(1, (63 - j) / (6 + 16 * Math.sin(i / 31 * Math.PI)))})`; x.fillRect(i, j, 1, 1); } return new T.CanvasTexture(c); })();
 export function beam(color: number, w: number, h: number, opacity = 0.7) { const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ map: beamTex, color, blending: T.AdditiveBlending, transparent: true, depthWrite: false, opacity, side: T.DoubleSide, fog: false })); m.position.y = h / 2; m.userData.own = true; return m; }
+
+/** Sombras de contacto: manchas suaves al pie de lo que está quieto, todas en una malla. */
+export function anchors(at: [x: number, z: number, r: number][], y = 0.03, dark = 0.6) {
+  const p: number[] = [], u: number[] = []; for (const [x, z, r] of at) for (const [a, b] of [[-1, -1], [-1, 1], [1, 1], [-1, -1], [1, 1], [1, -1]]) { p.push(x + a * r, y, z + b * r); u.push(a / 2 + 0.5, b / 2 + 0.5); }
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(u, 2));
+  const m = new T.Mesh(g, new T.MeshBasicMaterial({ map: glowTex, color: 0x05040c, transparent: true, opacity: dark, depthWrite: false })); m.userData.own = true; return m;
+}
 
 const N = 320;
 export class Particles {

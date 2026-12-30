@@ -29,11 +29,16 @@ const bend = (s: Shader) => { s.uniforms.time = AIR.time; s.uniforms.gust = AIR.
 
 // ---------- Materiales ----------
 /** De qué está hecha cada cara. La madera guarda además hacia dónde corre la veta: 2 en x, 2.2 en y, 2.4 en z. */
-export const KIND = { plain: 0, stone: 1, wood: 2, metal: 3, cloth: 4, leaf: 5, leather: 6 } as const;
+export const KIND = { plain: 0, stone: 1, wood: 2, metal: 3, cloth: 4, leaf: 5, leather: 6, lit: 7 } as const;
+/** Color reservado: lo que se pinte así es cristal encendido y brilla. */
+export const LIT = 0xffd890;
+/** Hasta tres focos cálidos cerca del héroe. Van dentro del material: cuestan mucho menos que las luces puntuales de la biblioteca. */
+export const LAMPS = { lampAt: { value: [0, 1, 2].map(() => new T.Vector4()) }, lampHue: { value: [0, 1, 2].map(() => new T.Color()) }, lampOn: { value: 0 }, /** Pintado rápido, para lo que se ve dentro de un reflejo. */ quick: { value: 0 }, /** Medio ancho de la sala, muro del fondo y cuánta sombra se junta al pie. */ hall: { value: new T.Vector3() } };
 export type Hint = 'rock' | 'tool' | 'body' | 'aldea' | 'mazmorra' | 'minas' | 'armas';
 const HSL = { h: 0, s: 0, l: 0 };
 /** Reconoce el material por el color y por la clase de pieza. */
 export function kindOf(c: T.Color, hint: Hint, iron = false): number {
+  if (c.getHex() === LIT) return KIND.lit;
   const { h, s, l } = c.getHSL(HSL, T.SRGBColorSpace), town = hint === 'aldea', body = hint === 'body', tool = hint === 'tool' || hint === 'armas';
   // En los trajes, el gris cálido es piel curtida, el muy oscuro es tela y solo el gris frío es metal.
   if (body && s < 0.2 && (l < 0.2 || h < 0.16 && s > 0.045)) return l < 0.2 ? KIND.cloth : KIND.leather;
@@ -56,7 +61,8 @@ const MAT = { moss: { value: new T.Vector4() }, dust: { value: new T.Vector4() }
 export function finish(zone: keyof typeof FINISH) { const f = FINISH[zone], c = new T.Color(); c.set(f.moss[0]); MAT.moss.value.set(c.r, c.g, c.b, f.moss[1]); c.set(f.dust[0]); MAT.dust.value.set(c.r, c.g, c.b, f.dust[1]); MAT.wear.value.set(f.crack, f.wet, f.rust, f.style); const p = f.pool ?? [0, 0, false]; c.set(p[0]); MAT.pool.value.set(c.r, c.g, c.b, p[1]); MAT.ice.value = p[2] ? 1 : 0; }
 
 const DETAIL = `
-  vec3 an = abs(vFace); bool flatTop = an.y > max(an.x, an.z); vec2 pu = flatTop ? vRest.xz : an.x > an.z ? vRest.zy : vRest.xy; float kind = KINDS, rough = .92, metal = 0., bump = 0., relief = .035, lay = flatTop && abs(vSpot.y - level) < .14 ? 1. : 0.; vec4 n, m;
+  vec3 an = abs(vFace); bool flatTop = an.y > max(an.x, an.z); vec2 pu = flatTop ? vRest.xz : an.x > an.z ? vRest.zy : vRest.xy; float kind = KINDS, rough = .92, metal = 0., bump = 0., relief = .035, lay = flatTop && abs(vSpot.y - level) < .14 ? 1. : 0.; vec4 n = vec4(.5), m = vec4(.5);
+  if (quick < .5) {
   #ifdef SOIL
     n = texture2D(noise, pu * .13); m = texture2D(noise, pu * .037 + .31); vec4 g = texture2D(noise, pu * .61); float ragged = (n.r - .5) * .9 + (g.g - .5) * .35;
     vec3 grass = mix(soilA, soilB, smoothstep(.3, .7, m.r * .6 + n.g * .4)) * (.82 + .3 * g.r); vec3 dirt = mix(pathA, pathB, smoothstep(.3, .75, n.r)) * (.84 + .28 * g.g); vec3 sand = sandC * (.88 + .2 * g.r);
@@ -86,16 +92,20 @@ const DETAIL = `
     n = texture2D(noise, pu * .5); float far = fwidth(pu.x) + fwidth(pu.y), knit = sin(pu.x * 70.) * sin(pu.y * 70.) * (1. - smoothstep(.012, .04, far)); m = texture2D(noise, vec2(pu.x * 1.3, pu.y * .16)); diffuseColor.rgb *= .84 + .26 * m.g + .09 * knit + .08 * (n.g - .5); bump = m.g * .9 + knit * .12; rough = 1.; fuzz = .55;
   } else if (kind < 5.5 && kind > 4.5) {
     n = texture2D(noise, pu * .34); m = texture2D(noise, pu * 1.1); diffuseColor.rgb *= mix(vec3(.68, .8, .72), vec3(1.2, 1.12, .82), n.r * .6 + m.g * .4); bump = m.r * 1.6; relief = .06; rough = .86; fuzz = .3;
+  } else if (kind > 6.5) { rough = .4; relief = 0.; lit = 2.6 + .5 * sin(time * 2.3 + vSpot.x * 3.1 + vSpot.z) * sin(time * 5.7 + vSpot.x);
   } else if (kind > 5.5) {
     n = texture2D(noise, pu * 1.1); m = texture2D(noise, pu * .3); float crease = smoothstep(.09, .0, n.b); diffuseColor.rgb *= (.84 + .26 * m.g) * (1. - crease * .2); bump = n.a * .5 - crease * .6; relief = .016; rough = .72 + .2 * m.r;
   } else { n = texture2D(noise, pu * .5); diffuseColor.rgb *= .95 + .1 * n.g; rough = .82; relief = 0.; }
   lay *= step(.5, kind) * step(kind, 1.5);
   float settle = dust.a * smoothstep(.55, .95, vFace.y) * smoothstep(.38, .62, m.r * .5 + n.g * .5) * step(.5, kind) * settles; diffuseColor.rgb = mix(diffuseColor.rgb, dust.rgb, settle * .7); rough = mix(rough, .95, settle);
   #endif
+  // Sombra que se junta donde un muro o un mueble toca el suelo.
+  { float foot = 0.; if (settles > .5 && lampOn > .5) { if (!flatTop) foot = .42 * exp(-max(vSpot.y, 0.) * 2.4) * step(.5, kind); else if (hall.z > 0. && vSpot.y < .5) foot = hall.z * (exp(-max(hall.x - abs(vSpot.x), 0.) * 1.5) + exp(-max(vSpot.z - hall.y, 0.) * 1.5)); } diffuseColor.rgb *= 1. - min(foot, .7); }
   // Charcos y placas de hielo: el borde nace del ruido y nunca es un círculo.
   if (lay * pool.a > 0.) { vec4 pit = texture2D(noise, vSpot.xz * .034 + .53), rim = texture2D(noise, vSpot.xz * .21); float deepness = pit.r + (rim.g - .5) * .16 - (1. - pool.a * .4), wet = smoothstep(.0, .05, deepness) * lay, shoreline = smoothstep(-.07, .02, deepness) * lay;
     diffuseColor.rgb *= 1. - .35 * shoreline * (1. - ice); vec3 body = pool.rgb * (.75 + .4 * rim.r) + ice * smoothstep(.06, .0, rim.b) * .3; diffuseColor.rgb = mix(diffuseColor.rgb, body, wet * mix(.62, .7, ice)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.66, .76, .9), ice * shoreline * (1. - wet) * .26);
     rough = mix(rough, mix(.3, .3 + .3 * rim.g, ice), wet); bump *= 1. - wet; relief *= 1. - wet; shine = max(shine, wet * mix(.62, .42, ice)); }
+  }
 `;
 export interface Paint { map?: T.Texture | null; color?: number; tint?: boolean; flat?: boolean; both?: boolean; /** Material fijo, si la geometría no lo trae en cada cara. */ kind?: number; /** Suelo mezclado: hierba dos tonos, camino dos tonos y arena. */ soil?: [number, number, number, number, number]; dunes?: boolean; /** Personaje: nada se le posa encima. */ body?: boolean }
 /**
@@ -105,15 +115,19 @@ export interface Paint { map?: T.Texture | null; color?: number; tint?: boolean;
 export function surface(o: Paint = {}): T.MeshStandardMaterial {
   const m = new T.MeshStandardMaterial({ map: o.map ?? null, color: o.color ?? 0xffffff, vertexColors: o.tint ?? true, flatShading: !!o.flat, side: o.both ? T.DoubleSide : T.FrontSide }), c = (o.soil ?? []).map(v => new T.Color(v));
   m.onBeforeCompile = s => {
-    bend(s); Object.assign(s.uniforms, MAT, GLASS, { cloud: AIR.cloud, noise: AIR.noise, settles: { value: o.body ? 0 : 1 } }); if (o.soil) Object.assign(s.uniforms, { soilA: { value: c[0] }, soilB: { value: c[1] }, pathA: { value: c[2] }, pathB: { value: c[3] }, sandC: { value: c[4] } });
+    bend(s); Object.assign(s.uniforms, MAT, GLASS, LAMPS, { cloud: AIR.cloud, noise: AIR.noise, settles: { value: o.body ? 0 : 1 } }); if (o.soil) Object.assign(s.uniforms, { soilA: { value: c[0] }, soilB: { value: c[1] }, pathA: { value: c[2] }, pathB: { value: c[3] }, sandC: { value: c[4] } });
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vSpot, vRest, vFace; flat varying float vKind;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvRest = position; vFace = normal; vKind = life.x;').replace('#include <project_vertex>', '#include <project_vertex>\nvSpot = transpose(mat3(viewMatrix)) * (mvPosition.xyz - viewMatrix[3].xyz);');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-      varying vec3 vSpot, vRest, vFace; flat varying float vKind; uniform sampler2D noise; uniform float time, cloud, settles; uniform vec4 moss, dust, wear, pool; uniform float ice, level, power; uniform mat4 mirrorAt; uniform sampler2D mirror; ${o.soil ? '\n#define SOIL\nuniform vec3 soilA, soilB, pathA, pathB, sandC;' : ''} ${o.dunes ? '\n#define DUNES' : ''}
+      varying vec3 vSpot, vRest, vFace; flat varying float vKind; uniform sampler2D noise; uniform float time, cloud, settles; uniform vec4 moss, dust, wear, pool; uniform float ice, level, power; uniform mat4 mirrorAt; uniform sampler2D mirror; uniform vec4 lampAt[3]; uniform vec3 lampHue[3], hall; uniform float lampOn, quick; ${o.soil ? '\n#define SOIL\nuniform vec3 soilA, soilB, pathA, pathB, sandC;' : ''} ${o.dunes ? '\n#define DUNES' : ''}
       #define KINDS ${o.kind !== undefined ? o.kind.toFixed(1) : 'vKind'}`)
-      .replace('#include <color_fragment>', (o.soil ? '' : '#include <color_fragment>\n') + 'float fuzz = 0., shine = 0.;' + DETAIL + `{ vec4 sky = texture2D(noise, vSpot.xz * .022 + vec2(time * .011, time * .006)); diffuseColor.rgb *= 1. - cloud * smoothstep(.42, .68, sky.r); }`)
+      .replace('#include <color_fragment>', (o.soil ? '' : '#include <color_fragment>\n') + 'float fuzz = 0., shine = 0., lit = 0.;' + DETAIL + `if (cloud > 0.) { vec4 sky = texture2D(noise, vSpot.xz * .022 + vec2(time * .011, time * .006)); diffuseColor.rgb *= 1. - cloud * smoothstep(.42, .68, sky.r); }`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = clamp(rough, .12, 1.);').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = metal;')
       .replace('#include <normal_fragment_maps>', `if (relief > 0.) { vec2 dH = vec2(dFdx(bump), dFdy(bump)) * relief; vec3 sx = dFdx(-vViewPosition), sy = dFdy(-vViewPosition), r1 = cross(sy, normal), r2 = cross(normal, sx); float det = dot(sx, r1); normal = normalize(abs(det) * normal - sign(det) * (dH.x * r1 + dH.y * r2)); }`)
-      .replace('#include <opaque_fragment>', 'if (shine * power > 0.) { vec4 g = mirrorAt * vec4(vSpot.x, level, vSpot.z, 1.); vec2 wob = (texture2D(noise, vSpot.xz * .19 + time * .012 * (1. - ice)).rg - .5) * .045 + (n.ga - .5) * .012; vec3 seen = textureLod(mirror, clamp(g.xy / g.w + wob, .002, .998), 1.4 + ice).rgb; float tilt = 1. - normalize(cameraPosition - vSpot).y; outgoingLight = mix(outgoingLight, seen, shine * power * (.62 + 1.1 * tilt * tilt)); }\nif (fuzz > 0.) { float edge = 1. - abs(dot(normal, normalize(vViewPosition))); outgoingLight += diffuseColor.rgb * fuzz * edge * edge * edge * .6; }\n#include <opaque_fragment>');
+      .replace('#include <lights_fragment_maps>', `#if defined(USE_ENVMAP) && defined(RE_IndirectSpecular)\n if (metalnessFactor > .04 || roughnessFactor < .5) radiance += getIBLRadiance(geometryViewDir, geometryNormal, material.roughness);\n#endif`)
+      .replace('#include <opaque_fragment>', `if (lampOn > .5) { vec3 eye = normalize(vViewPosition), sum = vec3(0.); float hard = mix(120., 10., roughnessFactor), gloss = (1. - roughnessFactor) * mix(.5, 2.6, metalnessFactor);
+        for (int i = 0; i < 3; i++) { vec3 to = lampAt[i].xyz - vSpot; float d2 = dot(to, to); if (lampAt[i].w <= 0. || d2 > 169.) continue; float d = sqrt(d2), cut = 1. - d2 * d2 / 28561., fall = lampAt[i].w * cut * cut / pow(max(d, .5), 1.6); vec3 L = (viewMatrix * vec4(to / d, 0.)).xyz; float nl = dot(normal, L);
+          sum += lampHue[i] * fall * (diffuseColor.rgb * (1. - .6 * metalnessFactor) * max(nl * .85 + .15, 0.) * .3183 + mix(vec3(.25), diffuseColor.rgb, metalnessFactor) * gloss * pow(max(dot(normal, normalize(L + eye)), 0.), hard) * step(0., nl)); }
+        sum *= mix(.62, 1., settles); outgoingLight += sum / (1. + max(sum.r, max(sum.g, sum.b)) * mix(1.5, .5, settles)); } outgoingLight += diffuseColor.rgb * lit;\n` + 'if (shine * power > 0.) { vec4 g = mirrorAt * vec4(vSpot.x, level, vSpot.z, 1.); vec2 wob = (texture2D(noise, vSpot.xz * .19 + time * .012 * (1. - ice)).rg - .5) * .045 + (n.ga - .5) * .012; vec3 seen = textureLod(mirror, clamp(g.xy / g.w + wob, .002, .998), 1.4 + ice).rgb; float tilt = 1. - normalize(cameraPosition - vSpot).y; outgoingLight = mix(outgoingLight, seen, shine * power * (.62 + 1.1 * tilt * tilt)); }\nif (fuzz > 0.) { float edge = 1. - abs(dot(normal, normalize(vViewPosition))); outgoingLight += diffuseColor.rgb * fuzz * edge * edge * edge * .6; }\n#include <opaque_fragment>');
   };
   const key = ['materia', o.soil ? 1 : 0, o.dunes ? 1 : 0, o.kind ?? ''].join(); m.customProgramCacheKey = () => key; return m;
 }

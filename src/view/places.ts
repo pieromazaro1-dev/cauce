@@ -9,8 +9,9 @@ import { LOST } from '../core/data';
 import { Flames, Motes, flock, flowing, turf, waterMat } from './alive';
 import { Batch, part, prop } from './assets';
 import { reflectable } from './mirror';
-import { KIND, finish, surface } from './surface';
-import { beam, glow } from './fx';
+import { join, type Bit } from './tools';
+import { KIND, LIT, finish, surface } from './surface';
+import { anchors, beam, glow } from './fx';
 import { FLOOD, MINE, flood } from './mine';
 import { PALACE, court, feast } from './palace';
 import { ZONES } from '../core/run';
@@ -69,6 +70,7 @@ export function dungeon(room: Room): Place {
   motes.put('dust', 46, [-hw, hw, 0.4, 4, -hd, hd], { life: 9, size: 0.09, color: [deep ? 0x9fd8d8 : royal ? 0xffe0a0 : 0xb8c4f0], vel: [0.06, 0.05, 0.04], wander: 0.5 });
   if (deep || !royal) motes.put('drip', deep ? 14 : 7, [-hw + 0.5, hw - 0.5, 4.6, 5, -hd + 0.5, hd - 1], { life: 1, size: 0.16, color: [deep ? 0xa8e8f0 : 0x8098c8] });
   if (royal) motes.put('fly', 16, [-hw, hw, 0.4, 3, -hd, hd], { life: 6, size: 0.1, color: [0xffd070], vel: [0, 0.12, 0], wander: 0.4 });
+  if (['combat', 'elite', 'boss'].includes(room.type) && !deep) group.add(anchors(room.obstacles.flatMap((o): [number, number, number][] => 'r' in o ? [[o.x, o.z, o.r * 2.3]] : []), 0.04));
   group.add(reflectable(b.build()), reflectable(fire.build()), motes.build());
   let time = 0;
   return { group, bg: t.bg, fog: [24, 44], hemi: [new T.Color(t.sky).lerp(new T.Color(0xb8b4c8), 0.55).getHex(), 0x3a2c40, 1.75], sun: [0xfff0dc, 1.5, new T.Vector3(-5, 14, 7)], hero: [0xffd9a8, 26], lights, marks, sky: [0, 0.8], mirror: () => deep && room.tide && room.tide.level > 0.01 ? room.tide.level * (FLOOD + 0.3) - 0.3 : 0.03, tick: (now, dt) => { time += dt; tideTick(now, dt); fire.on.value = room.dark ? 0 : 1; flames.forEach((f, k) => { f.visible = !room.dark; const v = 1 + Math.sin(time * 11 + k * 7) * 0.05 + Math.sin(time * 23 + k) * 0.04; f.scale.setScalar(3.2 * v); }); } };
@@ -100,6 +102,12 @@ function stall(group: T.Group, b: Batch, [x, z]: readonly [number, number] = STA
   g.position.set(x - 0.1, 0, z - 1.7); group.add(g);
   b.add('mazmorra', 'barrel_small_stack', x + 1.9, z - 1.5, { s: 0.7 }).add('mazmorra', 'box_small', x - 0.9, z - 1.35, { y: 0.98, s: 0.45 }).add('mazmorra', 'candle_triple', x + 0.9, z - 1.35, { y: 0.98, s: 0.6 });
 }
+/** Faroles de la aldea: poste, brazo y cristal encendido. */
+const POSTS: [number, number, number][] = [[2.3, -6.4, 1], [-3.1, -1.9, -1], [3.2, 2.5, 1], [-6.6, 2.7, 1], [6.9, -4.9, -1], [-12.6, -3.2, 1], [1.9, 8.8, 1], [8.9, -2, 1], [-15.2, 5.4, -1]];
+const post = (x: number, z: number, s: number): Bit[] => { const at = (g: T.BufferGeometry, a: number, y: number) => g.translate(x + a * s, y, z); return [[at(new T.CylinderGeometry(0.07, 0.1, 2.7, 6), 0, 1.35), 0x5f4028], [at(new T.CylinderGeometry(0.17, 0.22, 0.3, 6), 0, 0.15), 0x7d7a80], [at(new T.BoxGeometry(0.78, 0.08, 0.08), 0.3, 2.62), 0x5f4028], [at(new T.CylinderGeometry(0.03, 0.03, 0.16, 5), 0.58, 2.52), 0x5a5a62], [at(new T.ConeGeometry(0.21, 0.16, 6), 0.58, 2.4), 0x5a5a62], [at(new T.CylinderGeometry(0.12, 0.15, 0.3, 6), 0.58, 2.18), LIT], [at(new T.CylinderGeometry(0.18, 0.15, 0.06, 6), 0.58, 2.01), 0x5a5a62]]; };
+/** Ventanas encendidas por edificio: posición sobre la fachada, en la escala de la pieza, con marco de madera. */
+const PANES: Record<string, [number, number, number][]> = { building_home_A_red: [[-0.21, 0.2, 0.3], [0.21, 0.2, 0.3], [0, 0.475, 0.32]], building_home_A_yellow: [[-0.21, 0.2, 0.3], [0.21, 0.2, 0.3]], building_home_B_blue: [[-0.12, 0.36, 0.2], [-0.12, 0.72, 0.2]], building_home_B_green: [[-0.12, 0.36, 0.2], [-0.12, 0.72, 0.2]], building_tavern_yellow: [[0.09, 0.38, 0.27], [-0.31, 0.36, 0.27]] };
+const panes = (n: string, x: number, z: number, rot: number, s: number): Bit[] => (PANES[n] ?? []).flatMap(([a, y, d]): Bit[] => [[new T.BoxGeometry(0.12, 0.14, 0.03), 0x6a4630], [new T.BoxGeometry(0.09, 0.11, 0.04), LIT], [new T.BoxGeometry(0.014, 0.11, 0.05), 0x6a4630], [new T.BoxGeometry(0.09, 0.014, 0.05), 0x6a4630]].map(([g, c]): Bit => [(g as T.BufferGeometry).translate(a, y, d).scale(s, s, s).rotateY(rot).translate(x, 0, z), c as number]));
 export function village(room: Room, p: Profile): Place {
   finish('village');
   const group = new T.Group(), marks = new Map<number, T.Object3D>(), b = new Batch(), r = new Rng(77), S = 4.3, fire = new Flames(), air = new Motes(); let spin: T.Object3D | undefined;
@@ -134,15 +142,18 @@ export function village(room: Room, p: Profile): Place {
   for (const u of room.uses) mark(u, group, marks);
   for (const w of b.wicks) fire.put(w.x, w.y - 0.03, w.z, 0.2, 0xffa040);
   if (p.build.forge) { const f = glow(0xff7a30, 4, 0.5); f.position.set(-8, 1.4, -3.2); group.add(f); fire.put(-8, 0.75, -3.1, 0.85, 0xff6a20); air.put('ember', 14, [-8.3, -7.7, 1, 1.3, -3.3, -2.9], { life: 2.2, size: 0.08, color: [0xff8a30, 0xffd070], vel: [0.25, 1.2, 0.05], wander: 0.25 }); }
+  const lights: Place['lights'] = []; for (const [x, z, s] of POSTS) { lights.push([(x + 0.58 * s) / 0.88, 2.1, z / 0.94, 0xffb860]); const g = glow(0xffb050, 1.9, 0.5); g.position.set(x + 0.58 * s, 2.18, z); group.add(g); }
+  { const m = new T.Mesh(join([...POSTS.flatMap(q => post(...q)), ...HOMES.slice(0, p.names.length).flatMap(([x, z, n, rot]) => panes(n, x, z, rot, S)), ...(p.build.tavern ? panes('building_tavern_yellow', SPOTS.tavern.x, SPOTS.tavern.z, 0, S) : [])]), surface({ flat: true })); m.castShadow = m.receiveShadow = true; group.add(reflectable(m)); }
   if (p.flags.ending === 1) fire.put(...FIRE, 1.5, 0xff7a20);
   // Humo de las casas habitadas, hojas que cruzan la plaza y semillas al sol.
   const smoke = (x: number, y: number, z: number, n = 9) => air.put('smoke', n, [x - 0.1, x + 0.1, y, y + 0.2, z - 0.1, z + 0.1], { life: 5.5, size: 1.15, color: [0xe8e4ee, 0xcfcad8], vel: [0.42, 0.62, 0.12], wander: 0.12 });
   if (p.build.forge) smoke(-10.4, 4.6, -6.3, 12); if (p.build.tavern) smoke(5.4, 5, -7.4); HOMES.forEach(([x, z, n], k) => { if (k < p.names.length && n.includes('home')) smoke(x + 0.4, 3.4, z - 0.5, 6); });
   air.put('leaf', 34, [-18, 16, 3, 6.5, -14, 12], { life: 8, size: 0.2, color: [0xa8c850, 0xe0b040, 0xd88a3a], vel: [0.85, -0.55, 0.35], wander: 0.5 }).put('dust', 40, [-17, 18, 0.5, 3.5, -13, 14], { life: 10, size: 0.08, color: [0xfff0c0], vel: [0.25, 0.08, 0.1], wander: 0.6 });
+  group.add(anchors([...POSTS.map(([x, z]): [number, number, number] => [x, z, 0.6]), ...HOMES.map(([x, z]): [number, number, number] => [x, z, 3.1]), [0, 0, 2.1], ...Object.values(SPOTS).map((s): [number, number, number] => [s.x, s.z, (s.hw ?? 2) * 1.75])], 0.05, 0.5));
   group.add(reflectable(b.build()), ground(), water(), fire.build(), air.build(), turf(21, 2600, [-18, 21, -13, 16.5], (x, z, q) => { const s = soil(x, z); if (s.path < 1.45 || s.river < 2.7 || z > s.shore - 2.2 || Math.hypot(x, z) < 3.7) return; return { color: q.next() < 0.5 ? 0x7cbc50 : 0x68a844, h: 0.24 + q.next() * 0.22, flower: q.next() < 0.09 ? [0xffe07a, 0xfff4f0, 0xf09ab0][q.int(3)] : undefined }; }));
   const birds = flock(5, { size: 0.26, colors: [0xf4f0ea, 0x4a4458], y: [6.5, 9], r: [7, 13], speed: 2.6, flap: 9 }), flutter = flock(6, { size: 0.13, colors: [0xffd45e, 0xf09ab0, 0x9ad0ff], y: [0.6, 1.3], r: [0.7, 1.6], speed: 0.9, flap: 16, at: [[-3.4, 5.6], [8.4, 5], [-11, 1], [2.4, -8.6], [-8.6, 9.2], [7.4, -0.6]] }); group.add(birds.g, flutter.g);
   const E = p.flags.ending;
-  return { group, bg: E === 1 ? 0xffd9b0 : E === 2 ? 0xc4b4ec : 0x9fd4ec, fog: [38, 78], hemi: [E === 1 ? 0xffeedd : E === 2 ? 0xe8dcff : 0xdff1ff, 0x7a8a5a, 1.9], sun: [E === 1 ? 0xffdca0 : 0xfff0cf, 2.5, new T.Vector3(-9, 16, 8)], hero: [0xffffff, 0], lights: [], marks, sky: [0.3, 1], mirror: () => -0.5, tick: t => { if (spin) spin.rotation.z = t * 0.55 + Math.sin(t * 0.37) * 0.5; birds.move(t); flutter.move(t); } };
+  return { group, bg: E === 1 ? 0xffd9b0 : E === 2 ? 0xc4b4ec : 0x9fd4ec, fog: [38, 78], hemi: [E === 1 ? 0xffeedd : E === 2 ? 0xe8dcff : 0xdff1ff, 0x7a8a5a, 1.9], sun: [E === 1 ? 0xffdca0 : 0xfff0cf, 2.5, new T.Vector3(-9, 16, 8)], hero: [0xffffff, 0], lights, marks, sky: [0.3, 1], mirror: () => -0.5, tick: t => { if (spin) spin.rotation.z = t * 0.55 + Math.sin(t * 0.37) * 0.5; birds.move(t); flutter.move(t); } };
 }
 /** Río y mar en una malla: la corriente sigue el cauce, y en la costa las olas entran hacia la arena. */
 function water() {

@@ -99,7 +99,7 @@ void main() {
   vec3 col = mix(deep, shallow, clamp(f.z * .75 + (swell - .5) * .9, 0., 1.)); col += foam * web * .15;
   // Reflejo roto por las ondas: más fuerte cuanto más rasante es la mirada, y nada bajo la espuma.
   vec3 V = normalize(cameraPosition - vec3(w.x, level, w.y)); float froth = smoothstep(.78, .95, edge), tilt = 1. - V.y; vec2 wave = (vec2(n.r, m.g) - .5) + (m.rg - .5) * .6;
-  if (power > 0.) { vec4 g = mirrorAt * vec4(w.x, level, w.y, 1.); vec3 seen = textureLod(mirror, clamp(g.xy / g.w + wave * vec2(.05, .085), .002, .998), 1.).rgb; col = mix(col, seen, power * (1. - froth) * clamp(.3 + 1.6 * tilt * tilt, 0., .72)); }
+  if (power > 0.) { vec4 g = mirrorAt * vec4(w.x, level, w.y, 1.); vec3 seen = textureLod(mirror, clamp(g.xy / g.w + wave * vec2(.05, .085), .002, .998), 2.).rgb; col = mix(col, seen, power * (1. - froth) * clamp(.3 + 1.6 * tilt * tilt, 0., .72)); }
   vec3 N = normalize(vec3(wave.x * .9, 1., wave.y * .9)), H = normalize(V + normalize(sun)); col += sunny * pow(max(dot(N, H), 0.), 240.) * 1.6;
   col = mix(col, foam, froth * .8); col = mix(col, danger, alarm * (.75 + .25 * swell)); col += foam * smoothstep(.7, .86, m.r * .5 + n.g * .5) * .16;
   gl_FragColor = vec4(col, alpha);
