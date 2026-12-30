@@ -2,7 +2,7 @@
 
 | Rama | Commit de partida | Fecha |
 |---|---|---|
-| `fase-rpg-8` | `1931abd` | 2026-12-29 |
+| `fase-rpg-9` | `e1175ae` | 2026-12-29 |
 
 Un archivo no puede contener el código de su propio commit: se anota el inmediatamente anterior.
 
@@ -57,7 +57,7 @@ Un archivo no puede contener el código de su propio commit: se anota el inmedia
 | `e2e/` | Pruebas en navegador |
 | `tools/` | Utilidades de desarrollo |
 
-## Árbol completo (244 archivos)
+## Árbol completo (256 archivos)
 ```text
 cauce/
 ├── .github/
@@ -65,7 +65,7 @@ cauce/
 │       └── ci.yml                           Build y tests en cada subida
 ├── docs/
 │   ├── assets/
-│   │   ├── index--CQtBjC2.js
+│   │   ├── index-BRYiDCLK.js
 │   │   └── index-DFGpCQJN.css
 │   ├── capturas/
 │   │   ├── 01-creacion-personaje.png
@@ -151,7 +151,19 @@ cauce/
 │   │   ├── 78-capa4-luces.jpg
 │   │   ├── 79-capa5-volumen.jpg
 │   │   ├── 80-capa6-color.jpg
-│   │   └── 81-las-seis-zonas-10s.mp4
+│   │   ├── 81-las-seis-zonas-10s.mp4
+│   │   ├── 82-final-titulo.jpg
+│   │   ├── 83-final-creacion.jpg
+│   │   ├── 84-final-aldea.jpg
+│   │   ├── 85-final-rio.jpg
+│   │   ├── 86-final-cripta.jpg
+│   │   ├── 87-final-bosque.jpg
+│   │   ├── 88-final-ruinas.jpg
+│   │   ├── 89-final-minas.jpg
+│   │   ├── 90-final-palacio-jefe.jpg
+│   │   ├── 91-final-apaisado-jefa.jpg
+│   │   ├── 92-final-equipo.jpg
+│   │   └── 93-final-mapa.jpg
 │   ├── docs/modelos/
 │   │   ├── aldea.glb
 │   │   ├── animaciones.glb
