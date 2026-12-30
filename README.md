@@ -30,7 +30,7 @@ Con lo que traigas a casa mejoras tu equipo y reconstruyes la aldea.
 
 Hay 36 talentos, 12 por clase en dos rutas, y nivel máximo 20.
 
-**Equipo.** Seis huecos: arma, casco, armadura, botas, amuleto y mochila. Son 69 objetos normales y 24 legendarios, en cuatro rarezas, con seis conjuntos. Se comparan, mejoran, funden, crean, compran y venden solo con monedas del juego. Arma, armadura, casco y botas se ven en el personaje.
+**Equipo.** Seis huecos: arma, casco, armadura, botas, amuleto y mochila. Son 69 objetos normales y 24 legendarios, en cuatro rarezas, con seis conjuntos. Se comparan, mejoran, funden, crean, compran y venden solo con monedas y materiales del juego. Arma, armadura, casco y botas se ven en el personaje.
 
 **Personalización.** Masculino o femenino, dos peinados por sexo, 7 colores de pelo, 6 tonos de piel, 6 colores de ropa, sombrero y apodo. El casco se puede ocultar.
 
