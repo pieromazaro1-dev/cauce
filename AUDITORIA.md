@@ -396,7 +396,7 @@ Commit del juego: [`cd64d6e`](https://github.com/pieromazaro1-dev/valdehondo/com
 **Skill usada:** `gamedev:save-systems` (copia de la última buena, no sustituir en silencio, ranura aparte).
 
 ### App de Android (0.22.0)
-Commit del juego: HASH15. Captura: [126](docs/capturas/126-app-android.jpg), tomada en el Android emulado de GitHub.
+Commit del juego: [`92428c4`](https://github.com/pieromazaro1-dev/valdehondo/commit/92428c4). Captura: [126](docs/capturas/126-app-android.jpg), tomada en el Android emulado de GitHub.
 
 | Qué | Estado | Dónde |
 |---|---|---|
