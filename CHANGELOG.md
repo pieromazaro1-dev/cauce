@@ -1,5 +1,10 @@
 # Cambios
 
+## 0.20.1 — 2026-12-30 · Sin anuncios
+- **Fuera los anuncios simulados,** hasta que haya un proveedor real. Lo que ya habías ganado con ellos se conserva.
+- **Licencia del proyecto:** todos los derechos reservados.
+- **Privacidad:** cuentas desde los 14 años, confirmado.
+
 ## 0.20.0 — 2026-12-30 · El pozo
 - **Las monedas que sobran ya sirven.** Con forja, taberna, botica y mercado en pie, el pozo de la plaza se abre.
 - **Cinco obras que se ven:** jardín, farolillos, cerezos, piedras de los nombres y arco dorado.

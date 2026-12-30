@@ -2,7 +2,7 @@
 
 | Rama | Commit de partida | Fecha |
 |---|---|---|
-| `fase-rpg-9` | `c487902` | 2026-12-30 |
+| `fase-rpg-9` | `6132bd4` | 2026-12-30 |
 
 Un archivo no puede contener el código de su propio commit: se anota el inmediatamente anterior.
 
@@ -67,12 +67,11 @@ cauce/
 ├── docs/
 │   ├── assets/
 │   │   ├── firebase-6ogYj7Vh.js
-│   │   ├── firebase-BGdy3LFd.js
+│   │   ├── firebase-BNZqSYOm.js
 │   │   ├── iconos-BOd42zng.woff
 │   │   ├── index-oItPPJqk.js
-│   │   ├── index-sonyBTrK.css
-│   │   ├── index-UiztNHk8.css
-│   │   └── index-ZE3TeyXV.js
+│   │   ├── index-u1s3JT7K.js
+│   │   └── index-UiztNHk8.css
 │   ├── audio/
 │   │   ├── ambiente.mp3
 │   │   ├── boss.mp3
@@ -480,6 +479,7 @@ cauce/
 ├── INVESTIGACION_V2.md                      Segunda investigación
 ├── INVESTIGACION.md                         Primera investigación
 ├── LICENCIAS.md                             Licencias e inventario de assets
+├── LICENSE                                  Licencia del proyecto: todos los derechos reservados
 ├── manifiesto.json                          Resumen para máquinas
 ├── MUESTRA.md                               Guía de la muestra
 ├── package-lock.json                        Versiones exactas

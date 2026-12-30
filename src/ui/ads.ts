@@ -1,5 +1,5 @@
 import type { AdProvider } from '../ads/provider';
-import { isTest } from '../ads/provider';
+import { hasAds, isTest } from '../ads/provider';
 import { AD, activeBoost, boostAt, clock, nextBoost, waitFor, type Perk } from '../core/ads';
 import { bagFull, type Profile } from '../core/profile';
 import { settings } from './store';
@@ -38,4 +38,4 @@ export function adPanel(p: Profile, village: boolean): Promise<Perk | ''> {
 }
 /** Al caer: las dos salidas pesan lo mismo y no hay cuenta atrás. */
 export const reviveOffer = (coins: number) => dialog<boolean>('', done => { const keep = Math.floor(coins * AD.keep), b = el(`<div class="card"><h2>${L('Te fallan las piernas', 'Your legs give way')}</h2><p>${L(`Puedes levantarte viendo un anuncio${tag()}, una vez por expedición.`, `You can get up by watching an ad${tag()}, once per run.`)}</p><p>${L(`Vuelves con el ${AD.life * 100} % de la vida y 🪙 ${keep} de ${coins}. Esta expedición ya no contará para récords.`, `You return with ${AD.life * 100}% health and 🪙 ${keep} of ${coins}. This run will no longer count for records.`)}</p><p>${L('Tómate tu tiempo: el juego espera.', 'Take your time: the game is waiting.')}</p><div class="row even"><button data-r="0">${L('Aceptar la caída', 'Accept the fall')}</button><button data-r="1">${L('Ver y levantarme', 'Watch and get up')}</button></div></div>`); on(b, '[data-r]', x => done(x.dataset.r === '1')); return b; });
-export const offered = () => settings.ads;
+export const offered = () => hasAds() && settings.ads;

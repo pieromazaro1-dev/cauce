@@ -1,6 +1,6 @@
 # Auditoría · `fase-rpg-9`
 
-Fecha: 2026-12-30, versión 0.20.0. `fase-rpg-9` es la rama oficial y de ella sale la web; el resto, en [`RAMAS.md`](RAMAS.md). Es el juego principal: https://pieromazaro1-dev.github.io/valdehondo/.
+Fecha: 2026-12-30, versión 0.20.1. `fase-rpg-9` es la rama oficial y de ella sale la web; el resto, en [`RAMAS.md`](RAMAS.md). Es el juego principal: https://pieromazaro1-dev.github.io/valdehondo/.
 
 ## Cola de 8 mejoras
 | Mejora | Versión | Rama | Estado |
@@ -395,6 +395,19 @@ Commit del juego: [`cd64d6e`](https://github.com/pieromazaro1-dev/valdehondo/com
 
 **Skill usada:** `gamedev:save-systems` (copia de la última buena, no sustituir en silencio, ranura aparte).
 
+### Decisiones del dueño (0.20.1)
+Commit del juego: HASH13.
+
+| Decisión | Qué se hizo |
+|---|---|
+| Quitar los anuncios simulados | Ya no salen en la aldea, en Pausa ni al caer. El enchufe sigue en `src/ads/provider.ts`, apagado y con pruebas |
+| Licencia | Todos los derechos reservados: [LICENSE](LICENSE). Lo de terceros conserva la suya |
+| Edad mínima para crear cuenta | 14 años |
+| Correo de contacto | Falta la dirección. Mientras tanto, el contacto es GitHub |
+| Música | Gusta, pero hay que mejorarla pronto |
+
+**Pruebas:** 332 reglas y 108 de navegador, todas bien; una nueva comprueba que no sale ningún anuncio. 60 fps de mediana en las seis escenas.
+
 ### El pozo e iconos propios (0.20.0)
 Commit del juego: [`b32b56a`](https://github.com/pieromazaro1-dev/valdehondo/commit/b32b56a). Capturas: [123](docs/capturas/123-pozo-y-obras.jpg) (antes, después y la pantalla) · [124](docs/capturas/124-iconos-propios.jpg).
 
@@ -453,7 +466,7 @@ Commit del juego: [`93187a6`](https://github.com/pieromazaro1-dev/valdehondo/com
 | Salas | Generadas por semilla, compartibles |
 | Tras la historia | Sin nivel máximo; Pesadilla, maestría, renombre y contratos |
 | Sonido | Nueve piezas y todos los efectos, propios |
-| Anuncios | Opcionales y simulados; ninguno real |
+| Anuncios | Ninguno |
 
 ## Cierre (0.10.1)
 Histórico: así estaba antes de las ocho mejoras. El cierre actual es la [mejora 8](#mejora-8-cierre-0180).

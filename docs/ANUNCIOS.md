@@ -1,5 +1,7 @@
 # Anuncios opcionales
 
+**Apagados desde la 0.20.1.** Lo que sigue describe cómo funcionaban y cómo volverían con un proveedor real.
+
 Hoy todos son **simulados** y así lo dice la pantalla. No hay SDK, ni claves, ni peticiones a internet.
 
 ## Reglas

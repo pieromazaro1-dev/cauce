@@ -14,10 +14,10 @@ Las capturas son del juego real, sin retocar. La partida estaba preparada: perso
 
 ## Antes de publicar en cualquier tienda
 - [ ] Probar en teléfonos reales y con personas.
-- [ ] Elegir la licencia del proyecto.
+- [x] Licencia del proyecto: todos los derechos reservados.
 - [x] Buscar «Valdehondo» en las tiendas (2026-12-30).
 - [ ] Buscar «Valdehondo» en registros de marcas.
-- [ ] Decidir qué pasa con los anuncios: hoy son **simulados**. Lo más limpio es quitarlos de la versión publicada o conectar un proveedor real y declararlo.
+- [x] Anuncios: quitados. Si se conecta un proveedor real, habrá que declararlo.
 - [ ] Escuchar la música entera y comprobar que ninguna melodía recuerda a otra conocida.
 
 ## itch.io

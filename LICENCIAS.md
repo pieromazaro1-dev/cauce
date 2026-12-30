@@ -1,6 +1,6 @@
 # Licencias y recursos
 
-**Licencia del proyecto: pendiente de mi decisión.** No hay archivo `LICENSE`. Mientras no se elija, nadie tiene permiso para reutilizar el código.
+**Licencia del proyecto: todos los derechos reservados**, por decisión del dueño (2026-12-30). Texto en [LICENSE](LICENSE). No afecta a los componentes de terceros de esta página, que conservan la suya.
 
 ## Lo que va dentro del juego
 | Recurso | Versión | Fuente oficial | Licencia | Uso comercial |
@@ -45,7 +45,6 @@ Revisado el 2026-12-29: las versiones de las tablas coinciden con `package.json`
 | Asunto | Qué falta |
 |---|---|
 | Nombre «Valdehondo» | Ninguna coincidencia exacta en Steam, App Store, itch.io ni en los primeros resultados de Google Play (2026-12-30). Falta consultar los registros de marcas: [TMview](https://www.tmdn.org/tmview/) y [OMPI](https://branddb.wipo.int/). No es un consejo legal |
-| Licencia del proyecto | Pendiente de mi decisión |
 
 ## Inventario de assets
 | Ruta | Tipo | Tamaño | Origen |

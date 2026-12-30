@@ -1,7 +1,8 @@
 {
   "name": "valdehondo",
   "private": true,
-  "version": "0.20.0",
+  "license": "SEE LICENSE IN LICENSE",
+  "version": "0.20.1",
   "type": "module",
   "scripts": {
     "dev": "vite",
