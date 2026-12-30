@@ -396,7 +396,7 @@ Commit del juego: [`cd64d6e`](https://github.com/pieromazaro1-dev/valdehondo/com
 **Skill usada:** `gamedev:save-systems` (copia de la última buena, no sustituir en silencio, ranura aparte).
 
 ### Decisiones del dueño (0.20.1)
-Commit del juego: HASH13.
+Commit del juego: [`1855066`](https://github.com/pieromazaro1-dev/valdehondo/commit/1855066).
 
 | Decisión | Qué se hizo |
 |---|---|
