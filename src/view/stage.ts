@@ -13,7 +13,7 @@ import { Arcs, Particles, ZoneMark, beam, glow, glowTex } from './fx';
 import { DECK, FLOOD, SINK } from './mine';
 import { dungeon, mark, village, type Place } from './places';
 import { AIR, LAMPS } from './surface';
-import { Lens } from './lens';
+import { GRADES, Lens } from './lens';
 import { AROUND, GLASS, Mirror, SHINY, reflectable, surroundings } from './mirror';
 
 const CAST: Partial<Record<Who, () => Figure>> = {
@@ -54,7 +54,7 @@ export class Stage {
   constructor(canvas: HTMLCanvasElement) {
     this.renderer = new T.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
     this.renderer.shadowMap.enabled = true; this.renderer.shadowMap.type = T.PCFShadowMap; this.renderer.shadowMap.autoUpdate = false;
-    this.ratio = Math.min(devicePixelRatio, 1.75);
+    this.ratio = Math.min(devicePixelRatio, 1.6);
     this.sun.castShadow = true; this.sun.shadow.mapSize.set(1024, 1024); Object.assign(this.sun.shadow.camera, { left: -13, right: 13, top: 13, bottom: -13, near: 1, far: 50 }); this.sun.shadow.normalBias = 0.05; this.sun.shadow.intensity = 0.65;
     const coin = piece('mazmorra', 'coin').geo, inst = (g: T.BufferGeometry, m: T.Material, n: number) => { const i = new T.InstancedMesh(g, m, n); i.count = 0; i.frustumCulled = false; this.scene.add(i); return i; };
     prop('mazmorra', 'coin'); this.coins = inst(coin, piece('mazmorra', 'coin').mat, 160); this.coins.castShadow = false;
@@ -83,14 +83,14 @@ export class Stage {
     for (const x of [-12, -8, -4, 0, 4, 8, 12]) for (const z of [-2, 2]) { const f = prop('mazmorra', 'floor_tile_large'); f.position.set(x, 0, z); s.add(f); } for (const x of [-12, -8, -4, 0, 4, 8, 12]) { const w = prop('mazmorra', x ? 'wall' : 'wall_pillar'); w.position.set(x, 0, -3.4); s.add(w); } for (const x of [-2.3, 2.3]) { const p = prop('mazmorra', 'torch_mounted'); p.position.set(x, 2, -2.85); s.add(p); const g = glow(0xff9a3c, 2.2, 0.7); g.position.set(x, 2.6, -2.5); s.add(g); }
     this.studio = { scene: s, cam: new T.PerspectiveCamera(30, 1, 0.1, 40), spin: 0.3 }; s.add(this.hero.root); this.hero.root.position.set(0, 0.02, 0); this.hero.root.visible = true; this.pile.visible = false;
   }
-  closeStudio() { if (!this.studio) return; this.studio = undefined; this.pile.visible = true; this.scene.add(this.hero.root); this.gearKey = ''; }
+  closeStudio() { if (!this.studio) return; if (this.room) this.lens.grade(GRADES[this.room.type === 'village' ? 'village' : this.room.place]); this.studio = undefined; this.pile.visible = true; this.scene.add(this.hero.root); this.gearKey = ''; }
   hold(weapon: string) { const w = baseOf(weapon).weapon!; this.hero.hold('r', w.model); this.hero.hold('l', w.shield); }
   pose(weapon: string) { this.hold(weapon); this.hero.play('Cheer', { once: true, again: true, speed: 1.1 }); }
   turn(a: number) { if (this.studio) this.studio.spin += a; }
   renderStudio(dt: number) {
     const s = this.studio!, w = innerWidth, h = innerHeight, wide = w > h, H = this.hero; if (!H.busy) H.stand(); H.update(dt); H.root.rotation.y = s.spin + Math.sin((this.time += dt) * 0.7) * 0.12;
     // Se deja libre la zona que ocupa el panel: abajo en vertical, a la derecha en horizontal.
-    s.cam.aspect = w / h; s.cam.position.set(0, 1.75, wide ? 7.6 : 12); s.cam.lookAt(0, wide ? 1.3 : 1.35, 0); s.cam.setViewOffset(w, h, wide ? w * 0.22 : 0, wide ? 0 : h * 0.27, w, h); this.lens.render(this.renderer, s.scene, s.cam);
+    s.cam.aspect = w / h; s.cam.position.set(0, 1.75, wide ? 7.6 : 12); s.cam.lookAt(0, wide ? 1.3 : 1.35, 0); s.cam.setViewOffset(w, h, wide ? w * 0.22 : 0, wide ? 0 : h * 0.27, w, h); this.lens.grade(); this.lens.render(this.renderer, s.scene, s.cam);
   }
 
   private shots = new Map<string, { face: string; body: string }>();
@@ -124,9 +124,9 @@ export class Stage {
   }
 
   enter(room: Room, p: Profile) {
-    this.leave(); this.room = room; this.resize(); const pl = this.place = room.type === 'village' ? village(room, p) : dungeon(room); this.scene.add(pl.group);
+    this.leave(); this.room = room; this.calm = 2; this.slowT = this.slowN = 0; this.resize(); const pl = this.place = room.type === 'village' ? village(room, p) : dungeon(room); this.scene.add(pl.group);
     this.scene.background = new T.Color(pl.bg); const f = this.scene.fog as T.Fog; f.color.set(pl.bg); f.near = pl.fog[0]; f.far = pl.fog[1];
-    this.hemi.color.set(pl.hemi[0]); this.hemi.groundColor.set(pl.hemi[1]); this.hemi.intensity = pl.hemi[2]; this.sun.color.set(pl.sun[0]); this.sun.intensity = pl.sun[1]; LAMPS.lampHue.value[0].set(pl.hero[0]); LAMPS.lampAt.value[0].w = pl.hero[1]; LAMPS.hall.value.set(room.hw, -room.hd, room.type === 'village' ? 0 : pl.sky?.[0] ? 0.16 : 0.5); AIR.cloud.value = pl.sky?.[0] ?? 0; const zone = room.type === 'village' ? 'village' : room.place; this.scene.environment = surroundings(this.renderer, zone, AROUND[zone]); this.scene.environmentIntensity = 0.55; 
+    this.hemi.color.set(pl.hemi[0]); this.hemi.groundColor.set(pl.hemi[1]); this.hemi.intensity = pl.hemi[2]; this.sun.color.set(pl.sun[0]); this.sun.intensity = pl.sun[1]; LAMPS.lampHue.value[0].set(pl.hero[0]); LAMPS.lampAt.value[0].w = pl.hero[1]; LAMPS.hall.value.set(room.hw, -room.hd, room.type === 'village' ? 0 : pl.sky?.[0] ? 0.16 : 0.5); AIR.cloud.value = pl.sky?.[0] ?? 0; const zone = room.type === 'village' ? 'village' : room.place; this.scene.environment = surroundings(this.renderer, zone, AROUND[zone]); this.scene.environmentIntensity = 0.55; this.lens.grade(GRADES[zone]); 
     for (const u of room.uses) { const who = u.kind === 'npc' ? u.ref! : u.kind === 'ferran' ? u.ref ?? 'ferran' : u.kind === 'merchant' ? 'debt' : u.kind === 'shop' ? 'olmo' : ''; if (who) { const a = castNpc(who); a.root.position.set(u.x, 0, u.z); this.scene.add(reflectable(a.root)); this.npcs.set(u.id, a); if (who === 'ferran') a.play('Interact', { speed: 0.6 }); } }
     this.hero.play('Idle', { again: true }); this.heroState = ''; this.focus.set(room.hero.x, 0, room.hero.z); this.gear(p, true);
   }
@@ -329,14 +329,20 @@ export class Stage {
   }
   /** Posición en pantalla de un punto del mundo, para los rótulos. */
   project(x: number, y: number, z: number, out: { x: number; y: number }) { const v = PV.set(x, y, z).project(this.cam); out.x = (v.x + 1) / 2 * innerWidth; out.y = (1 - v.y) / 2 * innerHeight; }
-  private mirrors = true; private beat = 0;
+  private mirrors = true; private beat = 0; private tier = 0; private first = 0; /** Segundos sin medir tras cargar una sala. */ private calm = 3;
+  /** Escalones de calidad: nitidez, reflejos, brillo, sombras y otra vez nitidez. Si bajarlos no ayuda, el límite no es el dibujo: se devuelve todo. */
+  private tune(fps: number) {
+    if (this.tier > 5 || fps > 54) return; if (!this.tier) this.first = fps; else if (this.tier === 4 && fps < this.first * 1.08) { this.tier = 9; this.quality(0); return; }
+    this.quality(++this.tier);
+  }
+  private quality(t: number) { const top = Math.min(devicePixelRatio, 1.6); this.ratio = t < 1 ? top : t < 4 ? Math.min(top, 1.4) : t < 5 ? Math.min(top, 1.2) : 1; this.mirrors = t < 2; this.lens.glow = t < 3; this.sun.castShadow = t < 5; this.resize(); }
   render(dt: number) {
     const level = this.place?.mirror?.(); GLASS.power.value = level === undefined || !this.mirrors ? 0 : 1; LAMPS.lampOn.value = 1; 
     // Reflejos y sombras se turnan: un fotograma cada uno. A 60 por segundo no se nota y cuesta la mitad.
     const turn = this.beat++ % 2; this.renderer.shadowMap.needsUpdate = !turn; if (level !== undefined && this.mirrors && turn) this.glass.render(this.renderer, this.scene, this.cam, level, LAMPS.quick);
     this.lens.render(this.renderer, this.scene, this.cam); LAMPS.lampOn.value = 0;
     // Si el móvil no llega: menos nitidez, luego sin brillo ni reflejos, y al final sin sombras.
-    this.slowT += dt; this.slowN++; if (this.slowT > 2.5) { const fps = this.slowN / this.slowT; this.slowT = this.slowN = 0; if (fps < 48 && document.visibilityState === 'visible') { if (this.ratio > 1.3) { this.ratio = Math.max(1.3, this.ratio - 0.35); this.resize(); } else if (this.lens.glow) this.lens.glow = this.mirrors = false; else if (this.ratio > 1) { this.ratio = 1; this.resize(); } else if (this.sun.castShadow) this.sun.castShadow = false; } }
+    if (this.calm > 0) this.calm -= dt; else { this.slowT += dt; this.slowN++; } if (this.slowT > 2) { const fps = this.slowN / this.slowT; this.slowT = this.slowN = 0; if (document.visibilityState === 'visible') this.tune(fps); }
   }
 }
 /** Qué se ve puesto. La capucha y las botas de inicio no se dibujan: dejan ver el peinado y el gorro elegidos. */
