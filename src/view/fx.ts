@@ -42,6 +42,8 @@ const zoneMat = new T.ShaderMaterial({
   }`,
 });
 export class ZoneMark {
+  /** Si por aquí pasa un disco, sus datos para lanzarlo al cumplirse. */
+  disc?: { x: number; z: number; ang: number; len: number; from: number };
   mesh: T.Mesh<T.PlaneGeometry, T.ShaderMaterial>;
   constructor(shape: 'circle' | 'line' | 'ring' | 'flood' | 'arc', r: number, len: number, ang: number, x: number, z: number, friendly = false, inr = 0, raise = false, half = 9) {
     const m = zoneMat.clone(); m.uniforms.inn.value = inr / r; if (shape !== 'line') m.uniforms.w.value = Math.min(0.14, 0.3 / r); if (shape === 'arc') { m.uniforms.half_.value = half; m.uniforms.ang.value = ang; } if (raise) m.uniforms.col.value = new T.Color(0x9a5cff); if (friendly) m.uniforms.col.value = new T.Color(0x5aa8ff); this.mesh = new T.Mesh(PLANE, m); this.mesh.rotation.x = -Math.PI / 2;

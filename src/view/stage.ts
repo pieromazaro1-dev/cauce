@@ -7,27 +7,30 @@ import type { Who } from '../core/story';
 import { defaultHero, type Hero } from '../core/hero';
 import { drawIcon } from './relics';
 import { Actor, loaded, piece, prop, type CharId, type Wear } from './assets';
+import { Beast, type Figure } from './beast';
 import { foeActor } from './foes';
 import { Arcs, Particles, ZoneMark, beam, glow, glowTex } from './fx';
 import { DECK, FLOOD, SINK } from './mine';
 import { dungeon, mark, village, type Place } from './places';
 
-const CAST: Partial<Record<Who, () => Actor>> = {
+const CAST: Partial<Record<Who, () => Figure>> = {
   olmo: () => { const a = new Actor('Rogue_Hooded', { tint: 0xa8e0d0, scale: 0.95 }); return a; },
   brasa: () => { const a = new Actor('Rogue', { tint: 0xffc9a0 }); a.hold('r', 'axe_1handed'); return a; }, tomo: () => { const a = new Actor('Barbarian', { tint: 0xfff0d0 }); a.hold('r', 'mug_full'); return a; },
   agata: () => { const a = new Actor('Mage', { tint: 0xd0ffd0 }); a.hold('l', 'spellbook_open'); return a; }, debt: () => { const a = new Actor('Rogue_Hooded', { tint: 0x9a7ad0 }); a.hold('r', 'Skeleton_Staff'); return a; },
-  ferran: () => { const a = new Actor('Skeleton_Minion', { tint: 0xfff0cc, eyes: 0xffd166 }); a.hold('r', 'staff'); return a; }, boss: () => foeActor('boss'), bell: () => foeActor('bell'), foreman: () => foeActor('foreman'), king: () => foeActor('king'),
+  ferran: () => { const a = new Actor('Skeleton_Minion', { tint: 0xfff0cc, eyes: 0xffd166 }); a.hold('r', 'staff'); return a; }, boss: () => foeActor('boss'), bell: () => foeActor('bell'), foreman: () => foeActor('foreman'), king: () => foeActor('king'), matron: () => foeActor('matron'), archivist: () => foeActor('archivist'),
+  iria: () => new Actor({ cls: 'hunter', sex: 'f', name: '', style: 1, skin: 3, hair: 1, cloth: 2, hat: true }, { scale: 0.96 }),
+  teo: () => { const a = new Actor({ cls: 'warrior', sex: 'm', name: '', style: 1, skin: 2, hair: 4, cloth: 4, hat: false }); a.hold('r', '~maul'); return a; },
   brother: () => { const a = new Actor('Barbarian', { tint: 0xe0ecff, scale: 0.96 }); a.hold('r', 'mug_full'); return a; },
   lope: () => { const a = new Actor('Barbarian', { tint: 0xffd8b0, scale: 0.98 }); a.hold('r', '~pick'); return a; },
 };
 let look: Hero = defaultHero();
-const twoHanded = (m: string) => m.startsWith('sword_2') || m === 'axe_2handed' || m === '~pick' || m === '~halberd';
-export function castNpc(ref: string): Actor {
+const twoHanded = (m: string) => m.startsWith('sword_2') || m === 'axe_2handed' || m === '~pick' || m === '~halberd' || m === '~maul';
+export function castNpc(ref: string): Figure {
   if (ref === 'hero') return new Actor(look); if (!ref.startsWith('lost:')) return CAST[ref as Who]!();
   const k = ['marta', 'elias', 'rosaura', 'bruno', 'ines'].indexOf(ref.slice(5)), id = (['Mage', 'Rogue', 'Mage', 'Barbarian', 'Rogue'] as CharId[])[k] ?? 'Rogue';
   return new Actor(id, { tint: [0xffc4d8, 0xc4dcff, 0xe4c8ff, 0xffe0b0, 0xc8fff0][k], scale: 0.92 });
 }
-interface Foe { y?: number; a: Actor; state: string; x: number; z: number; ring?: T.Sprite; seen: boolean }
+interface Foe { y?: number; a: Figure; state: string; x: number; z: number; ring?: T.Sprite; seen: boolean }
 
 export class Stage {
   readonly renderer: T.WebGLRenderer;
@@ -37,7 +40,7 @@ export class Stage {
   hero!: Actor;
   private place?: Place; private room?: Room;
   private hemi = new T.HemisphereLight(); private sun = new T.DirectionalLight(); private lamp = new T.PointLight(0xffffff, 0, 13, 1.6); private torches = [0, 1].map(() => new T.PointLight(0xffffff, 0, 13, 1.6));
-  private foes = new Map<number, Foe>(); private npcs = new Map<number, Actor>(); private zones = new Map<number, ZoneMark>(); private loot = new Map<number, T.Object3D>();
+  private foes = new Map<number, Foe>(); private npcs = new Map<number, Figure>(); private zones = new Map<number, ZoneMark>(); private loot = new Map<number, T.Object3D>();
   private flying = new Map<number, T.Object3D>(); private shell?: T.Mesh;
   private coins: T.InstancedMesh; private bars: T.InstancedMesh; private blobs: T.InstancedMesh;
   private pile = new T.Group(); private gearKey = ''; private pileKey = -1;
@@ -96,11 +99,11 @@ export class Stage {
   }
   /** Retratos sacados de las propias figuras 3D: siempre coinciden con el juego. */
   portraits(have: Record<string, string>): Record<string, string> {
-    const all = [['brasa', 0x8a3f26, 'Rogue'], ['tomo', 0x8a6420, 'Barbarian'], ['agata', 0x2f6b45, 'Mage'], ['debt', 0x3c2a63, 'Rogue_Hooded'], ['ferran', 0x4a4a58, 'Skeleton_Minion'], ['boss', 0x7a4412, 'Skeleton_Warrior'], ['bell', 0x1f5a58, 'Skeleton_Mage'], ['foreman', 0x5a3a20, 'Skeleton_Warrior'], ['lope', 0x5a4a30, 'Barbarian'], ['brother', 0x6a5a30, 'Barbarian'], ['king', 0x4a2a5a, 'Skeleton_Warrior']] as const, todo = all.filter(([w, , c]) => !have[w] && loaded(c)); if (!todo.length) return have;
+    const all = [['brasa', 0x8a3f26, 'Rogue'], ['tomo', 0x8a6420, 'Barbarian'], ['agata', 0x2f6b45, 'Mage'], ['debt', 0x3c2a63, 'Rogue_Hooded'], ['ferran', 0x4a4a58, 'Skeleton_Minion'], ['boss', 0x7a4412, 'Skeleton_Warrior'], ['bell', 0x1f5a58, 'Skeleton_Mage'], ['foreman', 0x5a3a20, 'Skeleton_Warrior'], ['lope', 0x5a4a30, 'Barbarian'], ['brother', 0x6a5a30, 'Barbarian'], ['king', 0x4a2a5a, 'Skeleton_Warrior'], ['iria', 0x3f6a30, 'Mage'], ['teo', 0x7a6236, 'Barbarian'], ['matron', 0x4a2a3a, 'Knight'], ['archivist', 0x6a4a28, 'Knight']] as const, todo = all.filter(([w, , c]) => !have[w] && loaded(c)); if (!todo.length) return have;
     const out: Record<string, string> = { ...have }, s = new T.Scene(), cam = new T.PerspectiveCamera(26, 1, 0.1, 30), c = document.createElement('canvas'); c.width = c.height = 144;
     const key = new T.DirectionalLight(0xfff0dd, 2.6); key.position.set(2, 3, 4); s.add(new T.HemisphereLight(0xffffff, 0x665577, 2), key); this.renderer.setPixelRatio(1); this.renderer.setSize(144, 144, false);
     for (const [who, bg] of todo) {
-      const a = castNpc(who); a.root.scale.setScalar(1); a.root.rotation.y = 0.35; a.update(0.4); s.background = new T.Color(bg); s.add(a.root); const y = 1.75; cam.position.set(0, y + 0.15, 5.2); cam.lookAt(0, y, 0);
+      const a = castNpc(who); if (a instanceof Beast) a.portrait(); else a.root.scale.setScalar(1); a.root.rotation.y = 0.35; a.update(0.4); s.background = new T.Color(bg); s.add(a.root); const y = 1.75; cam.position.set(0, y + 0.15, 5.2); cam.lookAt(0, y, 0);
       this.renderer.render(s, cam); c.getContext('2d')!.drawImage(this.renderer.domElement, 0, 0, 144, 144); out[who] = c.toDataURL('image/webp', 0.85); a.dispose();
     }
     this.resize(); return out;
@@ -111,7 +114,7 @@ export class Stage {
   mug(kind: EnemyKind): string {
     const had = this.mugs.get(kind); if (had || kind === 'debt') return had ?? '';
     const s = new T.Scene(), cam = new T.PerspectiveCamera(26, 1, 0.1, 30), c = document.createElement('canvas'), key = new T.DirectionalLight(0xfff0dd, 2.6), a = foeActor(kind); c.width = c.height = 144; key.position.set(2, 3, 4); s.add(new T.HemisphereLight(0xffffff, 0x665577, 2), key, a.root); s.background = new T.Color(0x33284a);
-    const aura = a.root.getObjectByName('aura'); if (aura) aura.visible = false; a.root.scale.setScalar(1); a.root.rotation.y = 0.4; a.update(0.4); cam.position.set(0, 1.6, 6); cam.lookAt(0, 1.3, 0);
+    const aura = a.root.getObjectByName('aura'); if (aura) aura.visible = false; if (a instanceof Beast) a.portrait(); else a.root.scale.setScalar(1); a.root.rotation.y = 0.4; a.update(0.4); cam.position.set(0, 1.6, 6); cam.lookAt(0, 1.3, 0);
     this.renderer.setPixelRatio(1); this.renderer.setSize(144, 144, false); this.renderer.render(s, cam); c.getContext('2d')!.drawImage(this.renderer.domElement, 0, 0, 144, 144); a.dispose(); this.resize(); const out = c.toDataURL('image/webp', 0.85); this.mugs.set(kind, out); return out;
   }
 
@@ -176,6 +179,16 @@ export class Stage {
       case 'restore': this.bits.burst(e.x, 1, e.z, 0xffd98a, 34, 4, { up: 6 }); this.arcs.add(e.x, e.z, 0, 2, 6.283, 0xffd98a, 0.5, 0.5); break;
       case 'dark': this.bits.burst(h.x, 2, h.z, e.on ? 0x5a70c0 : 0xffd98a, 40, 6, { life: 0.9 }); break;
       case 'flash': this.arcs.add(e.x, e.z, 0, 3.2, 6.283, 0xffe08a, 0.4, 0.3); this.bits.burst(e.x, 1.2, e.z, 0xfff0b0, 30, 6); break;
+      case 'cut': this.bits.burst(e.x, 0.5, e.z, 0x9ade60, 14, e.r * 2.4, { up: 4 }); break;
+      case 'prick': this.bits.burst(h.x, 0.5, h.z, 0xff6050, 5, 1.6); break;
+      case 'crash': this.jolt(0.8); this.bits.burst(e.x, 1.2, e.z, 0xd8b078, 40, 6, { up: 6 }); this.arcs.add(e.x, e.z, 0, 2.6, 6.283, 0xffd98a, 0.45, 0.4); break;
+      case 'bounce': this.bits.burst(e.x, 0.7, e.z, 0xffb0d0, 8, 3); this.jolt(0.12); break;
+      case 'vanish': this.bits.burst(e.x, 1.2, e.z, 0x80f0ff, 24, 3, { up: 5 }); this.bits.burst(e.tx, 1.2, e.tz, 0x80f0ff, 16, 2, { up: 4 }); break;
+      case 'burn': this.bits.burst(e.x, 1, e.z, 0xffa030, 14, 3, { up: 5 }); break;
+      case 'sun': if (e.phase === 'sweep') { this.jolt(0.35); this.bits.burst(0, this.room!.type === 'boss' ? 2.2 : 4.4, 0, 0xffd060, 40, 5); } break;
+      case 'topple': this.jolt(0.9); this.bits.burst(e.x, 0.8, e.z, 0xe8d0a0, 46, 6, { up: 6, life: 0.9 }); break;
+      case 'spikes': if (e.phase === 'up') for (const c of this.room!.spikes!.cells) if (c.g === this.room!.spikes!.turn) this.bits.burst(c.x, 0.3, c.z, 0xd0d8f0, 6, 1.8, { up: 4 }); break;
+      case 'mend': this.bits.burst(h.x, 0.6, h.z, 0x90ffa0, 22, 1.8, { up: 6 }); break;
       case 'phase': { const b = this.room!.boss; if (b) { this.arcs.add(b.x, b.z, 0, 4, 6.283, 0xff7a30, 0.7, 0.9, 0.3); this.bits.burst(b.x, 1.6, b.z, 0xff7a30, 50, 7, { up: 7, life: 0.9 }); } this.jolt(0.8); break; }
       case 'raised': this.bits.burst(e.x, 0.3, e.z, 0x9a5cff, 26, 2.5, { up: 7 }); break;
       case 'mimic': this.jolt(0.5); break;
@@ -191,7 +204,7 @@ export class Stage {
   }
   private swing() {
     const h = this.room!.hero, w = baseOf(this.weapon!).weapon!, two = twoHanded(w.model);
-    if (w.shot) { this.hero.play(w.model === 'crossbow_2handed' ? '2H_Ranged_Shoot' : w.model === 'crossbow_1handed' ? '1H_Ranged_Shoot' : w.model === 'dagger' || w.model === '~fang' || w.model === '~harpoon' ? 'Throw' : 'Spellcast_Shoot', { once: true, dur: w.dur * 1.1, fade: 0.05, again: true }); return; }
+    if (w.shot) { this.hero.play(w.model === 'crossbow_2handed' ? '2H_Ranged_Shoot' : w.model === 'crossbow_1handed' ? '1H_Ranged_Shoot' : w.model === 'dagger' || w.model === '~fang' || w.model === '~harpoon' || w.model === '~quill' || w.model === '~disc' ? 'Throw' : 'Spellcast_Shoot', { once: true, dur: w.dur * 1.1, fade: 0.05, again: true }); return; }
     const n = two ? ['2H_Melee_Attack_Slice', '2H_Melee_Attack_Slice', '2H_Melee_Attack_Chop'] : ['1H_Melee_Attack_Slice_Diagonal', '1H_Melee_Attack_Slice_Horizontal', '1H_Melee_Attack_Chop'];
     this.hero.play(n[h.combo], { once: true, dur: w.dur * 1.15, fade: 0.05, again: true });
     setTimeout(() => this.arcs.add(h.x, h.z, h.face, w.range + 0.35, w.arc, two ? 0xffd9a0 : 0xe8f4ff, 0.18), w.hitAt * 700);
@@ -220,8 +233,8 @@ export class Stage {
       if (e.move === 'leap' && e.state === 'wind') f.a.root.position.y = Math.max(0, Math.sin(Math.min(1, Math.max(0, (e.t - 0.25) / 0.45)) * Math.PI) * 1.8);
       this.animate(e, f, moved, d.wind); f.a.update(dt);
       if (e.state !== 'dead') {
-        shadow(e.x, e.z, d.r * 3.6);
-        if (!isBoss(e.kind) && e.kind !== 'debt' && e.hp < e.max && bar < 38) { const y = 2.75 * (e.kind === 'colossus' ? 1.5 : e.kind === 'ringer' ? 1.15 : 1) * (e.elite ? 1.25 : 1), w = e.elite ? 1.7 : 1.15, k = Math.max(0, e.hp / e.max); this.bars.setMatrixAt(bar, m.compose(v.set(e.x, y, e.z), q, sc.set(w + 0.12, 0.24, 1))); this.bars.setColorAt(bar++, c.set(0x1a1220)); v.set(-(1 - k) * w / 2, 0, 0.01).applyQuaternion(q); v.x += e.x; v.y += y; v.z += e.z; this.bars.setMatrixAt(bar, m.compose(v, q, sc.set(w * k, 0.13, 1))); this.bars.setColorAt(bar++, c.set(e.elite ? 0xffb52e : 0xff5a4a)); }
+        if (!e.hide) shadow(e.x, e.z, d.r * 3.6);
+        if (!e.hide && !isBoss(e.kind) && e.kind !== 'debt' && e.hp < e.max && bar < 38) { const y = f.a instanceof Beast ? (f.a.tall + 0.35) * (e.elite ? 1.3 : 1) : 2.75 * (e.kind === 'colossus' ? 1.5 : e.kind === 'ringer' ? 1.15 : 1) * (e.elite ? 1.25 : 1), w = e.elite ? 1.7 : 1.15, k = Math.max(0, e.hp / e.max); this.bars.setMatrixAt(bar, m.compose(v.set(e.x, y, e.z), q, sc.set(w + 0.12, 0.24, 1))); this.bars.setColorAt(bar++, c.set(0x1a1220)); v.set(-(1 - k) * w / 2, 0, 0.01).applyQuaternion(q); v.x += e.x; v.y += y; v.z += e.z; this.bars.setMatrixAt(bar, m.compose(v, q, sc.set(w * k, 0.13, 1))); this.bars.setColorAt(bar++, c.set(e.elite ? 0xffb52e : 0xff5a4a)); }
       }
     }
     for (const [id, f] of this.foes) if (!f.seen) { f.a.dispose(); f.ring?.removeFromParent(); this.foes.delete(id); }
@@ -230,8 +243,8 @@ export class Stage {
     for (const u of room.uses) { const n = this.npcs.get(u.id); if (n) { const d = Math.hypot(h.x - u.x, h.z - u.z), a = d < 5 ? Math.atan2(h.x - u.x, h.z - u.z) : 0; n.root.rotation.y += Math.atan2(Math.sin(a - n.root.rotation.y), Math.cos(a - n.root.rotation.y)) * Math.min(1, dt * 5); n.update(dt); shadow(u.x, u.z, 1.9); } if (!pl.marks.has(u.id) && (u.kind === 'door' || u.kind === 'exit')) mark(u, pl.group, pl.marks); }
     this.bars.count = bar; this.bars.instanceMatrix.needsUpdate = true; if (this.bars.instanceColor) this.bars.instanceColor.needsUpdate = true; this.blobs.count = blob; this.blobs.instanceMatrix.needsUpdate = true;
 
-    for (const z of room.zones) { let k = this.zones.get(z.id); if (!k) { k = new ZoneMark(z.shape, z.r, z.len, z.ang, z.x, z.z, z.friendly, z.inr, z.raise, z.half); if (tide) k.mesh.position.y = DECK + 0.05; if (z.shape === 'flood') k.mesh.visible = false; this.zones.set(z.id, k); this.scene.add(k.mesh); } k.set(z.t / z.dur); }
-    for (const [id, k] of this.zones) if (!room.zones.some(z => z.id === id)) { k.dispose(); this.zones.delete(id); }
+    for (const z of room.zones) { let k = this.zones.get(z.id); if (!k) { k = new ZoneMark(z.shape, z.r, z.len, z.ang, z.x, z.z, z.friendly, z.inr, z.raise, z.half); if (tide) k.mesh.position.y = DECK + 0.05; if (z.shape === 'flood') k.mesh.visible = false; if (z.disc) k.disc = z; if (z.row) k.mesh.position.y = 0.17; this.zones.set(z.id, k); this.scene.add(k.mesh); } k.set(z.t / z.dur); }
+    for (const [id, k] of this.zones) if (!room.zones.some(z => z.id === id)) { if (k.disc) this.throwDisc(k.disc); k.dispose(); this.zones.delete(id); }
     this.missiles(room);
     this.carts = this.carts.filter(c => { c.t += dt / 0.55; const d = -1 + c.t * (c.len + 2); c.m.position.set(c.x + Math.sin(c.ang) * d, 0.1, c.z + Math.cos(c.ang) * d); c.m.rotation.y = c.ang - Math.PI / 2; if (c.t < 1) return true; c.m.removeFromParent(); return false; });
     let n = 0; const e = new T.Euler(); const live = new Set<number>();
@@ -241,11 +254,13 @@ export class Stage {
     const near = [...pl.lights].sort((a, b) => Math.hypot(a[0] - h.x, a[2] - h.z) - Math.hypot(b[0] - h.x, b[2] - h.z)); this.torches.forEach((l, k) => { const s = near[k]; if (s) { l.position.set(s[0] * 0.88, s[1], s[2] * 0.94); l.color.set(s[3]); l.intensity = (34 + Math.sin(this.time * 9 + k * 4) * 3) * (this.dim > 0.95 ? 1 : this.dim * 0.4); } else l.intensity = 0; });
     this.lamp.position.set(h.x, 3.4, h.z + 0.6); pl.tick?.(this.time, dt); this.bits.update(dt); this.arcs.update(dt); this.camera(room, dt);
   }
+  /** El disco recorre la línea que acaba de cumplirse. */
+  private throwDisc(z: { x: number; z: number; ang: number; len: number; from: number }) { const m = prop('armas', '~disc', 1.5), g = new T.Group(); m.rotation.x = -Math.PI / 2; m.position.y = 1; g.add(m); this.scene.add(g); const back = z.from < 0 && this.room!.place === 'ruins' && !this.room!.boss; this.carts.push({ m: g, t: 0, x: back ? z.x + Math.sin(z.ang) * z.len : z.x, z: back ? z.z + Math.cos(z.ang) * z.len : z.z, ang: back ? z.ang + Math.PI : z.ang, len: z.len }); }
   /** Saetas, orbes, trampas y el muro del guerrero. */
   private missiles(room: Room) {
     const live = new Set<number>(), put = (id: number, make: () => T.Object3D) => { live.add(id); let o = this.flying.get(id); if (!o) { this.flying.set(id, o = make()); this.scene.add(o); } return o; };
     for (const s of room.shots) {
-      const o = put(s.id, () => { const g = new T.Group(), c = SHOT[s.look]; if (s.look === 'bolt' || s.look === 'knife') { const m = prop('armas', s.look === 'bolt' ? 'arrow' : 'dagger', s.look === 'bolt' ? 0.9 : 0.75), b = new T.Box3().setFromObject(m), size = b.getSize(new T.Vector3()); m.position.sub(b.getCenter(new T.Vector3())); const inner = new T.Group(); inner.add(m); if (size.y > size.z) inner.rotation.x = Math.PI / 2; g.add(inner); const t = glow(c, 0.7, 0.4); g.add(t); } else { g.add(new T.Mesh(ORB, new T.MeshBasicMaterial({ color: c, fog: false })), glow(c, s.look === 'orb' ? 2.4 : 1.4, 0.8)); g.children[0].scale.setScalar(s.look === 'orb' ? 0.24 : 0.13); } return g; });
+      const o = put(s.id, () => { const g = new T.Group(), c = SHOT[s.look]; if (s.look === 'bolt' || s.look === 'knife') { const m = prop('armas', s.look === 'bolt' ? 'arrow' : ['~disc', '~quill'].find(n => n === baseOf(this.weapon).weapon!.model) ?? 'dagger', s.look === 'bolt' ? 0.9 : 0.75), b = new T.Box3().setFromObject(m), size = b.getSize(new T.Vector3()); m.position.sub(b.getCenter(new T.Vector3())); const inner = new T.Group(); inner.add(m); if (size.y > size.z) inner.rotation.x = Math.PI / 2; g.add(inner); const t = glow(c, 0.7, 0.4); g.add(t); } else { g.add(new T.Mesh(ORB, new T.MeshBasicMaterial({ color: c, fog: false })), glow(c, s.look === 'orb' ? 2.4 : 1.4, 0.8)); g.children[0].scale.setScalar(s.look === 'orb' ? 0.24 : 0.13); } return g; });
       o.position.set(s.x, 1.15, s.z); o.rotation.y = Math.atan2(s.vx, s.vz); if (s.look !== 'bolt' && s.look !== 'knife' && Math.random() < 0.5) this.bits.burst(s.x, 1.1, s.z, SHOT[s.look], 1, 0.6, { life: 0.3, grav: 0, up: 0.3 });
     }
     for (const z of room.zones) if (z.charge) { const o = put(z.id, () => { const g = new T.Group(), k = prop('armas', '~keg', 1.25), f = glow(0xffa040, 0.6, 0.9); k.position.y = 0.42; k.castShadow = true; f.position.y = 1.1; g.add(k, f); return g; }), k = z.t / z.dur; o.position.set(z.x, room.tide?.onDeck(z.x, z.z) ? DECK : 0.02, z.z); o.children[1].scale.setScalar(0.7 + Math.abs(Math.sin(k * k * 26)) * 1.3); o.scale.setScalar(Math.min(1, z.t * 6) * (1 + (k > 0.8 ? (k - 0.8) * 1.2 : 0))); }
@@ -269,6 +284,7 @@ export class Stage {
   }
   private animate(e: Enemy, f: Foe, speed: number, wind: number) {
     const a = f.a, key = e.state + (e.state === 'wind' ? e.move : ''), fresh = f.state !== key; f.state = key;
+    if (a instanceof Beast) return a.follow(e, speed);
     // Tras su golpe el Coloso queda expuesto: brilla mientras recibe más daño.
     if (e.kind === 'colossus') a.glow.set(e.weak > 0 ? 0x8a7a20 : 0);
     if (e.kind === 'ringer') { const o = a.root.getObjectByName('aura'); if (o) o.visible = e.state !== 'dead' && e.state !== 'spawn' && e.state !== 'stagger'; }

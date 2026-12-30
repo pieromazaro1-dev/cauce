@@ -1,6 +1,7 @@
 import * as T from 'three';
 import type { EnemyKind, Trait } from '../core/data';
 import { Actor, prop, type CharId } from './assets';
+import { Beast, isWild, type Figure } from './beast';
 import { glow } from './fx';
 
 /** Piezas propias, hechas con código, que dan a cada enemigo su silueta. Se comparten: nunca se liberan. */
@@ -13,7 +14,7 @@ export function bell(s: number) { const g = new T.Group(); g.add(mesh(bellGeo, B
 const ball = new T.IcosahedronGeometry(0.16, 1), loop = new T.TorusGeometry(0.12, 0.045, 5, 10), hat = new T.ConeGeometry(0.62, 0.5, 9), brim = new T.CylinderGeometry(0.86, 0.9, 0.07, 12), shaft = new T.CylinderGeometry(0.045, 0.045, 1.5, 6), blade = new T.BoxGeometry(0.42, 0.5, 0.06), rock = new T.DodecahedronGeometry(0.42, 0), tooth = new T.ConeGeometry(0.07, 0.2, 4), hood = new T.ConeGeometry(0.66, 0.95, 7), club = new T.CylinderGeometry(0.34, 0.16, 1.5, 7), tabard = new T.BoxGeometry(0.46, 0.8, 0.04), cape = new T.CylinderGeometry(0.42, 0.85, 1.7, 7, 1, true, 1.571, 3.1416), auraGeo = new T.RingGeometry(0.965, 1, 48).rotateX(-Math.PI / 2);
 
 type Base = [CharId, string | undefined, string | undefined, number, { tint?: number; eyes?: number }?];
-const LOOK: Record<Exclude<EnemyKind, 'boss' | 'debt'>, Base> = {
+const LOOK: Partial<Record<EnemyKind, Base>> = {
   minion: ['Skeleton_Minion', 'Skeleton_Blade', undefined, 0.95], guard: ['Skeleton_Warrior', 'Skeleton_Axe', 'Skeleton_Shield_Large_A', 1.08], stalker: ['Skeleton_Rogue', 'dagger', 'dagger', 0.95], mage: ['Skeleton_Mage', 'Skeleton_Staff', undefined, 1],
   archer: ['Skeleton_Rogue', 'crossbow_2handed', undefined, 1, { tint: 0x9fd88a, eyes: 0xd8ff70 }], ringer: ['Skeleton_Minion', undefined, undefined, 1, { tint: 0xffd98a, eyes: 0xffc040 }], digger: ['Skeleton_Minion', undefined, undefined, 1.06, { tint: 0xb89a80, eyes: 0xb070ff }],
   mimic: ['Skeleton_Minion', undefined, undefined, 1.15, { tint: 0xd8b8a0, eyes: 0xff5030 }], colossus: ['Skeleton_Warrior', undefined, undefined, 1.62, { tint: 0xa9a6bc, eyes: 0xff9040 }], bell: ['Skeleton_Mage', undefined, undefined, 1.9, { tint: 0x8fd8d0, eyes: 0xffd060 }],
@@ -24,9 +25,10 @@ export const TRAIT_GLOW: Record<Trait, number> = { swift: 0x1f6fff, armored: 0x8
 
 export function treasurer() { const a = new Actor('Skeleton_Warrior', { tint: 0xffcf60, eyes: 0xff5030, scale: 1.95 }); a.hold('r', 'axe_2handed', 'armas', 1.1); for (const [bone, x, y, z, s] of [['chest', 0.55, 0.55, 0, 0.42], ['chest', -0.55, 0.55, 0, 0.42], ['chest', 0, 0.2, -0.5, 0.8]] as const) { const c = prop('mazmorra', s > 0.5 ? 'coin_stack_large' : 'coin_stack_medium', s); c.position.set(x, y, z); a.bones.get(bone)!.add(c); } return a; }
 
-export function foeActor(kind: Exclude<EnemyKind, 'debt'>, elite?: Trait, small = false): Actor {
+export function foeActor(kind: Exclude<EnemyKind, 'debt'>, elite?: Trait, small = false): Figure {
+  if (isWild(kind)) { const b = new Beast(kind, elite, small); if (elite) b.glow.set(TRAIT_GLOW[elite]).multiplyScalar(0.55); else if (small) b.glow.set(0x4a1f70); return b; }
   if (kind === 'boss') return treasurer();
-  const [id, r, l, s, o] = LOOK[kind], a = new Actor(id, { scale: s * (elite ? 1.3 : small ? 0.8 : 1), eyes: elite ? 0xff5030 : o?.eyes ?? 0x7ff0ff, tint: o?.tint });
+  const [id, r, l, s, o] = LOOK[kind]!, a = new Actor(id, { scale: s * (elite ? 1.3 : small ? 0.8 : 1), eyes: elite ? 0xff5030 : o?.eyes ?? 0x7ff0ff, tint: o?.tint });
   a.hold('r', r); a.hold('l', l);
   const on = (bone: string, ...m: T.Object3D[]) => a.bones.get(bone)!.add(...m);
   if (kind === 'archer') { const q = prop('armas', 'quiver', 1.1); q.position.set(0.1, 0.35, -0.38); q.rotation.z = 0.5; on('chest', q); const h = mesh(hood, paint(0x3f6b3a), 0, 0.72, -0.08); h.rotation.x = -0.28; on('head', h); }

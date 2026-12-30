@@ -32,11 +32,13 @@ export function play(s: Sound) { if (!ctx || !settings.sound || ctx.state !== 'r
 /** Música generativa original: pocas notas, cambia según el lugar y la tensión. */
 export type Mood = 'none' | 'village' | 'calm' | 'fight' | 'boss';
 let mood: Mood = 'none', beat = 0, next = 0;
-export const setMood = (m: Mood) => { mood = m; };
+/** Cada zona nueva cambia la escala: el Bosque es más cálido y las Ruinas suenan a desierto. */
+const FEEL: Record<string, { root: number; scale: number[] }> = { forest: { root: 165, scale: [0, 2, 3, 7, 9, 12, 14] }, ruins: { root: 156, scale: [0, 1, 4, 5, 7, 8, 12] } }; let feel: typeof FEEL[string] | undefined;
+export const setMood = (m: Mood, zone = '') => { mood = m; feel = m === 'village' ? undefined : FEEL[zone] ?? (zone ? undefined : feel); };
 const M: Record<Exclude<Mood, 'none'>, { bpm: number; root: number; scale: number[]; chords: number[] }> = { village: { bpm: 76, root: 196, scale: [0, 2, 4, 7, 9, 12, 14, 16], chords: [0, 5, 9, 7] }, calm: { bpm: 58, root: 147, scale: [0, 3, 5, 7, 10, 12, 15], chords: [0, 0, 8, 7] }, fight: { bpm: 112, root: 147, scale: [0, 3, 5, 7, 10, 12], chords: [0, 0, 8, 10] }, boss: { bpm: 132, root: 131, scale: [0, 1, 3, 7, 8, 12], chords: [0, 1, 0, 8] } };
 function compose() {
   if (!ctx || mood === 'none' || !settings.music || ctx.state !== 'running') { next = 0; return; }
-  const m = M[mood], step = 30 / m.bpm; if (next < ctx.currentTime) next = ctx.currentTime + 0.05;
+  const m = { ...M[mood], ...feel }, step = 30 / m.bpm; if (next < ctx.currentTime) next = ctx.currentTime + 0.05;
   while (next < ctx.currentTime + 0.45) {
     const c = m.chords[(beat >> 4) % 4], hz = (n: number) => m.root * 2 ** (n / 12), hot = mood === 'fight' || mood === 'boss';
     if (beat % 16 === 0) for (const n of [0, 7]) tone(hz(c + n) / 2, hz(c + n) / 2, next, step * 15, 0.09, 'triangle', music, true);
