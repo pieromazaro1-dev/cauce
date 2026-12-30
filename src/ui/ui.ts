@@ -27,11 +27,14 @@ const className = (h: Hero) => tx(CLASSES[h.cls].name[h.sex]);
 
 // ---------- Ventanas ----------
 let keyboard = false; addEventListener('keydown', () => { keyboard = true; }, true); addEventListener('pointerdown', () => { keyboard = false; }, true);
+// Un toque empezado antes de abrirse la ventana no es para ella: al levantar el dedo la cerraba o elegía sola.
+let pressed = 0, shown = 0; addEventListener('pointerdown', () => { pressed = performance.now(); }, true);
+modal.addEventListener('click', e => { if (e.detail && pressed < shown) { e.stopPropagation(); e.preventDefault(); } }, true);
 let open = 0; export const paused = () => open > 0;
 /** Muestra una ventana y espera su respuesta; el juego se detiene mientras tanto. Si ya hay otra, espera su turno: pisarla dejaba el juego bloqueado. */
 const turns: (() => void)[] = [];
 export function dialog<R>(cls: string, make: (done: (r: R) => void) => HTMLElement): Promise<R> {
-  return new Promise(res => { const show = () => { open++; releaseInput(); modal.className = 'on ' + cls; const box = make(r => { box.remove(); open--; if (!modal.children.length) modal.className = ''; res(r); turns.shift()?.(); }); modal.replaceChildren(box); if (keyboard) (box.querySelector('.go, button') as HTMLElement | null)?.focus({ preventScroll: true }); }; if (modal.children.length) turns.push(show); else show(); });
+  return new Promise(res => { const show = () => { open++; shown = performance.now(); releaseInput(); modal.className = 'on ' + cls; const box = make(r => { box.remove(); open--; if (!modal.children.length) modal.className = ''; res(r); turns.shift()?.(); }); modal.replaceChildren(box); if (keyboard) (box.querySelector('.go, button') as HTMLElement | null)?.focus({ preventScroll: true }); }; if (modal.children.length) turns.push(show); else show(); });
 }
 export const on = (root: HTMLElement, s: string, fn: (b: HTMLElement) => void) => root.querySelectorAll<HTMLElement>(s).forEach(b => b.addEventListener('click', e => { e.stopPropagation(); play('ui'); fn(b); }));
 
