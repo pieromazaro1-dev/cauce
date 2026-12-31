@@ -396,7 +396,7 @@ Commit del juego: [`cd64d6e`](https://github.com/pieromazaro1-dev/valdehondo/com
 **Skill usada:** `gamedev:save-systems` (copia de la última buena, no sustituir en silencio, ranura aparte).
 
 ### Iconos propios, texto grande y rayas (0.23.0)
-Commit del juego: HASH18.
+Commit del juego: [`73e8203`](https://github.com/pieromazaro1-dev/valdehondo/commit/73e8203).
 
 | Qué | Estado | Dónde | Captura |
 |---|---|---|---|
