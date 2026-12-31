@@ -26,8 +26,20 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    // La clave de firma llega por variables de entorno y nunca se guarda aquí. Sin ellas, la versión de tienda sale sin firmar.
+    signingConfigs {
+        tienda {
+            if (System.getenv('VH_CLAVE')) {
+                storeFile file(System.getenv('VH_CLAVE'))
+                storePassword System.getenv('VH_CLAVE_PASE')
+                keyAlias System.getenv('VH_CLAVE_ALIAS') ?: 'valdehondo'
+                keyPassword System.getenv('VH_CLAVE_PASE')
+            }
+        }
+    }
     buildTypes {
         release {
+            if (System.getenv('VH_CLAVE')) signingConfig signingConfigs.tienda
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }

@@ -3,7 +3,7 @@
 name: Android
 on:
   push:
-    branches: [app-android, main]
+    branches: [app-android, google-play, main]
   workflow_dispatch:
 permissions:
   contents: read
@@ -27,10 +27,25 @@ jobs:
       - run: chmod +x gradlew && (./gradlew --version || ./gradlew --version) && ./gradlew --no-daemon assembleDebug
         working-directory: android
       - run: cp android/app/build/outputs/apk/debug/app-debug.apk valdehondo-prueba.apk && ls -l valdehondo-prueba.apk
+      - name: Versión de tienda
+        run: |
+          ./gradlew --no-daemon bundleRelease
+          cp app/build/outputs/bundle/release/app-release.aab ../valdehondo-sin-firmar.aab
+          # Para probarla: la misma, con una clave que se tira al acabar y permiso para mirar dentro.
+          node -e "const f='app/src/main/assets/capacitor.config.json',fs=require('fs'),c=JSON.parse(fs.readFileSync(f));c.android={...c.android,webContentsDebuggingEnabled:true};fs.writeFileSync(f,JSON.stringify(c))"
+          export VH_CLAVE="$RUNNER_TEMP/desechable.p12" VH_CLAVE_PASE="$(openssl rand -hex 16)"
+          keytool -genkeypair -keystore "$VH_CLAVE" -storetype PKCS12 -storepass "$VH_CLAVE_PASE" -alias valdehondo -keyalg RSA -keysize 2048 -validity 2 -dname CN=prueba
+          ./gradlew --no-daemon assembleRelease
+          cp app/build/outputs/apk/release/app-release.apk ../valdehondo-tienda.apk
+          rm "$VH_CLAVE"; ls -l ../valdehondo-*
+        working-directory: android
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: apk
-          path: valdehondo-prueba.apk
+          path: |
+            valdehondo-prueba.apk
+            valdehondo-tienda.apk
+            valdehondo-sin-firmar.aab
   telefono:
     needs: apk
     runs-on: ubuntu-latest
@@ -39,7 +54,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { gpu: swangle, api: 35, n: 1 }
+          - { gpu: swangle, api: 35, n: prueba }
+          - { gpu: swangle, api: 35, n: tienda }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
@@ -61,7 +77,7 @@ jobs:
           timeout 240 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
           # Pantalla de 360 puntos, y el aviso de pantalla completa de Android ya visto.
           adb shell wm size 360x760 && adb shell wm density 160 && adb shell settings put secure immersive_mode_confirmations confirmed
-          adb install -r valdehondo-prueba.apk
+          adb install -r valdehondo-${{ matrix.n }}.apk
           node herramientas/probar-apk.mjs
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
