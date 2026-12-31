@@ -1017,3 +1017,7 @@ Equipo: Windows 11, NVIDIA GTX 750 Ti, Chrome 159, WebKit 27.2. En la 0.6.0 dos 
 | Conexión a terceros | Sin cuenta, no. Al abrir «Cuenta», a los servidores de Google |
 
 El juego se sirve desde GitHub Pages: GitHub puede registrar la dirección IP de cada visita, como cualquier alojamiento.
+
+## Capas 3D · Prompt 1
+
+**Skills usadas:** `gamedev:physics-tuning` (paso fijo, tope tras un tirón, prueba de que nada atraviesa suelo ni muros), `gamedev:performance-optimization` (medir, arreglar lo más caro y volver a medir). El detalle está en [docs/CAPAS_3D.md](docs/CAPAS_3D.md).

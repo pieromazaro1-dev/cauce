@@ -8,6 +8,9 @@ import { TOOLS } from './tools';
 import { SHINY } from './mirror';
 import { BOOTS, fuse, helmet } from './wear';
 import { KIND, classify, give, phaseAt, surface, swayDepth, type Hint } from './surface';
+import { layer } from './capas';
+import { detailed, levels, simplifier } from './detalle';
+import { Cloth, Doll, type Ball, type Ground, type Weave } from './fisica';
 
 export type Kit = 'mazmorra' | 'aldea' | 'armas' | 'minas';
 export type CharId = 'Knight' | 'Barbarian' | 'Mage' | 'Rogue' | 'Rogue_Hooded' | 'Skeleton_Minion' | 'Skeleton_Warrior' | 'Skeleton_Rogue' | 'Skeleton_Mage';
@@ -16,7 +19,10 @@ export const PACKS = { core: ['animaciones', 'mazmorra', 'armas', 'Knight', 'Ske
 /** Accesorios que ya vienen puestos y no queremos: las armas se eligen según el equipo. */
 const HIDE = /Sword|Shield|Axe|Knife|Crossbow|Throwable|Wand|Staff|Spellbook|Mug|Blade|Quiver|Arrow/i;
 
-interface Template { rig: T.Object3D; names: string[]; inverses: T.Matrix4[]; body: T.BufferGeometry; parts: Map<string, T.BufferGeometry>; dyed?: boolean; eyes?: T.BufferGeometry; map: T.Texture | null }
+interface Template { rig: T.Object3D; names: string[]; inverses: T.Matrix4[]; body: T.BufferGeometry; parts: Map<string, T.BufferGeometry>; dyed?: boolean; eyes?: T.BufferGeometry; map: T.Texture | null; gear?: Gear[] }
+/** Pieza del equipo: malla propia unida al mismo esqueleto. `weave`, si además es tela suelta. */
+export type Slot3D = 'casco' | 'pecho' | 'hombreras' | 'botas' | 'capa' | 'falda' | 'correas' | 'espalda';
+interface Gear { slot: Slot3D; geo: T.BufferGeometry; weave?: Weave; bone?: string }
 const templates = new Map<CharId, Template>(), kits = new Map<Kit, GLTF>(), pieces = new Map<string, { geo: T.BufferGeometry; mat: T.MeshStandardMaterial }>();
 export const clips = new Map<string, T.AnimationClip>();
 const realName = (o: T.Object3D) => (o.userData.name as string) ?? o.name;
@@ -37,7 +43,7 @@ function plain(g: T.BufferGeometry, keep: string[]) {
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), jobs = new Map<string, Promise<void>>();
 async function load(f: string) {
   // Un corte breve de red no debe obligar a recargar el juego.
-  let g: GLTF; for (let k = 0; ; k++) try { g = await loader.loadAsync(`./modelos/${f}.glb`); break; } catch (e) { if (k === 2) { jobs.delete(f); throw e; } await new Promise(r => setTimeout(r, 700 * (k + 1))); }
+  await simplifier; let g: GLTF; for (let k = 0; ; k++) try { g = await loader.loadAsync(`./modelos/${f}.glb`); break; } catch (e) { if (k === 2) { jobs.delete(f); throw e; } await new Promise(r => setTimeout(r, 700 * (k + 1))); }
   if (f === 'animaciones') g.animations.forEach(c => clips.set(c.name, c)); else if (f === 'mazmorra' || f === 'aldea' || f === 'armas' || f === 'minas') { g.scene.updateMatrixWorld(true); kits.set(f, g); } else templates.set(f as CharId, prepare(g));
 }
 export async function need(pack: keyof typeof PACKS, progress?: (k: number) => void) {
@@ -66,7 +72,7 @@ function prepare(g: GLTF): Template {
   const names = sk.bones.map(b => b.name), inverses = sk.boneInverses.map(m => m.clone());
   for (const m of [...skinned, ...extra]) m.removeFromParent();
   const drop: T.Object3D[] = []; g.scene.traverse(o => { if ((o as T.Mesh).isMesh) drop.push(o); }); drop.forEach(o => o.removeFromParent());
-  return { rig: g.scene, names, inverses, body: mergeGeometries(body), parts, eyes, map };
+  return { rig: g.scene, names, inverses, body: levels(mergeGeometries(body)), parts, eyes, map };
 }
 
 /** La tela cuelga de arriba: cuanto más abajo, más se queda atrás al moverse. */
@@ -74,6 +80,9 @@ function loose(g: T.BufferGeometry, most: number, top?: number) { const p = g.ge
 
 // ---------- Héroe a medida ----------
 const BODY: Record<Hero['cls'], CharId> = { warrior: 'Knight', mage: 'Mage', hunter: 'Rogue' };
+/** Con ropa ligera el Guerrero no lleva placas: túnica, cinto y brazos al aire. Las corazas le ponen el cuerpo de acero. */
+const LIGHT = new Set([undefined, 'mail', 'leather', 'wolf', 'scout']);
+const bodyOf = (h: Hero, armor?: string): CharId => layer('mesh') && h.cls === 'warrior' && LIGHT.has(armor) && templates.has('Barbarian') ? 'Barbarian' : BODY[h.cls];
 const HEAD: Record<Hero['sex'], [CharId, CharId]> = { m: ['Knight', 'Barbarian'], f: ['Rogue', 'Mage'] };
 const pixels = new Map<T.Texture, Uint8ClampedArray>(), PX = 256, pixel = (id: CharId, u: number, v: number, out: T.Color) => texel(templates.get(id)!.map!, u, v, out);
 function texel(map: T.Texture, u: number, v: number, out: T.Color) {
@@ -103,32 +112,47 @@ function rigged(t: Template, src: T.BufferGeometry, color: T.Color, weigh: (x: n
 export interface Wear { armor?: string; helm?: string; boots?: string }
 /** Casco sujeto a la cabeza y botas que siguen a la pierna y al pie. */
 function onBody(t: Template, w: Wear) {
-  const out: T.BufferGeometry[] = [], bind = (g: T.BufferGeometry, bone: (y: number) => string) => { const p = g.getAttribute('position'), n = p.count, si = new Uint16Array(n * 4), sw = new Float32Array(n * 4); for (let i = 0; i < n; i++) { si[i * 4] = Math.max(0, t.names.indexOf(bone(p.getY(i)))); sw[i * 4] = 1; } g.setAttribute('skinIndex', new T.BufferAttribute(si, 4)); g.setAttribute('skinWeight', new T.BufferAttribute(sw, 4)); g.setIndex([...Array(n).keys()]); out.push(g); return g; };
-  if (w.helm) bind(helmet(w.helm), () => 'head').applyMatrix4(t.inverses[t.names.indexOf('head')].clone().invert());
-  if (w.boots) for (const s of [1, -1]) bind(fuse(BOOTS[w.boots]()).translate(s * 0.17, 0, 0), y => (y > 0.16 ? 'lowerleg' : 'foot') + (s > 0 ? 'l' : 'r'));
+  const out: Loose[] = [], bind = (slot: Slot3D, g: T.BufferGeometry, bone: (y: number) => string) => { const p = g.getAttribute('position'), n = p.count, si = new Uint16Array(n * 4), sw = new Float32Array(n * 4); for (let i = 0; i < n; i++) { si[i * 4] = Math.max(0, t.names.indexOf(bone(p.getY(i)))); sw[i * 4] = 1; } g.setAttribute('skinIndex', new T.BufferAttribute(si, 4)); g.setAttribute('skinWeight', new T.BufferAttribute(sw, 4)); g.setIndex([...Array(n).keys()]); out.push({ slot, geo: g }); return g; };
+  if (w.helm) bind('casco', helmet(w.helm), () => 'head').applyMatrix4(t.inverses[t.names.indexOf('head')].clone().invert());
+  if (w.boots) for (const s of [1, -1]) bind('botas', fuse(BOOTS[w.boots]()).translate(s * 0.17, 0, 0), y => (y > 0.16 ? 'lowerleg' : 'foot') + (s > 0 ? 'l' : 'r'));
   return out;
 }
 /** Lo que distingue a cada clase y sexo de lejos: hombreras, túnica, aljaba o faldón. */
-function extras(t: Template, h: Hero) {
-  const out: T.BufferGeometry[] = [], f = h.sex === 'f', cloth = new T.Color(CLOTHS[h.cloth]), dark = cloth.clone().multiplyScalar(0.55), steel = new T.Color(0x8d97ab), gold = new T.Color(trimOf(h.cloth)), wood = new T.Color(0x6b4326);
-  const add = (g: T.BufferGeometry, c: T.Color, w: (x: number, y: number) => [string, number][]) => out.push(rigged(t, g, c, w));
+function extras(t: Template, h: Hero, armor?: string) {
+  const out: Loose[] = [], light = layer('mesh') && LIGHT.has(armor), f = h.sex === 'f', cloth = new T.Color(CLOTHS[h.cloth]), dark = cloth.clone().multiplyScalar(0.55), steel = new T.Color(0x8d97ab), gold = new T.Color(trimOf(h.cloth)), wood = new T.Color(0x6b4326);
+  const add = (g: T.BufferGeometry, c: T.Color, w: (x: number, y: number) => [string, number][], slot: Slot3D = 'espalda') => out.push({ slot, geo: rigged(t, g, c, w) });
   // Por detrás los faldones cortos quedan bajo la capa. La falda sigue a cada pierna según el lado y la altura: se abre al correr sin partirse.
-  const skirt = (top: number, low: number, r0: number, r1: number) => { const fall = (x: number, y: number): [string, number][] => { const k = 0.75 * Math.min(1, Math.max(0, (top - y) / (top - low))), l = Math.min(1, Math.max(0, 0.5 + x * 1.6)); return [['hips', 1 - k], ['upperlegl', k * l], ['upperlegr', k * (1 - l)]]; }; const h1 = top - low, tuck = (g: T.BufferGeometry) => { const p = g.getAttribute('position'); for (let i = 0; i < p.count; i++) p.setZ(i, Math.max(p.getZ(i), h.cls === 'mage' ? -9 : -0.3)); return g; }; add(tuck(new T.CylinderGeometry(r0, r1, h1, 12, 3, true).translate(0, low + h1 / 2, 0)), cloth, fall); add(tuck(new T.CylinderGeometry(r1 + 0.005, r1 + 0.03, 0.07, 12, 1, true).translate(0, low, 0)), h.cls === 'mage' ? gold : dark, fall); };
-  if (h.cls === 'warrior') {
-    const s = f ? 0.95 : 1.4; for (const [side, x] of [['l', 1], ['r', -1]] as const) { const on = (): [string, number][] => [[`upperarm${side}`, 1]]; add(new T.SphereGeometry(0.21 * s, 9, 4, 0, 6.283, 0, 1.65).scale(1.15, 1, 1.15).rotateZ(-x * 0.35).translate(x * (f ? 0.33 : 0.37), 1.17, 0), steel, on); add(new T.CylinderGeometry(0.235 * s, 0.25 * s, 0.05, 9).rotateZ(-x * 0.35).translate(x * (f ? 0.33 : 0.37), 1.15, 0), gold, on); }
+  const skirt = (top: number, low: number, r0: number, r1: number) => { const fall = (x: number, y: number): [string, number][] => { const k = 0.75 * Math.min(1, Math.max(0, (top - y) / (top - low))), l = Math.min(1, Math.max(0, 0.5 + x * 1.6)); return [['hips', 1 - k], ['upperlegl', k * l], ['upperlegr', k * (1 - l)]]; }; const h1 = top - low, tuck = (g: T.BufferGeometry) => { const p = g.getAttribute('position'); for (let i = 0; i < p.count; i++) p.setZ(i, Math.max(p.getZ(i), h.cls === 'mage' ? -9 : -0.3)); return g; }; add(tuck(new T.CylinderGeometry(r0, r1, h1, layer('mesh') ? 20 : 12, layer('mesh') ? 6 : 3, true).translate(0, low + h1 / 2, 0)), cloth, fall, 'falda'); add(tuck(new T.CylinderGeometry(r1 + 0.005, r1 + 0.03, 0.07, 12, 1, true).translate(0, low, 0)), h.cls === 'mage' ? gold : dark, fall, 'falda'); };
+  if (h.cls === 'warrior' && light) {
+    // Cuello de piel ancho y una hombrera de cuero: hombros grandes de lejos sin parecer acorazado.
+    const fur = new T.Color(0x8b7560), pale = new T.Color(0xb39c80), hide = new T.Color(0x6e4526), w = f ? 0.9 : 1.08; for (let k = 0; k < 14; k++) { const a = k / 14 * 6.283; add(new T.ConeGeometry(0.125, 0.27, 5).rotateX(2.25).translate(0, 1.2, 0.36 * w).rotateY(a), k % 2 ? fur : pale, () => [['chest', 1]], 'hombreras'); }
+    add(new T.SphereGeometry(0.25 * w, 10, 5, 0, 6.283, 0, 1.6).scale(1.15, 0.9, 1.2).rotateZ(-0.4).translate(0.42 * w, 1.17, 0), hide, () => [['upperarml', 1]], 'hombreras'); add(new T.TorusGeometry(0.265 * w, 0.03, 5, 14).rotateX(1.571).scale(1.1, 1, 1.15).rotateZ(-0.4).translate(0.42 * w, 1.15, 0), gold, () => [['upperarml', 1]], 'hombreras');
+    if (f) skirt(0.62, 0.36, 0.38, 0.52); else skirt(0.58, 0.34, 0.41, 0.49);
+  } else if (h.cls === 'warrior') {
+    const s = f ? 0.95 : 1.4; for (const [side, x] of [['l', 1], ['r', -1]] as const) { const on = (): [string, number][] => [[`upperarm${side}`, 1]]; add(new T.SphereGeometry(0.21 * s, 9, 4, 0, 6.283, 0, 1.65).scale(1.15, 1, 1.15).rotateZ(-x * 0.35).translate(x * (f ? 0.33 : 0.37), 1.17, 0), steel, on, 'hombreras'); add(new T.CylinderGeometry(0.235 * s, 0.25 * s, 0.05, 9).rotateZ(-x * 0.35).translate(x * (f ? 0.33 : 0.37), 1.15, 0), gold, on, 'hombreras'); }
     if (f) skirt(0.62, 0.36, 0.38, 0.52);
-  } else if (h.cls === 'mage') { if (f) skirt(0.74, 0.1, 0.34, 0.6); else { skirt(0.72, 0.24, 0.41, 0.47); add(new T.CylinderGeometry(0.4, 0.3, 0.16, 10, 1, true).translate(0, 1.24, 0), gold, () => [['chest', 1]]); } }
+  } else if (h.cls === 'mage' && layer('mesh')) {
+    // Túnica hasta el suelo y cuello alto: una campana que se reconoce de lejos.
+    if (f) skirt(0.74, 0.08, 0.34, 0.63); else skirt(0.72, 0.09, 0.4, 0.56); add(new T.CylinderGeometry(f ? 0.5 : 0.56, f ? 0.3 : 0.33, 0.3, 14, 1, true, 0.75, 4.78).translate(0, 1.32, -0.03), gold, () => [['chest', 1]], 'hombreras'); add(new T.CylinderGeometry(f ? 0.49 : 0.55, f ? 0.29 : 0.32, 0.3, 14, 1, true, 0.75, 4.78).scale(-1, 1, 1).translate(0, 1.32, -0.03), dark, () => [['chest', 1]], 'hombreras');
+  } else if (h.cls === 'mage') { if (f) skirt(0.74, 0.1, 0.34, 0.6); else { skirt(0.72, 0.24, 0.41, 0.47); add(new T.CylinderGeometry(0.4, 0.3, 0.16, 10, 1, true).translate(0, 1.24, 0), gold, () => [['chest', 1]], 'hombreras'); } }
   else {
     const back = (g: T.BufferGeometry) => g.rotateZ(f ? -0.5 : 0.5).translate(f ? -0.1 : 0.1, 1.02, -0.5), on = (): [string, number][] => [['chest', 1]]; add(back(new T.CylinderGeometry(0.13, 0.1, 0.62, 8)), wood, on); add(back(new T.CylinderGeometry(0.14, 0.14, 0.06, 8).translate(0, 0.28, 0)), gold, on);
     for (const [x, z] of [[-0.05, 0.04], [0.06, 0.02], [0, -0.06]]) { add(back(new T.CylinderGeometry(0.014, 0.014, 0.3, 4).translate(x, 0.42, z)), wood, on); add(back(new T.BoxGeometry(0.09, 0.13, 0.02).translate(x, 0.55, z)), new T.Color(0xf4e6c0), on); }
     if (f) skirt(0.6, 0.4, 0.36, 0.48);
+    if (layer('mesh')) {
+      // Arco cruzado a la espalda, con su cuerda, y bufanda ancha: la línea del arco asoma por los dos lados.
+      const bow = (g: T.BufferGeometry) => g.rotateZ(f ? 0.75 : -0.75).translate(0, 0.98, -0.62), horn = new T.Color(0x9a6a38), string = new T.Color(0xf2ead6), arc = new T.CatmullRomCurve3([[0.34, -0.86], [0.2, -0.72], [-0.1, -0.42], [-0.16, 0], [-0.1, 0.42], [0.2, 0.72], [0.34, 0.86]].map(([x, y]) => new T.Vector3(x, y, 0)));
+      add(bow(new T.TubeGeometry(arc, 22, 0.034, 6)), horn, on); add(bow(new T.CylinderGeometry(0.052, 0.052, 0.24, 7).translate(-0.16, 0, 0)), dark, on); add(bow(new T.CylinderGeometry(0.009, 0.009, 1.72, 4).translate(0.34, 0, 0)), string, on);
+      add(new T.TorusGeometry(0.33, 0.1, 7, 18).rotateX(1.571).scale(1, 0.85, 1).translate(0, 1.2, 0.02), cloth, on, 'hombreras');
+    }
   }
   return out;
 }
 type Weigh = (x: number, y: number) => [string, number][];
+interface Loose { slot: Slot3D; geo: T.BufferGeometry }
 /** Lo que cada armadura añade al cuerpo, hecho por código para no sumar descargas. */
 function outfit(t: Template, h: Hero, armor?: string) {
-  const out: T.BufferGeometry[] = [], b = BUILD[h.cls][h.sex].chest, add = (g: T.BufferGeometry, c: number, w: Weigh = chest) => { out.push(rigged(t, g, new T.Color(c), w)); };
+  const out: Loose[] = [], b = BUILD[h.cls][h.sex].chest, add = (g: T.BufferGeometry, c: number, w: Weigh = chest) => { out.push({ slot: w(0, 1)[0][0].startsWith('upperarm') ? 'hombreras' : 'pecho', geo: rigged(t, g, new T.Color(c), w) }); };
   const chest: Weigh = () => [['chest', 1]], hips: Weigh = () => [['hips', 1]], arm = (s: number): Weigh => () => [[s > 0 ? 'upperarml' : 'upperarmr', 1]], leg = (s: number): Weigh => () => [[s > 0 ? 'upperlegl' : 'upperlegr', 1]];
   const each = (f: (s: 1 | -1) => void) => { f(1); f(-1); }, plate = (r: number, y: number, c: number, sy = 1) => add(new T.SphereGeometry(r, 12, 6, 0, 3.1416, 0.35, 2.1).scale(b, sy, 0.92).translate(0, y, 0.05), c);
   const pad = (s: number, r: number, c: number, y = 1.2, x = 0.42) => add(new T.SphereGeometry(r, 9, 4, 0, 6.283, 0, 1.6).scale(1.15, 0.95, 1.2).rotateZ(-s * 0.4).translate(s * x, y, 0), c, arm(s));
@@ -166,6 +190,18 @@ function resize(h: Hero, name: string, pos: T.BufferAttribute) {
     else if (name.startsWith('Leg')) { const c = Math.sign(x) * 0.17; pos.setX(i, c + (x - c) * b.leg); pos.setZ(i, z * b.leg); }
   }
 }
+/** Tiras del cinto que cuelgan a un lado. */
+function tails(t: Template, h: Hero): Loose[] {
+  const c = new T.Color(h.cls === 'mage' ? trimOf(h.cloth) : h.cls === 'warrior' ? 0x7a4a28 : CLOTHS[h.cloth]).multiplyScalar(h.cls === 'hunter' ? 0.75 : 1), z = h.cls === 'mage' ? 0.5 : 0.44, low = h.cls === 'mage' ? 0.42 : 0.34;
+  return [{ slot: 'correas', geo: rigged(t, new T.BoxGeometry(0.12, low, 0.025, 2, 6, 1).rotateX(-0.06).translate(h.sex === 'f' ? -0.16 : 0.16, 0.62 - low / 2, z), c, () => [['hips', 1]]) }];
+}
+/** Parte cada triángulo en cuatro, repartiendo lo que lleve cada vértice: una tela necesita pliegues. */
+function finer(g: T.BufferGeometry): T.BufferGeometry {
+  const ix = g.index!.array, names = Object.keys(g.attributes), old = names.map(n => g.getAttribute(n)), extra = names.map(() => [] as number[]), mid = new Map<string, number>(), out: number[] = []; let n = old[0].count;
+  const half = (a: number, b: number) => { const k = a < b ? `${a},${b}` : `${b},${a}`, had = mid.get(k); if (had !== undefined) return had; old.forEach((o, j) => { for (let c = 0; c < o.itemSize; c++) extra[j].push(/^skin/.test(names[j]) || names[j] === 'life' && !c ? v(j, a, c) : (v(j, a, c) + v(j, b, c)) / 2); }); mid.set(k, n); return n++; }, v = (j: number, i: number, c: number) => i < old[j].count ? old[j].getComponent(i, c) : extra[j][(i - old[j].count) * old[j].itemSize + c];
+  for (let i = 0; i < ix.length; i += 3) { const [a, b, c] = [ix[i], ix[i + 1], ix[i + 2]], x = half(a, b), y = half(b, c), z = half(c, a); out.push(a, x, z, x, b, y, z, y, c, x, y, z); }
+  const r = new T.BufferGeometry(); names.forEach((m, j) => { const o = old[j], a = m === 'skinIndex' ? new Uint16Array(n * o.itemSize) : new Float32Array(n * o.itemSize); for (let i = 0; i < n; i++) for (let c = 0; c < o.itemSize; c++) a[i * o.itemSize + c] = v(j, i, c); r.setAttribute(m, new T.BufferAttribute(a, o.itemSize)); }); r.setIndex(out); return r;
+}
 /** Marca qué es ropa: el color de la armadura no debe teñir piel ni pelo. */
 const cloths = (g: T.BufferGeometry, is: (i: number) => boolean) => { g.setAttribute('cloth', new T.BufferAttribute(Float32Array.from({ length: g.getAttribute('position').count }, (_, i) => is(i) ? 1 : 0), 1)); return g; };
 const lum = (c: T.Color) => c.r * 0.3 + c.g * 0.59 + c.b * 0.11;
@@ -175,10 +211,10 @@ const lum = (c: T.Color) => c.r * 0.3 + c.g * 0.59 + c.b * 0.11;
  */
 function heroTemplate(h: Hero, wear: Wear): Template {
   const { armor, helm } = wear;
-  const id = BODY[h.cls], base = templates.get(id)!, headId = HEAD[h.sex][h.style], c = new T.Color(), geos: T.BufferGeometry[] = [];
+  const id = bodyOf(h, armor), base = templates.get(id)!, headId = HEAD[h.sex][h.style], c = new T.Color(), geos: T.BufferGeometry[] = [], gear: Gear[] = [];
   const add = (from: CharId, name: string) => {
     const src = templates.get(from)!, g0 = src.parts.get(name); if (!g0) return; const g = g0.clone(), uv = g.getAttribute('uv'), pos = g.getAttribute('position') as T.BufferAttribute, si = g.getAttribute('skinIndex') as T.BufferAttribute, col = new Float32Array(pos.count * 3), skin = new Set<number>(), life = g.getAttribute('life');
-    const map = src.names.map(n => Math.max(0, base.names.indexOf(n))), head = name === 'Head', wide = from === 'Knight' ? 2 : 4, cape = name === 'Cape' && from === 'Mage';
+    const map = src.names.map(n => Math.max(0, base.names.indexOf(n))), head = name === 'Head', wide = from === 'Knight' ? 2 : 4, detail = layer('mesh'), cape = name === 'Cape' && from === 'Mage';
     for (let i = 0; i < pos.count; i++) {
       const u = uv.getX(i), v = uv.getY(i), cx = Math.floor(u * 16), cy = Math.floor(v * 8); pixel(from, u, v, c);
       const dye = (hex: string, ref: number) => { const k = lum(c) / ref; c.set(hex).multiplyScalar(Math.min(1.35, k)); };
@@ -189,14 +225,20 @@ function heroTemplate(h: Hero, wear: Wear): Template {
       c.toArray(col, i * 3); for (let k = 0; k < 4; k++) si.setComponent(i, k, map[si.getComponent(i, k)]);
     }
     resize(h, name, pos);
-    g.deleteAttribute('uv'); g.setAttribute('color', new T.BufferAttribute(col, 3)); geos.push(cloths(g, i => !head && !skin.has(i)));
+    g.deleteAttribute('uv'); g.setAttribute('color', new T.BufferAttribute(col, 3)); cloths(g, i => !head && !skin.has(i));
+    if (name === 'Cape' && detail) gear.push({ slot: 'capa', geo: finer(g), weave: { kind: 'sheet', nu: 6, nv: 8, memory: 0.012, room: 1.32 }, bone: 'chest' }); else geos.push(g);
   };
   for (const n of ['Body', 'ArmLeft', 'ArmRight', 'LegLeft', 'LegRight', 'Cape']) add(id, n);
   add(headId, 'Head'); if (h.hat && !helm && h.cls !== 'hunter') add(id, h.cls === 'mage' ? 'Hat' : 'Helmet');
   if (h.hat && !helm && h.cls === 'hunter') geos.push(cloths(cap(base, CLOTHS[h.cloth]), () => true));
-  geos.push(...extras(base, h).map(g => { g.computeBoundingBox(); return cloths(g.boundingBox!.min.y < 0.5 ? loose(g, 0.13, 0.66) : g, () => true); }));
-  geos.push(...outfit(base, h, armor).map(g => cloths(g, () => false)), ...onBody(base, wear).map(g => cloths(g, () => false)));
-  return { ...base, body: mergeGeometries(geos), dyed: true, eyes: undefined, map: null };
+  const more = [...extras(base, h, armor).map(o => { const g = o.geo; g.computeBoundingBox(); return { ...o, geo: cloths(g.boundingBox!.min.y < 0.5 ? loose(g, 0.13, 0.66) : g, () => true) }; }), ...[...outfit(base, h, armor), ...onBody(base, wear)].map(o => ({ ...o, geo: cloths(o.geo, () => false) }))];
+  if (!layer('mesh')) geos.push(...more.map(o => o.geo));
+  else {
+    more.push(...tails(base, h).map(o => ({ ...o, geo: cloths(loose(o.geo, 0.13), () => true) })));
+    const bySlot = new Map<Slot3D, T.BufferGeometry[]>(); for (const o of more) bySlot.set(o.slot, [...bySlot.get(o.slot) ?? [], o.geo]);
+    for (const [slot, l] of bySlot) gear.push({ slot, geo: l.length > 1 ? mergeGeometries(l) : l[0], ...(slot === 'falda' ? { weave: { kind: 'tube' as const, nu: 12, nv: 4, memory: 0.05 }, bone: 'hips' } : slot === 'correas' ? { weave: { kind: 'sheet' as const, nu: 1, nv: 5, memory: 0.01, room: 1.4 }, bone: 'hips' } : {}) });
+  }
+  return { ...base, body: levels(mergeGeometries(geos)), dyed: true, eyes: undefined, map: null, gear };
 }
 
 export function piece(kit: Kit, name: string, skip = '') {
@@ -269,14 +311,17 @@ export class Actor {
   private skeleton: T.Skeleton;
   private eyes?: T.MeshBasicMaterial;
   flash = 0; glow = new T.Color(0);
+  /** Material de cada pieza del equipo, por ranura. */
+  readonly skins: Partial<Record<Slot3D, T.MeshStandardMaterial>> = {}; readonly cloths: { c: Cloth; bone: T.Bone; bind: T.Matrix4 }[] = []; private worn: T.BufferGeometry[] = []; doll?: Doll; private kick = { x: 0, z: 0, vx: 0, vz: 0 };
   private own?: T.BufferGeometry;
   private plain?: Float32Array; private who?: Hero; private blend = 1; private rest = new Map<string, { bone: T.Bone; saved: T.Quaternion; axes: T.Vector3[] }>();
   constructor(id: CharId | Hero, o: { tint?: number; scale?: number; eyes?: number; wear?: Wear } = {}) {
     const t = typeof id === 'string' ? templates.get(id)! : heroTemplate(id, o.wear ?? {}), rig = t.rig.clone(true); rig.traverse(b => this.bones.set(b.name, b as T.Bone));
     this.skeleton = new T.Skeleton(t.names.map(n => this.bones.get(n)!), t.inverses);
     this.mat = surface({ map: t.map, color: o.tint, tint: !!t.dyed, body: true }); if (t.dyed) this.own = t.body;
-    const add = (g: T.BufferGeometry, m: T.Material) => { const s = new T.SkinnedMesh(g, m); s.bind(this.skeleton, new T.Matrix4()); s.frustumCulled = false; s.castShadow = true; rig.add(s); };
+    const add = (g: T.BufferGeometry, m: T.Material, name = '') => { const s = new T.SkinnedMesh(g, m); s.name = name; s.bind(this.skeleton, new T.Matrix4()); s.frustumCulled = false; s.castShadow = true; if (layer('mesh')) detailed(s); rig.add(s); };
     add(t.body, this.mat);
+    for (const q of t.gear ?? []) { const m = this.skins[q.slot] = surface({ body: true, both: !!q.weave }); m.userData.drag = this.mat.userData.drag; if (q.weave && layer('physics')) { const c = new Cloth(q.geo, m, q.weave); c.mesh.name = q.slot; this.cloths.push({ c, bone: this.bones.get(q.bone!)!, bind: t.inverses[t.names.indexOf(q.bone!)] }); this.root.add(c.mesh); } else { add(levels(q.geo), m, q.slot); } this.worn.push(q.geo); }
     if (t.eyes) add(t.eyes, this.eyes = new T.MeshBasicMaterial({ color: o.eyes ?? 0x7ff0ff }));
     this.root.add(rig); this.root.scale.setScalar((o.scale ?? 1) * 0.92); this.mixer = new T.AnimationMixer(rig); if (typeof id !== 'string') { this.who = id; for (const n of ['hips', 'spine', 'chest', 'head', 'upperarml', 'upperarmr', 'upperlegl', 'upperlegr']) this.learn(t, n); } else for (const n of ['spine', 'chest', 'head']) this.learn(t, n); this.stand();
   }
@@ -287,6 +332,7 @@ export class Actor {
   }
   /** Tiñe solo la ropa con el color de la armadura. */
   tint(hex: number) {
+    for (const g of this.worn) if (!g.userData.tinted) { g.userData.tinted = (g.getAttribute('color').array as Float32Array).slice(); } const dye = new T.Color(hex); for (const g of [...this.worn, ...this.cloths.map(o => o.c.mesh.geometry)]) { const a = g.getAttribute('color'), m = g.getAttribute('cloth'), base = (g.userData.tinted ??= (a.array as Float32Array).slice()) as Float32Array; for (let i = 0; i < a.count; i++) if (m.getX(i)) a.setXYZ(i, base[i * 3] * dye.r, base[i * 3 + 1] * dye.g, base[i * 3 + 2] * dye.b); a.needsUpdate = true; }
     const a = this.own?.getAttribute('color'), m = this.own?.getAttribute('cloth'); if (!a || !m) return; const c = new T.Color(hex), base = this.plain ??= Float32Array.from(a.array);
     for (let i = 0; i < a.count; i++) { const k = m.getX(i); a.setXYZ(i, base[i * 3] * (k ? c.r : 1), base[i * 3 + 1] * (k ? c.g : 1), base[i * 3 + 2] * (k ? c.b : 1)); } a.needsUpdate = true;
   }
@@ -327,10 +373,26 @@ export class Actor {
     a.timeScale = o.dur ? clip.duration / o.dur : o.speed ?? 1; a.play(); if (prev && prev !== a) { a.enabled = true; prev.crossFadeTo(a, o.fade ?? 0.12, false); }
     this.action = a; this.name = name;
   }
+  /** Cae como un cuerpo con peso, empujado hacia `dir`. */
+  fall(dir: number, force: number, ground: Ground) { if (this.doll) return; this.name = 'Death_A'; this.action?.stop(); this.doll = new Doll(this.bones, this.root, dir, force, ground); }
+  /** Se levanta: vuelve a mandar la animación. */
+  rise() { if (!this.doll) return; this.doll = undefined; this.skeleton.pose(); for (const r of this.rest.values()) r.saved.copy(r.bone.quaternion); this.name = ''; this.stand(); }
+  /** Retroceso del cuerpo al recibir un golpe que viaja hacia `dir`. Solo inclina: no mueve los pies. */
+  jerk(dir: number, k: number) { const a = dir - this.root.rotation.y; this.kick.vx += Math.cos(a) * k * 9; this.kick.vz -= Math.sin(a) * k * 9; }
+  private recoil(dt: number) { const k = this.kick, h = Math.min(dt, 0.033); if (Math.abs(k.x) + Math.abs(k.z) + Math.abs(k.vx) + Math.abs(k.vz) < 0.002) return; k.vx += (-k.x * 210 - k.vx * 17) * h; k.vz += (-k.z * 210 - k.vz * 17) * h; k.x = Math.max(-0.7, Math.min(0.7, k.x + k.vx * h)); k.z = Math.max(-0.7, Math.min(0.7, k.z + k.vz * h)); this.bend('spine', 0, k.x * 0.5); this.bend('chest', 0, k.x * 0.6); this.bend('head', 0, -k.x * 0.35); this.bend('spine', 2, k.z * 0.5); this.bend('chest', 2, k.z * 0.5); this.bend('head', 2, -k.z * 0.3); }
+  private balls: Ball[] = ['chest', 'hips', 'head', 'upperlegl', 'upperlegr', 'lowerlegl', 'lowerlegr'].map(() => [new T.Vector3(), 0]);
+  private drape(dt: number) {
+    if (!this.cloths.length) return; this.root.updateMatrixWorld(true); const s = this.root.scale.x, b = this.balls; ([['chest', 0.03, 0.3], ['hips', 0.05, 0.3], ['head', 0.4, 0.4], ['upperlegl', 0, 0.17], ['upperlegr', 0, 0.17], ['lowerlegl', 0, 0.15], ['lowerlegr', 0, 0.15]] as const).forEach(([n, up, r], k) => { const q = this.bones.get(n)!; b[k][0].set(0, up, 0).applyMatrix4(q.matrixWorld); b[k][1] = r * s; });
+    for (const o of this.cloths) o.c.step(dt, HOLD.multiplyMatrices(o.bone.matrixWorld, o.bind), this.root.matrixWorld, b, this.root.position.y, this.windy);
+  }
+  /** Cuánto le llega el viento: nada bajo techo. */
+  windy = 0.3;
   update(dt: number) {
+    if (this.doll) { this.doll.step(dt); this.drape(dt); this.flash = Math.max(0, this.flash - dt * 7); this.shine(); return; }
     // La mezcla solo escribe lo que cambia: antes hay que quitar la postura del fotograma anterior.
-    for (const r of this.rest.values()) r.bone.quaternion.copy(r.saved); this.mixer.update(dt); for (const r of this.rest.values()) r.saved.copy(r.bone.quaternion); if (this.who) this.pose(dt); this.breathe(dt); this.trail(dt);
-    this.flash = Math.max(0, this.flash - dt * 7); this.mat.emissive.copy(this.glow).lerp(WHITE, this.flash * 0.8); }
-  dispose() { this.own?.dispose(); this.mixer.stopAllAction(); this.skeleton.dispose(); this.mat.dispose(); this.eyes?.dispose(); this.root.removeFromParent(); }
+    for (const r of this.rest.values()) r.bone.quaternion.copy(r.saved); this.mixer.update(dt); for (const r of this.rest.values()) r.saved.copy(r.bone.quaternion); if (this.who) this.pose(dt); this.breathe(dt); this.recoil(dt); this.trail(dt); this.drape(dt);
+    this.flash = Math.max(0, this.flash - dt * 7); this.shine(); }
+  private shine() { this.mat.emissive.copy(this.glow).lerp(WHITE, this.flash * 0.8); for (const k in this.skins) this.skins[k as Slot3D]!.emissive.copy(this.mat.emissive); }
+  dispose() { for (const g of this.worn) g.dispose(); for (const o of this.cloths) o.c.dispose(); for (const k in this.skins) this.skins[k as Slot3D]!.dispose(); this.own?.dispose(); this.mixer.stopAllAction(); this.skeleton.dispose(); this.mat.dispose(); this.eyes?.dispose(); this.root.removeFromParent(); }
 }
-const WHITE = new T.Color(1, 1, 1);
+const WHITE = new T.Color(1, 1, 1), HOLD = new T.Matrix4();

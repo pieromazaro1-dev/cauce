@@ -22,6 +22,8 @@ import { AIR, LAMPS, plain, samples, surface } from './surface';
 import { GRADES, Lens } from './lens';
 import { Film } from './film';
 import { GLASS, Mirror, SHINY, reflectable } from './mirror';
+import { layer, lite } from './capas';
+import type { Ground } from './fisica';
 
 const CAST: Partial<Record<Who, () => Figure>> = {
   olmo: () => { const a = new Actor('Rogue_Hooded', { tint: 0xa8e0d0, scale: 0.95 }); return a; },
@@ -42,7 +44,7 @@ export function castNpc(ref: string): Figure {
 }
 /** Oficio de cada vecino: gesto, cada cuántos segundos, cuánto dura y hacia dónde mira. */
 const JOBS: Record<string, [string, number, number, number]> = { brasa: ['1H_Melee_Attack_Chop', 1.6, 0.9, -2.5], tomo: ['Use_Item', 6, 1.8, 0.3], agata: ['Interact', 4.5, 1.6, 2.6], lope: ['PickUp', 5.5, 1.3, 0.8], teo: ['2H_Melee_Attack_Chop', 2.9, 1.3, -1.2], iria: ['1H_Ranged_Shoot', 5.2, 1, -0.6], olmo: ['Interact', 5, 1.5, 0.2], debt: ['Spellcasting', 8, 2.2, 0] };
-interface Foe { y?: number; a: Figure; state: string; x: number; z: number; ring?: T.Sprite; seen: boolean }
+interface Foe { /** Lo que falta por recorrer del último empujón. */ ox?: number; oz?: number; kick?: { a: number; k: number }; y?: number; a: Figure; state: string; x: number; z: number; ring?: T.Sprite; seen: boolean }
 
 export class Stage {
   readonly renderer: T.WebGLRenderer;
@@ -139,6 +141,8 @@ export class Stage {
   }
 
   /** Hora y tiempo de lo que se está viendo. `forced` los fija, para comparar capturas. */
+  /** Vuelve a vestir y a montar el sitio con las capas que haya encendidas. */
+  relayer(p: Profile) { if (!this.room || this.studio) return; this.dress(look, wearOf(p)); this.heroState = ''; this.enter(this.room, p); }
   climate: Climate = { hour: 'day', weather: 'clear' }; forced?: Climate; private tone?: Grade; private critters?: (t: number, dt: number) => void; private trod = 0;
   private now(room: Room): Climate { if (this.forced) return this.forced; if (room.run?.prologue) return { hour: 'day', weather: 'clear' }; const place = room.type === 'village' ? 'village' : room.place === 'forest' || room.place === 'ruins' ? room.place : undefined; return { hour: hourOf(new Date().getHours()), weather: place ? weatherOf(place, place === 'village' ? villageSlot(Date.now()) : room.run!.seed) : 'clear' }; }
   enter(room: Room, p: Profile) {
@@ -172,9 +176,9 @@ export class Stage {
   event(e: Ev) {
     const h = this.room!.hero, foe = (id: number) => this.foes.get(id);
     switch (e.t) {
-      case 'hit': { const f = foe(e.id); if (f) f.a.flash = 1; this.bits.burst(e.x, 1.2, e.z, e.crit ? 0xffd040 : 0xfff2d8, e.crit ? 12 : 6, 4); if (e.crit) this.jolt(0.16); break; }
+      case 'hit': { const f = foe(e.id); if (f) { f.a.flash = 1; if (layer('physics')) { f.kick = { a: Math.atan2(e.x - h.x, e.z - h.z), k: this.room!.brawn * (e.crit ? 1.35 : 1) }; if (f.a instanceof Actor) f.a.jerk(f.kick.a, 0.42 * f.kick.k); } } this.bits.burst(e.x, 1.2, e.z, e.crit ? 0xffd040 : 0xfff2d8, e.crit ? 12 : 6, 4); if (e.crit) this.jolt(0.16); break; }
       case 'block': this.bits.burst(e.x, 1.2, e.z, 0x9fc8ff, 7, 3.5); break;
-      case 'hurt': this.hero.flash = 1; this.jolt(0.42); this.bits.burst(h.x, 1.2, h.z, 0xff4030, 14, 4); break;
+      case 'hurt': this.hero.flash = 1; if (layer('physics')) this.hero.jerk(e.a ?? h.face + Math.PI, 0.3 + Math.min(0.6, e.n / 45)); this.jolt(0.42); this.bits.burst(h.x, 1.2, h.z, 0xff4030, 14, 4); break;
       case 'guarded': this.bits.burst(h.x, 1.2, h.z, 0x9fd8ff, 20, 5); break;
       case 'die': this.bits.burst(e.x, 1, e.z, isBoss(e.kind) ? 0xffc030 : 0xb8f0ff, isBoss(e.kind) ? 60 : 16, isBoss(e.kind) ? 8 : 3.5, { life: 0.8 }); if (isBoss(e.kind)) this.jolt(1); break;
       case 'swing': this.swing(); break;
@@ -241,6 +245,14 @@ export class Stage {
     setTimeout(() => this.arcs.add(h.x, h.z, h.face, w.range + 0.35, w.arc, two ? 0xffd9a0 : 0xe8f4ff, 0.18), w.hitAt * 700);
   }
   weapon = 'sword';
+  private solid?: Ground; private solidOf?: Room;
+  /** Suelo, muros y columnas de la sala, para lo que cae. */
+  private ground(room: Room, y: Ground['y']): Ground { if (this.solidOf !== room) { this.solidOf = room; this.solid = { y, hw: room.hw, hd: room.hd, solid: () => room.obstacles }; } this.solid!.y = y; return this.solid!; }
+  /** Un caído se derrumba hacia donde iba el golpe. Como mucho seis a la vez: el resto usa su animación. */
+  private topple(e: Enemy, f: Foe, g: Ground) {
+    const a = f.kick?.a ?? e.face + Math.PI, k = (f.kick?.k ?? 0.8) * (isBoss(e.kind) || e.kind === 'colossus' ? 0.5 : 1); if (f.a instanceof Beast) { f.a.push(a, k, g); return; }
+    let n = 0; for (const o of this.foes.values()) if (o.a instanceof Actor && o.a.doll && !o.a.doll.still) n++; if (f.a instanceof Actor && n < (lite() ? 2 : 6)) f.a.fall(a, 2.6 * k, g);
+  }
   jolt(n: number) { if (this.shaking) this.shake = Math.max(this.shake, n); }
 
   sync(room: Room, dt: number) {
@@ -251,9 +263,9 @@ export class Stage {
     H.root.position.set(h.x, this.lift, h.z); H.root.rotation.y = h.face;
     if (h.state === 'dodge') { if (this.heroState !== 'dodge') H.play('Dodge_Forward', { once: true, dur: 0.42, fade: 0.04, again: true }); }
     else if (h.state === 'skill') { /* la animación la pone el aviso de cada habilidad */ }
-    else if (h.state === 'dead') H.play('Death_A', { once: true });
+    else if (h.state === 'dead') { if (!layer('physics')) H.play('Death_A', { once: true }); else H.fall(h.face + Math.PI, 2.2, this.ground(room, up)); }
     else if (h.state === 'free') { if (h.moving > 0.05) H.move(room.burden === 2, h.moving); else if (!H.busy || H.playing.startsWith('Dodge')) H.stand(twoHanded(baseOf(this.weapon).weapon!.model)); }
-    this.heroState = h.state; H.root.visible = !(h.inv > 0 && h.state === 'free' && room.type !== 'village' && Math.sin(this.time * 45) > 0.55); H.update(dt); this.coinPile(room);
+    if (H.doll && h.state !== 'dead') H.rise(); H.windy = pl.sky?.[0] ? 1 : 0.3; this.heroState = h.state; H.root.visible = !(h.inv > 0 && h.state === 'free' && room.type !== 'village' && Math.sin(this.time * 45) > 0.55); H.update(dt); this.coinPile(room);
     // Cada zancada levanta algo del suelo que pisa: polvo, arena, hojas o agua.
     if (h.moving > 0.4 && h.state === 'free' && !wet(h.x, h.z) && this.time > this.trod) { this.trod = this.time + 0.3 + room.burden * 0.04; this.onstep(home ? footing(h.x, h.z) : room.tide ? 'plank' : ({ crypt: 'slab', forest: 'grass', mines: 'slab', ruins: 'sand', palace: 'marble' } as const)[room.place], home ? 0 : room.load); const rain = this.climate.weather === 'rain' && (home || room.place === 'forest'); this.bits.burst(h.x - Math.sin(h.face) * 0.25, 0.1, h.z - Math.cos(h.face) * 0.25, rain ? 0xbcd4e8 : { crypt: 0x8f8aa8, forest: 0x7a9a5a, mines: 0x7c8a8c, ruins: 0xf0d8a0, palace: 0xcabce0 }[home ? 'ruins' : room.place], room.burden === 2 ? 5 : 2, 0.9, { up: rain ? 1.8 : 0.9, life: 0.4, grav: rain ? 9 : 1.5 }); }
 
@@ -261,10 +273,13 @@ export class Stage {
     const shadow = (x: number, z: number, s: number) => { if (blob < 30 && !wet(x, z)) this.blobs.setMatrixAt(blob++, m.compose(v.set(x, 0.045 + (tide?.onDeck(x, z) ? DECK : home ? up(x, z) : 0), z), flat, sc.set(s, 1, s))); }; shadow(h.x, h.z, 2); if (this.wade(0, h.x, h.z, wet, home ? RIVER_Y : FLOOD, 0.5, 1)) this.onsplash();
     for (const f of this.foes.values()) f.seen = false;
     for (const e of room.enemies) {
-      const f = this.foes.get(e.id) ?? this.addFoe(e), d = ENEMIES[e.kind], moved = Math.hypot(e.x - f.x, e.z - f.z) / Math.max(dt, 0.001); f.seen = true; f.x = e.x; f.z = e.z;
-      const rise = e.state === 'spawn' ? Math.min(0, -2.4 + e.t * 3.4) : e.state === 'dead' ? Math.min(0, -(e.t - 1.3) * 2.2) : 0; f.y = f.y === undefined ? up(e.x, e.z) : f.y + (up(e.x, e.z) - f.y) * soft; f.a.root.position.set(e.x, rise + f.y, e.z); f.a.root.rotation.y = e.face;
+      const f = this.foes.get(e.id) ?? this.addFoe(e), d = ENEMIES[e.kind], moved = Math.hypot(e.x - f.x, e.z - f.z) / Math.max(dt, 0.001); const was = { x: f.x, z: f.z }; f.seen = true; f.x = e.x; f.z = e.z;
+      const rise = e.state === 'spawn' ? Math.min(0, -2.4 + e.t * 3.4) : e.state === 'dead' ? Math.min(0, -(e.t - 1.3) * 2.2) : 0; f.y = f.y === undefined ? up(e.x, e.z) : f.y + (up(e.x, e.z) - f.y) * soft;
+      // El empujón ya está hecho en las reglas; aquí se ve recorrer.
+      if (f.kick && moved * dt < 1.6) { f.ox = (f.ox ?? 0) + was.x - e.x; f.oz = (f.oz ?? 0) + was.z - e.z; } if (f.ox || f.oz) { const k = Math.exp(-dt * 13); f.ox! *= k; f.oz! *= k; if (Math.abs(f.ox!) + Math.abs(f.oz!) < 0.004) f.ox = f.oz = 0; }
+      f.a.root.position.set(e.x + (f.ox ?? 0), rise + f.y, e.z + (f.oz ?? 0)); f.a.root.rotation.y = e.face;
       if (e.move === 'leap' && e.state === 'wind') f.a.root.position.y = Math.max(0, Math.sin(Math.min(1, Math.max(0, (e.t - 0.25) / 0.45)) * Math.PI) * 1.8);
-      this.animate(e, f, moved, d.wind); f.a.update(dt);
+      if (e.state === 'dead' && f.state !== 'dead' && layer('physics')) this.topple(e, f, this.ground(room, up)); this.animate(e, f, moved, d.wind); f.a.update(dt); if (e.state !== 'dead') f.kick = undefined;
       if (e.state !== 'dead') {
         if (!e.hide) { shadow(e.x, e.z, d.r * 3.6); if (tide) this.wade(e.id, e.x, e.z, wet, FLOOD, 1.3, 0.75); }
         if (!e.hide && !isBoss(e.kind) && e.kind !== 'debt' && e.hp < e.max && bar < 38) { const y = f.a instanceof Beast ? (f.a.tall + 0.35) * (e.elite ? 1.3 : 1) : 2.75 * (e.kind === 'colossus' ? 1.5 : e.kind === 'ringer' ? 1.15 : 1) * (e.elite ? 1.25 : 1), w = e.elite ? 1.7 : 1.15, k = Math.max(0, e.hp / e.max); this.bars.setMatrixAt(bar, m.compose(v.set(e.x, y, e.z), q, sc.set(w + 0.12, 0.24, 1))); this.bars.setColorAt(bar++, c.set(0x1a1220)); v.set(-(1 - k) * w / 2, 0, 0.01).applyQuaternion(q); v.x += e.x; v.y += y; v.z += e.z; this.bars.setMatrixAt(bar, m.compose(v, q, sc.set(w * k, 0.13, 1))); this.bars.setColorAt(bar++, c.set(e.elite ? 0xffb52e : 0xff5a4a)); }
@@ -345,7 +360,7 @@ export class Stage {
     if (e.kind === 'thief') { const o = a.root.getObjectByName('loot'); if (o) o.visible = !!e.loot && e.state !== 'dead'; }
     if (e.kind === 'boss') a.mat.color.set(e.gold > 0 ? 0xffcf60 : 0xf0e4d4);
     if (e.asleep) return a.play('Lie_Idle', { speed: 0.6 });
-    if (e.state === 'dead') { if (fresh) a.play(e.id % 2 ? 'Death_A' : 'Death_B', { once: true, again: true, dur: 0.9 }); }
+    if (e.state === 'dead') { if (fresh && !(a instanceof Actor && a.doll)) a.play(e.id % 2 ? 'Death_A' : 'Death_B', { once: true, again: true, dur: 0.9 }); }
     else if (e.state === 'stagger') { if (fresh) a.play('Hit_A', { once: true, again: true, dur: 0.5 }); }
     else if (e.state === 'wind') { if (fresh) { const n = { hit: e.kind === 'guard' ? '1H_Melee_Attack_Slice_Horizontal' : '1H_Melee_Attack_Chop', leap: 'Jump_Full_Short', cast: 'Spellcast_Shoot', shoot: '2H_Ranged_Shoot', raise: 'Spellcasting', snuff: 'Spellcasting', plant: 'PickUp', toll: '2H_Melee_Attack_Chop', cross: '2H_Melee_Attack_Spin', fan: '2H_Melee_Attack_Slice', call: 'Spellcast_Raise', rain: 'Spellcast_Raise', charge: 'Running_B', slam: e.kind === 'halberdier' || e.kind === 'king' ? '2H_Melee_Attack_Slice' : '2H_Melee_Attack_Chop' }[e.move] ?? 'Idle'; a.play(n, e.move === 'charge' ? { speed: 1.8 } : { once: true, dur: wind * 1.55, again: true }); } }
     else if (e.state === 'move' && speed > 0.4) a.play(e.kind === 'guard' || e.kind === 'halberdier' || e.kind === 'colossus' || isBoss(e.kind) || e.kind === 'debt' ? 'Walking_A' : 'Running_A', { speed: isBoss(e.kind) || e.kind === 'colossus' ? 0.8 : 1 });

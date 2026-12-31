@@ -1,0 +1,20 @@
+import { expect, test, type Page } from '@playwright/test';
+const errors: string[] = [];
+test.beforeEach(({ page }) => { errors.length = 0; page.on('pageerror', e => errors.push(e.message)); page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); }); });
+test.afterEach(() => expect(errors).toEqual([]));
+async function village(p: Page, cls = 'warrior') {
+  await p.goto('/'); await p.waitForSelector('[data-e=play]');
+  await p.evaluate(cls => { const q = (window as any).__vh.p; q.hero = { cls, sex: 'm', name: 'Prueba', style: 0, skin: 1, hair: 3, cloth: 0, hat: false }; Object.assign(q.flags, { intro: 1, gate: 1, tipUse: 1 }); localStorage.setItem('valdehondo.partida', JSON.stringify(q)); }, cls);
+  await p.reload(); await p.click('[data-e=play]'); await expect(p.locator('.vil')).toBeVisible(); await expect.poll(() => p.evaluate(() => (window as any).__vh.busy)).toBe(false);
+}
+const gear = (p: Page) => p.evaluate(() => { const n: string[] = []; (window as any).__vh.stage.hero.root.traverse((o: any) => { if (o.isMesh && o.name) n.push(o.name); }); return n; });
+test('gráficos: cada capa se apaga y se enciende sin salir de la partida, y se recuerda', async ({ page }) => {
+  await village(page); expect(await gear(page)).toEqual(expect.arrayContaining(['capa', 'falda', 'hombreras']));
+  await page.click('[data-p=pause]'); await page.click('[data-gfx]'); const all = await page.locator('[data-layer]').evaluateAll(l => l.map(e => (e as HTMLElement).dataset.layer!));
+  for (const k of all) { await page.click(`[data-layer=${k}]`); await expect(page.locator(`[data-layer=${k}]`)).toHaveAttribute('aria-pressed', 'false'); }
+  expect(await gear(page)).not.toContain('capa'); await page.reload(); await page.click('[data-e=play]'); await expect(page.locator('.vil')).toBeVisible(); expect(await gear(page)).not.toContain('capa');
+  await page.click('[data-p=pause]'); await page.click('[data-gfx]'); for (const k of all) await page.click(`[data-layer=${k}]`); expect(await gear(page)).toContain('capa'); await page.click('[data-lite]'); await expect(page.locator('[data-lite]')).toHaveAttribute('aria-pressed', 'true');
+});
+test('la física nunca mueve al jugador: quieto un rato, no cambia de sitio', async ({ page }) => {
+  await village(page, 'hunter'); const at = () => page.evaluate(() => { const h = (window as any).__vh.room.hero; return [h.x, h.z]; }), a = await at(); await page.waitForTimeout(2500); expect(await at()).toEqual(a);
+});

@@ -1,4 +1,5 @@
 import type { Tx } from '../core/data';
+import { setLayers, type Layers } from '../view/capas';
 import { newProfile, openProfile, played, type Profile } from '../core/profile';
 /** La versión de prueba se juega en su propia carpeta con una copia: la partida de siempre no se toca. */
 const trial = /\/(rpg\d)\//.exec(location.pathname)?.[1];
@@ -6,11 +7,11 @@ export const TRIAL = !!trial;
 const MAIN = 'valdehondo.partida', KEY = trial ? `valdehondo.${trial}.partida` : MAIN, COPY = KEY + '.copia', PREV = KEY + '.previa', GONE = KEY + '.borrada', SET = 'valdehondo.ajustes';
 const read = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
 const write = (k: string, v: string) => { try { localStorage.setItem(k, v); return true; } catch { return false; /* sin sitio o sin permiso: se juega y se avisa */ } };
-export const settings: { lang: 0 | 1; /** De 0 a 10. */ vol: { music: number; fx: number; amb: number }; mute: boolean; /** Ofrecer anuncios opcionales. */ ads: boolean; shake: boolean; lefty: boolean; big: boolean; /** Letra más grande. */ text: boolean; /** Avisos de ataque con rayas: se distinguen sin depender del color. */ marks: boolean; test: boolean } = { lang: navigator.language.startsWith('es') ? 0 : 1, vol: { music: 7, fx: 8, amb: 7 }, mute: false, ads: true, shake: true, lefty: false, big: false, text: false, marks: false, test: false, ...(() => { try { const s = JSON.parse(read(SET) ?? '{}'); /* Antes solo había sí o no para sonido y música. */ if (!s.vol) s.vol = { music: s.music === false ? 0 : 7, fx: s.sound === false ? 0 : 8, amb: s.sound === false ? 0 : 7 }; delete s.sound; delete s.music; return s; } catch { return {}; } })() };
+export const settings: { lang: 0 | 1; /** De 0 a 10. */ vol: { music: number; fx: number; amb: number }; mute: boolean; /** Ofrecer anuncios opcionales. */ ads: boolean; shake: boolean; lefty: boolean; big: boolean; /** Letra más grande. */ text: boolean; /** Avisos de ataque con rayas: se distinguen sin depender del color. */ marks: boolean; test: boolean; /** Capas gráficas apagadas o encendidas a mano. */ layers: Partial<Layers>; /** Modo rendimiento. */ lite: boolean } = { lang: navigator.language.startsWith('es') ? 0 : 1, vol: { music: 7, fx: 8, amb: 7 }, mute: false, ads: true, shake: true, lefty: false, big: false, text: false, marks: false, test: false, layers: {}, lite: false, ...(() => { try { const s = JSON.parse(read(SET) ?? '{}'); /* Antes solo había sí o no para sonido y música. */ if (!s.vol) s.vol = { music: s.music === false ? 0 : 7, fx: s.sound === false ? 0 : 8, amb: s.sound === false ? 0 : 7 }; delete s.sound; delete s.music; return s; } catch { return {}; } })() };
 /** Abrir el juego con ?prueba activa la encuesta corta de las sesiones de prueba. */
 if (new URLSearchParams(location.search).has('prueba')) settings.test = true;
 /** Botones a la izquierda o más grandes: cada mano es distinta. */
-export const applyControls = () => { document.body.classList.toggle('lefty', settings.lefty); document.body.classList.toggle('big', settings.big); document.body.classList.toggle('text', settings.text); };
+export const applyControls = () => { setLayers(settings.layers, settings.lite); document.body.classList.toggle('lefty', settings.lefty); document.body.classList.toggle('big', settings.big); document.body.classList.toggle('text', settings.text); };
 export const saveSettings = () => write(SET, JSON.stringify(settings));
 /** Una partida que no se puede abrir se aparta en una copia: nunca se pisa sin avisar. `full`: el navegador no deja guardar. `other`: otra pestaña siguió la partida. */
 export const lost = { save: false, full: false, other: false };

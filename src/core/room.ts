@@ -73,7 +73,7 @@ export interface Usable { id: number; kind: UseKind; x: number; z: number; r: nu
 export type Ev =
   | { t: 'noise'; x: number; z: number; left: number } | { t: 'stash'; u: Usable; coins: number; lost: number } | { t: 'bag'; coins: number; x: number; z: number }
   | { t: 'hit'; x: number; z: number; n: number; crit: boolean; id: number } | { t: 'block'; x: number; z: number }
-  | { t: 'hurt'; n: number } | { t: 'guarded' } | { t: 'die'; id: number; x: number; z: number; kind: EnemyKind } | { t: 'swing'; combo: number } | { t: 'skill'; id: SkillId; r: number; x: number; z: number } | { t: 'cast'; id: SkillId } | { t: 'fizzle'; x: number; z: number; look: Shot['look'] } | { t: 'burst'; x: number; z: number; r: number; look: Shot['look'] | 'trap' } | { t: 'ward'; x: number; z: number } | { t: 'dodge' }
+  | { t: 'hurt'; n: number; /** Hacia dónde empuja el golpe, si se sabe de quién viene. */ a?: number } | { t: 'guarded' } | { t: 'die'; id: number; x: number; z: number; kind: EnemyKind } | { t: 'swing'; combo: number } | { t: 'skill'; id: SkillId; r: number; x: number; z: number } | { t: 'cast'; id: SkillId } | { t: 'fizzle'; x: number; z: number; look: Shot['look'] } | { t: 'burst'; x: number; z: number; r: number; look: Shot['look'] | 'trap' } | { t: 'ward'; x: number; z: number } | { t: 'dodge' }
   | { t: 'ready' } | { t: 'ult'; id: UltId } | { t: 'wave'; x: number; z: number; r: number } | { t: 'close' } | { t: 'phoenix' }
   | { t: 'pick'; kind: PickKind; name?: string; item?: Item } | { t: 'boom'; x: number; z: number; r: number } | { t: 'land'; x: number; z: number; r: number }
   | { t: 'clear' } | { t: 'level'; ups: number } | { t: 'use'; u: Usable } | { t: 'open'; u: Usable } | { t: 'dead' } | { t: 'saved' } | { t: 'debt'; on: boolean; took: number } | { t: 'potion' } | { t: 'spill'; n: number } | { t: 'goldbreak' } | { t: 'lured'; id: number } | { t: 'phase'; id: number; n: number } | { t: 'arrow'; x: number; z: number; ang: number; len: number } | { t: 'raised'; x: number; z: number } | { t: 'mimic'; id: number } | { t: 'met'; kind: EnemyKind }
@@ -462,6 +462,10 @@ export class Room {
       if (crit && this.boon('spark')) { const o = this.targets().find(o => o !== e && Math.hypot(o.x - e.x, o.z - e.z) < 4); if (o) this.damage(o, this.st.dmg, false); }
       return true;
   }
+  /** Con la física apagada todos empujan igual, como siempre. */
+  static physics = true;
+  /** Cuánto empujan sus golpes fuertes según la Fuerza: hasta un 60 % más. Los ligeros no cambian, para no alejar a quien se pelea de cerca. */
+  get brawn() { return Room.physics ? 1 + Math.min(0.6, this.p.attrs.str * 0.03) : 1; }
   damage(e: Enemy, n: number, stagger: boolean, crit = false) {
     if (e.state === 'dead' || e.kind === 'debt') return;
     if (n < 1e5 && this.warded(e)) { this.events.push({ t: 'immune', x: e.x, z: e.z }); return; }
@@ -478,7 +482,7 @@ export class Room {
     if (isBoss(e.kind)) { const ph = e.hp > e.max * 0.66 ? 0 : e.hp > e.max * 0.33 ? 1 : 2; if (ph > e.phase) this.turn(e, ph); }
     if (e.state === 'wind' && e.move === 'raise') this.stagger(e, 0.9);
     if (!isBoss(e.kind)) {
-      const a = Math.atan2(e.x - this.hero.x, e.z - this.hero.z), big = e.kind === 'colossus', k = (stagger ? 0.55 : 0.18) * (e.elite ? 0.5 : 1) * (big ? 0.2 : 1);
+      const a = Math.atan2(e.x - this.hero.x, e.z - this.hero.z), big = e.kind === 'colossus', k = (stagger ? 0.55 * this.brawn : 0.18) * (e.elite ? 0.5 : 1) * (big ? 0.2 : 1);
       this.slide(e, Math.sin(a) * k, Math.cos(a) * k, ENEMIES[e.kind].r);
       if (stagger && !big && !shelled(e) && !e.hide && !(e.elite && this.rng.next() < 0.5)) this.stagger(e, 0.55);
     }
@@ -538,7 +542,7 @@ export class Room {
     if (this.vigil) { this.vigil = false; n *= 0.45; this.events.push({ t: 'guarded' }); }
     const warded = h.ward > 0; if (warded) { n *= 0.3; this.events.push({ t: 'ward', x: h.x, z: h.z }); if (from) this.land(from, this.power(1.2), true, true, Math.atan2(from.x - h.x, from.z - h.z)); }
     n = Math.max(1, Math.round(n * taken(this.st.armor) * (has(this.p, 'leadheart') && this.burden === 2 ? 0.65 : 1) * (has(this.p, 'stoneface') && this.still > 0.8 ? 0.6 : 1) * (this.boon('thorns') ? 0.88 : 1) * (classOf(this.p) === 'warrior' ? 1 - 0.05 * Math.min(4, this.targets().filter(e => this.gap(e) < 3).length) : 1) * (this.tal('lastbreath') && h.hp < this.st.maxHp * 0.3 ? 0.8 : 1))); this.lastHit = from ? from.kind + (from.elite ? '+' : '') : by;
-    h.hp -= n; h.inv = 0.7; this.charge(n / this.st.maxHp * 40); this.events.push({ t: 'hurt', n });
+    h.hp -= n; h.inv = 0.7; this.charge(n / this.st.maxHp * 40); this.events.push({ t: 'hurt', n, ...(from ? { a: Math.atan2(h.x - from.x, h.z - from.z) } : {}) });
     if (this.frostCd <= 0 && has(this.p, 'lastwinter')) { this.frostCd = 6; for (const e of this.targets()) if (!isBoss(e.kind) && this.gap(e) < 3) this.stagger(e, 1.5); this.events.push({ t: 'skill', id: 'nova', r: 3, x: h.x, z: h.z }); }
     if (from?.kind === 'thief' && !from.loot && from.state !== 'dead') this.steal(from);
     if (from?.elite === 'frost' || from?.kind === 'drowned') h.chill = 1.6;

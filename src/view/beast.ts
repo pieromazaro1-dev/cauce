@@ -2,6 +2,7 @@ import * as T from 'three';
 import { ENEMIES, isBoss, type EnemyKind, type Trait } from '../core/data';
 import type { Enemy } from '../core/room';
 import type { Actor } from './assets';
+import type { Ground } from './fisica';
 import { glow } from './fx';
 import { surface } from './surface';
 import { join, type Bit } from './tools';
@@ -90,6 +91,9 @@ export class Beast implements Figure {
     this.root.add(this.inner); this.root.scale.setScalar(isBoss(kind) ? 1 : elite ? 1.3 : small ? 0.8 : 1);
   }
   play() {} stand() {} hold() {}
+  private shove?: { a: number; v: number; vy: number; x: number; z: number; y: number; spin: number; g: Ground };
+  /** Muere empujada: rueda hacia `a`, rebota y se para antes de un muro. */
+  push(a: number, k: number, g: Ground) { this.shove = { a, v: 3.4 * k, vy: 2.6 * Math.min(1.3, k), x: 0, z: 0, y: 0, spin: 0, g }; }
   /** Para los retratos: todas ocupan el mismo alto. */
   portrait() { this.root.scale.setScalar(2.65 / this.tall); this.time = 0; }
   /** Lee el estado del enemigo; la postura sale de él en cada fotograma. */
@@ -116,12 +120,19 @@ export class Beast implements Figure {
     else if (k === 'archivist') { l.position.y += Math.sin(t * 1.6) * 0.14; r.position.y -= Math.sin(t * 1.6) * 0.14; head.position.y += Math.sin(t * 1.1) * 0.08; I.rotation.z = s * 0.03 * run; if (wind) { const hit = w > 0.86; if (e!.move === 'hands' || e!.move === 'slam') { const y = hit ? -1.55 : 1.5 * load; l.position.y += y; r.position.y += y; l.position.z += 0.5; r.position.z += 0.5; } else if (e!.move === 'fan') { l.position.x += 0.5 * load; r.position.x -= 0.5 * load; l.rotation.y = -1.2 * load; r.rotation.y = 1.2 * load; } else { l.rotation.x = r.rotation.x = -1.4 * load; l.position.y += load; r.position.y += load; head.rotation.x = -0.25 * load; } } }
     if (stun && k !== 'scarab') { I.rotation.z = Math.sin(t * 16) * 0.05 + 0.14; I.rotation.x = 0.12; }
     // Al caer se tumban de lado; los jefes y las piedras se hunden donde están.
-    this.down = e?.state === 'dead' ? Math.min(1, this.down + dt * 2.6) : 0; if (this.down) { const q = this.down * this.down; if (boss || k === 'spitter') { I.scale.set(1 + q * 0.12, 1 - q * 0.55, 1 + q * 0.12); if (head) head.rotation.x = q * 0.7; } else { I.rotation.z = q * 1.45; I.position.y = q * 0.3; } }
+    this.down = e?.state === 'dead' ? Math.min(1, this.down + dt * 2.6) : 0; if (this.down) { const q = this.down * this.down; if (boss || k === 'spitter') { I.scale.set(1 + q * 0.12, 1 - q * 0.55, 1 + q * 0.12); if (head) head.rotation.x = q * 0.7; } else if (this.shove) this.tumble(dt); else { I.rotation.z = q * 1.45; I.position.y = q * 0.3; } }
     for (const o of this.eyes) o.visible = !stone && !e?.asleep && !this.down && !(stun && k === 'scarab');
     this.mat.color.set(stone ? 0x8f8c92 : 0xffffff);
     this.flash = Math.max(0, this.flash - dt * 7); this.mat.emissive.copy(this.glow); if (e && e.weak > 0 && !this.down) this.mat.emissive.set(0x6a5a18); this.mat.emissive.lerp(WHITE, this.flash * 0.8);
   }
+  private tumble(dt: number) {
+    const s = this.shove!, r = this.root, h = Math.min(dt, 0.04), g = s.g, k = r.scale.x, wide = 0.4 * k; s.vy -= 16 * h; s.y = Math.max(0, s.y + s.vy * h); if (s.y === 0 && s.vy < 0) { s.vy *= s.vy < -1.4 ? -0.32 : 0; s.v *= 0.55; } if (s.y === 0) s.v *= Math.exp(-5 * h);
+    let x = r.position.x + s.x + Math.sin(s.a) * s.v * h, z = r.position.z + s.z + Math.cos(s.a) * s.v * h; for (const o of g.solid()) if ('r' in o) { const d = Math.hypot(x - o.x, z - o.z), m = o.r + wide; if (d < m) { x = o.x + (x - o.x) / (d || 1) * m; z = o.z + (z - o.z) / (d || 1) * m; } } else { const px = o.hw + wide - Math.abs(x - o.x), pz = o.hd + wide - Math.abs(z - o.z); if (px > 0 && pz > 0) { if (px < pz) x += x < o.x ? -px : px; else z += z < o.z ? -pz : pz; } }
+    s.x = Math.max(-g.hw + wide, Math.min(g.hw - wide, x)) - r.position.x; s.z = Math.max(-g.hd + wide, Math.min(g.hd - wide, z)) - r.position.z; s.spin += (1.5 - s.spin) * (1 - Math.exp(-7 * h));
+    // Gira alrededor del eje que cruza el empujón, visto desde el cuerpo.
+    const a = s.a - r.rotation.y, I = this.inner; I.quaternion.setFromAxisAngle(AXIS.set(Math.cos(a), 0, -Math.sin(a)), s.spin); const c = Math.cos(r.rotation.y), n = Math.sin(r.rotation.y); I.position.set((s.x * c - s.z * n) / k, s.y / k + Math.sin(s.spin) * 0.3, (s.x * n + s.z * c) / k);
+  }
   dispose() { for (const o of this.eyes) o.material.dispose(); this.mat.dispose(); this.root.removeFromParent(); }
 }
-const WHITE = new T.Color(1, 1, 1);
+const WHITE = new T.Color(1, 1, 1), AXIS = new T.Vector3();
 export const isWild = (k: EnemyKind) => k in SHAPES;

@@ -8,6 +8,8 @@ import { Rng } from '../core/rng';
 import { LOST } from '../core/data';
 import { Shafts, Flames, Motes, flock, flowing, turf, waterMat } from './alive';
 import { Batch, part, prop } from './assets';
+import { layer } from './capas';
+import { Cloth, type Ball } from './fisica';
 import { reflectable } from './mirror';
 import { join, type Bit } from './tools';
 import { KIND, LIT, finish, surface } from './surface';
@@ -59,7 +61,8 @@ export function dungeon(room: Room): Place {
     if (!on || crack && Math.abs(crack.x - x) < 1.5 && Math.abs(crack.z - z) < 2.5) continue;
     b.add('mazmorra', 'torch_mounted', x, z, { y: 2.2, rot }); const g = glow(t.torch, 3.2, 0.75); g.position.set(x + Math.sin(rot) * 0.5, 3, z + Math.cos(rot) * 0.5); group.add(g); flames.push(g); motes.put('ember', 7, [g.position.x - 0.15, g.position.x + 0.15, 2.8, 3, g.position.z - 0.1, g.position.z + 0.1], { life: 1.7, size: 0.075, color: [t.torch, 0xffd9a0], vel: [0, 0.9, 0], wander: 0.12 }); lights.push([g.position.x, 2.8, g.position.z, t.torch]);
   }
-  if (doors.length !== 1) for (const x of [-1.6, 1.6]) if (room.type === 'boss' || doors.length === 0) b.add('mazmorra', t.banner, x * 2, -hd + 0.0, { y: 0.3 });
+  const flags: ((dt: number, room: Room) => void)[] = [];
+  if (doors.length !== 1) for (const x of [-1.6, 1.6]) if (room.type === 'boss' || doors.length === 0) { if (layer('physics')) flags.push(hang(group, t.banner, x * 2, 0.3, -hd)); else b.add('mazmorra', t.banner, x * 2, -hd + 0.0, { y: 0.3 }); }
   if (deep) for (const o of room.obstacles) { if ('r' in o && room.solid.has(o)) b.add('mazmorra', 'pillar', o.x, o.z, { s: 0.75, sy: 1.1, tint: 0x9a7452 }); }
   else for (const o of room.obstacles) if ('r' in o && room.solid.has(o)) b.add('mazmorra', royal || r.next() < 0.5 || room.type === 'boss' ? 'pillar_decorated' : 'pillar', o.x, o.z, { sy: 0.8, tint: t.tint });
   // Decorado pegado a los muros: da vida sin estorbar el combate.
@@ -82,7 +85,13 @@ export function dungeon(room: Room): Place {
   group.add(rays.build()); const fade = (dt: number) => { rays.power.value += ((room.dark ? 0.15 : 1) - rays.power.value) * Math.min(1, dt * 4); };
   group.add(reflectable(b.build()), reflectable(fire.build()), motes.build());
   let time = 0;
-  return { group, bg: t.bg, fog: [24, 44], hemi: [new T.Color(t.sky).lerp(new T.Color(0xb8b4c8), 0.55).getHex(), 0x3a2c40, 1.75], sun: [0xfff0dc, 1.5, new T.Vector3(-5, 14, 7)], hero: [0xffd9a8, 26], lights, marks, sky: [0, 0.8], mirror: () => room.tide && room.tide.level > 0.01 ? room.tide.level * (FLOOD + 0.3) - 0.3 : 0.03, tick: (now, dt) => { time += dt; tideTick(now, dt); fade(dt); fire.on.value = room.dark ? 0 : 1; flames.forEach((f, k) => { f.visible = !room.dark; const v = 1 + Math.sin(time * 11 + k * 7) * 0.05 + Math.sin(time * 23 + k) * 0.04; f.scale.setScalar(3.2 * v); }); } };
+  return { group, bg: t.bg, fog: [24, 44], hemi: [new T.Color(t.sky).lerp(new T.Color(0xb8b4c8), 0.55).getHex(), 0x3a2c40, 1.75], sun: [0xfff0dc, 1.5, new T.Vector3(-5, 14, 7)], hero: [0xffd9a8, 26], lights, marks, sky: [0, 0.8], mirror: () => room.tide && room.tide.level > 0.01 ? room.tide.level * (FLOOD + 0.3) - 0.3 : 0.03, tick: (now, dt) => { time += dt; for (const f of flags) f(dt, room); tideTick(now, dt); fade(dt); fire.on.value = room.dark ? 0 : 1; flames.forEach((f, k) => { f.visible = !room.dark; const v = 1 + Math.sin(time * 11 + k * 7) * 0.05 + Math.sin(time * 23 + k) * 0.04; f.scale.setScalar(3.2 * v); }); } };
+}
+
+/** Estandarte de tela: cuelga de su barra, ondea y se aparta si alguien lo roza. */
+function hang(group: T.Group, name: string, x: number, y: number, z: number) {
+  const m = prop('mazmorra', name), at = new T.Matrix4().makeTranslation(x, y, z), home = new T.Matrix4(), c = new Cloth(m.geometry, m.material as T.Material, { kind: 'sheet', nu: 4, nv: 8, memory: 0.02 }), who: Ball[] = [[new T.Vector3(), 0.55], [new T.Vector3(), 0.55]]; c.mesh.receiveShadow = true; group.add(reflectable(c.mesh));
+  return (dt: number, room: Room) => { const h = room.hero; who[0][0].set(h.x, 0.5, h.z); who[1][0].set(h.x, 1.4, h.z); c.step(dt, at, home, who, 0, 0.7); };
 }
 
 /** Señal visible de cada cosa con la que se puede interactuar. */

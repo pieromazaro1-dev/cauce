@@ -75,3 +75,34 @@ Todas llevan interruptor en Pausa → Gráficos y se guardan aparte de la partid
 7. **Pendiente:** teléfono real.
 8. **Commit:** ver el historial de la rama, «Prompt 0».
 
+
+## Prompt 1 · Base 3D
+
+![Clases antes y ahora](capas3d/01-clases-antes-ahora.jpg)
+![Caída de los enemigos](capas3d/01-caida.jpg)
+
+1. **Hecho.**
+   - **Capa 1, malla: encendida.** Guerrero de nivel 1 sin placas: túnica, cuello de piel y una hombrera de cuero; el acero llega con las corazas. Mago con túnica hasta el suelo y cuello alto. Cazador con arco y carcaj a la espalda. Casco, pecho, hombreras, botas, capa, falda, correas y espalda son mallas propias unidas al mismo esqueleto; arma, escudo y bastón ya iban en los huesos de la mano. Tres niveles de detalle: completo de cerca, medio en juego, simple de lejos, en la sombra y en el reflejo.
+   - **Capa 2, física: encendida.** Tela en capa, falda, correas y estandartes. Caída con peso al morir (como mucho seis a la vez; dos en modo rendimiento). El cuerpo se inclina con cada golpe. Los golpes fuertes empujan hasta un 60 % más según la Fuerza.
+   - **Interruptores:** Pausa → Gráficos. Se aplican sin salir de la partida y se guardan aparte de ella.
+2. **Archivos.** Nuevos: `src/view/capas.ts`, `detalle.ts`, `fisica.ts`, `simplificador.d.ts`, `tests/capas.test.ts`, `e2e/capas.spec.ts`. Cambiados: `src/core/room.ts`, `src/main.ts`, `src/ui/store.ts`, `src/ui/ui.ts`, `src/view/assets.ts`, `beast.ts`, `places.ts`, `stage.ts`.
+3. **Pruebas.** Tipos sin errores. 344 reglas (7 nuevas): 90 caídas a 20, 60 y 144 fotogramas sin hundirse ni atravesar muros o columnas; tela 600 pasos con giros y saltos de sala; empuje según la Fuerza; héroe quieto; interruptores. 115 pruebas de navegador (2 nuevas): 114 bien y una caída en el motor de Safari por pérdida del contexto gráfico, con otro Chrome abierto a la vez; repetido después sin interferencias, Safari completo pasa 5 de 5 dos veces. Procesador 4 veces más lento: 16,7 ms de mediana en las seis escenas; el peor 5 % del combate es 33,5 ms, igual que en la 0.23.0 (33,4–33,5).
+4. **Errores y arreglos.**
+   - Telas demasiado caras (0,77 ms por personaje): bucles reescritos sin crear objetos y menos vértices. Quedó en 0,24 ms. Dos intentos.
+   - La capa mordía la ropa de debajo: más aire entre tela y cuerpo. Un intento.
+   - Empujar más en cada golpe bajaba las victorias del Guerrero de prueba en las Minas: 55 de 200 frente a 68. Ahora solo empujan más los golpes fuertes: 136 de 400 frente a 131. Dos intentos; el listón de la regla no se tocó.
+   - Un emoji del sistema en el botón nuevo: quitado.
+5. **FPS.** Tiempo de gráfica y triángulos, mismo banco que el Prompt 0:
+
+| Sitio | Gráfica antes | Ahora | Procesador antes | Ahora | Triángulos antes | Ahora |
+|---|---|---|---|---|---|---|
+| Aldea | 4,07 ms | 3,98 | 1,8 ms | 2,0 | 141.676 | 129.136 |
+| Cripta | 5,21 | 4,35 | 2,9 | 2,9 | 101.731 | 69.456 |
+| Minas | 5,26 | 4,54 | 2,8 | 3,0 | 102.044 | 70.116 |
+| Bosque | 3,34 | 3,15 | 1,6 | 1,9 | 46.290 | 44.834 |
+| Ruinas | 2,68 | 2,72 | 1,2 | 1,5 | 52.346 | 48.491 |
+| Palacio | 5,75 | 4,97 | 3,3 | 3,3 | 106.615 | 73.310 |
+
+6. **Decisiones.** El arco es visible, no un arma nueva: así no cambian botín ni semillas. El pelo no lleva tela suelta: es una pieza rígida corta y moverla la separaba de la cabeza. La física es visual salvo el empuje, y ninguna parte mueve al jugador. Se usa el simplificador que ya trae Three.js: nada nuevo instalado.
+7. **Pendiente.** Teléfono real.
+8. **Commit.** «Prompt 1 - Base 3D», en el historial de `capas-3d`.
