@@ -106,3 +106,36 @@ Todas llevan interruptor en Pausa → Gráficos y se guardan aparte de la partid
 6. **Decisiones.** El arco es visible, no un arma nueva: así no cambian botín ni semillas. El pelo no lleva tela suelta: es una pieza rígida corta y moverla la separaba de la cabeza. La física es visual salvo el empuje, y ninguna parte mueve al jugador. Se usa el simplificador que ya trae Three.js: nada nuevo instalado.
 7. **Pendiente.** Teléfono real.
 8. **Commit.** «Prompt 1 - Base 3D», en el historial de `capas-3d`.
+
+## Prompt 2 · Mundo
+
+![Zonas antes y ahora](capas3d/02-zonas-antes-ahora.jpg)
+![El río nace en cascadas y llega al mar](capas3d/02-rio.jpg)
+![Sombra de antorcha: con la capa y sin ella](capas3d/02-sombra-antorcha.jpg)
+
+1. **Hecho.**
+   - **Capa 4, ruido: encendida.** Colinas alrededor de la aldea; el río baja por dos cascadas, cruza la aldea y sale al mar. Suelo del Bosque, macizos de roca y tono de cada losa salen de un ruido con la semilla de la sala. Dos manchas amplias de luz y tono evitan que el dibujo se repita. Lo que se pisa no cambia de altura ni de choques.
+   - **Capa 5, sombras: encendida.** El mapa de sombra avanza por casillas enteras: los bordes no tiemblan al andar. Su nitidez depende de la distancia de la cámara (2048 cerca, 1536 lejos, 768 en modo rendimiento). Antorchas y hechizos dan sombra suave de seis cuerpos, calculada en el propio suelo. El hechizo más cercano alumbra mientras vuela. La mancha de contacto bajo cada figura se conserva.
+   - **Capa 10, niebla: encendida en Bosque, Cripta, Minas y Palacio.** Se espesa junto al suelo, tiene grosor al mover la cámara y toma el color de las antorchas. Se abre alrededor del héroe y de las salidas, y apenas cubre enemigos ni trampas. Haces nuevos entre los troncos. En modo rendimiento vuelve la niebla sencilla.
+2. **Archivos.** Nuevos: `src/core/noise.ts`, `tests/mundo.test.ts`. Cambiados: `src/core/village.ts`, `src/view/capas.ts`, `palace.ts`, `places.ts`, `stage.ts`, `surface.ts`, `wild.ts`.
+3. **Pruebas.** Reglas: 350 de 350, con seis nuevas (ruido con valores fijados, 300 salas de cinco zonas con todas las salidas alcanzables, río siempre cuesta abajo, colinas fuera de lo que se pisa). Navegador: 114 de 115 en la pasada completa; la que falló se arregló y se repitió con otras cuatro, 5 de 5. Rendimiento con procesador 4 veces más lento: mediana 16,7 ms; combate, p95 33,5 ms, igual que antes (dos pasadas en reposo; una anterior dio 50 ms con otra tarea al lado). Consola sin errores en el banco.
+4. **Errores y arreglos.**
+   - La primera niebla lavaba el Bosque, las Ruinas y las losas trampa del Palacio: tres ajustes de cantidad; fuera de Aldea y Ruinas; trampas protegidas.
+   - Las sombras de antorcha costaban hasta 2 ms: solo focos cercanos y sin el del héroe. Dos intentos.
+   - Esas sombras no se apreciaban al comparar con y sin: más fuerza y más alcance. Tres intentos. Sigue siendo una sombra discreta.
+   - La niebla aclaraba el suelo bajo las rayas de aviso para quien no distingue colores, y el negro perdía contraste: rayas más opacas. Un intento.
+5. **FPS.** Tiempo de gráfica por fotograma:
+
+| Sitio | 0.23.0 | Prompt 1 | Ahora |
+|---|---|---|---|
+| Aldea | 4,07 ms | 3,98 | 4,57 |
+| Cripta | 5,21 | 4,35 | 5,42 |
+| Minas | 5,26 | 4,54 | 5,48 |
+| Bosque | 3,34 | 3,15 | 3,71 |
+| Ruinas | 2,68 | 2,72 | 3,03 |
+| Palacio | 5,75 | 4,97 | 5,99 |
+
+   Entre 0,2 y 0,5 ms más que la 0.23.0, con 16,7 ms de presupuesto.
+6. **Decisiones.** El valle es el mismo para todos (semilla fija) y las salas cambian con cada expedición: así las semillas compartidas siguen valiendo. Las sombras de antorcha se calculan en el suelo y no con mapas: seis mapas por foco no caben en un móvil. Siguen valiendo las conexiones de siempre: una puerta principal por zona, con camino hasta ella.
+7. **Pendiente.** Teléfono real.
+8. **Commit.** «Prompt 2 - Mundo», en el historial de `capas-3d`.

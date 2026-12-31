@@ -1,10 +1,11 @@
-import { bed, BRIDGE, FEAST, GATES, HOMES, SPOTS, STALL, river } from '../core/village';
+import { bed, BRIDGE, FEAST, GATES, HOMES, SPOTS, STALL, river, hill, source } from '../core/village';
 import * as T from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { Profile, Building } from '../core/profile';
 import type { Room, Usable } from '../core/room';
 import type { RoomType } from '../core/run';
 import { Rng } from '../core/rng';
+import { Noise } from '../core/noise';
 import { LOST } from '../core/data';
 import { Shafts, Flames, Motes, flock, flowing, turf, waterMat } from './alive';
 import { Batch, part, prop } from './assets';
@@ -39,8 +40,10 @@ export function dungeon(room: Room): Place {
   if (room.place === 'forest' || room.place === 'ruins') { const w = wilderness(room); for (const u of room.uses) mark(u, w.group, w.marks); return w; }
   const deep = room.place === 'mines', base = THEMES[room.type as Exclude<RoomType, 'village'>], royal = room.place === 'palace', t = royal ? { ...base, ...PALACE, bg: room.type === 'boss' ? 0x1c0f24 : PALACE.bg } : deep ? { ...base, ...MINE, bg: room.type === 'boss' ? 0x101a1c : MINE.bg } : base, b = new Batch(), r = new Rng(room.run!.seed + room.run!.depth * 13 + (room.type === 'secret' ? 7 : 0)), { hw, hd } = room;
   const group = new T.Group(), marks = new Map<number, T.Object3D>(), lights: Place['lights'] = [], flames: T.Sprite[] = [], fire = new Flames(), motes = new Motes(room.run!.depth + 2);
+  // Cada losa saca su tono de un ruido con la semilla de la sala: manchas amplias que no se repiten.
+  const spots = new Noise(room.run!.seed + room.run!.depth * 7), stain = (c: number, x: number, z: number) => layer('relief') ? new T.Color(c).multiplyScalar(0.84 + 0.34 * spots.sum(x * 0.16, z * 0.16, 3)).getHex() : c;
   const dirt = deep || !royal && room.type === 'story' || room.type === 'secret';
-  for (let x = -hw - 1; x < hw + 3; x += 4) for (let z = -hd - 1; z < hd + 6; z += 4) b.add('mazmorra', dirt ? (r.next() < 0.3 ? 'floor_dirt_large_rocky' : 'floor_dirt_large') : (Math.abs(x + 1) > hw - 2 || z + 1 < -hd + 2) && !royal && r.next() < 0.22 ? 'floor_tile_large_rocks' : 'floor_tile_large', x + 1, z + 1, { rot: r.int(4) * HALF, tint: t.floor, y: r.next() * 0.02 });
+  for (let x = -hw - 1; x < hw + 3; x += 4) for (let z = -hd - 1; z < hd + 6; z += 4) b.add('mazmorra', dirt ? (r.next() < 0.3 ? 'floor_dirt_large_rocky' : 'floor_dirt_large') : (Math.abs(x + 1) > hw - 2 || z + 1 < -hd + 2) && !royal && r.next() < 0.22 ? 'floor_tile_large_rocks' : 'floor_tile_large', x + 1, z + 1, { rot: r.int(4) * HALF, tint: stain(t.floor, x, z), y: r.next() * 0.02 });
   const wall = (a: number, c: number, at: (v: number) => [number, number, number]) => {
     if (c - a < 0.4) return; const n = Math.max(1, Math.round((c - a) / 4)), w = (c - a) / n;
     for (let k = 0; k < n; k++) { const [x, z, rot] = at(a + w * (k + 0.5)); if (deep) { b.add('minas', ['wall_scaffold', 'wall_scaffold', 'wall_window_closed_scaffold', 'wall_archedwindow_gated_scaffold'][r.int(w > 2.5 ? 4 : 2)], x, z, { rot, sx: w / 4, tint: t.tint }); continue; } if (royal) { b.add('mazmorra', w > 2.5 ? ['wall_arched', 'wall_pillar', 'wall_window_closed', 'wall_pillar'][k % 4] : 'wall', x, z, { rot, sx: w / 4, tint: t.tint }); continue; } b.add('mazmorra', ['wall', 'wall', 'wall', 'wall_broken', 'wall_pillar', 'wall_shelves'][r.int(w > 2.5 ? 6 : 3)], x, z, { rot, sx: w / 4, tint: t.tint }); }
@@ -151,6 +154,8 @@ export function village(room: Room, p: Profile): Place {
   }
   for (const [x, z] of [[-13.8, -4], [8.6, 3], [1.6, -14.2], [-8, -10.6], [-17.4, 8.4], [7.8, 9.2], [-10.4, 13]]) b.add('aldea', r.next() < 0.5 ? 'tree_single_A' : 'tree_single_B', x, z, { s: 3, rot: r.next() * 6 });
   for (let k = 0; k < 26; k++) { const z = r.range(-13, 14), s = r.next() < 0.5 ? -1 : 1; if (Math.abs(z - BRIDGE) < 2.4) continue; b.add('aldea', 'rock_single_' + 'ABCD'[r.int(4)], river(z) + s * r.range(0.1, 0.7), z, { s: 2.2, y: -0.62, rot: r.next() * 6 }); if (k % 2) b.add('aldea', k % 4 === 1 ? 'waterlily_A' : 'waterplant_A', river(z + 1) + r.range(-0.9, 0.9), z + 1, { s: 4, y: -0.42 }); }
+  // Cascadas: rocas a los lados y vapor al pie.
+  if (layer('relief')) for (const [z, y] of [[-14.7, 0], [-19.2, 1.15]] as const) { for (let k = 0; k < 7; k++) { const s = k % 2 ? 1 : -1; b.add('aldea', 'rock_single_' + 'ABCD'[k % 4], river(z) + s * (1.7 + r.next() * 0.9), z - 0.4 + r.next() * 0.9, { s: 3.6 + r.next() * 2.4, y: y - 0.35 + r.next() * 0.5, rot: r.next() * 6 }); } air.put('smoke', 10, [river(z) - 1.3, river(z) + 1.3, y - 0.4, y - 0.1, z + 0.5, z + 0.9], { life: 2.4, size: 0.85, color: [0xeaf8ff, 0xd8eef8], vel: [0.1, 0.35, 0.3], wander: 0.15 }); }
   // Puente de tablas hacia las Minas.
   const planks = new T.Mesh(new T.BoxGeometry(4.8, 0.22, 2.8), surface({ color: 0x9a6a42, tint: false, kind: 2.4 })); planks.position.set(river(BRIDGE), 0.05, BRIDGE); planks.receiveShadow = true; group.add(planks);
   for (const s of [-1, 1]) for (let k = 0; k < 3; k++) { const q = new T.Mesh(new T.BoxGeometry(0.22, 1, 0.22), planks.material); q.position.set(river(BRIDGE) - 2 + k * 2, 0.5, BRIDGE + s * 1.45); group.add(q); if (k < 2) { const h = new T.Mesh(new T.BoxGeometry(2, 0.14, 0.14), planks.material); h.position.set(river(BRIDGE) - 1 + k * 2, 0.85, BRIDGE + s * 1.45); group.add(h); } }
@@ -190,10 +195,10 @@ export function village(room: Room, p: Profile): Place {
 }
 /** Río y mar en una malla: la corriente sigue el cauce, y en la costa las olas entran hacia la arena. */
 function water() {
-  const strip = new T.PlaneGeometry(1, 1, 16, 90), p = strip.getAttribute('position'); for (let i = 0; i < p.count; i++) { const z = -5 - p.getY(i) * 46; p.setXYZ(i, river(z) + p.getX(i) * 5.2, 0, z); }
+  const high = layer('relief'), strip = new T.PlaneGeometry(1, 1, 16, high ? 170 : 90), p = strip.getAttribute('position'); for (let i = 0; i < p.count; i++) { const z = -5 - p.getY(i) * 46; p.setXYZ(i, river(z) + p.getX(i) * 5.2, high ? source(z) : 0, z); }
   const sea = new T.PlaneGeometry(130, 60, 50, 30).rotateX(-HALF).translate(0, 0, 48); for (const g of [strip, sea]) { g.deleteAttribute('uv'); g.deleteAttribute('normal'); }
   const all = mergeGeometries([strip, sea]); strip.dispose(); sea.dispose();
-  const m = new T.Mesh(flowing(all, (x, z) => { const k = Math.max(0, Math.min(1, (z - 14) / 5)), w = Math.abs(x - river(z)), bank = (w - 0.75) / 0.98, coast = (1 - (z - 17) / 5) * Math.min(1, Math.max(0, w / 2 - 0.6)); return [x - river(z), z, Math.max(0, Math.min(1.1, bank * (1 - k) + coast * k)), k]; }), waterMat({ deep: 0x1d6f9a, shallow: 0x4fb4c8, foam: 0xf2fbff, sun: [0xfff0c8, -9, 16, -8] }));
+  const m = new T.Mesh(flowing(all, (x, z) => { const k = Math.max(0, Math.min(1, (z - 14) / 5)), w = Math.abs(x - river(z)), bank = (w - 0.75) / 0.98, coast = (1 - (z - 17) / 5) * Math.min(1, Math.max(0, w / 2 - 0.6)); return [x - river(z), z, Math.max(0, Math.min(1.1, bank * (1 - k) + coast * k + (high ? Math.min(0.9, Math.max(0, source(z) - source(z + 0.3) - 0.03) * 2.6) : 0))), k]; }), waterMat({ deep: 0x1d6f9a, shallow: 0x4fb4c8, foam: 0xf2fbff, sun: [0xfff0c8, -9, 16, -8] }));
   m.position.y = RIVER_Y; m.userData.own = true; return m;
 }
 /** Qué hay en cada punto de la aldea: distancia al camino, al río y a la costa. */
@@ -210,10 +215,10 @@ export function groundAt(x: number, z: number) {
 /** Altura del agua del río y del mar. */
 export const RIVER_Y = -0.5;
 function ground() {
-  const g = new T.PlaneGeometry(84, 72, GX, GZ); g.rotateX(-HALF); g.translate(0, 0, -8); const a = g.getAttribute('position'), col = new Float32Array(a.count * 3), c = new T.Color(), r = new Rng(12);
+  const g = new T.PlaneGeometry(84, 72, GX, GZ); g.rotateX(-HALF); g.translate(0, 0, -8); const a = g.getAttribute('position'), col = new Float32Array(a.count * 3), c = new T.Color(), r = new Rng(12), high = layer('relief');
   for (let i = 0; i < a.count; i++) {
     const x = a.getX(i), z = a.getZ(i), { path, river: w, shore } = soil(x, z); let y = 0;
-    y = bed(w); if (z > shore) y = Math.min(y, -(z - shore) * 0.35); a.setY(i, y); heights[i] = y;
+    y = bed(w); if (z > shore) y = Math.min(y, -(z - shore) * 0.35); if (high) { const near = Math.max(0, Math.min(1, (w - 2.2) / 5)); y += source(z) * (1 - near) + hill(x, z) * near * Math.min(1, Math.max(0, (shore - z) / 6)); } a.setY(i, y); heights[i] = y;
     // Distancias, no colores: el material mezcla hierba, camino y arena con bordes naturales.
     c.setRGB(Math.min(path - 1.05, Math.hypot(x, z) - 3.2) * 0.9, Math.min(w - 2.3, shore - 2 - z) * 0.9, 0.96 + r.next() * 0.06); c.toArray(col, i * 3);
   }

@@ -1021,3 +1021,7 @@ El juego se sirve desde GitHub Pages: GitHub puede registrar la dirección IP de
 ## Capas 3D · Prompt 1
 
 **Skills usadas:** `gamedev:physics-tuning` (paso fijo, tope tras un tirón, prueba de que nada atraviesa suelo ni muros), `gamedev:performance-optimization` (medir, arreglar lo más caro y volver a medir). El detalle está en [docs/CAPAS_3D.md](docs/CAPAS_3D.md).
+
+## Capas 3D · Prompt 2
+
+**Skills usadas:** `gamedev:procedural-gen` (ruido propio con los primeros valores fijados, barrido de 300 salas comprobando salidas) y `gamedev:shader-programming` (espacios de coordenadas, bordes de `smoothstep`, comparar en movimiento).

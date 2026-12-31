@@ -2,6 +2,8 @@ import * as T from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { Obstacle, Room } from '../core/room';
 import { Rng } from '../core/rng';
+import { Noise } from '../core/noise';
+import { layer } from './capas';
 import type { RoomType } from '../core/run';
 import { MAX_PATCHES, PLATE, SPROUT } from '../core/wilds';
 import { Batch } from './assets';
@@ -15,7 +17,7 @@ import { join, type Bit } from './tools';
 
 /** Bosque y Ruinas: al aire libre, con suelo, límites y luz propios. Nada de esto sale de la mazmorra. */
 const HALF = Math.PI / 2, TAU = Math.PI * 2;
-const VERTEX = surface({ flat: true }), THORN = surface({ flat: true });
+const VERTEX = surface({ flat: true }), THORN = surface({ flat: true, clear: true }), TRAP = surface({ flat: true, clear: true });
 type Tone = { bg: number; sky: number; low: number; sun: number; power: number };
 const WOOD: Partial<Record<RoomType, Tone>> & { combat: Tone } = {
   dark: { bg: 0x0c1826, sky: 0x7f98c8, low: 0x24402c, sun: 0x9ab4e8, power: 1.1 }, flood: { bg: 0x2a5a60, sky: 0xa8dce0, low: 0x34584c, sun: 0xe8e0b0, power: 1.8 }, sleeper: { bg: 0x33304c, sky: 0xc0a8d8, low: 0x3c4a34, sun: 0xffb890, power: 1.6 }, hoard: { bg: 0x5a5a2a, sky: 0xfff0a8, low: 0x5a6a30, sun: 0xffe080, power: 2 },
@@ -32,10 +34,10 @@ const place = (bits: Bit[], x: number, z: number, rot = 0, s = 1, y = 0): Bit[] 
 const mesh = (bits: Bit[]) => { const m = new T.Mesh(join(bits, 'rock'), VERTEX); m.castShadow = m.receiveShadow = true; m.customDepthMaterial = swayDepth; m.userData.own = true; return m; };
 
 function floor(room: Room, q: number, r: Rng, wood: boolean) {
-  const w = room.hw * 2 + 34, d = room.hd * 2 + 34, g = new T.PlaneGeometry(w, d, 62, 70).rotateX(-HALF), p = g.getAttribute('position'), col = new Float32Array(p.count * 3), c = new T.Color();
+  const w = room.hw * 2 + 34, d = room.hd * 2 + 34, g = new T.PlaneGeometry(w, d, 62, 70).rotateX(-HALF), p = g.getAttribute('position'), col = new Float32Array(p.count * 3), c = new T.Color(), soft = layer('relief') ? new Noise(room.run!.seed + room.run!.depth * 7) : undefined;
   for (let i = 0; i < p.count; i++) {
-    const x = p.getX(i), z = p.getZ(i), out = Math.max(Math.abs(x) - room.hw, -z - room.hd), n = Math.sin(x * 0.9 + q) * 0.5 + Math.sin(z * 0.8 - x * 0.35 + q) * 0.5, trail = Math.abs(x - Math.sin(z * 0.35 + q) * 1.6);
-    p.setY(i, out > 0.4 ? Math.min(1.6, (out - 0.4) * (wood ? 0.24 : 0.2)) + n * 0.12 : 0);
+    const x = p.getX(i), z = p.getZ(i), out = Math.max(Math.abs(x) - room.hw, -z - room.hd), n = soft ? soft.sum(x * 0.17, z * 0.17) * 3 - 1.5 : Math.sin(x * 0.9 + q) * 0.5 + Math.sin(z * 0.8 - x * 0.35 + q) * 0.5, trail = Math.abs(x - Math.sin(z * 0.35 + q) * 1.6);
+    p.setY(i, out > 0.4 ? Math.min(1.6, (out - 0.4) * (wood ? 0.24 : 0.2)) + n * (soft ? 0.12 + Math.min(0.5, Math.max(0, out - 1) * 0.12) : 0.12) : 0);
     // Rojo: distancia a la senda. Verde: distancia a la arena suelta. Azul: luz. El borde lo dibuja el material, sin escalones.
     if (wood) c.setRGB((trail - 1.5) * 0.7, 2, out > 0 ? 0.74 : 1); else c.setRGB(Math.min(1.4, 1 - out) * 0.5 + n * 0.6, 2, out > 0 ? 1.06 : 1);
     c.b *= 0.96 + r.next() * 0.06; c.toArray(col, i * 3);
@@ -91,6 +93,8 @@ export function wilderness(room: Room): Place {
     group.add(turf(s.seed + s.depth, 420, [-hw - 1, hw + 1, -hd - 1, hd + 2], (x, _z, q) => q.next() < (Math.abs(x) > hw - 1.6 ? 0.9 : 0.35) ? { color: [0xc0a850, 0xa89848, 0xd0b868][q.int(3)], h: 0.2 + q.next() * 0.24 } : undefined)); }
   // Rayos: en el Bosque entran entre las copas, en las Ruinas cruzan los huecos del muro.
   const rays = new Shafts(); for (let k = 0; k < (wood ? 9 : 6); k++) { const q = k % 2 ? 1 : -1, x = q * r.range(hw * 0.35, hw + 0.8), z = -hd + (k + 0.5) * (hd * 2 + 2) / (wood ? 9 : 6); if (wood) { rays.put([x - 3.4, 8, z - 2.2], [x, 0.05, z], 0.7 + r.next() * 0.9, k % 3 ? 0xf4f0a0 : 0xc8f0a0, 0.12); air.put('fly', 4, [x - 2, x + 0.3, 0.3, 3.4, z - 1.2, z + 0.3], { life: 8, size: 0.1, color: [0xfff4b0], vel: [0.03, -0.04, 0.02], wander: 0.3 }); } else rays.put([x + 3.6, 7, z - 3.4], [x, 0.05, z], 1.2 + r.next() * 1.2, 0xffdf9c, 0.12); }
+  // Entre los troncos del fondo y de los lados, haces largos que dejan ver el aire.
+  if (wood && layer('fog')) for (let k = 0; k < 6; k++) { const q = k % 2 ? 1 : -1, z = -hd + 1 + k * hd * 0.32; rays.put([q * (hw + 4.5), 7.5, z - 3], [q * (hw - 1.6), 0.1, z + 0.6], 1 + (k % 3) * 0.35, 0xf0f4b8, 0.1); }
   for (const d of doors) rays.put([d, 2.9, -hd - 0.6], [d, 0.05, -hd + 3], 1.3, wood ? 0xe8f0a0 : 0xffe0a0, 0.18);
   group.add(rays.build());
   const stones = massif(room); if (stones) group.add(stones); const wet = flood(room, group, b);
@@ -129,9 +133,9 @@ function sun(room: Room, group: T.Group, _power: number): Tick {
 /** Los macizos que dan forma a la sala, con la piedra de cada zona. Bajos por delante para no tapar la pelea. */
 const ROCK: Record<Room['place'], { c: number[]; top: number }> = { crypt: { c: [0x7d7896, 0x6c6786, 0x8d88a6], top: 0x9d98b6 }, forest: { c: [0x6a6a5a, 0x5a5c4c, 0x7a7866], top: 0x5f8f44 }, mines: { c: [0x5c686c, 0x4c585e, 0x6d7a7c], top: 0x7f8f90 }, ruins: { c: [0xead6a6, 0xe0c890, 0xd0b27a], top: 0xf4e4b8 }, palace: { c: [0x6a5880, 0x5c4a72, 0x7a688f], top: 0xb8892f } };
 export function massif(room: Room): T.Mesh | undefined {
-  if (!room.walls.size) return; const r = new Rng(room.run!.seed + 41), { c, top } = ROCK[room.place], bits: Bit[] = [];
+  if (!room.walls.size) return; const r = new Rng(room.run!.seed + 41), { c, top } = ROCK[room.place], bits: Bit[] = [], soft = layer('relief') ? new Noise(room.run!.seed + 41) : undefined;
   for (const o of room.walls) { if (!('hw' in o)) continue; const low = o.z > 2 ? 0.8 : 1.35, nx = Math.max(1, Math.round(o.hw * 2 / 1.15)), nz = Math.max(1, Math.round(o.hd * 2 / 1.15)), w = o.hw * 2 / nx, l = o.hd * 2 / nz;
-    for (let i = 0; i < nx; i++) for (let k = 0; k < nz; k++) { const h = low * r.range(0.82, 1.25), x = o.x - o.hw + w * (i + 0.5), z = o.z - o.hd + l * (k + 0.5); bits.push([box(w - 0.03, h, l - 0.03, x, h / 2, z), c[r.int(3)]], [box(w - 0.14, 0.1, l - 0.14, x, h + 0.04, z), room.place === 'forest' || room.place === 'palace' ? top : r.next() < 0.5 ? top : c[2]]); if (r.next() < 0.3) bits.push(...place(room.place === 'forest' ? [[new T.IcosahedronGeometry(0.42, 0).scale(1, 0.7, 1), 0x6f9a48, 0.05]] : [[new T.DodecahedronGeometry(0.26, 0), c[r.int(3)]]], x, z, r.next() * 6, 1, h + 0.2)); } }
+    for (let i = 0; i < nx; i++) for (let k = 0; k < nz; k++) { const x = o.x - o.hw + w * (i + 0.5), z = o.z - o.hd + l * (k + 0.5), h = low * (soft ? 0.74 + 0.5 * soft.sum(x * 0.45, z * 0.45, 3) + r.range(0, 0.12) : r.range(0.82, 1.25)); bits.push([box(w - 0.03, h, l - 0.03, x, h / 2, z), c[r.int(3)]], [box(w - 0.14, 0.1, l - 0.14, x, h + 0.04, z), room.place === 'forest' || room.place === 'palace' ? top : r.next() < 0.5 ? top : c[2]]); if (r.next() < 0.3) bits.push(...place(room.place === 'forest' ? [[new T.IcosahedronGeometry(0.42, 0).scale(1, 0.7, 1), 0x6f9a48, 0.05]] : [[new T.DodecahedronGeometry(0.26, 0), c[r.int(3)]]], x, z, r.next() * 6, 1, h + 0.2)); } }
   return mesh(bits);
 }
 /** Faroles de pie: apagados hasta que alguien se acerca. Cada uno enciende su propia llama y pasa a alumbrar la sala. */
@@ -146,8 +150,8 @@ export function vault(room: Room, group: T.Group, tint: number): Tick {
   const s = room.spikes; if (!s) return () => {}; const n = s.cells.length;
   const holes = Array.from({ length: 9 }, (_, k) => [(k % 3 - 1) * 0.56, (Math.floor(k / 3) - 1) * 0.56]);
   const plate = mesh(s.cells.flatMap((c): Bit[] => [[box(PLATE * 2, 0.08, PLATE * 2, c.x, 0.06, c.z), 0x4a4458], [box(PLATE * 2 - 0.2, 0.1, PLATE * 2 - 0.2, c.x, 0.06, c.z), 0x6a6480], ...holes.map(([x, z]): Bit => [new T.CylinderGeometry(0.12, 0.12, 0.02, 6).translate(c.x + x, 0.115, c.z + z), 0x17121f])]));
-  const spike = mergeGeometries(holes.map(([x, z]) => new T.ConeGeometry(0.1, 1, 5).translate(x, 0.5, z))), up = new T.InstancedMesh(spike, surface({ color: 0xd0d8e8, flat: true, tint: false, kind: KIND.metal }), n), rim = new T.Shape([[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => new T.Vector2(a * PLATE, b * PLATE))); rim.holes.push(new T.Path([[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => new T.Vector2(a * (PLATE - 0.14), b * (PLATE - 0.14)))));
-  const edge = new T.InstancedMesh(new T.ShapeGeometry(rim).rotateX(-HALF), new T.MeshBasicMaterial({ transparent: true, depthWrite: false, fog: false }), n); edge.renderOrder = 2; for (const m of [up, edge]) { m.frustumCulled = false; m.userData.own = true; } up.castShadow = true; group.add(plate, up, edge);
+  const spike = mergeGeometries(holes.map(([x, z]) => new T.ConeGeometry(0.1, 1, 5).translate(x, 0.5, z))), up = new T.InstancedMesh(spike, surface({ color: 0xd0d8e8, flat: true, tint: false, kind: KIND.metal, clear: true }), n), rim = new T.Shape([[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => new T.Vector2(a * PLATE, b * PLATE))); rim.holes.push(new T.Path([[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => new T.Vector2(a * (PLATE - 0.14), b * (PLATE - 0.14)))));
+  const edge = new T.InstancedMesh(new T.ShapeGeometry(rim).rotateX(-HALF), new T.MeshBasicMaterial({ transparent: true, depthWrite: false, fog: false }), n); edge.renderOrder = 2; for (const m of [up, edge]) { m.frustumCulled = false; m.userData.own = true; } up.castShadow = true; plate.material = TRAP; group.add(plate, up, edge);
   const M = new T.Matrix4(), c = new T.Color(), rise = s.cells.map(() => -1);
   return (t, dt) => { s.cells.forEach((q, k) => { const mine = q.g === s.turn, want = mine && s.phase === 'up' ? 0.05 : mine && s.phase === 'warn' ? -0.82 : -1.05; rise[k] += (want - rise[k]) * Math.min(1, dt * (want > 0 ? 30 : 8)); up.setMatrixAt(k, M.makeTranslation(q.x, rise[k], q.z)); edge.setMatrixAt(k, M.makeTranslation(q.x, 0.14, q.z)); edge.setColorAt(k, c.set(mine && s.phase !== 'rest' ? 0xff4a30 : 0x3a3448).multiplyScalar(mine && s.phase === 'warn' ? 0.6 + Math.abs(Math.sin(t * 10)) * 0.4 : 1)); }); up.instanceMatrix.needsUpdate = edge.instanceMatrix.needsUpdate = true; if (edge.instanceColor) edge.instanceColor.needsUpdate = true; };
 }

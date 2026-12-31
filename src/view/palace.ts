@@ -24,7 +24,7 @@ export function court(room: Room, group: T.Group): (t: number, dt: number) => vo
     const { x, z } = s, w = s.hw * 2 - 0.2, d = s.hd * 2 - 0.2; frame.push(box(w, 0.03, d, x, 0.035, z, 0x5c4a78)); for (const q of [-1, 1]) frame.push(box(w, 0.045, 0.12, x, 0.045, z + q * (d / 2 - 0.06), 0xb8892f), box(0.12, 0.045, d, x + q * (w / 2 - 0.06), 0.045, z, 0xb8892f)); frame.push(paint(new T.TorusGeometry(0.5, 0.06, 4, 18).rotateX(-Math.PI / 2).translate(x, 0.06, z), 0xb8892f));
     const m = new T.MeshBasicMaterial({ color: 0xffc83c, transparent: true, opacity: 0, depthWrite: false, fog: false }), g = new T.Mesh(new T.PlaneGeometry(w, d).rotateX(-Math.PI / 2), m); g.position.set(x, 0.08 + LIFT, z); g.renderOrder = 1; g.userData.own = true; g.visible = false; group.add(g); lights.set(s, { g, m, k: 0 }); 
   }
-  const plates = own(frame); plates.position.y = LIFT; group.add(plates);
+  const plates = own(frame); plates.material = surface({ flat: true, clear: true }); plates.position.y = LIFT; group.add(plates);
   // Hilo del Heraldo y escudo de quien nombra: enseñan a quién hay que callar.
   const wire = new T.MeshBasicMaterial({ color: 0xffe08a, transparent: true, opacity: 0.75, blending: T.AdditiveBlending, depthWrite: false, fog: false }), shellMat = new T.MeshBasicMaterial({ color: 0xffe08a, transparent: true, opacity: 0.3, wireframe: true, blending: T.AdditiveBlending, depthWrite: false, fog: false });
   const links = [0, 1, 2].map(() => { const line = new T.Mesh(new T.BoxGeometry(0.09, 0.09, 1), wire), shell = new T.Mesh(new T.IcosahedronGeometry(1, 1), shellMat); line.visible = shell.visible = false; line.userData.own = shell.userData.own = true; group.add(line, shell); return { line, shell }; });

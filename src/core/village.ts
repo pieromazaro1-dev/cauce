@@ -1,6 +1,7 @@
 /** Dónde está cada cosa de la aldea y por dónde se puede andar. Sin gráficos. */
 import { hasWork, wellOpen } from './works';
 import { Rng } from './rng';
+import { Noise } from './noise';
 import type { Building, Profile } from './profile';
 import type { Room } from './room';
 import type { Hour } from './today';
@@ -8,6 +9,11 @@ import { ORDER, ZONES, type ZoneId } from './run';
 
 export const river = (z: number) => 11.5 + Math.sin(z * 0.22) * 1.6;
 export const BRIDGE = -3.5;
+/** Cuánto sube el cauce al norte de la aldea: dos cascadas y un remanso. Hacia el mar nunca vuelve a subir. */
+export const source = (z: number) => { const s = (a: number, b: number) => { const k = Math.max(0, Math.min(1, (a - z) / (a - b))); return k * k * (3 - 2 * k); }; return 1.15 * s(-14.4, -15.3) + 1.5 * s(-18.8, -19.8) + 0.05 * Math.max(0, -15 - z); };
+const HILLS = new Noise(77);
+/** Colinas fuera de donde se anda. Dentro, cero: el paso y los choques no cambian. */
+export const hill = (x: number, z: number) => { const out = Math.max(-x - 19.8, x - 21.5, -z - 14.8); if (out <= 0) return 0; const k = Math.min(1, out / 6); return k * k * (3 - 2 * k) * (0.4 + 3 * HILLS.sum(x * 0.13, z * 0.13)); };
 /** Fondo del río según lo lejos que se esté del centro: orilla suave, un escalón donde se hace pie y el cauce hondo. */
 export const bed = (w: number) => w > 2.15 ? 0 : w > 1.75 ? -0.52 * (2.15 - w) / 0.4 : w > 1.1 ? -0.52 - 0.2 * (1.75 - w) / 0.65 : -0.72 - 0.5 * Math.min(1, (1.1 - w) / 0.3);
 /** Hasta dónde se puede entrar: con el agua por los tobillos. */

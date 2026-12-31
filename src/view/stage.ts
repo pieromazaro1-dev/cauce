@@ -18,7 +18,7 @@ import type { Grade } from './lens';
 import { villageSlot, weatherOf, type Climate } from '../core/sky';
 import { hourOf } from '../core/today';
 import { dungeon, footing, groundAt, mark, RIVER_Y, village, type Place } from './places';
-import { AIR, LAMPS, plain, samples, surface } from './surface';
+import { AIR, LAMPS, MIST, plain, samples, surface } from './surface';
 import { GRADES, Lens } from './lens';
 import { Film } from './film';
 import { GLASS, Mirror, SHINY, reflectable } from './mirror';
@@ -149,7 +149,7 @@ export class Stage {
     this.leave(); this.room = room; this.calm = 2; this.slowT = this.slowN = 0; this.resize(); const pl = this.place = room.type === 'village' ? village(room, p) : dungeon(room); this.scene.add(pl.group);
     const spot = room.type === 'village' ? 'village' : room.place; this.climate = this.now(room); this.tone = dress(pl, this.climate, spot, GRADES[spot], [room.hw, room.hd]); { const f = fauna(room, room.run ? room.run.seed + room.run.depth : 3, (x, z) => room.type === 'village' ? groundAt(x, z) : room.tide?.onDeck(x, z) ? DECK : 0); if (f) pl.group.add(f.mesh); this.critters = f?.tick; }
     this.scene.background = new T.Color(pl.bg); const f = this.scene.fog as T.Fog; f.color.set(pl.bg); f.near = pl.fog[0]; f.far = pl.fog[1];
-    this.hemi.color.set(pl.hemi[0]); this.hemi.groundColor.set(pl.hemi[1]); this.hemi.intensity = pl.hemi[2]; this.sun.color.set(pl.sun[0]); this.sun.intensity = pl.sun[1]; LAMPS.lampHue.value[0].set(pl.hero[0]); LAMPS.lampAt.value[0].w = pl.hero[1]; LAMPS.hall.value.set(room.hw, -room.hd, room.type === 'village' ? 0 : pl.sky?.[0] ? 0.16 : 0.5); AIR.cloud.value = pl.sky?.[0] ?? 0; this.lens.grade(this.tone); 
+    this.hemi.color.set(pl.hemi[0]); this.hemi.groundColor.set(pl.hemi[1]); this.hemi.intensity = pl.hemi[2]; this.sun.color.set(pl.sun[0]); this.sun.intensity = pl.sun[1]; LAMPS.lampHue.value[0].set(pl.hero[0]); LAMPS.lampAt.value[0].w = pl.hero[1]; LAMPS.hall.value.set(room.hw, -room.hd, room.type === 'village' ? 0 : pl.sky?.[0] ? 0.16 : 0.5); AIR.cloud.value = pl.sky?.[0] ?? 0; this.layered(room); this.lens.grade(this.tone); 
     for (const u of room.uses) { const who = u.kind === 'npc' ? u.ref! : u.kind === 'ferran' ? u.ref ?? 'ferran' : u.kind === 'merchant' ? 'debt' : u.kind === 'shop' ? 'olmo' : ''; if (who) { const a = castNpc(who); a.root.position.set(u.x, 0, u.z); this.scene.add(reflectable(a.root)); this.npcs.set(u.id, a); if (who === 'ferran') a.play('Interact', { speed: 0.6 }); } }
     this.hero.play('Idle', { again: true }); this.heroState = ''; this.focus.set(room.hero.x, 0, room.hero.z); this.gear(p, true);
     // Al final, con el héroe ya vestido: si se cambia después, lo preparado se tira.
@@ -245,6 +245,29 @@ export class Stage {
     setTimeout(() => this.arcs.add(h.x, h.z, h.face, w.range + 0.35, w.arc, two ? 0xffd9a0 : 0xe8f4ff, 0.18), w.hitAt * 700);
   }
   weapon = 'sword';
+  /** Lo que las capas de relieve, sombra y niebla necesitan saber de la sala. */
+  private layered(room: Room) {
+    const run = room.run, s = ((run?.seed ?? 77) * 31 + (run?.depth ?? 0) * 7) >>> 0, on = layer('relief'), doors = room.type === 'village' || room.type === 'boss' ? [] : (run?.next.length ?? 0) === 1 ? [0, 0] : [-3.5, 3.5];
+    MIST.vary.value.set(on ? s % 97 * 0.37 : 0, on ? s % 89 * 0.41 : 0, on ? 1 : 0); MIST.ways.value.set(doors[0] ?? 0, doors[1] ?? 0, -room.hd, doors.length ? 1 : 0); this.shades();
+  }
+  /** Nitidez de la sombra según lo lejos que está la cámara y lo que aguante el aparato. */
+  private shades() {
+    const on = layer('shadows'), t = this.tier > 5 ? 0 : this.tier, size = !on ? 1024 : lite() || t > 2 ? 768 : this.dist > 22 || t ? 1536 : 2048, sh = this.sun.shadow; MIST.haze.value = layer('fog') && t < 3 ? { forest: 0.5, crypt: 0.45, mines: 0.6, palace: 0.5, village: 0, ruins: 0 }[this.room?.type === 'village' ? 'village' : this.room?.place ?? 'village'] ?? 0 : 0; LAMPS.shade.value = on && !lite() && t < 3 ? 1 : 0; sh.radius = on ? size / 1024 * 1.7 : 1;
+    if (sh.mapSize.x !== size) { sh.mapSize.set(size, size); sh.map?.dispose(); sh.map = null; }
+  }
+  /** Los que tapan la luz de antorchas y hechizos: el héroe y los cinco más cercanos. */
+  private occlude(room: Room) {
+    const o = LAMPS.occ.value, h = room.hero, d = (e: { x: number; z: number }) => Math.hypot(e.x - h.x, e.z - h.z); o[0].set(h.x, h.z, 0.42, 1.9); let n = 1;
+    for (const e of room.enemies.filter(e => !e.hide && e.state !== 'dead' && d(e) < 11).sort((a, b) => d(a) - d(b)).slice(0, 5)) o[n++].set(e.x, e.z, ENEMIES[e.kind].r * 0.95, isBoss(e.kind) || e.kind === 'colossus' ? 2.8 : 1.8);
+    if (room.type === 'village') for (const u of room.uses.filter(u => this.npcs.has(u.id)).sort((a, b) => d(a) - d(b)).slice(0, 5)) o[n++].set(u.x, u.z, 0.42, 1.9); for (; n < 6; n++) o[n].z = 0;
+  }
+  private spell = { id: -1, k: 0 };
+  /** El hechizo más cercano ocupa el tercer foco mientras vuela: alumbra y da sombra. Entra y sale sin salto. */
+  private cast(room: Room, dt: number) {
+    const s = this.spell, l = LAMPS.lampAt.value[2]; let best: { x: number; z: number; y: number; c: number; id: number } | undefined, far = 13;
+    if (layer('shadows')) { const h = room.hero, see = (x: number, z: number, y: number, c: number, id: number) => { const d = Math.hypot(x - h.x, z - h.z); if (d < far) { far = d; best = { x, z, y, c, id }; } }; for (const q of room.shots) if (q.look === 'orb' || q.look === 'spark') see(q.x, q.z, 1.2, SHOT[q.look], q.id); for (const z of room.zones) if (z.friendly && !z.charge) see(z.x + (1 - z.t / z.dur) * 2.4, z.z, 0.5 + (1 - z.t / z.dur) * 9, z.r < 2.2 ? 0xc9a6ff : 0xff8a40, z.id); }
+    s.k += ((best ? 1 : 0) - s.k) * (1 - Math.exp(-dt * 16)); if (!best || s.k < 0.03) { l.w *= 1 - s.k; return; } l.set(best.x, best.y, best.z, 26 * s.k); LAMPS.lampHue.value[2].set(best.c);
+  }
   private solid?: Ground; private solidOf?: Room;
   /** Suelo, muros y columnas de la sala, para lo que cae. */
   private ground(room: Room, y: Ground['y']): Ground { if (this.solidOf !== room) { this.solidOf = room; this.solid = { y, hw: room.hw, hd: room.hd, solid: () => room.obstacles }; } this.solid!.y = y; return this.solid!; }
@@ -299,7 +322,7 @@ export class Stage {
     for (const p of room.picks) { if (p.kind === 'coin') { if (n < 160) this.coins.setMatrixAt(n++, m.compose(v.set(p.x, p.y + 0.18 + (tide?.wet(p.x, p.z) ? FLOOD - 0.1 : up(p.x, p.z)), p.z), new T.Quaternion().setFromEuler(e.set(1.1, this.time * 3 + p.id, 0)), sc.setScalar(1.35))); } else { live.add(p.id); let o = this.loot.get(p.id); if (!o) { o = this.addLoot(p); this.loot.set(p.id, o); this.scene.add(o); } o.position.set(p.x, p.y + Math.max(0, up(p.x, p.z)), p.z); o.children[0].rotation.y = this.time * 2; o.children[0].position.y = 0.5 + Math.sin(this.time * 3 + p.id) * 0.12; } }
     this.coins.count = n; this.coins.instanceMatrix.needsUpdate = true; for (const [id, o] of this.loot) if (!live.has(id)) { o.removeFromParent(); this.loot.delete(id); }
 
-    const near = [...pl.lights].sort((a, b) => Math.hypot(a[0] - h.x, a[2] - h.z) - Math.hypot(b[0] - h.x, b[2] - h.z)); [0, 1].forEach(k => { const s = near[k], l = LAMPS.lampAt.value[k + 1]; if (s) { l.set(s[0] * 0.88, s[1], s[2] * 0.94, (34 + Math.sin(this.time * 9 + k * 4) * 2 + Math.sin(this.time * 23 + k * 2) * 1.5) * (s[4] ? 1.25 : this.dim > 0.95 ? 1 : this.dim * 0.4)); LAMPS.lampHue.value[k + 1].set(s[3]); } else l.w = 0; });
+    const near = [...pl.lights].sort((a, b) => Math.hypot(a[0] - h.x, a[2] - h.z) - Math.hypot(b[0] - h.x, b[2] - h.z)); [0, 1].forEach(k => { const s = near[k], l = LAMPS.lampAt.value[k + 1]; if (s) { l.set(s[0] * 0.88, s[1], s[2] * 0.94, (34 + Math.sin(this.time * 9 + k * 4) * 2 + Math.sin(this.time * 23 + k * 2) * 1.5) * (s[4] ? 1.25 : this.dim > 0.95 ? 1 : this.dim * 0.4)); LAMPS.lampHue.value[k + 1].set(s[3]); } else l.w = 0; }); this.cast(room, dt); this.occlude(room);
     { const l = LAMPS.lampAt.value[0]; l.set(h.x, 3.4, h.z + 0.6, l.w); } AIR.gust.value = (this.place!.sky?.[1] ?? 1) * (1 + 0.35 * Math.sin(this.time * 0.29) + 0.2 * Math.sin(this.time * 0.71)); pl.tick?.(this.time, dt); this.critters?.(this.time, dt); this.bits.update(dt); this.arcs.update(dt); this.camera(room, dt);
   }
   private steps = new Map<number, { x: number; z: number; t: number }>(); onsplash = () => {}; /** Cada zancada en seco: qué suelo pisa y cuánto lleva encima. */ onstep: (on: 'earth' | 'grass' | 'sand' | 'slab' | 'plank' | 'marble', load: number) => void = () => {};
@@ -343,7 +366,9 @@ export class Stage {
     if (room.boss && (this.cam.aspect < 1 || room.boss.kind === 'matron' || room.boss.kind === 'archivist')) { tx = tx * 0.75 + room.boss.x * 0.25; const q = this.cam.aspect < 1 ? 0.25 : 0.34; tz = tz * (1 - q) + room.boss.z * q; }
     this.focus.x += (tx - this.focus.x) * k; this.focus.z += (tz - this.focus.z) * k; this.shake = Math.max(0, this.shake - dt * 2.4); const s = this.shake * this.shake * 0.9;
     this.cam.position.set(this.focus.x + Math.sin(this.time * 61) * s, this.dist * 0.76, this.focus.z + this.dist * 0.65 + Math.cos(this.time * 53) * s); this.cam.lookAt(this.focus.x, 0.6, this.focus.z);
-    this.sun.position.copy(this.place!.sun[2]).add(this.focus); this.sun.target.position.copy(this.focus);
+    // La sombra avanza por casillas enteras de su mapa: así los bordes no tiemblan al andar.
+    const at = PV.copy(this.focus); if (layer('shadows')) { const f = LX.copy(this.place!.sun[2]).normalize(), rx = LY.set(0, 1, 0).cross(f).normalize(), uy = LZ.copy(f).cross(rx), cell = 26 / this.sun.shadow.mapSize.x, a = at.dot(rx), b = at.dot(uy); at.addScaledVector(rx, Math.round(a / cell) * cell - a).addScaledVector(uy, Math.round(b / cell) * cell - b); }
+    this.sun.position.copy(this.place!.sun[2]).add(at); this.sun.target.position.copy(at);
   }
   private addFoe(e: Enemy): Foe {
     const a = e.kind === 'debt' ? CAST.debt!() : foeActor(e.kind, e.elite, e.echo);
@@ -389,7 +414,7 @@ export class Stage {
     if (this.tier > 5 || fps > 54) return; if (!this.tier) this.first = fps; else if (this.tier === 4 && fps < this.first * 1.08) { this.tier = 9; this.quality(0); return; }
     this.quality(++this.tier);
   }
-  private quality(t: number) { const top = Math.min(devicePixelRatio, 1.6); this.ratio = t < 1 ? top : t < 4 ? Math.min(top, 1.4) : t < 5 ? Math.min(top, 1.2) : 1; this.mirrors = t < 2; this.lens.glow = t < 3; this.sun.castShadow = t < 5; this.resize(); }
+  private quality(t: number) { const top = Math.min(devicePixelRatio, 1.6); this.ratio = t < 1 ? top : t < 4 ? Math.min(top, 1.4) : t < 5 ? Math.min(top, 1.2) : 1; this.mirrors = t < 2; this.lens.glow = t < 3; this.sun.castShadow = t < 5; this.shades(); this.resize(); }
   render(dt: number) {
     const level = this.place?.mirror?.(); GLASS.power.value = level === undefined || !this.mirrors ? 0 : 1; LAMPS.lampOn.value = 1; 
     // Con holgura, reflejos y sombras se pintan en todos los fotogramas: así no van a saltos. Si el móvil va justo, se turnan y cuestan la mitad.
@@ -403,4 +428,4 @@ export class Stage {
 export const wearOf = (p: Profile): Wear => { const id = (s: 'helm' | 'boots') => p.gear[s].base, h = id('helm'), b = id('boots'); return { armor: p.gear.armor.base, ...(h === 'hood' || p.flags.hideHelm ? {} : { helm: h }), ...(b === 'wraps' ? {} : { boots: b }) }; };
 const drops = new Map<string, T.Mesh>();
 const drop = (id: string) => { let m = drops.get(id); if (!m) drops.set(id, m = gearFigure(HELMS[id] || BOOTS[id] ? id : 'cask')); const o = m.clone(); o.scale.setScalar(HELMS[id] ? 0.5 : 0.9); if (HELMS[id]) o.position.y = -0.4; return o; };
-const PV = new T.Vector3(), ORB = new T.IcosahedronGeometry(1, 1), SHOT = { orb: 0xb58cff, spark: 0x7fd8ff, bolt: 0xf0ffc8, knife: 0xdfe8f4 };
+const PV = new T.Vector3(), LX = new T.Vector3(), LY = new T.Vector3(), LZ = new T.Vector3(), ORB = new T.IcosahedronGeometry(1, 1), SHOT = { orb: 0xb58cff, spark: 0x7fd8ff, bolt: 0xf0ffc8, knife: 0xdfe8f4 };

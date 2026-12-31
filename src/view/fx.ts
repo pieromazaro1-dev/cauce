@@ -49,7 +49,7 @@ const zoneMat = new T.ShaderMaterial({
   fragmentShader: `varying vec2 u,g2; uniform float stripes,foe,p,line,ar,inn,w,half_,ang; uniform vec3 col;
   void main(){ float d,e,f; if(line>.5){ d=max(abs(u.x),1.-(1.-abs(u.y))*ar); f=step((u.y+1.)*.5,p);} else { d=length(u); f=step(d,inn+(1.-inn)*p);} if(d>1.||d<inn) discard; float g=99.; if(half_<4.){ float a=atan(u.x,-u.y)-ang; a=abs(atan(sin(a),cos(a))); if(a>half_) discard; g=(half_-a)*d; }
   e=smoothstep(1.-w,1.-w*.5,d); if(inn>0.) e=max(e,1.-smoothstep(inn+w*.3,inn+w*.7,d)); e=max(e,1.-smoothstep(.03,.07,g)); gl_FragColor=vec4(mix(col,vec3(1.,.93,.75),e*(.35+.65*p)), e*.95+(1.-e)*(.2+f*.34));
-  if(stripes*foe>.5){ float k=smoothstep(.44,.5,abs(fract((g2.x+g2.y)*.8)-.5)*2.); gl_FragColor=mix(vec4(mix(vec3(.02),vec3(1.,.8,.05),k),.42+f*.4),vec4(1.,1.,1.,1.),e); }
+  if(stripes*foe>.5){ float k=smoothstep(.44,.5,abs(fract((g2.x+g2.y)*.8)-.5)*2.); gl_FragColor=mix(vec4(mix(vec3(.02),vec3(1.,.8,.05),k),.6+f*.3),vec4(1.,1.,1.,1.),e); }
   #include <colorspace_fragment>
   }`,
 });
