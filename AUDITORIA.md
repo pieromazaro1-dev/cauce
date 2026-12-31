@@ -1,6 +1,6 @@
 # Auditoría · `fase-rpg-9`
 
-Fecha: 2026-12-30, versión 0.22.2. `fase-rpg-9` es la rama oficial y de ella sale la web; el resto, en [`RAMAS.md`](RAMAS.md). Es el juego principal: https://pieromazaro1-dev.github.io/valdehondo/.
+Fecha: 2026-12-30, versión 0.23.0. `fase-rpg-9` es la rama oficial y de ella sale la web; el resto, en [`RAMAS.md`](RAMAS.md). Es el juego principal: https://pieromazaro1-dev.github.io/valdehondo/.
 
 ## Cola de 8 mejoras
 | Mejora | Versión | Rama | Estado |
@@ -394,6 +394,21 @@ Commit del juego: [`cd64d6e`](https://github.com/pieromazaro1-dev/valdehondo/com
 **Pruebas:** 321 reglas (3 nuevas) y 96 de navegador (5 nuevas), todas bien. Fluidez: con el PC ocupado por otros programas, 4 de 5 mediciones de la 0.18.1 se salieron del límite (95 % por debajo de 34 ms). Alternada con la 0.18.0 con el PC tranquilo, las dos dieron lo mismo y pasaron. **Límite:** si se borran los datos del navegador y no hay código guardado, no se puede recuperar. Eso solo lo resuelven las cuentas.
 
 **Skill usada:** `gamedev:save-systems` (copia de la última buena, no sustituir en silencio, ranura aparte).
+
+### Iconos propios, texto grande y rayas (0.23.0)
+Commit del juego: HASH18.
+
+| Qué | Estado | Dónde | Captura |
+|---|---|---|---|
+| 99 iconos propios; ningún emoji del sistema | Hecho; una regla lo vigila | `herramientas/iconos.py`, `tests/iconos.test.ts` | [128](docs/capturas/128-iconos-propios.jpg) |
+| Texto grande | Hecho; ventanas principales sin cortes en 4 tamaños y 2 idiomas | `src/ui/ui.css`, `e2e/accesible.spec.ts` | [127](docs/capturas/127-texto-y-rayas.jpg) |
+| Avisos con rayas | Hecho en las zonas de ataque del suelo. Las losas, rayos y zarzas propios de cada zona conservan su aspecto | `stripes()` en `src/view/fx.ts` | [127](docs/capturas/127-texto-y-rayas.jpg) |
+
+La prueba encontró dos cortes con texto grande, corregidos: las pestañas del diario y el mapa en horizontal.
+
+**Pruebas:** 337 reglas y 113 de 113 en navegador.
+
+**Skill usada:** `gamedev:game-ui-ux` (el color nunca como única señal, texto ampliable, contraste).
 
 ### Preparada para Google Play (0.22.2)
 Commit del juego: [`31e0d5b`](https://github.com/pieromazaro1-dev/valdehondo/commit/31e0d5b).
@@ -817,8 +832,8 @@ Las seis están hechas desde la 0.10.0. Detalle, archivos y capturas en «Las se
 | Sonido | Parcial: existe y se activa; calidad no juzgada de oído, pruebas en silencio | `src/ui/audio.ts` | Juega con volumen | [18, ajuste](docs/capturas/18-ajustes.png) |
 | Música | Parcial: por el mismo motivo | `src/ui/audio.ts` | Entra en la aldea | [18, ajuste](docs/capturas/18-ajustes.png) |
 | Español e inglés | Hecho | `src/ui/store.ts` | Pausa → Español / English | [19](docs/capturas/19-ingles.png) |
-| Accesibilidad | Parcial: botones de 48 px, rareza con forma y color, quitar temblor, foco visible. También zurdos y botones grandes. Faltan texto grande y avisos para daltonismo | `src/ui/ui.css`, `ui.ts` | Pausa → Temblor | [18](docs/capturas/18-ajustes.png) |
-| Monetización | No hecho | — | — | Pendiente |
+| Accesibilidad | Hecho: botones de 48 px, rareza con forma y color, quitar temblor, foco visible, zurdos, botones grandes y, desde la 0.23.0, texto grande y avisos con rayas. Sin revisar por personas con baja visión o daltonismo | `src/ui/ui.css`, `ui.ts` | Pausa → Temblor | [18](docs/capturas/18-ajustes.png) |
+| Monetización | No hay, por decisión del dueño: sin compras y con los anuncios quitados (0.20.1) | — | — | — |
 | Analítica | No hecho. Hay un diario de prueba local que no se envía | `src/ui/diary.ts` | Pausa → Datos de prueba | [18](docs/capturas/18-ajustes.png) |
 
 ## 3. Capturas

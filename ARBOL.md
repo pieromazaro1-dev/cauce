@@ -2,7 +2,7 @@
 
 | Rama | Commit de partida | Fecha |
 |---|---|---|
-| `fase-rpg-9` | `4d6b99b` | 2026-12-30 |
+| `fase-rpg-9` | `b008493` | 2026-12-30 |
 
 Un archivo no puede contener el código de su propio commit: se anota el inmediatamente anterior.
 
@@ -58,7 +58,7 @@ Un archivo no puede contener el código de su propio commit: se anota el inmedia
 | `e2e/` | Pruebas en navegador |
 | `tools/` | Utilidades de desarrollo |
 
-## Árbol completo (474 archivos)
+## Árbol completo (480 archivos)
 ```text
 cauce/
 ├── .github/
@@ -162,17 +162,19 @@ cauce/
 │   └── variables.gradle
 ├── docs/
 │   ├── assets/
-│   │   ├── firebase-DpiLOZVK.js
+│   │   ├── firebase-B1vWUHSi.js
 │   │   ├── firebase-FMv3Y0Ni.js
 │   │   ├── iconos-BOd42zng.woff
+│   │   ├── iconos-DLlChjaZ.woff
+│   │   ├── index-4_OlT-Ca.css
 │   │   ├── index-BGxkqq2m.js
-│   │   ├── index-DaOHT3LY.js
+│   │   ├── index-C1RwAEDp.js
 │   │   ├── index-UiztNHk8.css
-│   │   ├── native-BG6t4Rnv.js
+│   │   ├── native-8fip_qV3.js
 │   │   ├── native-CBaMGU_b.js
-│   │   ├── web-BB0nikLc.js
-│   │   ├── web-Bz_GGBWU.js
-│   │   ├── web-D97q8zl8.js
+│   │   ├── web-B9SFqdRR.js
+│   │   ├── web-BIx62Ze_.js
+│   │   ├── web-ESCHYMDP.js
 │   │   ├── web-MkO7xWn8.js
 │   │   ├── web-NLLq-dTx.js
 │   │   └── web-ok5GMgZH.js
@@ -229,6 +231,8 @@ cauce/
 │   │   ├── 124-iconos-propios.jpg
 │   │   ├── 125-musica-combate.jpg
 │   │   ├── 126-app-android.jpg
+│   │   ├── 127-texto-y-rayas.jpg
+│   │   ├── 128-iconos-propios.jpg
 │   │   ├── 13-movil-vertical.png
 │   │   ├── 14-movil-horizontal.png
 │   │   ├── 15-jefe-atajo-de-prueba.png
@@ -368,6 +372,7 @@ cauce/
 │   ├── LICENCIAS-TERCEROS.txt
 │   └── privacidad.html
 ├── e2e/
+│   ├── accesible.spec.ts                    Texto grande y avisos con rayas
 │   ├── anuncios.spec.ts                     Flujo de anuncios en navegador
 │   ├── app.spec.ts                          Atrás, documentos y que la web no cargue la app
 │   ├── audio.spec.ts                        Música por zona, volúmenes y silencio en navegador
@@ -523,6 +528,7 @@ cauce/
 │   ├── guardado.test.ts                     Copias y código de partida
 │   ├── historia.test.ts                     Reglas de historia, prólogo y hojas
 │   ├── hondo.ts                             Mide pisos de Pesadilla por nivel
+│   ├── iconos.test.ts                       Vigila que no quede ningún emoji del sistema
 │   ├── minas.test.ts                        Reglas de las Minas
 │   ├── nube.test.ts                         Decisión entre partidas
 │   ├── obras.test.ts                        El pozo y las obras

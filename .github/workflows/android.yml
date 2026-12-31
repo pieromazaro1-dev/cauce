@@ -3,7 +3,7 @@
 name: Android
 on:
   push:
-    branches: [app-android, google-play, main]
+    branches: [app-android, google-play, iconos-menus, main]
   workflow_dispatch:
 permissions:
   contents: read

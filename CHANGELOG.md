@@ -1,5 +1,10 @@
 # Cambios
 
+## 0.23.0 — 2026-12-30 · Se lee y se entiende mejor
+- **Iconos propios en todo el juego:** ya no queda ningún emoji del teléfono. Se ven igual en todos los móviles.
+- **Texto grande** (Pausa): crecen las ventanas, las misiones y los avisos.
+- **Avisos con rayas** (Pausa): los ataques enemigos llevan franjas amarillas y negras; lo tuyo sigue azul y liso. Ayuda si distingues mal los colores.
+
 ## 0.22.2 — 2026-12-30 · Preparada para Google Play
 - **App de Android:** el botón Atrás funciona desde el primer instante de la portada.
 - **Paquete de tienda:** se fabrica solo y sin firmar. [Respuestas para Google Play](tienda/GOOGLE_PLAY.md).

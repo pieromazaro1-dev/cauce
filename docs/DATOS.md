@@ -735,4 +735,6 @@ Horas: las mismas que las rutinas de los vecinos. Solo cambia lo que se ve.
 Desde la 0.16.0, en `valdehondo.ajustes`: `vol: { music, fx, amb }`, de 0 a 10, y `mute`. Sustituyen a `sound` y `music`; si solo existen los viejos, un «no» pasa a volumen 0.
 
 ## Anuncios opcionales
+Desde la 0.23.0, en `valdehondo.ajustes`: `text` (texto grande) y `marks` (avisos con rayas), sí o no. Si faltan, no.
+
 Desde la 0.17.0, en la partida: `ads: { next, step, day, pct, left, sale?, seen }`. Falta hasta ver el primero. `next` es la hora del siguiente en milisegundos; `left`, los segundos de experiencia extra que quedan. Al leer se recorta a los topes. En la expedición, `helped` indica que ya se levantó una vez. En los ajustes, `ads` dice si se ofrecen.
