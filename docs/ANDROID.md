@@ -20,7 +20,7 @@ La partida de la web y la de la app van por separado. Se unen con la cuenta: en 
 | Guardar el código en un archivo | Sí | No: copiar o compartir |
 
 ## Cómo se fabrica
-`.github/workflows/android.yml` la compila en GitHub con cada subida a `app-android` o `main` y la prueba en un Android 15 emulado con `herramientas/probar-apk.mjs`: abrir, tocar, sonido, Atrás, segundo plano y partida guardada tras cerrar.
+`.github/workflows/android.yml` la compila en GitHub con cada subida a `app-android`, `google-play` o `main` y la prueba en un Android 15 emulado con `herramientas/probar-apk.mjs`: abrir, tocar, sonido, Atrás, segundo plano y partida guardada tras cerrar.
 
 En un PC con Android Studio: `npm ci`, `npm run app` y abrir la carpeta `android`.
 
@@ -29,8 +29,9 @@ La versión sale de `package.json`. El identificador es `com.valdehondo.juego`: 
 ## Lo que falta para Google Play
 - [ ] Cuenta de desarrollador de Google Play (de pago; decisión del dueño).
 - [ ] Clave de firma definitiva. **Nunca en el repositorio.** Si se pierde, complica actualizar el juego.
-- [ ] Archivo `.aab` firmado; el APK de prueba no sirve.
+- [ ] Firmar el paquete `.aab`. Ya se fabrica, sin firmar, en cada subida; el APK de prueba no sirve.
 - [ ] Correo de contacto público.
 - [ ] Entrar con Google desde la app: necesita registrar la huella de la clave en Firebase.
-- [ ] Formularios de Play: seguridad de los datos, edad y clasificación.
+- [ ] Enviar los formularios de Play. Las respuestas están en [GOOGLE_PLAY.md](../tienda/GOOGLE_PLAY.md).
+- [ ] Doce personas probando 14 días seguidos, si la cuenta es personal y nueva.
 - [ ] Probar en varios teléfonos reales: el emulador no dice nada de fluidez ni de batería.

@@ -8,6 +8,7 @@ Preparado, **sin publicar**. Publicar necesita la decisión y la cuenta del due�
 | `portada-1024x500.jpg` | Imagen destacada, sin texto para que valga en los dos idiomas | 1024 × 500 |
 | `capturas/es-movil-*`, `en-movil-*` | Seis en vertical por idioma | 1080 × 1920 |
 | `capturas/es-ancha-*`, `en-ancha-*` | Seis en horizontal por idioma | 1920 × 1080 |
+| `GOOGLE_PLAY.md` | Requisitos, firma y respuestas a los formularios de Google Play | — |
 | `FICHA_ES.md`, `FICHA_EN.md` | Título, descripciones, novedades y categoría | Dentro de los límites de Google Play |
 
 Las capturas son del juego real, sin retocar. La partida estaba preparada: personaje de nivel 14 con equipo, colocado en cada zona.
@@ -25,7 +26,7 @@ Las capturas son del juego real, sin retocar. La partida estaba preparada: perso
 - **Declarar uso de IA generativa:** código, textos, música y sonido se hicieron con Claude. Las figuras 3D son de KayKit, CC0.
 
 ## Google Play
-- Hace falta cuenta de desarrollador (de pago), un paquete Android firmado y una política de privacidad con dirección pública. La política ya existe (`privacidad.html`); lo demás no.
+- Todo está en [GOOGLE_PLAY.md](GOOGLE_PLAY.md). Faltan la cuenta de desarrollador (de pago), la firma, el correo público y las 12 personas de prueba.
 - Datos: sin cuenta, ninguno. Con cuenta, correo y partida; hay que declararlo. Borrado: desde el juego y en `privacidad.html#borrar`.
 - Edad: violencia fantástica sin sangre. La clasificación la da el cuestionario de la tienda.
 - No existe una skill de posicionamiento en tiendas (ASO) para juegos. Los textos siguen los límites de longitud; las palabras de búsqueda son una propuesta sin datos detrás.

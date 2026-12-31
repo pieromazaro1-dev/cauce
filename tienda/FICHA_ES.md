@@ -38,8 +38,8 @@ JUEGO LIMPIO
 • Juega sin cuenta, o crea una para llevar tu partida a otro teléfono.
 • En español e inglés. Juega con una mano en vertical o con teclado.
 
-## Novedades de la versión 0.18.0
-Las tres clases empiezan más parejas, las Minas cuestan más y hay arreglos en el prólogo, el mapa y el botón de sonido.
+## Novedades (máximo 500)
+Primera versión para Android: el juego completo, sin conexión y con botón Atrás. Música de combate nueva y el pozo de la aldea.
 
 ## Palabras de búsqueda
 RPG de acción, roguelite, mazmorras, botín, aldea, un jugador, fantasía

@@ -1,9 +1,9 @@
 {
   "nombre": "Valdehondo",
   "rama": "fase-rpg-9",
-  "commit": "45cf2c7",
+  "commit": "4d6b99b",
   "notaCommit": "Commit de partida: un archivo no puede contener el suyo propio",
-  "version": "0.22.1",
+  "version": "0.22.2",
   "ramaOficial": "fase-rpg-9",
   "webDesde": "fase-rpg-9:/docs",
   "ramas": "RAMAS.md",
@@ -77,7 +77,7 @@
   "estado": "muestra, no versión final",
   "linkJugable": "https://pieromazaro1-dev.github.io/valdehondo/",
   "linkPrueba": "https://pieromazaro1-dev.github.io/valdehondo/rpg9/",
-  "versionJuegoPrincipal": "0.22.1",
+  "versionJuegoPrincipal": "0.22.2",
   "juegoPrincipal": "https://pieromazaro1-dev.github.io/valdehondo/",
   "primeraMuestra": "https://pieromazaro1-dev.github.io/valdehondo/v1/",
   "puntoDeEntrada": {

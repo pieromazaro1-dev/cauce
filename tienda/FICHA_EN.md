@@ -38,8 +38,8 @@ FAIR PLAY
 • Play without an account, or make one to take your save to another phone.
 • In English and Spanish. Play one-handed in portrait, or with a keyboard.
 
-## What's new in 0.18.0
-The three classes start on more even ground, the Mines are tougher, and the prologue, the map and the sound button got fixes.
+## What's new (500 characters at most)
+First Android version: the full game, offline, with a working Back button. New combat music and the village well.
 
 ## Search words
 action RPG, roguelite, dungeon crawler, loot, village, single player, fantasy

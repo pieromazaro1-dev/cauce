@@ -1,6 +1,6 @@
 # Auditoría · `fase-rpg-9`
 
-Fecha: 2026-12-30, versión 0.22.1. `fase-rpg-9` es la rama oficial y de ella sale la web; el resto, en [`RAMAS.md`](RAMAS.md). Es el juego principal: https://pieromazaro1-dev.github.io/valdehondo/.
+Fecha: 2026-12-30, versión 0.22.2. `fase-rpg-9` es la rama oficial y de ella sale la web; el resto, en [`RAMAS.md`](RAMAS.md). Es el juego principal: https://pieromazaro1-dev.github.io/valdehondo/.
 
 ## Cola de 8 mejoras
 | Mejora | Versión | Rama | Estado |
@@ -394,6 +394,22 @@ Commit del juego: [`cd64d6e`](https://github.com/pieromazaro1-dev/valdehondo/com
 **Pruebas:** 321 reglas (3 nuevas) y 96 de navegador (5 nuevas), todas bien. Fluidez: con el PC ocupado por otros programas, 4 de 5 mediciones de la 0.18.1 se salieron del límite (95 % por debajo de 34 ms). Alternada con la 0.18.0 con el PC tranquilo, las dos dieron lo mismo y pasaron. **Límite:** si se borran los datos del navegador y no hay código guardado, no se puede recuperar. Eso solo lo resuelven las cuentas.
 
 **Skill usada:** `gamedev:save-systems` (copia de la última buena, no sustituir en silencio, ranura aparte).
+
+### Preparada para Google Play (0.22.2)
+Commit del juego: HASH17.
+
+| Qué | Estado | Dónde |
+|---|---|---|
+| Paquete `.aab` de tienda | Se fabrica solo, sin firmar | `.github/workflows/android.yml` |
+| La misma versión, probada | Android 15 emulado, firmada con una clave que se tira al acabar | Trabajo `telefono`, `tienda` |
+| Respuestas a los formularios | Preparadas, sin enviar | [GOOGLE_PLAY.md](tienda/GOOGLE_PLAY.md) |
+| Cuenta, firma definitiva, correo público y 12 personas de prueba | No. Son del dueño | — |
+
+**Fallo visto y corregido:** en una tanda de `main`, Atrás en la portada no dejó la app en 40 segundos. La causa **no se ha confirmado**. La portada podía salir antes de que la app escuchara el botón; ahora lo escucha antes. La prueba también espera más.
+
+**Pruebas:** 336 reglas, 110 de 110 en navegador y, en Android 15 emulado, bien el APK de prueba y la versión de tienda. Sin probar en teléfonos reales.
+
+**Skill usada:** ninguna propia. No hay una para publicar en Google Play un juego hecho con Capacitor.
 
 ### Toques perdidos en la app (0.22.1)
 Commit del juego: [`45cf2c7`](https://github.com/pieromazaro1-dev/valdehondo/commit/45cf2c7).

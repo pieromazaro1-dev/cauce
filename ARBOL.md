@@ -2,7 +2,7 @@
 
 | Rama | Commit de partida | Fecha |
 |---|---|---|
-| `fase-rpg-9` | `f499567` | 2026-12-30 |
+| `fase-rpg-9` | `4d6b99b` | 2026-12-30 |
 
 Un archivo no puede contener el código de su propio commit: se anota el inmediatamente anterior.
 
@@ -58,7 +58,7 @@ Un archivo no puede contener el código de su propio commit: se anota el inmedia
 | `e2e/` | Pruebas en navegador |
 | `tools/` | Utilidades de desarrollo |
 
-## Árbol completo (473 archivos)
+## Árbol completo (474 archivos)
 ```text
 cauce/
 ├── .github/
@@ -162,20 +162,20 @@ cauce/
 │   └── variables.gradle
 ├── docs/
 │   ├── assets/
-│   │   ├── firebase--7p9e9z3.js
 │   │   ├── firebase-DpiLOZVK.js
+│   │   ├── firebase-FMv3Y0Ni.js
 │   │   ├── iconos-BOd42zng.woff
+│   │   ├── index-BGxkqq2m.js
 │   │   ├── index-DaOHT3LY.js
-│   │   ├── index-sd3U9mh3.js
 │   │   ├── index-UiztNHk8.css
 │   │   ├── native-BG6t4Rnv.js
-│   │   ├── native-FPNyQNde.js
+│   │   ├── native-CBaMGU_b.js
 │   │   ├── web-BB0nikLc.js
-│   │   ├── web-BHkKGJKW.js
 │   │   ├── web-Bz_GGBWU.js
-│   │   ├── web-Cpt8mUWl.js
 │   │   ├── web-D97q8zl8.js
-│   │   └── web-lT8sNwQF.js
+│   │   ├── web-MkO7xWn8.js
+│   │   ├── web-NLLq-dTx.js
+│   │   └── web-ok5GMgZH.js
 │   ├── audio/
 │   │   ├── ambiente.mp3
 │   │   ├── boss.mp3
@@ -564,6 +564,7 @@ cauce/
 │   │   └── es-movil-6-mapa.jpg
 │   ├── FICHA_EN.md                          Textos de tienda en inglés
 │   ├── FICHA_ES.md                          Textos de tienda en español
+│   ├── GOOGLE_PLAY.md
 │   ├── icono-1024.png                       Icono grande
 │   ├── icono-512.png                        Icono para Google Play
 │   ├── icono.svg                            Icono del juego

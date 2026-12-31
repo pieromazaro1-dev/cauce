@@ -1,5 +1,10 @@
 # Cambios
 
+## 0.22.2 — 2026-12-30 · Preparada para Google Play
+- **App de Android:** el botón Atrás funciona desde el primer instante de la portada.
+- **Paquete de tienda:** se fabrica solo y sin firmar. [Respuestas para Google Play](tienda/GOOGLE_PLAY.md).
+- **Privacidad:** la página explica también la app.
+
 ## 0.22.1 — 2026-12-30 · Toques que no se pierden
 - **App de Android:** con el teléfono muy cargado, un toque breve podía no pulsar el botón. Arreglado.
 
