@@ -1,11 +1,13 @@
 import * as T from 'three';
-import { classify, give, phaseAt, type Hint } from './surface';
+import { KIND, classify, give, phaseAt, type Hint } from './surface';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 /** Herramientas de las Minas hechas por código, con el color en los vértices: ni descargas ni licencias ajenas. */
 /** Geometría, color y, si cede al viento, cuánto: cero en la base y todo en la punta. */
 export type Bit = [T.BufferGeometry, number, number?];
-export const join = (bits: Bit[], hint: Hint = 'tool') => { const c = new T.Color(), all = bits.map(([g, hex, bend]) => { const p = g.index ? g.toNonIndexed() : g; p.deleteAttribute('uv'); p.computeVertexNormals(); const n = p.getAttribute('position').count, a = new Float32Array(n * 3); c.set(hex); for (let i = 0; i < n; i++) c.toArray(a, i * 3); p.setAttribute('color', new T.BufferAttribute(a, 3)); p.computeBoundingBox(); const b = p.boundingBox!, h = b.max.y - b.min.y || 1; give(p, classify(p, (_, o) => o.copy(c), hint), phaseAt(b.min.x, b.min.z), bend ? (_, y) => (y - b.min.y) / h * bend : undefined); return p; }); const out = mergeGeometries(all); all.forEach(g => g.dispose()); return out; };
+/** Las piedras talladas pequeñas son cristal, sea cual sea su color. */
+const jewel = (g: T.BufferGeometry) => /^(Octa|Icosa)hedronGeometry$/.test(g.type) && ((g as T.OctahedronGeometry).parameters?.radius ?? 1) < 0.2;
+export const join = (bits: Bit[], hint: Hint = 'tool') => { const c = new T.Color(), all = bits.map(([g, hex, bend]) => { const p = g.index ? g.toNonIndexed() : g; p.deleteAttribute('uv'); p.computeVertexNormals(); const n = p.getAttribute('position').count, a = new Float32Array(n * 3); c.set(hex); for (let i = 0; i < n; i++) c.toArray(a, i * 3); p.setAttribute('color', new T.BufferAttribute(a, 3)); p.computeBoundingBox(); const b = p.boundingBox!, h = b.max.y - b.min.y || 1; give(p, hint === 'tool' && jewel(g) ? KIND.gem : classify(p, (_, o) => o.copy(c), hint), phaseAt(b.min.x, b.min.z), bend ? (_, y) => (y - b.min.y) / h * bend : undefined); return p; }); const out = mergeGeometries(all); all.forEach(g => g.dispose()); return out; };
 const WOOD = 0x8a5a34, IRON = 0x9aa4b4, DARK = 0x4a4652;
 const tip = (x: number, y: number, z = 0, r = 0.09, l = 0.5) => new T.ConeGeometry(r, l, 4).rotateZ(x > 0 ? -1.85 : 1.85).translate(x, y, z);
 export const TOOLS: Record<string, () => T.BufferGeometry> = {

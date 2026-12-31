@@ -9,6 +9,7 @@ import { Noise } from '../core/noise';
 import { LOST } from '../core/data';
 import { Shafts, Flames, Motes, flock, flowing, turf, waterMat } from './alive';
 import { Batch, part, prop } from './assets';
+import { brimming } from './brillo';
 import { layer } from './capas';
 import { Cloth, type Ball } from './fisica';
 import { reflectable } from './mirror';
@@ -107,7 +108,8 @@ export function mark(u: Usable, group: T.Group, marks: Map<number, T.Object3D>, 
   if (u.kind === 'bag') { const c = prop('mazmorra', 'coin_stack_medium', 0.9); c.position.y = 0.18; g.add(c); const sack = new T.Mesh(new T.SphereGeometry(0.5, 10, 7, 0, 6.3, 0.75, 2.4).scale(1, 0.85, 1), surface({ color: 0x8a5a34 })); sack.position.y = 0.36; sack.castShadow = true; g.add(sack); add(beam(0xffd060, 1.1, 6, 0.55)); add(glow(0xffc83c, 3.4, 0.5), 0.8); }
   if (u.kind === 'hoard') { for (const [n, x, z, s, y] of [['coin_stack_large', 0, 0, 1.5, 0], ['coin_stack_large', -0.75, 0.25, 1.1, 0], ['coin_stack_large', 0.7, 0.3, 1.15, 0], ['coin_stack_medium', 0.1, 0.8, 1.2, 0], ['coin_stack_medium', -0.4, -0.7, 1.3, 0], ['chest_gold', 0.15, -0.35, 0.85, 0.55]] as const) { const c = prop('mazmorra', n, s); c.position.set(x, y, z); c.rotation.y = x * 2 + z; g.add(c); } add(glow(0xffc83c, 6, 0.5), 1.2); add(beam(0xffd060, 2.6, 4.5, 0.4)); }
   if (u.kind === 'altar') { add(prop('mazmorra', 'column', 1.5)); add(prop('mazmorra', 'candle_triple', 0.8), 2.05); add(beam(0x5affc0, 2.4, 5, 0.5)); add(glow(0x5affc0, 4, 0.6), 2.4); }
-  if (u.kind === 'merchant' && b) { b.add('mazmorra', 'table_medium', u.x, u.z + 0.9, { s: 0.9 }).add('mazmorra', 'bottle_A_green', u.x - 0.5, u.z + 1, { y: 0.9 }).add('mazmorra', 'bottle_B_brown', u.x + 0.4, u.z + 1, { y: 0.9 }).add('mazmorra', 'crates_stacked', u.x + 2.6, u.z - 0.6).add('mazmorra', 'trunk_large_A', u.x - 2.4, u.z - 0.4); }
+  if (u.kind === 'merchant' && b) { b.add('mazmorra', 'table_medium', u.x, u.z + 0.9, { s: 0.9 }).add('mazmorra', 'crates_stacked', u.x + 2.6, u.z - 0.6).add('mazmorra', 'trunk_large_A', u.x - 2.4, u.z - 0.4); }
+  if (u.kind === 'merchant') for (const [n, x, hue] of [['bottle_A_green', -0.5, 0x5cff90], ['bottle_B_brown', 0.4, 0xff9a40]] as const) { const f = brimming(prop('mazmorra', n), hue); f.position.set(x, 0.9, 1); g.add(f); }
   if (u.kind === 'note') { add(prop('mazmorra', 'stool', 0.9)); add(prop('armas', 'spellbook_open', 0.95), 0.72).rotation.x = -HALF; add(glow(0xfff0c0, 2.6, 0.5), 1); add(beam(0xfff0c0, 1.2, 3, 0.35)); }
   if (u.kind === 'exit' && u.ref === 'way') add(waystone());
   if (u.kind === 'exit') { add(beam(0x8fd8ff, 2.6, 5.5, 0.75)); add(glow(0x8fd8ff, 4, 0.6), 0.6); }

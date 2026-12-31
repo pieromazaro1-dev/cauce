@@ -139,3 +139,32 @@ Todas llevan interruptor en Pausa → Gráficos y se guardan aparte de la partid
 6. **Decisiones.** El valle es el mismo para todos (semilla fija) y las salas cambian con cada expedición: así las semillas compartidas siguen valiendo. Las sombras de antorcha se calculan en el suelo y no con mapas: seis mapas por foco no caben en un móvil. Siguen valiendo las conexiones de siempre: una puerta principal por zona, con camino hasta ella.
 7. **Pendiente.** Teléfono real.
 8. **Commit.** «Prompt 2 - Mundo», en el historial de `capas-3d`.
+
+## Prompt 3 · Materiales
+
+![Rareza: antes arriba, ahora debajo](capas3d/03-rareza.jpg)
+![Élites, botín legendario y mercader](capas3d/03-luz-y-reflejos.jpg)
+
+1. **Hecho.**
+   - **Capa 6, materiales y barniz: encendida.** Metal, cuero, tela y madera ya eran distintos; ahora también piel, hueso y cristal. Segunda capa lisa sobre metal, y menos sobre cuero: común mate, rara satinada, épica brillante, legendaria con un brillo que la recorre. Piel, tela, falda y capa nunca la llevan.
+   - **Capa 8, reflejos: encendida.** El río, los charcos y el hielo comparten un reflejo pequeño que ya existía; se suma el suelo mojado de las Minas. La armadura refleja un cielo calculado y las antorchas, sin pintar la escena otra vez. El modo rendimiento la apaga.
+   - **Capa 9, luz propia: encendida.** Runas en lo épico y legendario, cristales, frascos del mercader, ojos de élite con el color de su rasgo y botín que alumbra el suelo. Seis elementos con su color: fuego, hielo, rayo, veneno, sagrado y sombra. La columna del botín conserva el color de la rareza. Beber una poción y la salida abierta también alumbran.
+2. **Archivos.** Nuevos: `src/view/brillo.ts`, `tests/materiales.test.ts`. Cambiados: `assets.ts`, `beast.ts`, `capas.ts`, `foes.ts`, `places.ts`, `stage.ts`, `surface.ts`, `tools.ts` y `wear.ts`, todos en `src/view`.
+3. **Pruebas.** Reglas: 356 de 356, con seis nuevas (barniz por rareza, color por elemento, capas que se apagan, gemas de cristal, piel y tela sin barniz). Navegador: 115 de 115. Rendimiento con procesador 4 veces más lento: mediana 16,7 ms en todas las escenas; combate, p95 33,5 ms. Consola sin errores en las capturas y en el banco.
+4. **Errores y arreglos.**
+   - La falda del mago cuenta como cuero y se llevaba barniz: falda y capa excluidas. Un intento.
+   - Con el botín teñido por elemento se perdía el dorado de legendario: columna por rareza, halo por elemento. Un intento.
+5. **FPS.** Tiempo de gráfica por fotograma:
+
+| Sitio | 0.23.0 | Prompt 2 | Ahora |
+|---|---|---|---|
+| Aldea | 4,07 ms | 4,57 | 4,69 |
+| Cripta | 5,21 | 5,42 | 5,70 |
+| Minas | 5,26 | 5,48 | 5,54 |
+| Bosque | 3,34 | 3,71 | 3,99 |
+| Ruinas | 2,68 | 3,03 | 3,21 |
+| Palacio | 5,75 | 5,99 | 6,47 |
+
+6. **Decisiones.** El juego no tiene tipos de daño ni resistencias: el elemento solo se ve y no cambia ningún número. El barniz va dentro del material que ya había, y no en el material físico de la biblioteca, que obligaría a preparar otro programa por variante y alargaría la carga. «Portal» es aquí la salida de cada sala.
+7. **Pendiente.** Teléfono real.
+8. **Commit.** «Prompt 3 - Materiales», en el historial de `capas-3d`.

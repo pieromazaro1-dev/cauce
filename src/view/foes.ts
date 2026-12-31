@@ -2,6 +2,8 @@ import * as T from 'three';
 import type { EnemyKind, Trait } from '../core/data';
 import { Actor, prop, type CharId } from './assets';
 import { Beast, isWild, type Figure } from './beast';
+import { HUE } from './brillo';
+import { layer } from './capas';
 import { glow } from './fx';
 import { KIND, surface } from './surface';
 
@@ -22,14 +24,16 @@ const LOOK: Partial<Record<EnemyKind, Base>> = {
   miner: ['Skeleton_Minion', '~pick', undefined, 1.02, { tint: 0xe0bf98, eyes: 0xffb040 }], drowned: ['Skeleton_Rogue', undefined, undefined, 1, { tint: 0x7fc8b4, eyes: 0x50ffd8 }], snuffer: ['Skeleton_Mage', 'Skeleton_Staff', '~lantern', 1, { tint: 0x8f98bc, eyes: 0xa8ccff }], foreman: ['Skeleton_Warrior', '~pick', undefined, 1.95, { tint: 0xd0a880, eyes: 0xffa030 }],
   halberdier: ['Skeleton_Warrior', '~halberd', undefined, 1.14, { tint: 0xc4b0e8, eyes: 0xffd060 }], herald: ['Skeleton_Mage', '~horn', undefined, 1.04, { tint: 0xffdf9a, eyes: 0xffe080 }], thief: ['Skeleton_Rogue', 'dagger', undefined, 0.96, { tint: 0x8d84a8, eyes: 0xff80d0 }], king: ['Skeleton_Warrior', '~scepter', undefined, 2.1, { tint: 0xe6d8f4, eyes: 0xc080ff }],
 };
+/** Ojos de los élites, con el color de su rasgo: rayo, sagrado, fuego, hielo y sombra. */
+export const EYES: Record<Trait, number> = { swift: HUE.bolt, armored: HUE.holy, explosive: HUE.fire, frost: HUE.ice, twin: HUE.dark };
 export const TRAIT_GLOW: Record<Trait, number> = { swift: 0x1f6fff, armored: 0x8a6a20, explosive: 0xc02a10, frost: 0x20a8c8, twin: 0x9030c0 };
 
 export function treasurer() { const a = new Actor('Skeleton_Warrior', { tint: 0xffcf60, eyes: 0xff5030, scale: 1.95 }); a.hold('r', 'axe_2handed', 'armas', 1.1); for (const [bone, x, y, z, s] of [['chest', 0.55, 0.55, 0, 0.42], ['chest', -0.55, 0.55, 0, 0.42], ['chest', 0, 0.2, -0.5, 0.8]] as const) { const c = prop('mazmorra', s > 0.5 ? 'coin_stack_large' : 'coin_stack_medium', s); c.position.set(x, y, z); a.bones.get(bone)!.add(c); } return a; }
 
 export function foeActor(kind: Exclude<EnemyKind, 'debt'>, elite?: Trait, small = false): Figure {
-  if (isWild(kind)) { const b = new Beast(kind, elite, small); if (elite) b.glow.set(TRAIT_GLOW[elite]).multiplyScalar(0.55); else if (small) b.glow.set(0x4a1f70); return b; }
+  if (isWild(kind)) { const b = new Beast(kind, elite, small, elite && layer('glow') ? EYES[elite] : undefined); if (elite) b.glow.set(TRAIT_GLOW[elite]).multiplyScalar(0.55); else if (small) b.glow.set(0x4a1f70); return b; }
   if (kind === 'boss') return treasurer();
-  const [id, r, l, s, o] = LOOK[kind]!, a = new Actor(id, { scale: s * (elite ? 1.3 : small ? 0.8 : 1), eyes: elite ? 0xff5030 : o?.eyes ?? 0x7ff0ff, tint: o?.tint });
+  const [id, r, l, s, o] = LOOK[kind]!, a = new Actor(id, { scale: s * (elite ? 1.3 : small ? 0.8 : 1), eyes: elite ? layer('glow') ? EYES[elite] : 0xff5030 : o?.eyes ?? 0x7ff0ff, tint: o?.tint });
   a.hold('r', r); a.hold('l', l);
   const on = (bone: string, ...m: T.Object3D[]) => a.bones.get(bone)!.add(...m);
   if (kind === 'archer') { const q = prop('armas', 'quiver', 1.1); q.position.set(0.1, 0.35, -0.38); q.rotation.z = 0.5; on('chest', q); const h = mesh(hood, paint(0x3f6b3a), 0, 0.72, -0.08); h.rotation.x = -0.28; on('head', h); }
@@ -46,6 +50,7 @@ export function foeActor(kind: Exclude<EnemyKind, 'debt'>, elite?: Trait, small 
   if (kind === 'herald') { on('chest', mesh(tabard, paint(0xd9a640), 0, 0.1, 0.42), mesh(tabard, paint(0xd9a640), 0, 0.1, -0.42)); const g = glow(0xffe08a, 1.6, 0.5); g.position.y = 0.6; on('head', g); }
   if (kind === 'thief') { const h = mesh(hood, paint(0x3c2f58), 0, 0.72, -0.08); h.rotation.x = -0.28; const k = mesh(ball, paint(0x6b5a48), 0.1, 0.2, -0.5); k.scale.setScalar(2.4); on('head', h); on('chest', k); const g = glow(0xffd98a, 2.2, 0.9); g.name = 'loot'; g.visible = false; g.position.set(0.1, 0.4, -0.6); on('chest', g); }
   if (kind === 'king') { const c = prop('armas', '~crown', 1.05); c.position.y = 0.98; on('head', c); const w = mesh(cape, paint(0x5a2448), 0, -0.25, -0.42); w.rotation.x = 0.16; on('chest', w); for (const s of [-1, 1]) { const m = mesh(rock, paint(0xd9a641, KIND.metal), s * 0.56, 0.5, 0); m.scale.setScalar(0.55); on('chest', m); } a.bones.get('handslotr')!.children[0]?.scale.setScalar(1.4); }
+  if (elite && layer('glow')) { a.embers(1.9); const e = glow(EYES[elite], 1.5, 0.5); e.position.set(0, 0.62, 0.42); on('head', e); }
   if (elite) a.glow.set(TRAIT_GLOW[elite]).multiplyScalar(0.55); else if (small) a.glow.set(0x4a1f70);
   return a;
 }

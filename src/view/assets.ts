@@ -8,7 +8,9 @@ import { TOOLS } from './tools';
 import { SHINY } from './mirror';
 import { BOOTS, fuse, helmet } from './wear';
 import { KIND, classify, give, phaseAt, surface, swayDepth, type Hint } from './surface';
+import { finished, polish } from './brillo';
 import { layer } from './capas';
+type Fine = { base: string; rarity: number };
 import { detailed, levels, simplifier } from './detalle';
 import { Cloth, Doll, type Ball, type Ground, type Weave } from './fisica';
 
@@ -52,6 +54,8 @@ export async function need(pack: keyof typeof PACKS, progress?: (k: number) => v
 }
 export const loaded = (c: CharId) => templates.has(c);
 
+/** En los esqueletos, lo claro y cálido es hueso: ni piel ni metal. */
+function osseous(g: T.BufferGeometry, map: T.Texture | null) { const uv = g.getAttribute('uv'), life = g.getAttribute('life'), c = new T.Color(), o = { h: 0, s: 0, l: 0 }; if (!map || !uv) return; for (let i = 0; i < uv.count; i++) { texel(map, uv.getX(i), uv.getY(i), c).getHSL(o, T.SRGBColorSpace); if (o.l > 0.5 && o.h > 0.04 && o.h < 0.2 && o.s < 0.6) life.setX(i, KIND.bone); } }
 /** Une cuerpo, casco y capa en una sola malla: un personaje cuesta una llamada de dibujo. */
 function prepare(g: GLTF): Template {
   const skinned: T.SkinnedMesh[] = [], extra: T.Mesh[] = [];
@@ -68,7 +72,7 @@ function prepare(g: GLTF): Template {
     p.setAttribute('skinIndex', new T.BufferAttribute(si, 4)); p.setAttribute('skinWeight', new T.BufferAttribute(sw, 4)); part(m, p);
   }
   const map = (skinned.find(m => (m.material as T.MeshStandardMaterial).map)!.material as T.MeshStandardMaterial).map;
-  for (const p of body) sort(p, map, 'body'); for (const [n, p] of parts) if (/Cape/.test(n)) loose(p, 0.24);
+  for (const p of body) sort(p, map, 'body'); if (skinned.some(m => /Skeleton/.test(realName(m)))) for (const p of body) osseous(p, map); for (const [n, p] of parts) if (/Cape/.test(n)) loose(p, 0.24);
   const names = sk.bones.map(b => b.name), inverses = sk.boneInverses.map(m => m.clone());
   for (const m of [...skinned, ...extra]) m.removeFromParent();
   const drop: T.Object3D[] = []; g.scene.traverse(o => { if ((o as T.Mesh).isMesh) drop.push(o); }); drop.forEach(o => o.removeFromParent());
@@ -218,7 +222,7 @@ function heroTemplate(h: Hero, wear: Wear): Template {
     for (let i = 0; i < pos.count; i++) {
       const u = uv.getX(i), v = uv.getY(i), cx = Math.floor(u * 16), cy = Math.floor(v * 8); pixel(from, u, v, c);
       const dye = (hex: string, ref: number) => { const k = lum(c) / ref; c.set(hex).multiplyScalar(Math.min(1.35, k)); };
-      if (cx < 2 && cy < 2) { skin.add(i); life.setX(i, 0); dye(SKINS[h.skin], 0.57); } else if (head && cx < 4 && cy < 2) { life.setX(i, 0); dye(HAIRS[h.hair], { Knight: 0.47, Barbarian: 0.24, Mage: 0.014, Rogue: 0.13 }[from as 'Knight'] ?? 0.2); }
+      if (cx < 2 && cy < 2) { skin.add(i); life.setX(i, KIND.skin); dye(SKINS[h.skin], 0.57); } else if (head && cx < 4 && cy < 2) { life.setX(i, 0); dye(HAIRS[h.hair], { Knight: 0.47, Barbarian: 0.24, Mage: 0.014, Rogue: 0.13 }[from as 'Knight'] ?? 0.2); }
       else if (cy > 1 && cy < 4 && (cx < wide || cape)) { life.setX(i, KIND.cloth); dye(CLOTHS[h.cloth], { Knight: 0.14, Mage: cape ? 0.13 : 0.08, Rogue: 0.13 }[from as 'Knight'] ?? 0.15); }
       // El pelo largo de la nuca también se mece.
       if (head && !skin.has(i) && cx < 4 && cy < 2 && pos.getZ(i) < 0 && pos.getY(i) < 1.35) { life.setY(i, Math.min(0.09, (1.35 - pos.getY(i)) * 0.16)); life.setZ(i, 0.6); }
@@ -359,9 +363,11 @@ export class Actor {
     const b = this.blend; if (b < 0.01) return; const h = this.who!, g = GAIT[h.cls], l = LIMB[h.sex], m = run ? 1 : 0, a = this.action!, w = a.time / a.getClip().duration * Math.PI * 2, s = Math.sin(w), hip = (l.sway[m] * s + (run ? 0 : l.tilt)) * b, arm = (g.arms[m] + l.arms) * b;
     this.bend('hips', 2, hip); this.bend('upperlegl', 2, -hip); this.bend('upperlegr', 2, -hip); this.bend('spine', 0, g.lean[m] * b); this.bend('spine', 2, -hip * 1.25); this.bend('chest', 1, l.twist[m] * s * b); this.bend('head', 0, (g.head - g.lean[m] * 0.6) * b); this.bend('upperarml', 2, arm); this.bend('upperarmr', 2, -arm);
   }
-  hold(slot: 'l' | 'r', name?: string, kit: Kit = 'armas', scale = 1) {
+  /** Acabado de cada pieza según el objeto que se lleva: casco, botas y todo lo demás con la armadura. */
+  finish(items: { armor: Fine; helm?: Fine; boots?: Fine }) { polish(this.mat, items.armor, 0); for (const k in this.skins) { const i = k === 'casco' ? items.helm : k === 'botas' ? items.boots : items.armor; if (i) polish(this.skins[k as Slot3D]!, i, 0.7, k === 'falda' || k === 'capa'); } }
+  hold(slot: 'l' | 'r', name?: string, kit: Kit = 'armas', scale = 1, item?: Fine) {
     const b = this.bones.get('handslot' + slot)!; for (const c of [...b.children]) c.removeFromParent();
-    if (name) { const m = prop(kit, name, scale); m.castShadow = true; m.layers.enable(SHINY); b.add(m); }
+    if (name) { const m = prop(kit, name, scale); m.castShadow = true; m.layers.enable(SHINY); if (item) finished(m, item); b.add(m); }
   }
   get playing() { return this.name; }
   get busy() { return !!this.action && this.action.loop === T.LoopOnce && this.action.isRunning(); }
@@ -392,6 +398,8 @@ export class Actor {
     // La mezcla solo escribe lo que cambia: antes hay que quitar la postura del fotograma anterior.
     for (const r of this.rest.values()) r.bone.quaternion.copy(r.saved); this.mixer.update(dt); for (const r of this.rest.values()) r.saved.copy(r.bone.quaternion); if (this.who) this.pose(dt); this.breathe(dt); this.recoil(dt); this.trail(dt); this.drape(dt);
     this.flash = Math.max(0, this.flash - dt * 7); this.shine(); }
+  /** Ojos que alumbran de verdad: por encima del blanco, y así el resplandor los recoge. */
+  embers(k: number) { this.eyes?.color.multiplyScalar(k); }
   private shine() { this.mat.emissive.copy(this.glow).lerp(WHITE, this.flash * 0.8); for (const k in this.skins) this.skins[k as Slot3D]!.emissive.copy(this.mat.emissive); }
   dispose() { for (const g of this.worn) g.dispose(); for (const o of this.cloths) o.c.dispose(); for (const k in this.skins) this.skins[k as Slot3D]!.dispose(); this.own?.dispose(); this.mixer.stopAllAction(); this.skeleton.dispose(); this.mat.dispose(); this.eyes?.dispose(); this.root.removeFromParent(); }
 }

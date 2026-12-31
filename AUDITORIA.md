@@ -1025,3 +1025,7 @@ El juego se sirve desde GitHub Pages: GitHub puede registrar la dirección IP de
 ## Capas 3D · Prompt 2
 
 **Skills usadas:** `gamedev:procedural-gen` (ruido propio con los primeros valores fijados, barrido de 300 salas comprobando salidas) y `gamedev:shader-programming` (espacios de coordenadas, bordes de `smoothstep`, comparar en movimiento).
+
+## Capas 3D · Prompt 3
+
+**Skills usadas:** `gamedev:threejs-materials-lighting` (rugosidad y metal por material, una sola luz con sombra y lo demás simulado) y `gamedev:shader-programming` (borde de Fresnel con vectores normalizados, todo en espacio de vista o de mundo).

@@ -83,10 +83,10 @@ export class Beast implements Figure {
   readonly root = new T.Group(); readonly mat = surface({ flat: true, both: true, body: true }); readonly bones = NOTHING;
   glow = new T.Color(0); flash = 0; readonly tall: number; readonly busy = false; readonly playing = 'Idle';
   private inner = new T.Group(); private parts: Record<string, T.Mesh> = {}; private home: Record<string, T.Vector3> = {}; private eyes: T.Sprite[] = []; private time = Math.random() * 9; private step = 0; private speed = 0; private e?: Enemy; private wind = 1; private down = 0;
-  constructor(readonly kind: EnemyKind, elite?: Trait, small = false) {
+  constructor(readonly kind: EnemyKind, elite?: Trait, small = false, gaze?: number) {
     const s = SHAPES[kind]!; this.tall = s.tall;
     for (const [n, p] of Object.entries(s.parts)) { const key = kind + n; let g = made.get(key); if (!g) made.set(key, g = join(p.bits(), 'rock')); const m = new T.Mesh(g, this.mat); m.castShadow = true; m.position.set(...p.at); this.home[n] = m.position.clone(); this.parts[n] = m; this.inner.add(m); }
-    for (const [x, y, z, k] of s.eyes) { const g = glow(elite ? 0xff5030 : s.eye, k, 0.95); g.position.set(x, y, z); this.parts[s.look].add(g); this.eyes.push(g); }
+    for (const [x, y, z, k] of s.eyes) { const g = glow(gaze ?? (elite ? 0xff5030 : s.eye), gaze ? k * 1.35 : k, 0.95); g.position.set(x, y, z); this.parts[s.look].add(g); this.eyes.push(g); }
     if (kind === 'stag') { const h = glow(0xff9a40, 1.3, 0.7); h.position.set(0, 0, 0); this.parts.body.add(h); this.eyes.push(h); }
     this.root.add(this.inner); this.root.scale.setScalar(isBoss(kind) ? 1 : elite ? 1.3 : small ? 0.8 : 1);
   }

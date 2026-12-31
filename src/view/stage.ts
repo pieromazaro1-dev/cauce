@@ -18,7 +18,8 @@ import type { Grade } from './lens';
 import { villageSlot, weatherOf, type Climate } from '../core/sky';
 import { hourOf } from '../core/today';
 import { dungeon, footing, groundAt, mark, RIVER_Y, village, type Place } from './places';
-import { AIR, LAMPS, MIST, plain, samples, surface } from './surface';
+import { finished, hueOf } from './brillo';
+import { AIR, LAMPS, MIST, SKIN, plain, samples, surface } from './surface';
 import { GRADES, Lens } from './lens';
 import { Film } from './film';
 import { GLASS, Mirror, SHINY, reflectable } from './mirror';
@@ -163,13 +164,13 @@ export class Stage {
   }
   /** El arma, el escudo y la armadura equipados se ven en el personaje. */
   gear(p: Profile, force = false) {
-    const g = p.gear, key = [g.weapon.uid, g.weapon.plus, g.armor.uid, JSON.stringify(wearOf(p))].join(); if (key === this.gearKey && !force) return; this.gearKey = key;
+    const g = p.gear, key = [g.weapon.uid, g.weapon.plus, g.armor.uid, g.helm?.uid, g.boots?.uid, JSON.stringify(wearOf(p))].join(); if (key === this.gearKey && !force) return; this.gearKey = key;
     const wear = wearOf(p); if (JSON.stringify(wear) !== this.dressed) { this.dress(look, wear); this.heroState = ''; this.gearKey = key; }
     this.wear(this.hero, p);
   }
   /** Una sola forma de vestir al héroe: mundo, HUD y ventanas salen iguales. */
   private wear(a: Actor, p: Profile) {
-    const g = p.gear, w = baseOf(g.weapon.base).weapon!; a.hold('r', w.model); a.hold('l', w.shield);
+    const g = p.gear, w = baseOf(g.weapon.base).weapon!; a.hold('r', w.model, 'armas', 1, g.weapon); a.hold('l', w.shield, 'armas', 1, g.weapon); a.finish(g);
     a.tint({ mail: 0xffffff, plate: 0xffe2b0, leather: 0xd8f0c8, leadheart: 0xb9a8d8, lastlight: 0xfff0c8, siege: 0xb8c0d0, wolf: 0xe0cdb8, gilded: 0xffe6a8, oath: 0xfff4dc, stargown: 0xa8b4ff, frostmantle: 0xd4f0ff, lastwinter: 0xffffff, emberrobe: 0xffb898, shade: 0x9c90c0, moonless: 0x7a7296, scales: 0xb8ecd4, scout: 0xf0d8b0 }[g.armor.base] ?? 0xffffff);
   }
 
@@ -230,7 +231,7 @@ export class Stage {
       case 'pick': this.bits.burst(h.x, 1.3, h.z, e.kind === 'heart' ? 0x70ff90 : e.kind === 'iron' ? 0xc0d0e8 : 0xffd050, e.kind === 'coin' ? 3 : 14, 2, { up: 4 }); break;
       case 'level': this.arcs.add(h.x, h.z, 0, 2.4, 6.283, 0xffe080, 0.9, 1, 0.3); this.bits.burst(h.x, 0.4, h.z, 0xffe080, 50, 3, { up: 9, life: 1.1 }); break;
       case 'lured': { const f = this.room!.enemies.find(o => o.id === e.id); if (f) { this.arcs.add(f.x, f.z, 0, 2.2, 6.283, 0xffb52e, 0.8, 0.8, 0.2); this.bits.burst(f.x, 0.5, f.z, 0xffb52e, 30, 4, { up: 6 }); } break; }
-      case 'potion': this.bits.burst(h.x, 0.6, h.z, 0x70ff90, 26, 2, { up: 6, life: 0.8 }); break;
+      case 'potion': this.sip = 0.7; this.bits.burst(h.x, 0.6, h.z, 0x70ff90, 26, 2, { up: 6, life: 0.8 }); break;
       case 'goldbreak': { const b = this.room!.boss; if (b) this.bits.burst(b.x, 2, b.z, 0xffc030, 60, 8, { up: 7, life: 1 }); this.jolt(0.8); break; }
       case 'open': { const m = this.place!.marks.get(e.u.id); if (m) m.traverse(o => { if ((o as T.Sprite).isSprite) o.visible = false; }); this.bits.burst(e.u.x, 1, e.u.z, 0xffd050, 30, 3.5, { up: 6 }); break; }
       case 'saved': this.bits.burst(h.x, 1, h.z, 0xffffff, 50, 6); this.jolt(0.6); break;
@@ -252,10 +253,11 @@ export class Stage {
   }
   /** Nitidez de la sombra según lo lejos que está la cámara y lo que aguante el aparato. */
   private shades() {
-    const on = layer('shadows'), t = this.tier > 5 ? 0 : this.tier, size = !on ? 1024 : lite() || t > 2 ? 768 : this.dist > 22 || t ? 1536 : 2048, sh = this.sun.shadow; MIST.haze.value = layer('fog') && t < 3 ? { forest: 0.5, crypt: 0.45, mines: 0.6, palace: 0.5, village: 0, ruins: 0 }[this.room?.type === 'village' ? 'village' : this.room?.place ?? 'village'] ?? 0 : 0; LAMPS.shade.value = on && !lite() && t < 3 ? 1 : 0; sh.radius = on ? size / 1024 * 1.7 : 1;
+    const on = layer('shadows'), t = this.tier > 5 ? 0 : this.tier, size = !on ? 1024 : lite() || t > 2 ? 768 : this.dist > 22 || t ? 1536 : 2048, sh = this.sun.shadow; MIST.haze.value = layer('fog') && t < 3 ? { forest: 0.5, crypt: 0.45, mines: 0.6, palace: 0.5, village: 0, ruins: 0 }[this.room?.type === 'village' ? 'village' : this.room?.place ?? 'village'] ?? 0 : 0; SKIN.pbr.value = layer('pbr') ? 1 : 0; SKIN.wetness.value = layer('mirror') ? 1 : 0; SKIN.ember.value = layer('glow') ? 1 : 0; LAMPS.shade.value = on && !lite() && t < 3 ? 1 : 0; sh.radius = on ? size / 1024 * 1.7 : 1;
     if (sh.mapSize.x !== size) { sh.mapSize.set(size, size); sh.map?.dispose(); sh.map = null; }
   }
   /** Los que tapan la luz de antorchas y hechizos: el héroe y los cinco más cercanos. */
+  private sip = 0;
   private occlude(room: Room) {
     const o = LAMPS.occ.value, h = room.hero, d = (e: { x: number; z: number }) => Math.hypot(e.x - h.x, e.z - h.z); o[0].set(h.x, h.z, 0.42, 1.9); let n = 1;
     for (const e of room.enemies.filter(e => !e.hide && e.state !== 'dead' && d(e) < 11).sort((a, b) => d(a) - d(b)).slice(0, 5)) o[n++].set(e.x, e.z, ENEMIES[e.kind].r * 0.95, isBoss(e.kind) || e.kind === 'colossus' ? 2.8 : 1.8);
@@ -265,7 +267,9 @@ export class Stage {
   /** El hechizo más cercano ocupa el tercer foco mientras vuela: alumbra y da sombra. Entra y sale sin salto. */
   private cast(room: Room, dt: number) {
     const s = this.spell, l = LAMPS.lampAt.value[2]; let best: { x: number; z: number; y: number; c: number; id: number } | undefined, far = 13;
-    if (layer('shadows')) { const h = room.hero, see = (x: number, z: number, y: number, c: number, id: number) => { const d = Math.hypot(x - h.x, z - h.z); if (d < far) { far = d; best = { x, z, y, c, id }; } }; for (const q of room.shots) if (q.look === 'orb' || q.look === 'spark') see(q.x, q.z, 1.2, SHOT[q.look], q.id); for (const z of room.zones) if (z.friendly && !z.charge) see(z.x + (1 - z.t / z.dur) * 2.4, z.z, 0.5 + (1 - z.t / z.dur) * 9, z.r < 2.2 ? 0xc9a6ff : 0xff8a40, z.id); }
+    const h = room.hero, see = (x: number, z: number, y: number, c: number, id: number) => { const d = Math.hypot(x - h.x, z - h.z); if (d < far) { far = d; best = { x, z, y, c, id }; } }; if (layer('shadows')) { for (const q of room.shots) if (q.look === 'orb' || q.look === 'spark') see(q.x, q.z, 1.2, SHOT[q.look], q.id); for (const z of room.zones) if (z.friendly && !z.charge) see(z.x + (1 - z.t / z.dur) * 2.4, z.z, 0.5 + (1 - z.t / z.dur) * 9, z.r < 2.2 ? 0xc9a6ff : 0xff8a40, z.id); }
+    // Sin hechizo a la vista, el foco libre lo toma el botín bueno, la poción recién bebida o la salida abierta.
+    if (layer('glow') && !best) { if (this.sip > 0) { this.sip -= dt; see(h.x, h.z + 0.7, 1, 0x70ff90, -2); } else { for (const q of room.picks) if (q.kind === 'item' && q.item!.rarity > 1) see(q.x, q.z, 1.1, hueOf(q.item!), q.id); if (!best) for (const u of room.uses) if (u.kind === 'exit') see(u.x, u.z, 1.4, 0x8fd8ff, -u.id - 10); } }
     s.k += ((best ? 1 : 0) - s.k) * (1 - Math.exp(-dt * 16)); if (!best || s.k < 0.03) { l.w *= 1 - s.k; return; } l.set(best.x, best.y, best.z, 26 * s.k); LAMPS.lampHue.value[2].set(best.c);
   }
   private solid?: Ground; private solidOf?: Room;
@@ -394,12 +398,12 @@ export class Stage {
   private addLoot(p: Pickup) {
     const g = new T.Group(), inner = new T.Group(); g.add(inner); let color = 0xffd050;
     if (p.kind === 'key') inner.add(prop('mazmorra', 'key', 1.3)); else if (p.kind === 'page') { inner.add(new T.Mesh(new T.BoxGeometry(0.5, 0.66, 0.04), new T.MeshLambertMaterial({ color: 0xfff0cc, emissive: 0x8a6a30, emissiveIntensity: 0.4 }))); color = 0xffe6a0; } else if (p.kind === 'name') { inner.add(prop('mazmorra', 'coin', 3)); inner.children[0].rotation.x = 1.4; color = 0xfff0b0; }
-    else if (p.kind === 'item') { const b = baseOf(p.item!.base); color = new T.Color(RARITY[p.item!.rarity].color).getHex(); inner.add(b.weapon ? prop('armas', b.weapon.model, 0.7) : b.slot === 'armor' ? prop('armas', 'shield_round_color', 0.9) : b.slot === 'helm' || b.slot === 'boots' ? drop(b.id) : b.slot === 'pack' ? prop('mazmorra', 'box_small', 0.6) : prop('mazmorra', 'coin', 2)); }
+    else if (p.kind === 'item') { const b = baseOf(p.item!.base); color = layer('glow') ? hueOf(p.item!) : new T.Color(RARITY[p.item!.rarity].color).getHex(); const thing = b.weapon ? prop('armas', b.weapon.model, 0.7) : b.slot === 'armor' ? prop('armas', 'shield_round_color', 0.9) : b.slot === 'helm' || b.slot === 'boots' ? drop(b.id) : b.slot === 'pack' ? prop('mazmorra', 'box_small', 0.6) : prop('mazmorra', 'coin', 2); inner.add(thing instanceof T.Mesh ? finished(thing, p.item!) : thing); }
     else { color = p.kind === 'heart' ? 0x60ff80 : 0xb8cce8; inner.add(new T.Mesh(new T.IcosahedronGeometry(p.kind === 'heart' ? 0.26 : 0.24, 0), new T.MeshLambertMaterial({ color, emissive: color, emissiveIntensity: 0.25, flatShading: true }))); }
     if (p.kind === 'cloth') { color = 0xe8b88a; inner.clear(); inner.add(new T.Mesh(new T.BoxGeometry(0.46, 0.12, 0.34), new T.MeshLambertMaterial({ color: 0xc8704a })), new T.Mesh(new T.CylinderGeometry(0.1, 0.1, 0.4, 7).rotateZ(1.571).translate(0, 0.14, 0), new T.MeshLambertMaterial({ color: 0xf0d8b0 }))); }
     if (p.kind === 'essence') { color = 0xd0a0ff; inner.clear(); inner.add(new T.Mesh(new T.IcosahedronGeometry(0.24, 1), new T.MeshLambertMaterial({ color: 0xe8d0ff, emissive: 0x7a3ac0, emissiveIntensity: 0.7 }))); }
     if (p.kind === 'silver') { color = 0x7ff0f0; inner.clear(); inner.add(new T.Mesh(new T.OctahedronGeometry(0.3), new T.MeshLambertMaterial({ color: 0xd8f4f8, emissive: 0x2a8a98, emissiveIntensity: 0.6, flatShading: true }))); }
-    const s = glow(color, p.kind === 'item' || p.kind === 'name' || p.kind === 'page' ? 2.6 : 1.5, 0.55); s.position.y = 0.5; g.add(s); if (p.kind === 'item' || p.kind === 'name' || p.kind === 'page') g.add(beam(color, 0.9, 3 + (p.item?.rarity ?? 2), 0.7)); return g;
+    const s = glow(color, p.kind === 'item' || p.kind === 'name' || p.kind === 'page' ? 2.6 : 1.5, 0.55); s.position.y = 0.5; g.add(s); if (p.kind === 'item' || p.kind === 'name' || p.kind === 'page') g.add(beam(p.item ? new T.Color(RARITY[p.item.rarity].color).getHex() : color, 0.9, 3 + (p.item?.rarity ?? 2), 0.7)); return g;
   }
   /** La carga se ve: el montón de monedas crece en la espalda. */
   private coinPile(room: Room) {
@@ -416,9 +420,9 @@ export class Stage {
   }
   private quality(t: number) { const top = Math.min(devicePixelRatio, 1.6); this.ratio = t < 1 ? top : t < 4 ? Math.min(top, 1.4) : t < 5 ? Math.min(top, 1.2) : 1; this.mirrors = t < 2; this.lens.glow = t < 3; this.sun.castShadow = t < 5; this.shades(); this.resize(); }
   render(dt: number) {
-    const level = this.place?.mirror?.(); GLASS.power.value = level === undefined || !this.mirrors ? 0 : 1; LAMPS.lampOn.value = 1; 
+    const level = this.place?.mirror?.(); GLASS.power.value = level === undefined || !this.mirrors || !layer('mirror') ? 0 : 1; LAMPS.lampOn.value = 1; 
     // Con holgura, reflejos y sombras se pintan en todos los fotogramas: así no van a saltos. Si el móvil va justo, se turnan y cuestan la mitad.
-    const turn = this.beat++ % 2, all = this.tier < 1; this.renderer.shadowMap.needsUpdate = all || !turn; if (level !== undefined && this.mirrors && (all || turn)) this.glass.render(this.renderer, this.scene, this.cam, level, LAMPS.quick);
+    const turn = this.beat++ % 2, all = this.tier < 1; this.renderer.shadowMap.needsUpdate = all || !turn; if (level !== undefined && this.mirrors && layer('mirror') && (all || turn)) this.glass.render(this.renderer, this.scene, this.cam, level, LAMPS.quick);
     this.lens.render(this.renderer, this.scene, this.cam); LAMPS.lampOn.value = 0;
     // Si el móvil no llega: menos nitidez, luego sin brillo ni reflejos, y al final sin sombras.
     if (this.calm > 0) this.calm -= dt; else { this.slowT += dt; this.slowN++; } if (this.slowT > 2) { const fps = this.slowN / this.slowT; this.slowT = this.slowN = 0; if (document.visibilityState === 'visible') this.tune(fps); }

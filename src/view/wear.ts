@@ -1,5 +1,5 @@
 import * as T from 'three';
-import { classify, give, surface } from './surface';
+import { KIND, classify, give, surface } from './surface';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 /** Cascos y botas hechos por código: se ven puestos en el héroe y sirven de icono. Sin descargas nuevas. */
@@ -45,7 +45,7 @@ export const BOOTS: Record<string, () => Piece[]> = {
 };
 /** Junta las partes en una sola malla con el color en los vértices. */
 export function fuse(all: Piece[]): T.BufferGeometry {
-  const c = new T.Color(), out = all.map(([g, hex]) => { const p = g.index ? g.toNonIndexed() : g; p.deleteAttribute('uv'); p.computeVertexNormals(); const n = p.getAttribute('position').count, a = new Float32Array(n * 3); c.set(hex); for (let i = 0; i < n; i++) c.toArray(a, i * 3); p.setAttribute('color', new T.BufferAttribute(a, 3)); return give(p, classify(p, (_, o) => o.copy(c), 'body')); });
+  const c = new T.Color(), out = all.map(([g, hex]) => { const p = g.index ? g.toNonIndexed() : g; p.deleteAttribute('uv'); p.computeVertexNormals(); const n = p.getAttribute('position').count, a = new Float32Array(n * 3); c.set(hex); for (let i = 0; i < n; i++) c.toArray(a, i * 3); p.setAttribute('color', new T.BufferAttribute(a, 3)); return give(p, g.type === 'OctahedronGeometry' ? KIND.gem : classify(p, (_, o) => o.copy(c), 'body')); });
   const g = mergeGeometries(out); out.forEach(x => x.dispose()); return g;
 }
 /** Figura suelta de un casco o un par de botas, para iconos y para el botín en el suelo. */

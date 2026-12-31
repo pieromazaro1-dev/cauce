@@ -31,7 +31,7 @@ const bend = (s: Shader) => { s.uniforms.time = AIR.time; s.uniforms.gust = AIR.
 
 // ---------- Materiales ----------
 /** De qué está hecha cada cara. La madera guarda además hacia dónde corre la veta: 2 en x, 2.2 en y, 2.4 en z. */
-export const KIND = { plain: 0, stone: 1, wood: 2, metal: 3, cloth: 4, leaf: 5, leather: 6, lit: 7 } as const;
+export const KIND = { plain: 0, stone: 1, wood: 2, metal: 3, cloth: 4, leaf: 5, leather: 6, lit: 7, skin: 8, bone: 9, gem: 10 } as const;
 /** Color reservado: lo que se pinte así es cristal encendido y brilla. */
 export const LIT = 0xffd890;
 /** Hasta tres focos cálidos cerca del héroe. Van dentro del material: cuestan mucho menos que las luces puntuales de la biblioteca. */
@@ -61,7 +61,8 @@ export const FINISH: Record<'village' | 'crypt' | 'mines' | 'palace' | 'forest' 
 };
 /** Lo que ven los metales alrededor: cielo, horizonte y suelo de la zona. Un degradado calculado: sin texturas ni espera. */
 export const AROUND: Record<string, [number, number, number]> = { village: [0x7fb8ea, 0xffe9c4, 0x7a9a58], crypt: [0x34447c, 0x7a8cc4, 0x232840], mines: [0x1c4a54, 0x5aa8b0, 0x16323a], palace: [0x4a3c70, 0xb8a4d8, 0x3a2f4a], forest: [0x9fd8a8, 0x5f9a70, 0x2a4428], ruins: [0x9ac8f0, 0xffe6b0, 0xc8a468] };
-const MAT = { around: { value: [0, 1, 2].map(() => new T.Color()) }, moss: { value: new T.Vector4() }, dust: { value: new T.Vector4() }, wear: { value: new T.Vector4() }, pool: { value: new T.Vector4() }, ice: { value: 0 } };
+export const SKIN = { /** Capas de materiales, reflejos y luz propia encendidas. */ pbr: { value: 1 }, wetness: { value: 1 }, ember: { value: 1 } };
+const MAT = { ...SKIN, around: { value: [0, 1, 2].map(() => new T.Color()) }, moss: { value: new T.Vector4() }, dust: { value: new T.Vector4() }, wear: { value: new T.Vector4() }, pool: { value: new T.Vector4() }, ice: { value: 0 } };
 export const MIST = { mist: { value: new T.Vector4() }, rise: { value: 1 }, /** 1 con la niebla de volumen. */ haze: { value: 0 }, /** Salidas del fondo que nunca se tapan: dos equis, la zeta y si las hay. */ ways: { value: new T.Vector4() }, /** Desplazamiento del ruido según la semilla de la sala, y cuánta mancha amplia lleva. */ vary: { value: new T.Vector3() } };
 export function finish(zone: keyof typeof FINISH) { AROUND[zone].forEach((h, k) => MAT.around.value[k].set(h)); const f = FINISH[zone], c = new T.Color(); c.set(f.moss[0]); MAT.moss.value.set(c.r, c.g, c.b, f.moss[1]); c.set(f.dust[0]); MAT.dust.value.set(c.r, c.g, c.b, f.dust[1]); MAT.wear.value.set(f.crack, f.wet, f.rust, f.style); const p = f.pool ?? [0, 0, false]; c.set(p[0]); MAT.pool.value.set(c.r, c.g, c.b, p[1]); MAT.ice.value = p[2] ? 1 : 0; c.set(f.mist[0]); MIST.mist.value.set(c.r, c.g, c.b, f.mist[1]); MIST.rise.value = f.mist[2]; }
 
@@ -69,7 +70,7 @@ export function finish(zone: keyof typeof FINISH) { AROUND[zone].forEach((h, k) 
 export function soak(wet: number, mist: number, light = 1) { const v = MIST.mist.value; v.set(v.x * light, v.y * light, v.z * light, Math.min(0.6, v.w * mist)); if (!wet) return; MAT.wear.value.y = Math.max(MAT.wear.value.y, wet * 0.9); if (wet > 0.6 && MAT.pool.value.w < 0.6) MAT.pool.value.set(0.12, 0.16, 0.2, 0.72); }
 
 const DETAIL = `
-  vec3 an = abs(vFace); bool flatTop = an.y > max(an.x, an.z); vec2 pu = flatTop ? vRest.xz : an.x > an.z ? vRest.zy : vRest.xy; pu += vary.xy * settles; float kind = vKind, rough = .92, metal = 0., bump = 0., relief = .035, lay = flatTop && min(abs(vSpot.y - level), abs(vSpot.y - .03)) < .14 ? 1. : 0.; vec4 n = vec4(.5), m = vec4(.5);
+  vec3 an = abs(vFace); bool flatTop = an.y > max(an.x, an.z); vec2 pu = flatTop ? vRest.xz : an.x > an.z ? vRest.zy : vRest.xy; pu += vary.xy * settles; float kind = vKind > 7.5 && pbr < .5 ? 0. : vKind, rough = .92, metal = 0., bump = 0., relief = .035, lay = flatTop && min(abs(vSpot.y - level), abs(vSpot.y - .03)) < .14 ? 1. : 0.; vec4 n = vec4(.5), m = vec4(.5);
   if (quick < .5) {
   #ifdef SOIL
     n = texture2D(noise, pu * .13); m = texture2D(noise, pu * .037 + .31); vec4 g = texture2D(noise, pu * .61); float ragged = (n.r - .5) * .9 + (g.g - .5) * .35;
@@ -88,7 +89,7 @@ const DETAIL = `
     else if (style > .5) { float bed = vRest.y * 5.5 + n.r * 2.2 + m.r * 3.; float line = smoothstep(.86, 1., sin(bed)); diffuseColor.rgb *= .9 + .2 * n.g + .07 * sin(bed * .5); diffuseColor.rgb *= 1. - (flatTop ? 0. : line * .24); bump = n.g * .7 + n.a * .4 - split * 1.2 - line * (flatTop ? 0. : .6); }
     else { diffuseColor.rgb *= .8 + .3 * n.g + .1 * (n.a - .5); bump = n.g * .7 + n.a * .35 - split * 1.4; }
     diffuseColor.rgb *= 1. - split * .5;
-    float damp = wear.y * smoothstep(.42, .7, m.g); rough -= damp * .5; diffuseColor.rgb *= 1. - damp * .24;
+    float damp = wear.y * smoothstep(.42, .7, m.g); if (style < .5 && wetness > .5) shine = damp * lay * (1. - ice) * .3 * smoothstep(.2, .7, n.g); rough -= damp * .5; diffuseColor.rgb *= 1. - damp * .24;
     float grow = moss.a * smoothstep(.95, 1.25, m.r * .7 + n.r * .5 + (flatTop ? .02 : .0) + smoothstep(.9, .0, vSpot.y) * .24 + split * .2); diffuseColor.rgb = mix(diffuseColor.rgb, moss.rgb * (.55 + .7 * n.g), clamp(grow * 1.4, 0., .9)); bump += grow * n.a * 1.2; rough = mix(rough, 1., grow);
   } else if (kind < 2.7 && kind > 1.5) {
     vec3 ax = kind < 2.1 ? vec3(1., 0., 0.) : kind < 2.3 ? vec3(0., 1., 0.) : vec3(0., 0., 1.); vec3 fn = normalize(vFace), run = normalize(ax - fn * dot(ax, fn) + 1e-4); float along = dot(vRest, run), across = dot(vRest, cross(fn, run));
@@ -100,12 +101,20 @@ const DETAIL = `
     n = texture2D(noise, pu * .5); float far = fwidth(pu.x) + fwidth(pu.y), knit = sin(pu.x * 70.) * sin(pu.y * 70.) * (1. - smoothstep(.012, .04, far)); m = texture2D(noise, vec2(pu.x * 1.3, pu.y * .16)); diffuseColor.rgb *= .84 + .26 * m.g + .09 * knit + .08 * (n.g - .5); bump = m.g * .9 + knit * .12; rough = 1.; fuzz = .55;
   } else if (kind < 5.5 && kind > 4.5) {
     n = texture2D(noise, pu * .34); m = texture2D(noise, pu * 1.1); diffuseColor.rgb *= mix(vec3(.68, .8, .72), vec3(1.2, 1.12, .82), n.r * .6 + m.g * .4); bump = m.r * 1.6; relief = .06; rough = .86; fuzz = .3;
+  } else if (kind > 9.5) { // Cristal: liso, con caras que cambian de luz y un corazón más claro.
+    n = texture2D(noise, pu * .8); float facetTone = .5 + .5 * dot(normalize(vFace), vec3(.36, .8, .48)); diffuseColor.rgb *= .7 + .55 * facetTone; rough = .14; relief = 0.; gemlit = .35 + .3 * smoothstep(.45, .75, n.r + .1 * sin(time * 1.4 + vSpot.x));
+  } else if (kind > 8.5) { // Hueso: mate, con poros y vetas largas más oscuras.
+    n = texture2D(noise, pu * .7); m = texture2D(noise, vec2(pu.x * 1.6, pu.y * .3)); float pore = smoothstep(.07, .0, texture2D(noise, pu * 2.1).b); diffuseColor.rgb *= (.86 + .2 * m.g) * mix(vec3(1.), vec3(.86, .78, .66), smoothstep(.52, .8, n.r) * .7) * (1. - pore * .16); bump = -pore * .5 + n.a * .3; relief = .014; rough = .62 + .16 * n.g;
+  } else if (kind > 7.5) { // Piel: ni metal ni barniz; suave, y algo más rosada a contraluz.
+    n = texture2D(noise, pu * .6); diffuseColor.rgb *= .97 + .06 * n.g; rough = .66 + .1 * n.r; relief = 0.; flesh = 1.;
   } else if (kind > 6.5) { rough = .4; relief = 0.; lit = 2.6 + .5 * sin(time * 2.3 + vSpot.x * 3.1 + vSpot.z) * sin(time * 5.7 + vSpot.x);
   } else if (kind > 5.5) {
     n = texture2D(noise, pu * 1.1); m = texture2D(noise, pu * .3); float crease = smoothstep(.09, .0, n.b); diffuseColor.rgb *= (.84 + .26 * m.g) * (1. - crease * .2); bump = n.a * .5 - crease * .6; relief = .016; rough = .72 + .2 * m.r;
   } else { n = texture2D(noise, pu * .5); diffuseColor.rgb *= .95 + .1 * n.g; rough = .82; relief = 0.; }
   lay *= step(.5, kind) * step(kind, 1.5);
   float settle = dust.a * smoothstep(.55, .95, vFace.y) * smoothstep(.38, .62, m.r * .5 + n.g * .5) * step(.5, kind) * settles; diffuseColor.rgb = mix(diffuseColor.rgb, dust.rgb, settle * .7); rough = mix(rough, .95, settle);
+  // El barniz de la rareza alisa el metal y un poco el cuero; piel y tela, nunca.
+  { float takes = kind > 2.7 && kind < 3.5 ? 1. : kind > 5.5 && kind < 6.5 ? .45 : 0.; rough = clamp(rough - coat.w * takes, .14, 1.); glaze = coat.x * takes; }
   #endif
   // Manchas amplias de luz y de tono: dos escalas que no casan, para que ninguna losa se lea repetida.
   if (vary.z * settles > 0. && kind < 6.5) { vec4 wide = texture2D(noise, vSpot.xz * .017 + vary.yx * .37), mid = texture2D(noise, vSpot.zx * .071 + vary.xy * .61); float v = (wide.r - .5) * .7 + (mid.g - .5) * .45; diffuseColor.rgb *= 1. + v * vary.z * .62; diffuseColor.rgb *= mix(vec3(1.), vec3(1.07, 1., .9), clamp((wide.g - .5) * 3. * vary.z, -1., 1.)); }
@@ -129,6 +138,8 @@ export const FOG = `if (lampOn > .5) { float open = smoothstep(1.5, 6.5, distanc
   } else { float bank = smoothstep(.36, .7, sky.g * .65 + sky.b * .1 + .28 * sin(vSpot.x * .35 + vSpot.z * .22 - time * .17) * sky.r), low = exp(-max(vSpot.y, 0.) / rise); outgoingLight = mix(outgoingLight, mist.rgb * mix(.75, 1.1, sky.r), mist.a * bank * low * mix(.25, 1., open) * mix(.35, 1., settles)); } }`;
 const WHITE = new T.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); WHITE.needsUpdate = true;
 export interface Paint { map?: T.Texture | null; color?: number; tint?: boolean; flat?: boolean; both?: boolean; /** Material fijo, si la geometría no lo trae en cada cara. */ kind?: number; /** Suelo mezclado: hierba dos tonos, camino dos tonos y arena. */ soil?: [number, number, number, number, number]; dunes?: boolean; /** Trampa: la niebla apenas la cubre. */ clear?: boolean; /** Personaje: nada se le posa encima. */ body?: boolean }
+/** Barniz: cuánto, filo, barrido y alisado. Luz propia: color y fuerza; negativa, brilla entero. */
+const own = () => ({ drag: { value: new T.Vector3() }, coat: { value: new T.Vector4(0, 1, 0, 0) }, aura: { value: new T.Vector4() } });
 /**
  * Material físico del mundo. Rugosidad, metal, vetas, grietas, musgo y óxido se calculan sobre la posición de cada cara:
  * sin descargar una sola textura, y con una sola llamada de dibujo aunque la malla mezcle piedra, madera y tela.
@@ -137,13 +148,13 @@ export function surface(o: Paint = {}): T.MeshStandardMaterial {
   // Mismas opciones para todos: lo que cambia va en variables, no en variantes. Cada variante de más son décimas de espera al abrir el juego.
   const m = new T.MeshStandardMaterial({ map: o.map ?? WHITE, color: o.color ?? 0xffffff, vertexColors: true, side: o.both ? T.DoubleSide : T.FrontSide }), c = (o.soil ?? []).map(v => new T.Color(v));
   m.onBeforeCompile = s => {
-    bend(s); Object.assign(s.uniforms, MAT, MIST, GLASS, LAMPS, { cloud: AIR.cloud, noise: AIR.noise, settles: { value: o.body ? 0 : 1 }, facet: { value: o.flat ? 1 : 0 }, veil: { value: o.clear ? 0.2 : o.body ? 0.3 : 1 }, tinted: { value: o.tint === false ? 0 : 1 }, fixedKind: { value: o.kind ?? -1 }, drag: m.userData.drag }); if (o.soil) Object.assign(s.uniforms, { soilA: { value: c[0] }, soilB: { value: c[1] }, pathA: { value: c[2] }, pathB: { value: c[3] }, sandC: { value: c[4] } });
+    bend(s); Object.assign(s.uniforms, MAT, MIST, GLASS, LAMPS, { cloud: AIR.cloud, noise: AIR.noise, settles: { value: o.body ? 0 : 1 }, facet: { value: o.flat ? 1 : 0 }, veil: { value: o.clear ? 0.2 : o.body ? 0.3 : 1 }, tinted: { value: o.tint === false ? 0 : 1 }, fixedKind: { value: o.kind ?? -1 }, drag: m.userData.drag, coat: m.userData.coat, aura: m.userData.aura }); if (o.soil) Object.assign(s.uniforms, { soilA: { value: c[0] }, soilB: { value: c[1] }, pathA: { value: c[2] }, pathB: { value: c[3] }, sandC: { value: c[4] } });
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vSpot, vRest, vFace; flat varying float vKind; uniform float tinted, fixedKind; uniform vec3 drag;').replace('#include <color_vertex>', 'vColor = vec4(mix(vec3(1.), color, tinted), 1.);\n#ifdef USE_INSTANCING_COLOR\nvColor.rgb *= instanceColor.rgb;\n#endif').replace('#include <begin_vertex>', '#include <begin_vertex>\nvRest = position; vFace = normal; vKind = fixedKind < 0. ? life.x : fixedKind; transformed += drag * life.y;').replace('#include <project_vertex>', '#include <project_vertex>\nvSpot = transpose(mat3(viewMatrix)) * (mvPosition.xyz - viewMatrix[3].xyz);');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
       varying vec3 vSpot, vRest, vFace; flat varying float vKind; uniform sampler2D noise; uniform float time, cloud, settles; uniform vec4 moss, dust, wear, pool; uniform float ice, level, power; uniform mat4 mirrorAt; uniform sampler2D mirror; uniform vec4 lampAt[3]; uniform vec3 lampHue[3], hall; uniform float lampOn, quick, rise; uniform vec4 mist; ${o.soil ? '\n#define SOIL\nuniform vec3 soilA, soilB, pathA, pathB, sandC;' : ''} ${o.dunes ? '\n#define DUNES' : ''}
-      uniform float facet, haze, shade, veil; uniform vec3 around[3], vary; uniform vec4 ways, occ[6];`)
+      uniform float facet, haze, shade, veil, pbr, wetness, ember; uniform vec4 coat, aura; uniform vec3 around[3], vary; uniform vec4 ways, occ[6];`)
       .replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\n{ vec3 ax = dFdx(vViewPosition), ay = dFdy(vViewPosition); if (facet > .5) { normal = normalize(cross(ax, ay)); nonPerturbedNormal = normal; } }')
-      .replace('#include <color_fragment>', (o.soil ? '' : '#include <color_fragment>\n') + 'float fuzz = 0., shine = 0., lit = 0.;' + DETAIL + `vec4 sky = texture2D(noise, vSpot.xz * .022 + vec2(time * .011, time * .006)); if (cloud > 0.) { diffuseColor.rgb *= 1. - cloud * smoothstep(.42, .68, sky.r); }`)
+      .replace('#include <color_fragment>', (o.soil ? '' : '#include <color_fragment>\n') + 'float fuzz = 0., shine = 0., lit = 0., glaze = 0., gemlit = 0., flesh = 0.;' + DETAIL + `vec4 sky = texture2D(noise, vSpot.xz * .022 + vec2(time * .011, time * .006)); if (cloud > 0.) { diffuseColor.rgb *= 1. - cloud * smoothstep(.42, .68, sky.r); }`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = clamp(rough, .12, 1.);').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = metal;')
       .replace('#include <normal_fragment_maps>', `if (relief > 0.) { relief *= clamp(fwidth(vRest.x + vRest.y + vRest.z) * 90., .3, 1.); vec2 dH = vec2(dFdx(bump), dFdy(bump)) * relief; vec3 sx = dFdx(-vViewPosition), sy = dFdy(-vViewPosition), r1 = cross(sy, normal), r2 = cross(normal, sx); float det = dot(sx, r1); normal = normalize(abs(det) * normal - sign(det) * (dH.x * r1 + dH.y * r2)); }`)
       .replace('#include <lights_fragment_maps>', `#if defined(RE_IndirectSpecular)\n if (quick < .5 && (metalnessFactor > .04 || roughnessFactor < .5 && shine * power <= 0.)) { vec3 rd = (vec4(reflect(-geometryViewDir, geometryNormal), 0.) * viewMatrix).xyz; float turn = rd.y + (n.r - .5) * .3; radiance += .6 * mix(around[1], turn > 0. ? around[0] : around[2], smoothstep(0., .3 + .7 * material.roughness, abs(turn))); }\n#endif`)
@@ -151,9 +162,18 @@ export function surface(o: Paint = {}): T.MeshStandardMaterial {
         for (int i = 0; i < 3; i++) { vec3 to = lampAt[i].xyz - vSpot; float d2 = dot(to, to); if (lampAt[i].w <= 0. || d2 > 121.) continue; float d = sqrt(d2), cut = 1. - d2 * d2 / 14641., fall = lampAt[i].w * cut * cut / pow(max(d, .5), 1.6); vec3 L = (viewMatrix * vec4(to / d, 0.)).xyz; float nl = dot(normal, L);
           if (shade > .5 && i > 0 && settles > .5 && flatTop && d2 < 64.) for (int j = 0; j < 6; j++) { vec4 o = occ[j]; if (o.z <= 0.) break; vec2 way = to.xz, from = o.xy - vSpot.xz; float at = clamp(dot(from, way) / max(dot(way, way), .01), 0., 1.), tall = to.y * at, soft = .08 + .2 * at * length(way); float lost = (1. - smoothstep(max(o.z - soft, 0.), o.z + soft, length(from - way * at))) * (1. - smoothstep(o.w * .7, o.w * 1.1, tall)); dim = max(dim, lost * clamp(lampAt[i].w / 26., 0., 1.) * (1. - smoothstep(34., 64., d2))); fall *= 1. - .85 * lost; }
           sum += lampHue[i] * fall * (diffuseColor.rgb * (1. - .6 * metalnessFactor) * max(nl * .85 + .15, 0.) * .3183 + mix(vec3(.25), diffuseColor.rgb, metalnessFactor) * gloss * pow(max(dot(normal, normalize(L + eye)), 0.), hard) * step(0., nl)); }
-        outgoingLight *= 1. - dim * .52; sum *= mix(.62, 1., settles); outgoingLight += sum / (1. + max(sum.r, max(sum.g, sum.b)) * mix(1.5, .5, settles)); } if (settles < .5 && lampOn > .5) { float rim = 1. - abs(dot(normal, normalize(vViewPosition))); outgoingLight = outgoingLight * 1.08 + (diffuseColor.rgb * .7 + .14) * rim * rim * rim * .75; } outgoingLight += diffuseColor.rgb * lit;\n${FOG}\n` + 'if (shine * power > 0.) { vec4 g = mirrorAt * vec4(vSpot.x, level, vSpot.z, 1.); vec2 wob = (texture2D(noise, vSpot.xz * .19 + time * .012 * (1. - ice)).rg - .5) * .045 + (n.ga - .5) * .012; vec3 seen = textureLod(mirror, clamp(g.xy / g.w + wob, .002, .998), 1.4 + ice).rgb; float tilt = 1. - normalize(cameraPosition - vSpot).y; outgoingLight = mix(outgoingLight, seen, shine * power * (.62 + 1.1 * tilt * tilt)); }\nif (fuzz > 0.) { float edge = 1. - abs(dot(normal, normalize(vViewPosition))); outgoingLight += diffuseColor.rgb * fuzz * edge * edge * edge * .6; }\n#include <opaque_fragment>');
+        outgoingLight *= 1. - dim * .52; sum *= mix(.62, 1., settles); outgoingLight += sum / (1. + max(sum.r, max(sum.g, sum.b)) * mix(1.5, .5, settles)); } if (settles < .5 && lampOn > .5) { float rim = 1. - abs(dot(normal, normalize(vViewPosition))); outgoingLight = outgoingLight * 1.08 + (diffuseColor.rgb * .7 + .14) * rim * rim * rim * .75; } outgoingLight += diffuseColor.rgb * lit;
+        if (flesh > 0.) { float e = 1. - abs(dot(normal, normalize(vViewPosition))); outgoingLight += diffuseColor.rgb * vec3(.34, .1, .06) * e * e; }
+        // Segunda capa lisa sobre la armadura: refleja un cielo calculado y los focos. No pinta la escena otra vez.
+        if (glaze > 0. && quick < .5) { vec3 eye = normalize(vViewPosition); float nv = clamp(dot(nonPerturbedNormal, eye), 0., 1.), fres = .05 + .95 * pow(1. - nv, 4.); vec3 rd = (vec4(reflect(-eye, nonPerturbedNormal), 0.) * viewMatrix).xyz; vec3 seen = mix(around[1], rd.y > 0. ? around[0] : around[2], smoothstep(0., .35, abs(rd.y)));
+          for (int i = 0; i < 2; i++) if (lampAt[i].w > 0.) { vec3 to = normalize(lampAt[i].xyz - vSpot); seen += lampHue[i] * pow(max(dot(rd, to), 0.), coat.y) * coat.y * .05; }
+          float sweep = coat.z * pow(max(0., sin(dot(vSpot, vec3(.9, 1.5, .5)) * 1.6 - time * 1.7)), 26.); outgoingLight = mix(outgoingLight, seen, min(.6, glaze * fres * (.35 + .65 * wetness))) + (diffuseColor.rgb * .6 + vec3(.4, .32, .16)) * sweep * glaze * .75; }
+        // Luz propia: el cristal entero, las runas de las piezas épicas y legendarias, y los frascos.
+        if (ember > .5) { float beat = .82 + .18 * sin(time * 2.2 + vSpot.y * 2.); if (gemlit > 0.) outgoingLight += diffuseColor.rgb * gemlit * (1. + max(aura.w, 0.)); if (aura.w < 0.) outgoingLight += aura.rgb * -aura.w * beat;
+          else if (aura.w > 0. && kind > .5 && kind < 6.5 && !(kind > 3.5 && kind < 4.5)) { vec4 q = texture2D(noise, pu * .27 + .11); float rune = smoothstep(.055, .012, q.b) * smoothstep(.36, .56, q.r); outgoingLight += aura.rgb * rune * aura.w * beat; } }
+\n${FOG}\n` + 'if (shine * power > 0.) { vec4 g = mirrorAt * vec4(vSpot.x, level, vSpot.z, 1.); vec2 wob = (texture2D(noise, vSpot.xz * .19 + time * .012 * (1. - ice)).rg - .5) * .045 + (n.ga - .5) * .012; vec3 seen = textureLod(mirror, clamp(g.xy / g.w + wob, .002, .998), 1.4 + ice).rgb; float tilt = 1. - normalize(cameraPosition - vSpot).y; outgoingLight = mix(outgoingLight, seen, shine * power * (.62 + 1.1 * tilt * tilt)); }\nif (fuzz > 0.) { float edge = 1. - abs(dot(normal, normalize(vViewPosition))); outgoingLight += diffuseColor.rgb * fuzz * edge * edge * edge * .6; }\n#include <opaque_fragment>');
   };
-  const key = ['materia', o.soil ? 1 : 0, o.dunes ? 1 : 0].join(); m.customProgramCacheKey = () => key; m.userData = { drag: { value: new T.Vector3() }, flat: !!o.flat, tint: o.tint !== false }; return m;
+  const key = ['materia', o.soil ? 1 : 0, o.dunes ? 1 : 0].join(); m.customProgramCacheKey = () => key; m.userData = { ...own(), flat: !!o.flat, tint: o.tint !== false }; return m;
 }
 /** La sombra se mueve con quien la da. */
 export const swayDepth = (() => { const m = new T.MeshDepthMaterial(); m.onBeforeCompile = bend; m.customProgramCacheKey = () => 'vivo'; return m; })();
