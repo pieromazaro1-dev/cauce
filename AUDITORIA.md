@@ -407,6 +407,8 @@ Commit del juego: [`31e0d5b`](https://github.com/pieromazaro1-dev/valdehondo/com
 
 **Fallo visto y corregido:** en una tanda de `main`, Atrás en la portada no dejó la app en 40 segundos. La causa **no se ha confirmado**. La portada podía salir antes de que la app escuchara el botón; ahora lo escucha antes. La prueba también espera más.
 
+**Otro fallo, del emulador:** una tanda de la versión de tienda se paró en «Atrás cierra Pausa». La captura muestra el aviso «Process system isn't responding»: se atascó el Android emulado y su aviso recibió la pulsación. La prueba oculta ya esos avisos y cuenta aparte los bloqueos de la app.
+
 **Pruebas:** 336 reglas, 110 de 110 en navegador y, en Android 15 emulado, bien el APK de prueba y la versión de tienda. Sin probar en teléfonos reales.
 
 **Skill usada:** ninguna propia. No hay una para publicar en Google Play un juego hecho con Capacitor.
