@@ -396,7 +396,7 @@ Commit del juego: [`cd64d6e`](https://github.com/pieromazaro1-dev/valdehondo/com
 **Skill usada:** `gamedev:save-systems` (copia de la última buena, no sustituir en silencio, ranura aparte).
 
 ### Preparada para Google Play (0.22.2)
-Commit del juego: HASH17.
+Commit del juego: [`31e0d5b`](https://github.com/pieromazaro1-dev/valdehondo/commit/31e0d5b).
 
 | Qué | Estado | Dónde |
 |---|---|---|
