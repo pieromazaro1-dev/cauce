@@ -168,3 +168,60 @@ Todas llevan interruptor en Pausa → Gráficos y se guardan aparte de la partid
 6. **Decisiones.** El juego no tiene tipos de daño ni resistencias: el elemento solo se ve y no cambia ningún número. El barniz va dentro del material que ya había, y no en el material físico de la biblioteca, que obligaría a preparar otro programa por variante y alargaría la carga. «Portal» es aquí la salida de cada sala.
 7. **Pendiente.** Teléfono real.
 8. **Commit.** «Prompt 3 - Materiales», en el historial de `capas-3d`.
+
+## Prompt 4 · Efectos
+
+![Esquiva, golpe pesado, crítico, tiros, nivel y curación: antes a la izquierda de cada pareja](capas3d/04-efectos.jpg)
+![Zonas: 0.23.0 arriba, ahora debajo](capas3d/04-zonas-antes-ahora.jpg)
+
+1. **Hecho.**
+   - **Capa 3, desenfoque: encendida.** Solo donde algo va muy deprisa: esquiva, golpe pesado, tiros rápidos y, en los bordes, cámara veloz. Como mucho cuatro estelas pequeñas a la vez. Los textos y botones van aparte y nunca se tocan.
+   - **Capa 7, partículas: encendida.** Chispas que saltan hacia donde va el golpe, polvo que se abre al esquivar, estela de virotes, curación, subida de nivel y muerte. Lluvia, hojas y polvo de cada zancada ya existían y siguen. Reserva fija de 320 motas (220 o 140 si el aparato no llega). Los arcos de golpe se reutilizan en vez de crearse cada vez.
+   - **Capa 11, resplandor: encendida.** Lo que no da luz propia no pasa de blanco, así que cielo y armadura no se queman. Brillan fuego, magia, críticos, legendarias y salidas.
+   - **Capa 12, tono y color: encendida.** Curva de cine, exposición que se adapta despacio (entre 0,84 y 1,1) y color por zona. El río tiñe la aldea al acercarse a la orilla. Los jefes llevan sombras más cálidas.
+2. **Archivos.** Nuevo: `tests/efectos.test.ts`. Cambiados: `capas.ts`, `fx.ts`, `lens.ts`, `stage.ts` y `surface.ts`, en `src/view`, y una línea de `src/main.ts`.
+3. **Pruebas.** Tipos sin errores. Reglas: 362 de 362. Navegador: 115 de 115, con el motor de Chrome y el de Safari. Rendimiento con el procesador cuatro veces más lento: dos pasadas de dos en verde, 16,7 ms de mediana en los seis sitios y como mucho 33,5 ms en los peores fotogramas. Cero errores de consola en las capturas. Una tanda anterior falló una vez en el Palacio (33,3 ms de mediana) y no se repitió en las siete pasadas siguientes; no se encontró la causa.
+4. **Errores y arreglos.**
+   - La exposición aclaraba demasiado la Cripta: límites más estrechos. Un intento.
+   - La curación nacía dentro del cuerpo y no se veía: motas más abiertas y grandes. Tres intentos.
+   - Abrir el juego por primera vez tardaba 1,4 s más que la 0.23.0 (5,0 frente a 3,6 s, medido en este PC). Los materiales con todas las capas tardan más en prepararse, y venía ya del Prompt 3. Dos intentos: prepararlos de fondo durante la intro lo empeoró; ahora se abre con materiales sencillos y se cambian a los completos ya jugando, dos por fotograma. Arranque: 3,7 s. El cambio cuesta un único fotograma de 75 a 95 ms (en la 0.23.0, el peor de ese rato es de 51 a 58).
+   - El test de la intro llegó una vez a su límite de 40 s por dos motivos: ese arranque lento, ya corregido, y una espera de unos 13 s de la propia lección. Si se sueltan monedas antes de recoger las últimas, la carga sigue siendo pesada y hay que soltar otra vez. Esa lección no se ha tocado en esta rama.
+   - Un test de reglas agotó sus 5 segundos con el PC ocupado; solo tarda 1,6 s, y 1,8 s en la 0.23.0.
+5. **FPS.** En la tabla del cierre.
+6. **Decisiones.** La cámara de este juego no gira: el desenfoque de cámara responde a su desplazamiento rápido. No hay zonas de volcán ni de nieve, y crearlas no estaba pedido: sus paletas quedan preparadas y sin uso.
+7. **Pendiente.** Teléfono real.
+8. **Commit.** «Prompt 4 - Efectos y cierre», en el historial de `capas-3d`.
+
+# Cierre · Las doce capas
+
+Coste: diferencia en la gráfica, en la Cripta con doce enemigos, entre todo encendido (6,1 a 6,3 ms) y esa capa apagada. Dos medidas iguales ya difieren 0,2 ms: por debajo de eso se anota «no se nota». Medido en este PC, no en un teléfono.
+
+| # | Capa | Interruptor | Estado | Coste |
+|---|---|---|---|---|
+| 1 | Malla y equipo por piezas | Figuras con detalle | Encendida | Ahorra unos 0,8 ms |
+| 2 | Física visual | Física | Encendida | No se nota en la gráfica; 0,24 ms de procesador por la tela |
+| 3 | Desenfoque de movimiento | Desenfoque de movimiento | Encendida; apagada en modo rendimiento | No se nota en la medida, que apenas tiene esquivas |
+| 4 | Ruido procedural | Relieve con ruido | Encendida | No se nota |
+| 5 | Sombras suaves | Sombras suaves | Encendida | Unos 0,5 ms |
+| 6 | Materiales y barniz | Materiales y barniz | Encendida | No se nota |
+| 7 | Partículas | Partículas | Encendida | No se nota |
+| 8 | Reflejos | Reflejos | Encendida; apagada en modo rendimiento | Unos 0,7 ms, y cerca de 0,5 a 1 de procesador |
+| 9 | Emisivos | Luz propia | Encendida | No se nota |
+| 10 | Niebla volumétrica | Niebla con volumen | Encendida; apagada en modo rendimiento | Unos 0,3 ms |
+| 11 | Resplandor selectivo | Resplandor | Encendida | No se nota |
+| 12 | Tono y color | Tono y color | Encendida | No se nota |
+
+| Sitio | 0.23.0: gráfica / procesador | Con las doce capas |
+|---|---|---|
+| Aldea | 4,07 / 1,8 ms | 4,62 / 2,1 |
+| Cripta | 5,21 / 2,9 | 5,62 / 3,3 |
+| Minas | 5,26 / 2,8 | 5,39 / 3,3 |
+| Bosque | 3,34 / 1,6 | 3,77 / 2,1 |
+| Ruinas | 2,68 / 1,2 | 2,92 / 1,7 |
+| Palacio | 5,75 / 3,3 | 6,72 / 3,6 |
+
+Para 60 FPS hay 16,7 ms por fotograma.
+
+**Cómo probarlo.** `npm ci`, `npm run build` y `npx vite preview`; abre la dirección que aparece. Dentro del juego: Pausa → Gráficos. Cada capa se apaga y se enciende sin salir de la partida.
+
+**Pendiente de verdad.** Probar en teléfonos reales: velocidad, calor y batería. Las sombras de antorcha son discretas. Los elementos de las armas son solo visuales. Volcán y nieve no existen como zonas.

@@ -353,7 +353,7 @@ class Game {
     if (live) { const [x, z] = readInput(), n = Math.max(1, Math.ceil(dt * 60)); for (let k = 0; k < n && this.room === r; k++) { r.step(dt / n, { ...this.want, x, z }); if (this.want.use || this.want.dodge || this.want.skill || this.want.skill2 || this.want.skill3 || this.want.ult || this.want.drop || this.want.potion) this.want = { x: 0, z: 0 }; } for (const e of r.events.splice(0)) this.event(e); if (this.lesson?.room === r && this.lesson.update(dt)) this.teach(); }
     // Una pulsación espera al siguiente paso del juego aunque haya un tirón; en pausa se olvida.
     else this.want = { x: 0, z: 0 };
-    if (this.room !== r) return; this.stage.sync(r, live || r.hero.state === 'dead' ? dt : paused() ? 0 : dt); this.stage.render(real); this.listen(r); if (live) frameTime(real); if (live && r.run) { this.fpsT += real; if (++this.fpsN === 600) { note('fps', { n: Math.round(600 / this.fpsT) }); this.fpsN = this.fpsT = 0; } } if (live) this.hud.update(this.p, r, this.useText(r)); this.drawLabels(r); this.guide(r);
+    if (this.room !== r) return; this.stage.sync(r, live || r.hero.state === 'dead' ? dt : paused() ? 0 : dt); this.stage.render(real); this.listen(r); if (live) frameTime(real); if (live && !this.lesson) this.stage.finish(real); if (live && r.run) { this.fpsT += real; if (++this.fpsN === 600) { note('fps', { n: Math.round(600 / this.fpsT) }); this.fpsN = this.fpsT = 0; } } if (live) this.hud.update(this.p, r, this.useText(r)); this.drawLabels(r); this.guide(r);
   };
   private useText(r: Room) {
     const u = r.near; if (!u || u.auto || !r.cleared && r.type !== 'village') return '';
