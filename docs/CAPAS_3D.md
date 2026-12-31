@@ -1,0 +1,77 @@
+# Doce capas gráficas
+
+Registro del trabajo pedido en los seis archivos de instrucciones (inicial y prompts 0 a 4). Rama `capas-3d`, creada desde la versión 0.23.0 (`6fa9638`). `main` y la web publicada no se tocan. Copia de seguridad: el propio `6fa9638`, que está en GitHub en `main`.
+
+---
+
+# Prompt 0 — Auditoría
+
+Solo lectura: no se ha cambiado código del juego.
+
+## Lo que hay de verdad
+
+| # | Pregunta | Respuesta |
+|---|---|---|
+| 1 | Motor | **Three.js 0.188.0** (WebGL 2) con TypeScript 7.1.2 y Vite 8.4.6. Sin motor de física. |
+| 2 | Formato de los modelos | **GLB** comprimido con meshopt, de KayKit (CC0): 14 archivos, 3,9 MB. Una textura de color por paquete; **sin** mapas de normales, rugosidad ni metal. Cascos, botas, armaduras, parte de las armas, fieras y jefes del Bosque y las Ruinas se hacen por código. |
+| 3 | Guerrero, Mago y Arquero (en el juego, Cazador), hombre y mujer | **Malla real con esqueleto de 41 huesos**, no primitivas. Cada clase usa su cuerpo (`Knight`, `Mage`, `Rogue`, de 5.700 a 6.650 triángulos). Hombre y mujer comparten el cuerpo base; cambian proporciones, cabeza, falda, peinado y forma de andar. Las armaduras añaden piezas hechas con formas simples. Todo se funde en **una sola malla**: el casco, el pecho y las hombreras **no** son mallas separadas. El arma y el escudo sí. **El Guerrero de nivel 1 ya parece llevar armadura de placas. No existe ningún arco**: el Cazador usa ballestas, cuchillos y arpones. |
+| 4 | Animación | 35 animaciones de esqueleto con `AnimationMixer`, más postura por clase y sexo, respiración e inercia por código. Las fieras se mueven por código, sin esqueleto. |
+| 5 | Luces y sombras | Una luz de cielo y una direccional (sol o luna) con mapa de 1024 y sombra suave. Hasta tres focos cálidos calculados dentro del material: el héroe y las dos antorchas más cercanas. Manchas de contacto bajo personajes. **Las antorchas y los hechizos no dan sombra.** El mapa no se ajusta a la rejilla, así que el borde puede temblar al andar. |
+| 6 | Postproceso | Bloom: **sí**, por umbral de brillo, no por objeto. Niebla: **sí**, lineal por distancia más bancos bajos por ruido; **no** es volumétrica. Mapa de tonos: **solo un hombro suave** al final; sin exposición automática. Desenfoque de movimiento: **no existe**. Hay una profundidad de campo leve en los bordes. |
+| 7 | Partículas | 320 puntos reutilizables en el procesador y motas de ambiente en la gráfica (nueve tipos: brasa, polvo, hoja, humo, luciérnaga, gota, arena, lluvia y salpicadura). Los arcos de golpe crean y tiran geometría en cada uso. |
+| 8 | Rendimiento | Tabla siguiente. |
+
+**No existe:** zona de volcán, zona de nieve, simulación de tela, muñeco de trapo al morir, niveles de detalle, barniz, brillo por rareza en el equipo puesto, sombras de antorcha, niebla volumétrica, desenfoque de movimiento, exposición automática.
+
+**Ya existía y se conserva:** ruido por semilla en suelos y materiales, río y mar con corriente, reflejos planos a baja resolución, viento en árboles y telas, hora y tiempo.
+
+## Rendimiento de partida
+
+Medido en este PC, pantalla de móvil simulada (390×844, nitidez 1,6), doce enemigos por sala y sin límite de fotogramas. Son milisegundos de trabajo; para 60 FPS el límite es 16,7. **No es un teléfono real.**
+
+| Lugar | Gráfica (ms) | Procesador (ms) | Llamadas | Triángulos |
+|---|---|---|---|---|
+| Aldea | 4,07 | 1,8 | 55 | 141.676 |
+| Cripta | 5,21 | 2,9 | 64 | 101.731 |
+| Minas | 5,26 | 2,8 | 77 | 102.044 |
+| Bosque | 3,34 | 1,6 | 86 | 46.290 |
+| Ruinas | 2,68 | 1,2 | 150 | 52.346 |
+| Palacio | 5,75 | 3,3 | 81 | 106.615 |
+
+Con el procesador cuatro veces más lento y límite de 60: mediana de 16,7 ms en todas las zonas; en los combates más llenos el juego baja un escalón de calidad.
+
+**Dónde se va el tiempo:** en la gráfica, el material único de todo el mundo y los reflejos, que repintan la escena; en el procesador, el esqueleto de cada enemigo, que se dibuja tres veces (escena, sombra y reflejo) siempre con todos sus triángulos.
+
+![Clases antes](capas3d/00-antes-clases.jpg)
+![Zonas antes](capas3d/00-antes-zonas.jpg)
+
+## Plan de las doce capas
+
+Todas llevan interruptor en Pausa → Gráficos y se guardan aparte de la partida. **Apagar una capa devuelve lo que se veía en la 0.23.0 o quita el efecto.** El modo rendimiento apaga o abarata las caras de golpe.
+
+| Capa | Archivos | Riesgo | Coste previsto | Cómo se revierte |
+|---|---|---|---|---|
+| 1 Malla | `view/assets.ts`, `view/detalle.ts` | Medio: vestuario | Negativo: menos triángulos en sombra y reflejo | Interruptor «Malla»; `git revert` del Prompt 1 |
+| 2 Física | `view/fisica.ts`, `core/room.ts` | Medio: atravesar suelo, equilibrio | Procesador, menos de 0,5 ms | Interruptor «Física» |
+| 3 Desenfoque | `view/lens.ts` | Medio: legibilidad | Cero parado; menos de 0,5 ms al esquivar | Interruptor «Desenfoque» |
+| 4 Ruido | `view/surface.ts`, `view/places.ts` | Medio: suelo y colisiones | Bajo | Interruptor «Relieve» |
+| 5 Sombras | `view/stage.ts`, `view/surface.ts` | Bajo | 0,3–0,8 ms | Interruptor «Sombras» |
+| 6 PBR y barniz | `view/surface.ts`, `view/assets.ts` | Bajo | Menos de 0,3 ms | Interruptor «Barniz» |
+| 7 Partículas | `view/fx.ts` | Bajo | Menos de 0,3 ms | Interruptor «Partículas» |
+| 8 Reflejos | `view/mirror.ts`, `view/surface.ts` | Medio: repinta escena | Ya incluido hoy | Interruptor «Reflejos» |
+| 9 Emisivos | `view/surface.ts`, `view/stage.ts` | Bajo | Menos de 0,2 ms | Interruptor «Luz propia» |
+| 10 Niebla | `view/surface.ts`, `view/alive.ts` | Alto: tapar enemigos | 0,3–0,8 ms | Interruptor «Niebla» |
+| 11 Bloom | `view/lens.ts`, `view/surface.ts` | Bajo | Ya incluido hoy | Interruptor «Resplandor» |
+| 12 Tono y color | `view/lens.ts` | Medio: contraste | Menos de 0,2 ms | Interruptor «Color» |
+
+## Cierre del Prompt 0
+
+1. **Hecho:** auditoría. Capas nuevas encendidas: ninguna.
+2. **Archivos:** este documento y dos capturas.
+3. **Pruebas:** seis zonas y seis personajes abiertos en Chrome con gráfica real: 0 errores en consola.
+4. **Errores:** ninguno.
+5. **FPS:** la tabla de arriba es el «antes» de todo lo que sigue.
+6. **Decisiones:** el Arquero es el Cazador del juego, con su nombre y sus partidas. El arco se añade como pieza visible, no como arma nueva, para no alterar botín ni semillas. Volcán y nieve no existen como zonas: se prepararán sus paletas, sin inventar zonas. No se publica en la web.
+7. **Pendiente:** teléfono real.
+8. **Commit:** ver el historial de la rama, «Prompt 0».
+
