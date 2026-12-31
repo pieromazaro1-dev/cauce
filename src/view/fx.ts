@@ -15,29 +15,34 @@ export function anchors(at: [x: number, z: number, r: number][], y = 0.03, dark 
 }
 
 const N = 320;
+export interface Puff { life?: number; grav?: number; up?: number; /** Tamaño de cada mota; 1 es el de siempre. */ size?: number; /** Hacia dónde salta y cuánto se abre, en radianes. */ dir?: number; fan?: number; /** Cuánto crece hasta apagarse: el polvo se abre, la chispa no. */ swell?: number }
+const HUE = new T.Color(), NONE: Puff = {};
+/** Reserva fija de motas: se reciclan siempre las mismas y nunca hay más de `cap` a la vez. */
 export class Particles {
-  readonly points: T.Points;
-  private pos = new Float32Array(N * 3).fill(-99); private col = new Float32Array(N * 3); private v = new Float32Array(N * 3); private life = new Float32Array(N); private max = new Float32Array(N); private base = new Float32Array(N * 3); private grav = new Float32Array(N);
-  private k = 0;
+  readonly points: T.Points; /** Tope en pantalla; baja con la calidad. */ cap = N; /** Con la capa apagada, todas del mismo tamaño y sin rumbo. */ rich = true;
+  private pos = new Float32Array(N * 3).fill(-99); private col = new Float32Array(N * 3); private big = new Float32Array(N).fill(1); private v = new Float32Array(N * 3); private life = new Float32Array(N); private max = new Float32Array(N); private base = new Float32Array(N * 3); private grav = new Float32Array(N); private size = new Float32Array(N); private swell = new Float32Array(N);
+  private k = 0; private at: T.BufferAttribute[];
   constructor() {
-    const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(this.pos, 3)); g.setAttribute('color', new T.BufferAttribute(this.col, 3));
-    this.points = new T.Points(g, new T.PointsMaterial({ size: 0.42, map: glowTex, vertexColors: true, blending: T.AdditiveBlending, transparent: true, depthWrite: false, fog: false })); this.points.frustumCulled = false;
+    const g = new T.BufferGeometry(); this.at = [new T.BufferAttribute(this.pos, 3), new T.BufferAttribute(this.col, 3), new T.BufferAttribute(this.big, 1)]; g.setAttribute('position', this.at[0]); g.setAttribute('color', this.at[1]); g.setAttribute('big', this.at[2]);
+    const m = new T.PointsMaterial({ size: 0.42, map: glowTex, vertexColors: true, blending: T.AdditiveBlending, transparent: true, depthWrite: false, fog: false }); m.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float big;').replace('gl_PointSize = size;', 'gl_PointSize = size * big;'); }; this.points = new T.Points(g, m); this.points.frustumCulled = false;
   }
-  burst(x: number, y: number, z: number, color: number, n: number, speed: number, o: { life?: number; grav?: number; up?: number } = {}) {
-    const c = new T.Color(color);
+  /** Cuántas hay vivas ahora. */
+  get alive() { let n = 0; for (let p = 0; p < N; p++) if (this.life[p] > 0) n++; return n; }
+  burst(x: number, y: number, z: number, color: number, n: number, speed: number, o: Puff = NONE) {
+    HUE.set(color); if (this.cap < N) n = Math.max(1, Math.round(n * this.cap / N)); const fan = this.rich && o.dir !== undefined ? o.fan ?? 0.9 : 0;
     for (let i = 0; i < n; i++) {
-      const p = this.k = (this.k + 1) % N, a = Math.random() * 6.283, s = speed * (0.4 + Math.random() * 0.6);
-      this.pos.set([x, y, z], p * 3); this.v.set([Math.cos(a) * s, (o.up ?? 2.5) * Math.random() + 0.3, Math.sin(a) * s], p * 3); this.base.set([c.r, c.g, c.b], p * 3);
-      this.life[p] = this.max[p] = (o.life ?? 0.5) * (0.6 + Math.random() * 0.6); this.grav[p] = o.grav ?? 7;
+      const p = this.k = (this.k + 1) % this.cap, a = fan ? o.dir! + (Math.random() - 0.5) * fan : Math.random() * 6.283, s = speed * (0.4 + Math.random() * 0.6) * (fan ? 1.5 : 1), j = p * 3;
+      this.pos[j] = x; this.pos[j + 1] = y; this.pos[j + 2] = z; this.v[j] = fan ? Math.sin(a) * s : Math.cos(a) * s; this.v[j + 1] = (o.up ?? 2.5) * Math.random() + 0.3; this.v[j + 2] = fan ? Math.cos(a) * s : Math.sin(a) * s; this.base[j] = HUE.r; this.base[j + 1] = HUE.g; this.base[j + 2] = HUE.b;
+      this.life[p] = this.max[p] = (o.life ?? 0.5) * (0.6 + Math.random() * 0.6); this.grav[p] = o.grav ?? 7; this.size[p] = this.rich ? o.size ?? 1 : 1; this.swell[p] = this.rich ? o.swell ?? 0 : 0;
     }
   }
   update(dt: number) {
     for (let p = 0; p < N; p++) {
       if (this.life[p] <= 0) continue; this.life[p] -= dt; const i = p * 3, k = Math.max(0, this.life[p] / this.max[p]);
-      this.v[i + 1] -= this.grav[p] * dt; for (let c = 0; c < 3; c++) { this.pos[i + c] += this.v[i + c] * dt; this.col[i + c] = this.base[i + c] * k; }
+      this.v[i + 1] -= this.grav[p] * dt; for (let c = 0; c < 3; c++) { this.pos[i + c] += this.v[i + c] * dt; this.col[i + c] = this.base[i + c] * k; } this.big[p] = this.size[p] * (1 + this.swell[p] * (1 - k));
       if (this.pos[i + 1] < 0.05 && this.grav[p] > 0) this.pos[i + 1] = 0.05; if (k === 0) this.pos[i + 1] = -99;
     }
-    for (const a of ['position', 'color']) this.points.geometry.getAttribute(a).needsUpdate = true;
+    for (const a of this.at) a.needsUpdate = true;
   }
 }
 
@@ -69,11 +74,14 @@ export class ZoneMark {
 const PLANE = new T.PlaneGeometry(1, 1);
 
 /** Estela del arma y ondas: arcos planos que se desvanecen. */
+interface Arc { m: T.Mesh<T.RingGeometry, T.MeshBasicMaterial>; t: number; d: number; grow: number; key: string }
+/** Arcos y anillos de golpe. Los apagados se guardan por forma y se vuelven a usar. */
 export class Arcs {
-  readonly group = new T.Group(); private list: { m: T.Mesh<T.BufferGeometry, T.MeshBasicMaterial>; t: number; d: number; grow: number }[] = [];
+  readonly group = new T.Group(); private list: Arc[] = []; private spare = new Map<string, Arc[]>(); /** Mallas creadas desde que se abrió el juego. */ made = 0;
   add(x: number, z: number, face: number, r: number, arc: number, color: number, d = 0.2, grow = 0.15, y = 1) {
-    const g = new T.RingGeometry(r * (arc > 6 ? 0.86 : 0.74), r, 26, 1, -arc / 2, arc); const m = new T.Mesh(g, new T.MeshBasicMaterial({ color, transparent: true, opacity: 0.8, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide, forceSinglePass: true, fog: false }));
-    m.rotation.set(-Math.PI / 2, 0, face - Math.PI / 2); m.position.set(x, y, z); this.group.add(m); this.list.push({ m, t: 0, d, grow });
+    const inner = arc > 6 ? 0.86 : 0.74, key = `${inner}|${arc.toFixed(2)}`; let a = this.spare.get(key)?.pop();
+    if (!a) { this.made++; a = { m: new T.Mesh(new T.RingGeometry(inner, 1, 26, 1, -arc / 2, arc), new T.MeshBasicMaterial({ transparent: true, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide, forceSinglePass: true, fog: false })), t: 0, d, grow, key }; this.group.add(a.m); }
+    a.t = 0; a.d = d; a.grow = grow; a.m.userData.r = r; a.m.material.color.set(color); a.m.material.opacity = 0.5; a.m.scale.setScalar(r); a.m.visible = true; a.m.rotation.set(-Math.PI / 2, 0, face - Math.PI / 2); a.m.position.set(x, y, z); this.list.push(a);
   }
-  update(dt: number) { this.list = this.list.filter(a => { a.t += dt; const k = a.t / a.d; if (k >= 1) { a.m.removeFromParent(); a.m.geometry.dispose(); a.m.material.dispose(); return false; } a.m.material.opacity = 0.5 * (1 - k); a.m.scale.setScalar(1 + k * a.grow); return true; }); }
+  update(dt: number) { let n = 0; for (const a of this.list) { a.t += dt; const k = a.t / a.d; if (k >= 1) { a.m.visible = false; const s = this.spare.get(a.key); if (s) s.push(a); else this.spare.set(a.key, [a]); continue; } a.m.material.opacity = 0.5 * (1 - k); a.m.scale.setScalar(a.m.userData.r * (1 + k * a.grow)); this.list[n++] = a; } this.list.length = n; }
 }
