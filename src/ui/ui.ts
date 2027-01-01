@@ -88,20 +88,20 @@ const pay = (c: { coins: number; iron?: number; cloth?: number; essence?: number
 /** Precio con iconos; `all` enseña también los ceros. */
 export const cost = (c: Partial<Record<'bank' | 'iron' | 'cloth' | 'essence', number>>, all = false) => ([['coins', c.bank], ['iron', c.iron], ['cloth', c.cloth], ['essence', c.essence]] as const).filter(([, n]) => all ? n !== undefined : n).map(([k, n]) => `${GOODS[k].icon} ${n}`).join(' · ');
 /** Un recurso con su cantidad. Al tocarlo dice cómo se llama y para qué sirve. */
-const good = (k: Good, n: number | string, attr = '') => `<span class="rs" data-r="${k}" role="img" title="${tx(GOODS[k].name)}" aria-label="${tx(GOODS[k].name)}: ${n}" ${attr}>${GOODS[k].icon}\u00a0<b>${n}</b></span>`;
+const good = (k: Good, n: number | string, attr = '') => `<span class="rs" data-good="${k}" role="img" title="${tx(GOODS[k].name)}" aria-label="${tx(GOODS[k].name)}: ${n}" ${attr}>${GOODS[k].icon}\u00a0<b data-v="${k === 'coins' ? 'bank' : k}">${n}</b></span>`;
 const purse = (p: Profile) => `<div class="res">${([['coins', p.bank], ['iron', p.iron], ['cloth', p.cloth], ['essence', p.essence], ...(p.silver ? [['silver', p.silver]] : [])] as [Good, number][]).map(([k, n]) => good(k, n, 'tabindex="0"')).join('')}</div>`;
 let tipOff = 0;
 function tell(e: HTMLElement) {
-  const g = GOODS[e.dataset.r as Good], b = e.getBoundingClientRect(); $('.tip', document)?.remove(); const t = el(`<div class="tip" role="status"><b>${g.icon} ${tx(g.name)}</b><br>${tx(g.use)}</div>`); document.body.append(t);
+  const g = GOODS[e.dataset.good as Good], b = e.getBoundingClientRect(); $('.tip', document)?.remove(); const t = el(`<div class="tip" role="status"><b>${g.icon} ${tx(g.name)}</b><br>${tx(g.use)}</div>`); document.body.append(t);
   const w = t.offsetWidth, h = t.offsetHeight, under = b.bottom + 8; t.style.left = `${Math.max(8, Math.min(innerWidth - w - 8, b.left + b.width / 2 - w / 2))}px`; t.style.top = `${under + h > innerHeight - 8 ? b.top - h - 8 : under}px`; clearTimeout(tipOff); tipOff = window.setTimeout(() => t.remove(), 2200);
 }
 // Los recursos son pequeños: vale tocar cerca, y manda el más próximo.
 addEventListener('pointerdown', e => {
   const box = (e.target as HTMLElement).closest?.('.res'); if (!box) return; let near: HTMLElement | undefined, best = 40;
-  for (const r of box.querySelectorAll<HTMLElement>('[data-r]')) { const b = r.getBoundingClientRect(); if (!b.width) continue; const d = Math.hypot(Math.max(b.left - e.clientX, 0, e.clientX - b.right), Math.max(b.top - e.clientY, 0, e.clientY - b.bottom)); if (d < best) { best = d; near = r; } }
+  for (const r of box.querySelectorAll<HTMLElement>('[data-good]')) { const b = r.getBoundingClientRect(); if (!b.width) continue; const d = Math.hypot(Math.max(b.left - e.clientX, 0, e.clientX - b.right), Math.max(b.top - e.clientY, 0, e.clientY - b.bottom)); if (d < best) { best = d; near = r; } }
   if (near) tell(near);
 });
-addEventListener('focusin', e => { const r = e.target as HTMLElement; if (keyboard && r.dataset?.r) tell(r); });
+addEventListener('focusin', e => { const r = e.target as HTMLElement; if (keyboard && r.dataset?.good) tell(r); });
 const sad = (p: Profile, i: Item) => !fits(p, i) ? `${L('Solo', 'Only')} ${tx(CLASSES[baseOf(i.base).cls!].name[p.hero?.sex ?? 'm'])}` : `${L('Pide nivel', 'Needs level')} ${needs(i)}`;
 function detail(p: Profile, i: Item, worn: boolean, forge: boolean) {
   const b = baseOf(i.base), cur = p.gear[b.slot], row = (name: string, v: number, o: number, u = '') => { const d = Math.round(v - o); return v || o && !worn ? `<div class="st"><span>${name}</span><span>${Math.round(v)}${u}${worn || !d ? '' : ` <b class="${d > 0 ? 'up">▲' : 'dn">▼'}${Math.abs(d)}</b>`}</span></div>` : ''; };

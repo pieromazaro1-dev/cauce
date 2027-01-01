@@ -1,5 +1,16 @@
 # Cambios
 
+## Sin publicar · rama `mundo-y-menus`
+- **El menú, lejos de los mandos:** en salas y caminos está arriba a la derecha, junto a Pausa. Silencio, allí, dentro de Pausa o con la tecla N.
+- **«Sala 2 de 6» siempre a la vista.** «¡Esquiva!» sale aparte y no tapa al héroe ni a quien ataca.
+- **«Equipa lo que trajiste»** te lleva hasta la pieza, y no se va hasta que te la pones.
+- **Soltar monedas** solo aparece cuando la carga te frena.
+- **Peso:** la barra dice ligero, cargado o pesado, y un aviso explica qué cambia.
+- **Recursos:** tócalos para ver su nombre y para qué sirven.
+- **Pausa y Silencio** más discretos. En móviles con muesca a los lados, el marcador ya no queda debajo.
+- **Arreglo:** los enemigos ya no se quedan atascados contra las columnas.
+- **Arreglo:** Esc y el botón Atrás cierran también la ventana de Gráficos.
+
 ## 0.26.0 — 2027-01-01 · Aprende jugando y sal al camino
 - **Aprender jugando:** el prólogo y las primeras expediciones enseñan una cosa cada vez. «Ya sé jugar» se lo salta.
 - **Un objetivo, siempre:** una frase corta y una flecha dorada dicen adónde ir.

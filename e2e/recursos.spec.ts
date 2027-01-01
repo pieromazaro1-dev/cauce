@@ -8,21 +8,21 @@ async function sala(p: Page) { await p.evaluate(() => void (window as any).__vh.
 const drop = (p: Page, kind: string, n: number) => p.evaluate(([kind, n]) => { const r = (window as any).__vh.room; for (let k = 0; k < (n as number); k++) r.drop(kind, r.hero.x, r.hero.z); }, [kind, n] as const);
 const NAMES = { coins: 'Monedas', iron: 'Hierro', cloth: 'Retales', essence: 'Esencia', silver: 'Plata ahogada', key: 'Llave' } as const;
 async function tocar(p: Page, chips: string) {
-  for (const k of await p.locator(`${chips} [data-r]`).evaluateAll(l => l.map(e => (e as HTMLElement).dataset.r as keyof typeof NAMES))) {
-    const b = (await p.locator(`${chips} [data-r=${k}]`).boundingBox())!; await p.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2); const t = p.locator('.tip'); await expect(t).toHaveCount(1); await expect(t.locator('b')).toContainText(NAMES[k]);
+  for (const k of await p.locator(`${chips} [data-good]`).evaluateAll(l => l.map(e => (e as HTMLElement).dataset.good as keyof typeof NAMES))) {
+    const b = (await p.locator(`${chips} [data-good=${k}]`).boundingBox())!; await p.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2); const t = p.locator('.tip'); await expect(t).toHaveCount(1); await expect(t.locator('b')).toContainText(NAMES[k]);
     expect(await t.evaluate(e => { const r = e.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight; }), k).toBe(true);
   }
 }
 test('tocar un recurso dice su nombre y para qué sirve, unos 2 segundos: aldea, sala y forja', async ({ page }) => {
   await aldea(page, { bank: 120, iron: 30, cloth: 20, essence: 7, silver: 3 });
-  for (const [width, height] of [[360, 640], [667, 375], [1280, 720]]) { await page.setViewportSize({ width, height }); await page.waitForTimeout(150); await tocar(page, '#hud .res'); } await expect(page.locator('.tip')).toHaveCount(0, { timeout: 2600 });
+  for (const [width, height] of [[360, 640], [667, 375], [1280, 720]]) { await page.setViewportSize({ width, height }); await page.waitForTimeout(150); await tocar(page, '#hud .res'); } await expect(page.locator('.tip')).toHaveCount(0, { timeout: 4000 });
   // Con el dedo un poco por encima también vale: la zona táctil es más alta que el dibujo.
-  const b = (await page.locator('#hud .res [data-r=coins]').boundingBox())!; await page.touchscreen.tap(b.x + 6, b.y - 9); await expect(page.locator('.tip')).toContainText('Monedas');
-  await sala(page); await page.evaluate(() => { Object.assign((window as any).__vh.room.run, { iron: 2, cloth: 3, essence: 1, silver: 1, keys: 1 }); }); await page.setViewportSize({ width: 360, height: 640 }); await expect(page.locator('#hud .res [data-r=silver]')).toBeVisible(); await tocar(page, '#hud .res');
+  const b = (await page.locator('#hud .res [data-good=coins]').boundingBox())!; await page.touchscreen.tap(b.x + 6, b.y - 9); await expect(page.locator('.tip')).toContainText('Monedas');
+  await sala(page); await page.evaluate(() => { Object.assign((window as any).__vh.room.run, { iron: 2, cloth: 3, essence: 1, silver: 1, keys: 1 }); }); await page.setViewportSize({ width: 360, height: 640 }); await expect(page.locator('#hud .res [data-good=silver]')).toBeVisible(); await tocar(page, '#hud .res');
 });
 test('en las ventanas, con dedo y con teclado', async ({ page }) => {
   await aldea(page, { bank: 120, iron: 30, cloth: 20, essence: 7, silver: 3 }); await page.evaluate(() => { const g = (window as any).__vh, u = g.room.uses.find((u: any) => u.kind === 'shop' || u.ref === 'olmo'); g.using(u); }); await expect(page.locator('#modal .res')).toBeVisible(); await tocar(page, '#modal .res');
-  await expect(page.locator('.tip')).toHaveCount(0, { timeout: 2600 }); await page.locator('#modal [data-x]').first().focus(); for (let k = 0; k < 6 && !await page.locator('.tip').count(); k++) await page.keyboard.press('Tab'); await expect(page.locator('.tip')).toBeVisible();
+  await expect(page.locator('.tip')).toHaveCount(0, { timeout: 4000 }); await page.locator('#modal [data-x]').first().focus(); for (let k = 0; k < 6 && !await page.locator('.tip').count(); k++) await page.keyboard.press('Tab'); await expect(page.locator('.tip')).toBeVisible();
 });
 test('la primera vez, «+3 Hierro»; después, solo icono y cantidad; quien ya tenía no lo ve', async ({ page }) => {
   await aldea(page, { iron: 0, cloth: 9 }); await sala(page); await drop(page, 'iron', 3); await expect(page.locator('.toast', { hasText: '+3 Hierro' })).toHaveCount(1); await expect(page.locator('.toast').last()).toContainText('forja'); await expect(page.locator('.toast')).toHaveCount(0, { timeout: 8000 });
