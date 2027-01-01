@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { goal, warning } from '../src/core/goal';
+import { seen } from '../src/core/news';
+import { goal, leaveGear, wanted, warning } from '../src/core/goal';
 import { COACH, type Step } from '../src/core/lesson';
 import { ENEMIES } from '../src/core/data';
 import { QUESTS } from '../src/core/quests';
-import { newProfile, type Profile } from '../src/core/profile';
+import { equip, newProfile, type Profile } from '../src/core/profile';
 import { Room, type Usable } from '../src/core/room';
 import { prologue, startRun, type BossKind, type ZoneId } from '../src/core/run';
 import { stats } from '../src/core/profile';
@@ -20,6 +21,12 @@ describe('un objetivo, siempre', () => {
     const [p, r] = home(); expect(es(p, r)).toBe('Entra en la Cripta'); expect(r.uses.filter(goal(p, r).to!)).toHaveLength(1);
     p.bag.push({ uid: p.nextUid++, base: 'greatsword', rarity: 2, plus: 5, affixes: [], need: 1 }); expect(es(p, r)).toBe('Equipa lo que trajiste'); expect(goal(p, r).to).toBeUndefined();
   });
+  it('«Equipa lo que trajiste» lleva al menú y a la mejor pieza; mirarla no lo quita, ponérsela sí', () => {
+    const [p, r] = home({ learn: 2 }), add = (plus: number) => { p.bag.push({ uid: p.nextUid++, base: 'greatsword', rarity: 2, plus, affixes: [], need: 1 }); return p.bag.at(-1)!; }; expect(wanted(p)).toBeUndefined(); const best = add(5); add(2);
+    expect(goal(p, r).menu).toBe('gear'); expect(wanted(p)).toBe(best); seen(p, 'gear'); expect(es(p, r)).toBe('Equipa lo que trajiste'); equip(p, best.uid); expect(es(p, r)).toBe('Entra en la Cripta');
+    add(9); expect(es(p, r)).toBe('Equipa lo que trajiste'); leaveGear(p); expect(es(p, r)).toBe('Entra en la Cripta'); add(9); expect(wanted(p)).toBe(p.bag.at(-1)); p.bag.pop(); expect(es(p, r)).toBe('Entra en la Cripta');
+  });
+  it('una partida anterior no recibe avisos por lo que ya había mirado', () => { const [p, r] = home({ learn: 2 }); p.bag.push({ uid: p.nextUid++, base: 'greatsword', rarity: 2, plus: 5, affixes: [], need: 1 }); seen(p, 'gear'); expect(es(p, r)).toBe('Entra en la Cripta'); });
   it('cada misión tiene su frase y, salvo las páginas, un único destino', () => {
     const on = { bossKills: 1, forestKills: 1, ruinKills: 1, metIria: 1, metTeo: 1, metClerk: 1, metFerran: 1, mineKills: 1 }, done = Object.fromEntries(QUESTS.map(q => ['q_' + q.id, 1]));
     for (const q of QUESTS) { const [p, r] = home({ ...on, ...done, ['q_' + q.id]: 0 }, { track: q.id }), g = goal(p, r); es(p, r); if (q.id === 'pages') expect(g.to).toBeUndefined(); else expect(r.uses.filter(g.to!).length, q.id).toBe(1); }

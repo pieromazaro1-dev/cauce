@@ -29,7 +29,8 @@ Nada todavía.
 | 1.1 Menú lejos de los mandos | `src/ui/ui.css`, `src/ui/ui.ts`, `e2e/mandos.spec.ts` | 48 px o más al botón de acción más cercano, en todos los tamaños y modos, sin pisar nada | Hecho. Antes, 12 px; ahora 48 o más en 8 tamaños, 4 modos, con dedo y con teclado, en sala, jefe y camino |
 | 1.2 «Sala X de 6» y «¡Esquiva!» separados, y E2 | `src/core/goal.ts`, `src/ui/ui.ts`, `src/ui/ui.css`, `src/main.ts` | `tests/objetivo`, `e2e/objetivo.spec.ts`: la pastilla no cambia con el peligro; el aviso no tapa al héroe ni al que golpea; recursos a la vista | Hecho. Además, «6/6» se ve también ante el jefe y al elegir puerta |
 | E3 Esc y Atrás en Gráficos | `src/ui/device.ts` | `e2e/app.spec.ts` | Hecho |
-| 1.3 Objetivo con destino visible | `src/core/goal.ts`, `src/core/news.ts`, `src/ui/ui.ts`, `src/main.ts` | `tests/objetivo.test.ts`, `e2e/objetivo.spec.ts`: punto en el menú, Equipo y pieza resaltados, uno cada vez; se quita al equipar | En curso |
+| 1.3 Objetivo con destino visible | `src/core/goal.ts`, `src/core/news.ts`, `src/ui/ui.ts`, `src/main.ts` | `tests/objetivo.test.ts`, `e2e/objetivo.spec.ts`: punto en el menú, Equipo y pieza resaltados, uno cada vez; se quita al equipar | Hecho. También vale para «Elige tu próxima expedición» (Mapa) y el encargo de Tomo (Diario). Si sales de expedición sin ponértela, no insiste más |
+| 1.4 Soltar solo cuando sirve | `src/ui/ui.ts`, `src/main.ts`, `src/core/room.ts` | `tests/peso.test.ts`, `e2e/peso.spec.ts`: ligero, ni botón ni tecla; cargado, sí; prólogo y primera expedición sin bloqueo | En curso |
 
 ## Informe de la Fase 0
 

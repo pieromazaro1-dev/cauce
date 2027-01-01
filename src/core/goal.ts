@@ -1,16 +1,17 @@
 /** Qué toca hacer ahora, dicho una sola vez. De aquí salen la pastilla de arriba, la flecha dorada y los consejos del prólogo. */
 import { ENEMIES, type Tx } from './data';
 import { COACH, type Step } from './lesson';
-import { finds, news } from './news';
-import { BUILD, type Profile } from './profile';
+import { finds, type News } from './news';
+import { BUILD, type Item, type Profile } from './profile';
 import { bounty, tracked, type Quest } from './quests';
 import type { Room, Usable } from './room';
+import { might, withItem } from './sheet';
 import { LAST, type RoomType, type ZoneId } from './run';
 import { WHO } from './story';
 import { knows, learning, type Tutor } from './tutor';
 
 /** De más a menos urgente: lección, decisión y misión. `danger` solo es la lección de esquivar. */
-export interface Goal { kind: 'danger' | 'lesson' | 'choice' | 'quest'; text: Tx; /** Botón que toca: late, y el resto se apaga. */ press?: string; /** Lo que señala la flecha. Sin él no hay un único sitio al que ir. */ to?: (u: Usable) => boolean }
+export interface Goal { kind: 'danger' | 'lesson' | 'choice' | 'quest'; text: Tx; /** Botón que toca: late, y el resto se apaga. */ press?: string; /** Lo que señala la flecha. Sin él no hay un único sitio al que ir. */ to?: (u: Usable) => boolean; /** Pantalla del menú donde se cumple: se resalta su botón al abrirlo. */ menu?: News | 'map' }
 const ENTER: Record<ZoneId, Tx> = { crypt: ['Entra en la Cripta', 'Enter the Crypt'], forest: ['Entra en el Bosque', 'Enter the Wood'], ruins: ['Entra en las Ruinas', 'Enter the Ruins'], mines: ['Baja a las Minas', 'Go down the Mines'], palace: ['Sube al Palacio', 'Climb to the Palace'] };
 const is = (...k: Usable['kind'][]) => (u: Usable) => !u.used && k.includes(u.kind);
 
@@ -21,11 +22,17 @@ function errand(q: Quest): Goal {
   if (q.id === 'pages') return { kind: 'quest', text: ['Busca páginas tras muros agrietados', 'Find pages behind cracked walls'] };
   const n = WHO[at.who].name.map(t => t.split(',')[0]); return { kind: 'quest', text: [`Habla con ${n[0].replace(/^El /, 'el ')}`, `Talk to ${n[1].replace(/^The /, 'the ')}`], to: u => u.kind === 'npc' && u.ref === at.who };
 }
+/** La mejor pieza que trajiste y aún no llevas. Mirarla no basta: sigue hasta que te la pones, la vendes o sales sin ella. La primera vez se insiste siempre. */
+export function wanted(p: Profile): Item | undefined {
+  const f = p.flags, all = finds(p, []).filter(i => p.bag.includes(i)), old = f.leftGear ??= f.newGear ?? 0, at = f.leftGearAt ??= f.newGearAt ?? 0, list = learning(p) && !knows(p, 'equip') ? all : all.filter(i => i.uid > old || (i.need ?? 1) > at);
+  return list.length > 1 ? list.map(i => [i, might(withItem(p, i))] as const).reduce((a, b) => b[1] > a[1] ? b : a)[0] : list[0];
+}
+/** Sale de expedición sin ponérsela: no se vuelve a insistir con lo que deja en casa. */
+export function leaveGear(p: Profile) { p.flags.leftGear = p.nextUid - 1; p.flags.leftGearAt = p.level; }
 function atHome(p: Profile): Goal {
-  // La primera vez se insiste hasta que se la pone; después, solo si es novedad.
-  if (learning(p) && !knows(p, 'equip') ? finds(p, []).length : news(p).gear) return { kind: 'choice', text: ['Equipa lo que trajiste', 'Equip what you brought'] };
+  if (wanted(p)) return { kind: 'choice', text: ['Equipa lo que trajiste', 'Equip what you brought'], menu: 'gear' };
   const q = tracked(p); if (q) return errand(q);
-  return { kind: 'quest', text: bounty(p) ? ['Cumple el encargo de Tomo', 'Fulfil Tomo\'s request'] : ['Elige tu próxima expedición', 'Choose your next expedition'] };
+  return bounty(p) ? { kind: 'quest', text: ['Cumple el encargo de Tomo', 'Fulfil Tomo\'s request'], menu: 'quests' } : { kind: 'quest', text: ['Elige tu próxima expedición', 'Choose your next expedition'], menu: 'map' };
 }
 const outside = (r: Room): Goal => ({ kind: 'quest', text: REACH[r.region!], to: is('crypt') });
 /** Aviso de golpe: va aparte del objetivo, que no se mueve ni cambia por él. En el paso que enseña a esquivar ya lo dice la lección. */

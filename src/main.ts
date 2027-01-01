@@ -21,7 +21,7 @@ import { Rng } from './core/rng';
 import { ARCHIVIST_AGAIN, ARCHIVIST_COPY, ARCHIVIST_IN, ARCHIVIST_OUT, GATE_FOREST, GATE_RUINS, IRIA, MATRON_AGAIN, MATRON_IN, MATRON_OUT, TEO, BELL_AGAIN, BELL_IN, BELL_OUT, BOSS_AGAIN, BOSS_IN, BOSS_OUT, CLERK, CREDITS, ENDINGS, FERRAN, FOREMAN_AGAIN, FOREMAN_IN, FOREMAN_OUT, GATE, GATE_PALACE, KING_AGAIN, KING_IN, KING_OUT, LOPE, WHO, pending, talk, type Line, type Who } from './core/story';
 import { CHAPTERS, NOTES, SHOUTS, WAKE, chapter } from './core/lore';
 import { Lesson } from './core/lesson';
-import { BEHIND, RISK, WEIGHS, beaten, goal, warning, type Goal } from './core/goal';
+import { BEHIND, RISK, WEIGHS, beaten, goal, leaveGear, warning, type Goal } from './core/goal';
 import { affordable, growth, lootOf, melt, opened, startOf, type Outcome } from './core/outcome';
 import { Tutor, again, knowAll, knows, learning, lessons } from './core/tutor';
 import { around, hitOf, hush, mix, nowPlaying, play, record, bossPhase, setMood, setNight, threat, unlock } from './ui/audio';
@@ -214,7 +214,7 @@ class Game {
   }
   /** Sale de la aldea con todo listo. */
   private async set(make: () => RunState, way = false, trip?: Trip) {
-    const p = this.p; p.potions = Math.max(p.potions, maxPotions(p)); p.meal = p.build.tavern > 0; p.runs++; note('bajar', { clase: p.hero?.cls ?? '-', nivel: p.level, arma: p.gear.weapon.base }); const from = startOf(p), run = make(); run.from = { ...from, danger: danger(p, run.zone) }; p.flags[`seen_${run.zone}`] = 1; if (trip) { pack(run, trip); p.potions = Math.min(maxPotions(p) + 1, p.potions + trip.potions); this.trip = undefined; }
+    const p = this.p; p.potions = Math.max(p.potions, maxPotions(p)); p.meal = p.build.tavern > 0; p.runs++; leaveGear(p); note('bajar', { clase: p.hero?.cls ?? '-', nivel: p.level, arma: p.gear.weapon.base }); const from = startOf(p), run = make(); run.from = { ...from, danger: danger(p, run.zone) }; p.flags[`seen_${run.zone}`] = 1; if (trip) { pack(run, trip); p.potions = Math.min(maxPotions(p) + 1, p.potions + trip.potions); this.trip = undefined; }
     await this.go(run); for (let k = 0; k < +way + +(p.build.chapel > 0); k++) await this.boon(k < +way ? undefined : L('La llama de la capilla', 'The chapel flame')); for (let k = 0; k < (trip?.boons ?? 0); k++) await this.boon(L('Lo que echaste a la fuente', 'What you tossed in the spring'));
   }
   /** Volver a casa: aquí se decide qué queda guardado para siempre. */
