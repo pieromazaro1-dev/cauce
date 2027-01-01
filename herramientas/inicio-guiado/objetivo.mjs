@@ -1,0 +1,14 @@
+// Capturas del objetivo en cada estado. Uso: node objetivo.mjs <url> <carpeta> [es|en] ['{"lefty":true}']
+import { chromium } from '@playwright/test';
+const [url, out, lang = 'es', set = '{}'] = process.argv.slice(2), b = await chromium.launch({ channel: 'chrome', args: ['--mute-audio', '--ignore-gpu-blocklist', '--enable-gpu'] });
+const sala = o => ({ seed: 5, depth: 1, type: 'combat', hp: 100, coins: 12, iron: 0, items: [], boons: [], keys: 0, names: [], secretAt: 9, secretDone: true, spared: false, kills: 0, next: ['elite', 'shrine'], danger: 0, foes: 0, zone: 'crypt', boss: 'boss', ...o });
+await Promise.all([[390, 844, 1], [844, 390, 1], [1280, 720, 0]].map(async ([w, h, t]) => {
+  const p = await (await b.newContext({ locale: lang === 'en' ? 'en-US' : 'es-ES', viewport: { width: w, height: h }, hasTouch: !!t, isMobile: !!t })).newPage(); p.on('pageerror', e => console.log(w, 'ERROR', e.message)); p.on('console', m => m.type() === 'error' && console.log(w, m.text()));
+  await p.goto(url); await p.waitForSelector('[data-e=play]'); await p.evaluate(set => { const g = window.__vh; g.p.hero = { cls: 'warrior', sex: 'm', name: '', style: 0, skin: 1, hair: 3, cloth: 0, hat: false }; g.p.runs = 3; Object.assign(g.p.flags, { intro: 1, chapter: 9, gate: 1, world: 1, tipUse: 1, bossSeen: 1, newHero: 99 }); g.p.seen.push('tomo1'); localStorage.setItem('valdehondo.partida', JSON.stringify(g.p)); localStorage.setItem('valdehondo.ajustes', set); }, set); await p.reload(); await (t ? p.tap('[data-e=play]') : p.click('[data-e=play]')); await p.waitForTimeout(2200);
+  const shot = k => p.screenshot({ path: `${out}/${lang}-${w}-${k}.jpg`, type: 'jpeg', quality: 75 }), at = (x, z) => p.evaluate(([x, z]) => { const r = window.__vh.room; r.hero.x = x; r.hero.z = z; }, [x, z]), go = async o => { await p.evaluate(s => void window.__vh.go(s), sala(o)); await p.waitForFunction(t => !window.__vh.busy && window.__vh.room.type === t, o.type ?? 'combat'); await p.waitForTimeout(1600); };
+  await at(0, -3); await p.waitForTimeout(800); await shot(1);
+  await go({}); await p.evaluate(() => { const r = window.__vh.room; r.hero.hp = 90; r.zone(r.hero.x, r.hero.z, 2, 3, 5, -1); }); await p.waitForTimeout(250); await shot(2);
+  await p.evaluate(() => { const t = setInterval(() => { const r = window.__vh.room; if (r.cleared) return clearInterval(t); r.hero.hp = 90; for (const e of r.enemies) if (e.state !== 'dead' && e.state !== 'spawn') r.damage(e, 99999, true); }, 40); }); await p.waitForFunction(() => window.__vh.room.cleared); await p.waitForSelector('#modal .card button, #modal button', { timeout: 6000 }).catch(() => {}); for (let k = 0; k < 4 && await p.evaluate(() => { const b = document.querySelector('#modal button'); b?.click(); return !!b; }); k++) await p.waitForTimeout(500); await p.waitForTimeout(900); await shot(3);
+  await go({ depth: 5, type: 'boss', next: [] }); await shot(4); await p.context().close();
+}));
+await b.close();

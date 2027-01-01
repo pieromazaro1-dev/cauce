@@ -4,7 +4,7 @@ import { ATTRS, BOONS, ENEMIES, LOST, NAMES, TIPS, baseOf, isBoss, type EnemyKin
 import { CLASSES, SKILLS, THIRD_SKILL, type Hero } from './core/hero';
 import { BUILD, canBuild, construct, gainXp, makeItem, maxPotions, played, setHero, stats, store, swapCommon, type Building } from './core/profile';
 import { ULTS } from './core/talents';
-import { claim, claimBounty, tracked } from './core/quests';
+import { claim, claimBounty } from './core/quests';
 import { seen } from './core/news';
 import { FALLEN, behind, goBack, leave, type Bag } from './core/bags';
 import { hourOf, market, newDay, WARES } from './core/today';
@@ -19,6 +19,7 @@ import { Rng } from './core/rng';
 import { ARCHIVIST_AGAIN, ARCHIVIST_COPY, ARCHIVIST_IN, ARCHIVIST_OUT, GATE_FOREST, GATE_RUINS, IRIA, MATRON_AGAIN, MATRON_IN, MATRON_OUT, TEO, BELL_AGAIN, BELL_IN, BELL_OUT, BOSS_AGAIN, BOSS_IN, BOSS_OUT, CLERK, CREDITS, ENDINGS, FERRAN, FOREMAN_AGAIN, FOREMAN_IN, FOREMAN_OUT, GATE, GATE_PALACE, KING_AGAIN, KING_IN, KING_OUT, LOPE, WHO, pending, talk, type Line, type Who } from './core/story';
 import { CHAPTERS, NOTES, SHOUTS, WAKE, chapter } from './core/lore';
 import { COACH, Lesson } from './core/lesson';
+import { goal, type Goal } from './core/goal';
 import { around, hitOf, hush, mix, nowPlaying, play, record, bossPhase, setMood, setNight, threat, unlock } from './ui/audio';
 import { offerFound, savesPanel } from './ui/saves';
 import { askClash } from './ui/account';
@@ -111,14 +112,14 @@ class Game {
   /** La cinemática otra vez, desde el diario. */
   private async replay() { const run = !!this.room.run; await this.film(); this.busy = false; this.hud.build(!run, this.p); setMood(run ? 'calm' : 'village'); }
   private lesson?: Lesson;
-  private teach() { const s = this.lesson?.step; if (!s || s === 'done') return coach(); const c = COACH[s]; coach(tx(c.t), c.press, s === 'move'); note('leccion', { paso: s }); }
+  private teach() { const s = this.lesson?.step; if (!s || s === 'done') return coach(); const c = COACH[s]; coach(c.press, s === 'move'); note('leccion', { paso: s }); }
   /** Capítulo nuevo: se anuncia una vez, al volver a casa. */
   private chapter() { const p = this.p, k = chapter(p) + 1; if ((p.flags.chapter ?? 0) >= k) return; const first = !p.flags.chapter && p.runs > 0; p.flags.chapter = k; saveProfile(p); if (!first) banner(`<small>${L('Capítulo', 'Chapter')} ${k}</small><br>${tx(CHAPTERS[k - 1].name)}`, L('Anotado en el diario', 'Noted in the journal')); }
   /** Cada puerta se abre delante de todos, una sola vez. */
   private async gate() {
     const p = this.p; for (const [flag, zone, lines, where] of OPENS) { if (p.flags[flag] || this.room.run || !ZONES[zone].open(p)) continue; p.flags[flag] = 1; saveProfile(p); play('open'); await converse(lines, () => {}); banner(tx(ZONES[zone].name), tx(where)); await wait(700); }
   }
-  private tip() { if (!this.p.seen.includes('tomo1')) toast(L('Arrastra el dedo para caminar. Habla con Tomo, junto a la taberna.', 'Drag to walk. Talk to Tomo, by the tavern.')); }
+  private tip() { if (!this.p.seen.includes('tomo1')) toast(L('Arrastra el dedo para caminar', 'Drag to walk')); }
 
   /** Crea o cambia el personaje; al cancelar, todo queda como estaba. */
   private async create() {
@@ -308,7 +309,7 @@ class Game {
     if (k === 'ads') { if (offered()) await this.support(); return; }
     if (k === 'dodge' || k === 'skill' || k === 'skill2' || k === 'skill3' || k === 'ult' || k === 'drop' || k === 'use' || k === 'potion') { this.want[k] = true; return; }
     if (k === 'gear') { await gearPanel(this.p, false, () => this.changed(), this.room.run?.items, this.room.run?.boons); return; } if (k === 'hero') { if (await heroPanel(this.p, () => { this.changed(); this.hud.build(!this.room.run, this.p); }, !this.room.run, t => note('talento', { id: t }), this.room.run?.boons) === 'edit') { await this.create(); this.showVillage(); this.hud.build(true, this.p); this.busy = false; } return; } if (k === 'quests') return questPanel(this.p, k => this.stage.mug(k), () => this.retrack(), 'd', () => void this.replay(), { icon: b => this.stage.icon(b, this.p, true), wear: k => { this.p.hero!.cloth = k; this.stage.dress(this.p.hero!); this.changed(); }, card: () => void cardPanel(this.p, this.stage.shot(this.p).body) }); if (k === 'map') { const z = await mapPanel(this.p); if (z.startsWith('👝')) await this.rescue(+z.slice(2)); else if (z === '🌙') await this.dream(); else if (z === '📅') await this.week(); else if (z.startsWith('🌱')) await this.sow(z.slice(2)); else if (z) await this.descend(z as ZoneId); return; }
-    const share = this.room.run && shareOf(this.room.run), r = await settingsPanel(() => [...(share ? [{ id: 'seed', label: `🌱 ${L('Compartir semilla', 'Share seed')} · ${encode(share)}` }] : []), ...(this.room.run && !this.room.run.prologue ? [{ id: 'quit', label: L('Salir al título (se guarda la sala)', 'Quit to title (room is saved)') }] : []), ...(offered() && this.p.runs && !this.room.run?.prologue ? [{ id: 'ads', label: L('🎬 Anuncio opcional', '🎬 Optional ad') }] : []), ...(this.room.run ? [] : [{ id: 'saves', label: L('💾 Mis partidas', '💾 My saves') }]), { id: 'diary', label: L('Diario', 'Journal') }, { id: 'rate', label: L('Dar mi opinión', 'Give my opinion') }, { id: 'data', label: L('Datos de prueba', 'Test data') }], () => { mix(); this.stage.shaking = settings.shake; stripes(settings.marks); this.layered(); this.hud.build(!this.room.run, this.p); this.hud.update(this.p, this.room, this.useText(this.room)); this.relabel(); }); if (r === 'seed') return this.share(this.room.run!); if (r === 'ads') return this.support(); if (r === 'saves') { saveProfile(this.p); return savesPanel(); } if (r === 'diary') return this.press('quests'); if (r === 'rate') return this.ask(); if (r === 'data') { saveFlow(); return diary(summary(), wipeDiary); } if (r === 'quit') { note('salir', { sala: this.room.type }); this.p = loadProfile(); setMood('none'); this.showVillage(); await this.menu(); }
+    const share = this.room.run && shareOf(this.room.run), r = await settingsPanel(() => [...(share ? [{ id: 'seed', label: `🌱 ${L('Compartir semilla', 'Share seed')} · ${encode(share)}` }] : []), ...(this.room.run && !this.room.run.prologue ? [{ id: 'quit', label: L('Salir al título (se guarda la sala)', 'Quit to title (room is saved)') }] : []), ...(offered() && this.p.runs && !this.room.run?.prologue ? [{ id: 'ads', label: L('🎬 Anuncio opcional', '🎬 Optional ad') }] : []), ...(this.room.run ? [] : [{ id: 'saves', label: L('💾 Mis partidas', '💾 My saves') }]), { id: 'diary', label: L('Diario', 'Journal') }, { id: 'rate', label: L('Dar mi opinión', 'Give my opinion') }, { id: 'data', label: L('Datos de prueba', 'Test data') }], () => { mix(); this.stage.shaking = settings.shake; stripes(settings.marks); this.layered(); this.hud.build(!this.room.run, this.p); this.aimAt = 0; this.target(this.room); this.hud.update(this.p, this.room, this.useText(this.room), this.aim); this.relabel(); }); if (r === 'seed') return this.share(this.room.run!); if (r === 'ads') return this.support(); if (r === 'saves') { saveProfile(this.p); return savesPanel(); } if (r === 'diary') return this.press('quests'); if (r === 'rate') return this.ask(); if (r === 'data') { saveFlow(); return diary(summary(), wipeDiary); } if (r === 'quit') { note('salir', { sala: this.room.type }); this.p = loadProfile(); setMood('none'); this.showVillage(); await this.menu(); }
   }
 
   // ---------- Anuncios opcionales ----------
@@ -359,7 +360,7 @@ class Game {
     if (live) { const [x, z] = readInput(), n = Math.max(1, Math.ceil(dt * 60)); for (let k = 0; k < n && this.room === r; k++) { r.step(dt / n, { ...this.want, x, z }); if (this.want.use || this.want.dodge || this.want.skill || this.want.skill2 || this.want.skill3 || this.want.ult || this.want.drop || this.want.potion) this.want = { x: 0, z: 0 }; } for (const e of r.events.splice(0)) this.event(e); if (this.lesson?.room === r && this.lesson.update(dt)) this.teach(); }
     // Una pulsación espera al siguiente paso del juego aunque haya un tirón; en pausa se olvida.
     else this.want = { x: 0, z: 0 };
-    if (this.room !== r) return; this.stage.sync(r, live || r.hero.state === 'dead' ? dt : paused() ? 0 : dt); this.stage.render(real); this.listen(r); if (live) frameTime(real); if (live && !this.lesson) this.stage.finish(real); if (live && r.run) { this.fpsT += real; if (++this.fpsN === 600) { note('fps', { n: Math.round(600 / this.fpsT) }); this.fpsN = this.fpsT = 0; } } if (live) this.hud.update(this.p, r, this.useText(r)); this.drawLabels(r); this.guide(r);
+    if (this.room !== r) return; this.stage.sync(r, live || r.hero.state === 'dead' ? dt : paused() ? 0 : dt); this.stage.render(real); this.listen(r); if (live) frameTime(real); if (live && !this.lesson) this.stage.finish(real); if (live && r.run) { this.fpsT += real; if (++this.fpsN === 600) { note('fps', { n: Math.round(600 / this.fpsT) }); this.fpsN = this.fpsT = 0; } } if (live) { this.target(r); this.hud.update(this.p, r, this.useText(r), this.aim); } this.drawLabels(r); this.guide(r);
   };
   private useText(r: Room) {
     if (r.type === 'village') return byKeys() ? '' : this.verb(r.near);
@@ -371,12 +372,14 @@ class Game {
   private called(u: Usable) { const t = u.kind === 'npc' && u.ref!.startsWith('lost:') ? LOST.find(l => l.id === u.ref!.slice(5))!.name : u.kind === 'npc' ? tx(WHO[u.ref as Who].name) : u.kind === 'shop' ? tx(WHO.olmo.name) : u.kind === 'site' ? tx(BUILD[u.ref as Building].name) : u.kind === 'well' ? L('el pozo', 'the well') : tx(ZONES[(u.ref ?? 'crypt') as ZoneId].name); return t.split(',')[0]; }
   /** Con teclado, todo en una pastilla: «E · Hablar con Tomo». */
   private phrase(u: Usable) { const n = this.called(u); return u.kind === 'npc' ? L(`Hablar con ${n.replace(/^El /, 'el ')}`, `Talk to ${n.replace(/^The /, 'the ')}`) : u.kind === 'shop' ? L(`Comerciar con ${n}`, `Trade with ${n}`) : u.kind === 'site' ? L(`Reconstruir ${n}`, `Rebuild ${n}`) : u.kind === 'well' ? L('Asomarse al pozo', 'Look into the well') : u.kind === 'closed' ? L('Mirar la puerta', 'Look at the gate') : tx(GO[(u.ref ?? 'crypt') as ZoneId] ?? GO.crypt); }
+  private mark(box: HTMLElement, u: Usable, talk: string) { const e = document.createElement('div'); e.className = 'mark off'; e.dataset.talk = talk; e.textContent = '!'; box.append(e); this.labels.set(u.id, e); }
   private tag?: { e: HTMLElement; u: Usable; key: string; w: number; h: number; x: number; y: number; off: number };
   /** La aldea nombra una sola cosa: la que se tiene delante. Quien tenga algo que contar enseña «!» hasta que te acercas. */
   private drawVillage(r: Room) {
-    const box = $('#labels'); box.hidden = paused() || this.busy; if (box.hidden) return; const now = performance.now(), want = r.facing, news = (u: Usable) => u.kind === 'npc' && !u.ref!.startsWith('lost:') && !!pending(this.p, u.ref as Who) || this.aims(u);
-    if (!this.tag && !this.labels.size) for (const u of r.uses) if (news(u)) { const e = document.createElement('div'); e.className = this.aims(u) ? 'mark aim' : 'mark'; e.textContent = '!'; box.append(e); this.labels.set(u.id, e); }
-    for (const u of r.uses) { const e = this.labels.get(u.id); if (!e) continue; this.stage.project(u.x, this.tall(u), u.z, this.pt); const off = u === want || this.tag?.u === u || this.pt.x < 0 || this.pt.x > innerWidth || this.pt.y < 60 || this.pt.y > innerHeight; e.classList.toggle('off', off); if (!off || u === want) e.style.transform = `translate(${this.pt.x.toFixed(1)}px,${this.pt.y.toFixed(1)}px) translate(-50%,-100%)`; }
+    const box = $('#labels'); box.hidden = paused() || this.busy; if (box.hidden) return; const now = performance.now(), want = r.facing, news = (u: Usable) => u.kind === 'npc' && !u.ref!.startsWith('lost:') && !!pending(this.p, u.ref as Who) ;
+    if (!this.tag && !this.labels.size) for (const u of r.uses) if (news(u)) this.mark(box, u, 'talk');
+    for (const u of r.uses) if (this.aims(u) && !this.labels.has(u.id)) this.mark(box, u, '');
+    for (const u of r.uses) { const e = this.labels.get(u.id); if (!e) continue; const aim = this.aims(u); e.classList.toggle('aim', aim); this.stage.project(u.x, this.tall(u), u.z, this.pt); const off = !aim && !e.dataset.talk || u === want || this.tag?.u === u || this.pt.x < 0 || this.pt.x > innerWidth || this.pt.y - 30 < this.roof(this.pt.x, 14) || this.pt.y > innerHeight; e.classList.toggle('off', off); if (!off || u === want) e.style.transform = `translate(${this.pt.x.toFixed(1)}px,${this.pt.y.toFixed(1)}px) translate(-50%,-100%)`; }
     if (!this.tag) { if (!want) return; const e = document.createElement('div'); e.className = 'lbl off'; e.addEventListener('pointerdown', ev => { if (this.room.near) { ev.preventDefault(); void this.press('use'); } }); box.append(e); this.tag = { e, u: want, key: '', w: 0, h: 0, x: 0, y: 0, off: -1e9 }; }
     const t = this.tag, ready = !!want && r.near === want && byKeys(), key = want ? `${want.id}${ready ? 'e' : ''}` : '';
     if (key !== t.key) {
@@ -396,25 +399,40 @@ class Game {
   }
   private drawLabels(r: Room) {
     if (r.type === 'village') return this.drawVillage(r);
-    const box = $('#labels'), put: [number, number, number][] = []; box.hidden = paused() || this.busy;
+    const box = $('#labels'), put: [number, number, number][] = []; this.spot.clear(); box.hidden = paused() || this.busy;
     for (const u of r.uses) {
       let e = this.labels.get(u.id);
       if (!e) { const npc = u.kind === 'npc' && !u.ref!.startsWith('lost:'), t = u.kind === 'door' && u.ref === 'deep' ? `<b>🌙</b> ${L('Más hondo', 'Deeper')}` : u.kind === 'door' ? `<b>${roomOf(u.to!, r.place)[0]}</b> ${tx(u.to === 'boss' ? ENEMIES[r.run?.boss ?? 'boss'].name : roomOf(u.to!, r.place)[1])}` : u.kind === 'exit' ? u.ref === 'way' ? `<b>🗿</b> ${L('Piedra de camino', 'Waystone')}` : r.run?.prologue ? `<b>🚪</b> ${L('Salida', 'Way out')}` : `<b>🏠</b> ${L('A casa', 'Home')}` : npc ? tx(WHO[u.ref as Who].name) : u.kind === 'npc' ? LOST.find(l => l.id === u.ref!.slice(5))!.name : u.kind === 'shop' ? tx(WHO.olmo.name) : u.kind === 'site' ? `<b>🔨</b> ${tx(BUILD[u.ref as Building].name)}` : u.kind === 'crypt' ? tx(ZONES[(u.ref ?? 'crypt') as ZoneId].name) : u.kind === 'closed' ? '🔒' : u.kind === 'cursed' ? L('Maldito', 'Cursed') : u.kind === 'gold' ? u.ref === 'free' ? L('Sin cerrar', 'Unlocked') : '🗝' : u.kind === 'well' ? `<b>💧</b> ${L('El pozo', 'The well')}` : u.kind === 'stab' ? '💤' : u.kind === 'hoard' ? L('Tesoro pesado', 'Heavy hoard') : u.kind === 'note' ? '📜' : u.kind === 'bag' ? `<b>👝</b> ${L('Tu bolsa', 'Your bag')}` : ''; e = document.createElement('div'); e.className = 'lbl'; e.innerHTML = t; box.append(e); this.labels.set(u.id, e); if (!t) e.hidden = true; }
       if (e.hidden && !u.used) continue; const gate = u.kind === 'door' || u.kind === 'exit'; this.stage.project(u.x, this.tall(u), u.z, this.pt); if (!e.dataset.w && e.offsetWidth) e.dataset.w = String(e.offsetWidth / 2 + 6); const hw = e.dataset.w ?? 0, off = u.used || this.pt.x < -60 || this.pt.x > innerWidth + 60 || this.pt.y < (gate ? -innerHeight : 90) || this.pt.y > innerHeight + 20; e.style.visibility = off ? 'hidden' : 'visible'; if (off) continue;
       // Dos rótulos juntos no se tapan: el segundo sube un renglón.
-      const x = Math.max(+hw, Math.min(innerWidth - +hw, this.pt.x)); let top = gate ? Math.max(this.pt.y, this.roof(x, +hw) + 40) : this.pt.y; const dir = gate && top > this.pt.y ? 1 : -1; for (let k = 0; k < 4; k++) { const hit = put.find(o => Math.abs(o[0] - x) < o[2] + +hw && Math.abs(o[1] - top) < 34); if (!hit) break; top = hit[1] + dir * 34; } put.push([x, top, +hw]);
+      const x = Math.max(+hw, Math.min(innerWidth - +hw, this.pt.x)); let top = gate ? Math.max(this.pt.y, this.roof(x, +hw) + 40) : this.pt.y; const dir = gate && top > this.pt.y ? 1 : -1; for (let k = 0; k < 4; k++) { const hit = put.find(o => Math.abs(o[0] - x) < o[2] + +hw && Math.abs(o[1] - top) < 34); if (!hit) break; top = hit[1] + dir * 34; } put.push([x, top, +hw]); this.spot.set(u.id, [x, top]);
       e.style.transform = `translate(${x.toFixed(1)}px,${top.toFixed(1)}px) translate(-50%,-100%)`;
     }
   }
   /** Lo que señala la misión elegida: una puerta, una persona o una obra de la aldea. */
-  private aims(u: Usable) { if (this.room.run) return false; const at = tracked(this.p)?.at; return !!at && ('zone' in at ? (u.kind === 'crypt' || u.kind === 'closed') && (u.ref ?? 'crypt') === at.zone : 'who' in at ? u.kind === 'npc' && u.ref === at.who : u.kind === 'site' && u.ref === at.site); }
+  private aims(u: Usable) { return !!this.aim.to?.(u); }
+  private aim: Goal = { kind: 'quest', text: ['', ''] }; private aimAt = 0; private aimIn?: Room;
+  /** En las salas el objetivo se mira en cada imagen; en la aldea, cuatro veces por segundo. */
+  private target(r: Room) { const now = performance.now(); if (!r.run && this.aimIn === r && now < this.aimAt) return; this.aimAt = now + 250; this.aimIn = r; this.aim = goal(this.p, r, this.lesson?.room === r ? this.lesson.step : undefined); }
   private arrow?: HTMLElement;
-  /** Si el sitio queda fuera de la pantalla, una flecha en el borde dice hacia dónde ir. */
+  private spot = new Map<number, [number, number]>();
+  /** Flecha dorada: sobre el destino si se ve, o en el borde hacia donde queda. Se va al llegar. */
   private guide(r: Room) {
-    const u = r.run ? undefined : r.uses.find(u => this.aims(u)); if (!u && !this.arrow) return;
-    if (!this.arrow) { this.arrow = document.createElement('div'); this.arrow.className = 'arrow'; this.arrow.innerHTML = '<i>➤</i><b>❗</b>'; $('#labels').after(this.arrow); }
-    if (u) this.stage.project(u.x, 1.5, u.z, this.pt); const w = innerWidth, h = innerHeight, l = 34, t = 180, b = h - 170, out = !!u && (this.pt.x < l || this.pt.x > w - l || this.pt.y < Math.min(t, h * 0.3) || this.pt.y > b); this.arrow.hidden = !out || paused() || this.busy; if (this.arrow.hidden) return;
-    const a = Math.atan2(this.pt.y - h / 2, this.pt.x - w / 2), at = Math.max(l, Math.min(w - l, this.pt.x)), goal = $('.goal')?.getBoundingClientRect(), top = goal && at < goal.right + 24 ? goal.bottom + 26 : 0, y = Math.max(Math.min(t, h * 0.3), top, Math.min(b, this.pt.y)), tag = this.tag?.key ? this.tag : undefined, over = !!tag && Math.abs(at - tag.x) < tag.w + 24 && y > tag.y - tag.h - 24 && y < tag.y + 24, x = !over ? at : tag!.x - tag!.w - 26 > l ? tag!.x - tag!.w - 26 : Math.min(w - l, tag!.x + tag!.w + 26); /* La flecha se aparta del rótulo. */ this.arrow.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; (this.arrow.firstChild as HTMLElement).style.transform = `rotate(${a.toFixed(2)}rad)`;
+    const u = this.aim.to && r.uses.find(u => this.aims(u)); if (!u && !this.arrow) return;
+    if (!this.arrow) { this.arrow = document.createElement('div'); this.arrow.className = 'arrow'; this.arrow.innerHTML = '<i>➤</i>'; $('#labels').after(this.arrow); }
+    this.arrow.hidden = !u || r.near === u || paused() || this.busy; if (this.arrow.hidden || !u) return;
+    const w = innerWidth, h = innerHeight, l = 34, b = h - 170, half = Math.PI / 2; this.stage.project(u.x, r.run ? 1.2 : 1.5, u.z, this.pt); const px = this.pt.x, py = this.pt.y, over = (x: number) => this.roof(x, 22) + 24, here = px >= l && px <= w - l && py >= over(px) && py <= b;
+    let x: number, y: number, turn: number; const tag = this.tag?.key ? this.tag : undefined, name = this.spot.get(u.id);
+    if (here) {
+      // Encima de lo que señala: su rótulo, su «!» o la cosa misma. En las salas, debajo del rótulo de la puerta.
+      this.stage.project(u.x, this.tall(u), u.z, this.pt); x = px; turn = half; y = r.run ? name ? name[1] + 26 : this.pt.y - 24 : tag?.u === u ? tag.y - tag.h - 26 : this.pt.y - 56; if (tag?.u === u) x = tag.x;
+      const sign = tag?.u === u || this.pt.y - 30 >= this.roof(x, 14); if (y < over(x) && !sign) y = over(x);
+      else if (y < over(x)) { const side = x + 70 < w - l ? 1 : -1; x += side * (tag?.u === u ? tag.w + 26 : 44); y = Math.max(over(x), this.pt.y - 14); turn = side > 0 ? Math.PI : 0; }
+    } else {
+      x = Math.max(l, Math.min(w - l, px)); y = Math.max(over(x), Math.min(b, py)); turn = Math.atan2(py - h / 2, px - w / 2); if (name) { x = Math.max(l, Math.min(w - l, name[0])); y = Math.max(y, name[1] + 26); }
+      if (tag && Math.abs(x - tag.x) < tag.w + 24 && y > tag.y - tag.h - 24 && y < tag.y + 24) { x = tag.x - tag.w - 26 > l ? tag.x - tag.w - 26 : Math.min(w - l, tag.x + tag.w + 26); y = Math.max(over(x), y); } // Se aparta del rótulo.
+    }
+    this.arrow.classList.toggle('here', here); this.arrow.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; (this.arrow.firstChild as HTMLElement).style.transform = `rotate(${turn.toFixed(2)}rad)`;
   }
   private pop(x: number, y: number, z: number, t: string, c = '') { this.stage.project(x, y, z, this.pt); number(this.pt.x, this.pt.y, t, c); }
   /** Los jefes hablan mientras pelean. Lo importante siempre se dice; las burlas, de vez en cuando. */
@@ -441,7 +459,7 @@ class Game {
       case 'swing': { const s = baseOf(this.p.gear.weapon.base).weapon!.shot; const heavy = Math.min(1, Math.max(0, (baseOf(this.p.gear.weapon.base).weapon!.dur - 0.45) / 0.45)); play(!s ? 'swing' : s.look === 'bolt' ? 'shoot' : s.look === 'knife' ? 'knife' : 'cast', heavy); break; }
       case 'cast': play(e.id); break; case 'skill': if (e.id === 'meteor') play('boom'); break; case 'burst': play(e.look === 'trap' ? 'boom' : 'bone'); break; case 'ward': play('block'); break; case 'dodge': play('dodge', this.room.burden / 2); break; case 'boom': play('boom'); break; case 'potion': play('potion'); break; case 'land': if (e.r > 1.5) play('boom'); break;
       case 'die': play('die'); this.freeze = Math.max(this.freeze, 0.035); if (isBoss(e.kind)) { this.freeze = 0.5; this.ending = this.bossDown(e.kind); } break;
-      case 'pick': if (e.kind === 'coin') { play('coin', Math.min(1, this.room.load)); if (this.room.burden && !this.lesson && this.hint < this.room.burden) { this.hint = this.room.burden; toast(this.hint === 2 ? L('Carga pesada: el Cobrador te huele. Suelta monedas o vuelve a casa.', 'Heavy load: the Collector smells you. Drop coins or go home.') : L('Carga media: más lento, pero atraes élites con mejor botín.', 'Medium load: slower, but you draw elites with better loot.')); } } else if (e.kind === 'cloth' || e.kind === 'essence') { play('item'); this.pop(h.x, 2.6, h.z, e.kind === 'cloth' ? '+1 🧵' : '+1 🔮', 'good'); } else if (e.kind === 'item') { play(e.item!.rarity === 3 ? 'legend' : 'item', e.item!.rarity / 3); toast(`${itemIcon(e.item!)}<br>${L('Toca 🎒 para equiparlo', 'Tap 🎒 to equip it')}`); } else if (e.kind === 'name') { play('name'); banner(e.name ? `«${e.name}»` : '✨', L('Un nombre perdido. Llévalo a casa.', 'A lost name. Bring it home.')); } else if (e.kind === 'page') { play('name'); saveProfile(this.p); banner(L('Página arrancada', 'Torn page'), `${pages(this.p)}/3`); } else if (e.kind === 'key') { play('item'); toast(L('🗝 Llave', '🗝 Key')); } else if (e.kind === 'silver') { play('item'); toast(L('💠 Plata ahogada: Brasa sabrá qué hacer con ella', '💠 Drowned silver: Brasa will know what to do with it')); } else play(e.kind === 'heart' ? 'potion' : 'item'); break;
+      case 'pick': if (e.kind === 'coin') { play('coin', Math.min(1, this.room.load)); if (this.room.burden && !this.lesson && this.hint < this.room.burden) { this.hint = this.room.burden; toast(this.hint === 2 ? L('Carga pesada: el Cobrador te huele. Suelta monedas o vuelve a casa.', 'Heavy load: the Collector smells you. Drop coins or go home.') : L('Carga media: más lento, pero atraes élites con mejor botín.', 'Medium load: slower, but you draw elites with better loot.')); } } else if (e.kind === 'cloth' || e.kind === 'essence') { play('item'); this.pop(h.x, 2.6, h.z, e.kind === 'cloth' ? '+1 🧵' : '+1 🔮', 'good'); } else if (e.kind === 'item') { play(e.item!.rarity === 3 ? 'legend' : 'item', e.item!.rarity / 3); toast(`${itemIcon(e.item!)}<br>${L('Está en Menú › Equipo', 'It is in Menu › Gear')}`); } else if (e.kind === 'name') { play('name'); banner(e.name ? `«${e.name}»` : '✨', L('Un nombre perdido. Llévalo a casa.', 'A lost name. Bring it home.')); } else if (e.kind === 'page') { play('name'); saveProfile(this.p); banner(L('Página arrancada', 'Torn page'), `${pages(this.p)}/3`); } else if (e.kind === 'key') { play('item'); toast(L('🗝 Llave', '🗝 Key')); } else if (e.kind === 'silver') { play('item'); toast(L('💠 Plata ahogada: Brasa sabrá qué hacer con ella', '💠 Drowned silver: Brasa will know what to do with it')); } else play(e.kind === 'heart' ? 'potion' : 'item'); break;
       case 'level': play('level'); if (this.p.level >= THIRD_SKILL && this.p.level - e.ups < THIRD_SKILL) toast(`${L('Tercera habilidad', 'Third skill')}: <b>${tx(SKILLS[CLASSES[this.p.hero?.cls ?? 'warrior'].skills[2]].name)}</b>`); banner(L('¡Subes de nivel!', 'Level up!'), L('Toca tu retrato para mejorar', 'Tap your portrait to improve')); break;
       case 'open': play('open'); break;
       case 'met': toast(`<b>${L('Nuevo', 'New')}: ${tx(ENEMIES[e.kind].name)}</b><br>${tx(TIPS[e.kind]!)}`); break;

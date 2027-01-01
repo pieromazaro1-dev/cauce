@@ -6,10 +6,10 @@ export type Step = 'move' | 'dodge' | 'fight' | 'chest' | 'load' | 'home' | 'don
 export const COACH: Record<Exclude<Step, 'done'>, { t: Tx; press?: string }> = {
   move: { t: ['Arrastra el dedo para andar', 'Drag your finger to walk'] },
   dodge: { t: ['¡Sal del círculo rojo!', 'Get out of the red circle!'], press: 'dodge' },
-  fight: { t: ['Acércate: atacas solo', 'Get close: you attack on your own'] },
+  fight: { t: ['Acércate: atacas solo', 'Get close: you attack automatically'] },
   chest: { t: ['Abre el cofre', 'Open the chest'] },
   load: { t: ['Pesan. Suelta unas pocas', 'They are heavy. Drop a few'], press: 'drop' },
-  home: { t: ['Sal por la luz con lo que lleves', 'Leave through the light with what you carry'] },
+  home: { t: ['Sal por la luz', 'Leave through the light'] },
 };
 export class Lesson {
   step: Step = 'move'; t = 0; tries = 0; private x: number; private z: number; private hp = 0; private zone = 0;

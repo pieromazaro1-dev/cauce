@@ -733,16 +733,22 @@ export class Room {
   }
   /** Hasta dónde llega el rayo del obelisco: las columnas lo cortan. */
   ray(a: number) { const s = this.sun!; let l = 0.9; for (; l < 16; l += 0.2) { const x = s.x + Math.sin(a) * l, z = s.z + Math.cos(a) * l; if (Math.abs(x) > this.hw || Math.abs(z) > this.hd || this.obstacles.some(o => 'r' in o && (o.x !== s.x || o.z !== s.z) && Math.hypot(x - o.x, z - o.z) < o.r || this.walls.has(o) && 'hw' in o && Math.abs(x - o.x) < o.hw && Math.abs(z - o.z) < o.hd)) break; } return l; }
+  /** ¿Alcanzaría al héroe donde está ahora? */
+  private inside(z: Zone) {
+    const h = this.hero, dx = h.x - z.x, dz = h.z - z.z, far = Math.hypot(dx, dz);
+    if (z.shape === 'flood') return !this.tide?.onDeck(h.x, h.z);
+    if (z.shape === 'line') { const f = dx * Math.sin(z.ang) + dz * Math.cos(z.ang), s = Math.abs(dx * Math.cos(z.ang) - dz * Math.sin(z.ang)); return f > -0.5 && f < z.len && s < z.r + HERO_R * 0.6; }
+    return far < z.r + HERO_R * 0.6 && !(z.inr && far < z.inr) && !(z.shape === 'arc' && Math.abs(wrap(Math.atan2(dx, dz) - z.ang)) > z.half!);
+  }
+  /** El golpe marcado en el suelo que le daría si no se mueve. */
+  get threat() { return this.zones.find(z => !z.friendly && z.dmg > 0 && this.inside(z)); }
   private stepZones(dt: number) {
     const h = this.hero;
     for (const z of [...this.zones]) {
       z.t += dt; if (z.t < z.dur) continue;
       this.zones.splice(this.zones.indexOf(z), 1);
       if (z.friendly) { this.mow(z.x, z.z, z.r); for (const e of this.targets()) if (Math.hypot(e.x - z.x, e.z - z.z) - ENEMIES[e.kind].r < z.r) { this.land(e, z.dmg, true, true, Math.atan2(e.x - z.x, e.z - z.z)); if (z.chill && e.state !== 'dead' && !isBoss(e.kind)) this.stagger(e, 1); } this.events.push(z.charge ? { t: 'boom', x: z.x, z: z.z, r: z.r } : { t: 'skill', id: 'meteor', r: z.r, x: z.x, z: z.z }); continue; }
-      const dx = h.x - z.x, dz = h.z - z.z; const far = Math.hypot(dx, dz); let inside = far < z.r + HERO_R * 0.6 && !(z.inr && far < z.inr);
-      if (z.shape === 'line') { const f = dx * Math.sin(z.ang) + dz * Math.cos(z.ang), s = Math.abs(dx * Math.cos(z.ang) - dz * Math.sin(z.ang)); inside = f > -0.5 && f < z.len && s < z.r + HERO_R * 0.6; }
-      if (z.shape === 'arc' && Math.abs(wrap(Math.atan2(dx, dz) - z.ang)) > z.half!) inside = false;
-      if (z.shape === 'flood') inside = !this.tide?.onDeck(h.x, h.z);
+      const inside = this.inside(z);
       if (z.seed) this.thorns?.grow(z.x, z.z, 1.1, 6, 0.15);
       if (z.charge) { this.events.push({ t: 'boom', x: z.x, z: z.z, r: z.r }); for (const e of this.targets()) if (!isBoss(e.kind) && Math.hypot(e.x - z.x, e.z - z.z) < z.r) this.damage(e, e.max * 0.45, true); }
       else if (z.shape === 'flood') this.events.push({ t: 'surge' });

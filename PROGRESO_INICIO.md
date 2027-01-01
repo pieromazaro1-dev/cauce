@@ -3,7 +3,19 @@
 Rama `inicio-guiado`, desde `fase-rpg-9` (`9f5636b`, versión 0.25.0). Instrucciones: [PROMPT_VALDEHONDO_v4.md](PROMPT_VALDEHONDO_v4.md).
 **No se publica** ni se tocan `main`, `fase-rpg-9` ni `docs/` hasta que el dueño escriba «PUBLICA».
 
-**Fase actual:** 3 terminada. **Siguiente paso:** Fase 4, cuando el dueño escriba «SIGUE».
+**Fase actual:** 5. Desde el 2027-01-01 el dueño pidió encadenar las fases sin «SIGUE»: cada una se revisa al menos cinco veces. Nada se publica sin «PUBLICA».
+
+## Fase 4 · Un objetivo, siempre (2027-01-01)
+
+- `core/goal.ts` decide qué toca: peligro > lección > decisión > misión. Lo usan la pastilla, la flecha y los consejos del prólogo. Seis palabras como máximo, en los dos idiomas.
+- `Room.threat`: el golpe marcado en el suelo que daría al héroe si no se mueve. Usa la misma cuenta que el daño (`inside`).
+- Flecha dorada también con el destino a la vista, y en las salas cuando solo hay una salida. Si hay que elegir, no señala nada.
+- Con jefe, el objetivo es el título de su barra: nada más lo tapa ni repite su nombre.
+- Pedido por el dueño: sin mochila arriba en las salas; el equipo está en el menú.
+- Cierre de la Fase 3: Atrás cierra el menú, probado en `e2e/app.spec.ts` con un Android de mentira.
+
+**Revisiones:** 1 reglas (448), 2 navegador (Chrome y Safari completos), 3 capturas en tres tamaños y dos idiomas, 4 fluidez alternada con la 0.25.0, 5 lectura de los cambios.
+**Fallos encontrados y arreglados:** la pastilla se movía al pulsarla y perdía el toque; su estilo chocaba con el de las misiones; la flecha pisaba el retrato al apartarse de un rótulo; pastilla vacía si se abría una ventana al entrar; la barra y la pastilla tapaban al jefe en vertical.
 
 ## Fase 3 · Menú desplegable (2027-01-01)
 
