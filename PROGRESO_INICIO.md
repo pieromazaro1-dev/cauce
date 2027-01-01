@@ -3,7 +3,16 @@
 Rama `inicio-guiado`, desde `fase-rpg-9` (`9f5636b`, versión 0.25.0). Instrucciones: [PROMPT_VALDEHONDO_v4.md](PROMPT_VALDEHONDO_v4.md).
 **No se publica** ni se tocan `main`, `fase-rpg-9` ni `docs/` hasta que el dueño escriba «PUBLICA».
 
-**Fase actual:** 5. Desde el 2027-01-01 el dueño pidió encadenar las fases sin «SIGUE»: cada una se revisa al menos cinco veces. Nada se publica sin «PUBLICA».
+**Fase actual:** 6. Desde el 2027-01-01 el dueño pidió encadenar las fases sin «SIGUE»: cada una se revisa al menos cinco veces. Nada se publica sin «PUBLICA».
+
+## Fase 5 · PC y móvil (2027-01-01)
+
+- Manda la última entrada usada (`device()` en `ui/input.ts`): pone o quita la clase `pc` en `<html>`. El estilo hace el resto, sin rehacer el marcador.
+- Con teclado: barra pequeña abajo con la tecla y la espera de cada cosa; sin palanca. El ratón solo usa menús y botones.
+- Con dedo: el arco de siempre y ninguna tecla escrita.
+- Los avisos dicen «Pulsa V» o «Toca el botón» según con qué se juegue (`k` en `COACH`, `byKeys()` en los avisos).
+
+**Revisiones:** reglas (448), navegador (140, con `e2e/mandos.spec.ts` nueva), cinco tamaños con teclado y con dedo en normal y zurdo + grande, capturas (`evidencias/fase-5`), prólogo con teclado, cambio en portátil táctil sin parpadeos, fluidez.
 
 ## Fase 4 · Un objetivo, siempre (2027-01-01)
 

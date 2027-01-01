@@ -3,8 +3,9 @@ import type { Tx } from './data';
 import type { Room } from './room';
 
 export type Step = 'move' | 'dodge' | 'fight' | 'chest' | 'load' | 'home' | 'done';
-export const COACH: Record<Exclude<Step, 'done'>, { t: Tx; press?: string }> = {
-  move: { t: ['Arrastra el dedo para andar', 'Drag your finger to walk'] },
+/** `k`: la frase para quien juega con teclado. */
+export const COACH: Record<Exclude<Step, 'done'>, { t: Tx; k?: Tx; press?: string }> = {
+  move: { t: ['Arrastra el dedo para andar', 'Drag your finger to walk'], k: ['Camina con W, A, S, D', 'Walk with W, A, S, D'] },
   dodge: { t: ['¡Sal del círculo rojo!', 'Get out of the red circle!'], press: 'dodge' },
   fight: { t: ['Acércate: atacas solo', 'Get close: you attack automatically'] },
   chest: { t: ['Abre el cofre', 'Open the chest'] },

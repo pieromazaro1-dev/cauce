@@ -25,9 +25,9 @@ function atHome(p: Profile): Goal {
   const q = tracked(p); if (q) return errand(q);
   return { kind: 'quest', text: bounty(p) ? ['Cumple el encargo de Tomo', 'Fulfil Tomo\'s request'] : ['Elige tu próxima expedición', 'Choose your next expedition'] };
 }
-export function goal(p: Profile, r: Room, step?: Step): Goal {
+export function goal(p: Profile, r: Room, step?: Step, keys = false): Goal {
   const run = r.run; if (!run) return atHome(p);
-  const say = step && step !== 'done' ? COACH[step].t : undefined, risk = r.hero.state === 'dead' ? undefined : r.threat;
+  const say = step && step !== 'done' ? keys && COACH[step].k || COACH[step].t : undefined, risk = r.hero.state === 'dead' ? undefined : r.threat;
   if (step === 'dodge') return { kind: 'danger', text: say! };
   if (risk) return { kind: 'danger', text: risk.shape === 'flood' ? ['¡Sube a una tarima!', 'Get on a deck!'] : ['¡Esquiva!', 'Dodge!'] };
   if (say) return { kind: 'lesson', text: say, to: step === 'chest' ? is('chest') : step === 'home' ? is('exit') : undefined };

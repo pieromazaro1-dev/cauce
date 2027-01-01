@@ -1,0 +1,2 @@
+versión 1 · p95 50.2 50.2 50.1 · lentos % 17.9 18.6 19.6 · último lento (de 280) 279 110 276
+versión 2 · p95 50.1 50.1 50.1 · lentos % 21.4 20 20.7 · último lento (de 280) 214 178 209
