@@ -25,11 +25,17 @@ export const loadProfile = (): Profile => {
   if (raw && p && played(p)) write(PREV, raw);
   return p ?? newProfile();
 };
+/** Lo último que se quiso guardar, y si se pudo. */
+let tried: string | null = null, kept = true;
+/** ¿Está a salvo lo último? `full`: no se pudo escribir. `other`: otra pestaña guardó después. */
+export const state = (): 'ok' | 'full' | 'other' => { const now = read(KEY); if (lost.other || now !== null && mine !== null && now !== mine) { lost.other = true; return 'other'; } return kept && now === mine ? 'ok' : 'full'; };
+/** Vuelve a lo último guardado. Si no se pudo escribir, a lo que se intentó guardar: sigue en memoria hasta cerrar el juego. */
+export const reopen = (): Profile => (state() === 'full' && tried !== null ? openProfile(tried) : null) ?? loadProfile();
 export const saveProfile = (p: Profile) => {
   if (lost.other) return; const now = read(KEY);
   // Si otra pestaña guardó después, esta es la vieja: no puede pisarla.
   if (now !== null && mine !== null && now !== mine) { lost.other = true; return; }
-  const raw = JSON.stringify(p); if (write(KEY, raw)) { mine = raw; saved?.(); } else lost.full = true;
+  const raw = tried = JSON.stringify(p); if (kept = write(KEY, raw)) { mine = raw; saved?.(); } else lost.full = true;
 };
 /** Guarda solo el nombre. En plena sala no se puede guardar lo demás: recargar repetiría la sala con lo ya ganado. */
 export const saveName = (name: string) => { let q: Profile | null = null; try { q = JSON.parse(mine ?? 'null'); } catch { /* sin partida guardada */ } if (q?.hero && q.hero.name !== name) { q.hero.name = name; saveProfile(q); } };

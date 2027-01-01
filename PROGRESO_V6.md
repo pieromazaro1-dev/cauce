@@ -11,7 +11,7 @@ Rama `mundo-y-menus`, creada desde `fase-rpg-9` (`6029496`, versión 0.26.0). Pl
 - `npm test` antes de empezar: 471 de 471.
 
 ## Por recolocar
-Nada todavía.
+- «Salir a la pantalla principal» (1.9): está en la Pausa actual. La Fase 4 le da su sitio y su aspecto.
 
 ## Fase 0
 | Punto | Archivos | Qué lo cierra | Estado |
@@ -32,10 +32,10 @@ Nada todavía.
 | 1.3 Objetivo con destino visible | `src/core/goal.ts`, `src/core/news.ts`, `src/ui/ui.ts`, `src/main.ts` | `tests/objetivo.test.ts`, `e2e/objetivo.spec.ts`: punto en el menú, Equipo y pieza resaltados, uno cada vez; se quita al equipar | Hecho. También vale para «Elige tu próxima expedición» (Mapa) y el encargo de Tomo (Diario). Si sales de expedición sin ponértela, no insiste más |
 | 1.4 Soltar solo cuando sirve | `src/ui/ui.ts`, `src/main.ts`, `src/core/room.ts` | `tests/peso.test.ts`, `e2e/peso.spec.ts`: ligero, ni botón ni tecla; cargado, sí; prólogo y primera expedición sin bloqueo | Hecho. Consecuencia: con la sala en calma, dejar la bolsa en el suelo también pide carga media o más |
 | 1.5 Indicador de peso | `src/ui/ui.ts`, `src/ui/ui.css`, `src/main.ts`, `src/core/room.ts` | `e2e/peso.spec.ts`: tres estados con icono, palabra y color, sin cortes a 360 px; aviso al cambiar | Hecho. Las cifras del aviso salen de las mismas reglas que frenan al héroe |
-| 1.6 Recursos con nombre | `src/core/goods.ts` (nuevo), `src/ui/ui.ts`, `src/ui/ui.css`, `src/main.ts` | `tests/recursos.test.ts`, `e2e/recursos.spec.ts`: tocar dice nombre y uso 2 s, en marcador y ventanas; primera vez con nombre, después icono; una sola lista | Hecho. El nombre se ve también con el teclado en las ventanas. Las monedas no dan aviso de «primera vez»: las enseña el prólogo |
+| 1.6 Recursos con nombre | `src/core/goods.ts` (nuevo), `src/ui/ui.ts`, `src/ui/ui.css`, `src/main.ts` | `tests/recursos.test.ts`, `e2e/recursos.spec.ts`: tocar dice nombre y uso 2 s, en marcador y ventanas; primera vez con nombre, después icono; una sola lista | Hecho. El nombre se ve también con el teclado en las ventanas. Las monedas no dan aviso de «primera vez»: las enseña el prólogo. Repaso posterior: el mapa y la tienda del Cobrador aún tenían nombres propios; ya usan la lista |
 | 1.7 Pausa y silencio, discretos | `src/ui/ui.css`, `src/ui/ui.ts` | `e2e/mandos.spec.ts`: dibujo de 32 a 36 px, opacidad de 0,6 a 0,7 en reposo, 48 px al tacto, dentro de la zona segura; silencio distinto encendido y apagado | Hecho. De paso, con muesca a los lados el marcador ya no queda debajo ni los avisos pisan las habilidades (simulado, no en teléfono) |
 | 1.8 Partidas antiguas y partida nueva | `e2e/partidas.spec.ts` y arreglos de la batería | Partidas de la 0.25.0 y 0.26.0 sin pérdidas; partida nueva hasta el final de la Cripta | Hecho. Batería completa del 2027-01-01: 187 pruebas pasan y falla la de fluidez (E6) |
-| 1.9 Salir a la pantalla principal (anexo) | Por definir antes de tocar código | Una prueba de navegador por fila del anexo, con dedo, ratón y teclado, también recargando; salir y continuar 5 veces | Pendiente: espera «SIGUE» |
+| 1.9 Salir a la pantalla principal (anexo) | `src/main.ts`, `src/ui/store.ts`, `e2e/salir.spec.ts` (nuevo) | Una prueba de navegador por fila del anexo, con dedo, ratón y teclado, también recargando; salir y continuar 5 veces sin duplicar nada; sin sitio para guardar y con otra pestaña | Hecho, 16 pruebas. Con la sala llena de botín sin guardar se vuelve a como se entró. Con otra pestaña por delante solo se ofrece abrir lo último, como ya pasaba jugando |
 
 ## Informe de la Fase 0
 
