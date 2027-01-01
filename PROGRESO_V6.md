@@ -33,7 +33,7 @@ Nada todavía.
 | 1.4 Soltar solo cuando sirve | `src/ui/ui.ts`, `src/main.ts`, `src/core/room.ts` | `tests/peso.test.ts`, `e2e/peso.spec.ts`: ligero, ni botón ni tecla; cargado, sí; prólogo y primera expedición sin bloqueo | Hecho. Consecuencia: con la sala en calma, dejar la bolsa en el suelo también pide carga media o más |
 | 1.5 Indicador de peso | `src/ui/ui.ts`, `src/ui/ui.css`, `src/main.ts`, `src/core/room.ts` | `e2e/peso.spec.ts`: tres estados con icono, palabra y color, sin cortes a 360 px; aviso al cambiar | Hecho. Las cifras del aviso salen de las mismas reglas que frenan al héroe |
 | 1.6 Recursos con nombre | `src/core/goods.ts` (nuevo), `src/ui/ui.ts`, `src/ui/ui.css`, `src/main.ts` | `tests/recursos.test.ts`, `e2e/recursos.spec.ts`: tocar dice nombre y uso 2 s, en marcador y ventanas; primera vez con nombre, después icono; una sola lista | Hecho. El nombre se ve también con el teclado en las ventanas. Las monedas no dan aviso de «primera vez»: las enseña el prólogo |
-| 1.7 Pausa y silencio, discretos | `src/ui/ui.css`, `src/ui/ui.ts` | `e2e/mandos.spec.ts`: dibujo de 32 a 36 px, opacidad de 0,6 a 0,7 en reposo, 48 px al tacto, dentro de la zona segura; silencio distinto encendido y apagado | En curso |
+| 1.7 Pausa y silencio, discretos | `src/ui/ui.css`, `src/ui/ui.ts` | `e2e/mandos.spec.ts`: dibujo de 32 a 36 px, opacidad de 0,6 a 0,7 en reposo, 48 px al tacto, dentro de la zona segura; silencio distinto encendido y apagado | Hecho. De paso, con muesca a los lados el marcador ya no queda debajo ni los avisos pisan las habilidades (simulado, no en teléfono) |
 
 ## Informe de la Fase 0
 
