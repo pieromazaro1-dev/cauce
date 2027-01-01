@@ -98,3 +98,12 @@ button{font:inherit;font-weight:700;color:var(--text);background:#3a2f50;border:
 .pc .act button svg{width:34px;height:34px;margin-bottom:12px}.pc .act kbd{display:block;position:absolute;left:0;right:0;bottom:0;margin:0;min-width:0;padding:0;border-radius:0;background:#17131fd9;color:var(--text);font:800 16px/20px system-ui,sans-serif;z-index:1}.pc .act b{bottom:18px}.pc .act small{bottom:auto;top:3px;right:5px;font-size:16px}
 .pc .menu,.pc .lefty.big .menu,.pc .big .menu{right:calc(16px + env(safe-area-inset-right,0px))}.pc .lefty .menu,.pc .lefty.big .menu{right:auto;left:calc(16px + env(safe-area-inset-left,0px))}
 .pc .use,.pc .big .use{bottom:calc(96px + var(--sb))}.pc #toasts,.pc .big #toasts{bottom:calc(150px + var(--sb))}
+
+/* Lecciones: la frase junto a los botones, el que toca con un anillo y el resto a media luz. La vida y los avisos no se apagan nunca. */
+.learn .act button:not(.pulse),.learn .menu,.learn .who,.learn .sq,.learn .res{opacity:.5}.act button,.menu,.who,.sq,.res{transition:opacity .2s}
+.goal.run.by{top:auto;left:auto;right:calc(14px + env(safe-area-inset-right,0px));bottom:calc(252px + var(--sb));translate:0;max-width:min(300px,calc(100vw - 28px))}.lefty .goal.run.by{right:auto;left:calc(14px + env(safe-area-inset-left,0px))}.big .goal.run.by{bottom:calc(290px + var(--sb))}
+@media(orientation:landscape) and (max-height:520px){.goal.run.by,.big .goal.run.by{right:calc(262px + env(safe-area-inset-right,0px));bottom:calc(84px + var(--sb));max-width:240px}.lefty .goal.run.by{right:auto;left:calc(262px + env(safe-area-inset-left,0px))}}
+.pc .goal.run.by,.pc .lefty .goal.run.by,.pc .big .goal.run.by{left:50%;right:auto;bottom:calc(92px + var(--sb));translate:-50% 0;max-width:320px}
+.iknow{position:absolute;left:calc(14px + env(safe-area-inset-left,0px));bottom:calc(20px + var(--sb));min-height:48px;padding:0 16px;pointer-events:auto;background:#17131fd0;border-color:#ffffff4d;font-size:16px}.lefty .iknow{left:auto;right:calc(14px + env(safe-area-inset-right,0px))}
+.lbl small{display:block;font-size:16px;line-height:1.2;color:#d8d0ea}.lbl small:last-child{padding-bottom:2px}
+@media(orientation:portrait) and (max-width:500px){.iknow{bottom:calc(104px + var(--sb))}}

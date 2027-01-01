@@ -11,7 +11,7 @@ const points = (p: Profile) => p.points + masteryPoints(p) + talentsOf(classOf(p
 const ready = (p: Profile) => QUESTS.filter(q => questDone(p, q) || (!q.when || q.when(p)) && q.have(p) >= q.need).length;
 /** Comparar cada pieza cuesta; solo se repite si cambia algo que decide cuál es mejor. */
 let last = '', best: Item[] = [];
-function finds(p: Profile, found: Item[]) {
+export function finds(p: Profile, found: Item[]) {
   const all = [...p.bag, ...found], key = [p.level, p.points, classOf(p), p.talents.length, Object.values(p.mastery).join(), Object.values(p.gear).map(i => i ? `${i.uid}+${i.plus}` : '').join(), all.map(i => `${i.uid}+${i.plus}`).join()].join('|');
   if (key !== last) { last = key; best = all.filter(i => better(p, i)); } return best;
 }

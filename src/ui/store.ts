@@ -33,6 +33,8 @@ export const saveProfile = (p: Profile) => {
 };
 /** Guarda solo el nombre. En plena sala no se puede guardar lo demás: recargar repetiría la sala con lo ya ganado. */
 export const saveName = (name: string) => { let q: Profile | null = null; try { q = JSON.parse(mine ?? 'null'); } catch { /* sin partida guardada */ } if (q?.hero && q.hero.name !== name) { q.hero.name = name; saveProfile(q); } };
+/** Lo aprendido se guarda en el acto, sin guardar la sala a medias. */
+export const saveFlags = (now: Record<string, number>, drop: (k: string) => boolean) => { let q: Profile | null = null; try { q = JSON.parse(mine ?? 'null'); } catch { /* sin partida guardada */ } if (!q?.flags) return; for (const k of Object.keys(q.flags)) if (drop(k)) delete q.flags[k]; Object.assign(q.flags, now); saveProfile(q); };
 /** Quien quiera saber que se ha guardado: la copia en la cuenta. */
 let saved: (() => void) | null = null; export const onsave = (f: () => void) => { saved = f; };
 const setAside = () => { const raw = read(KEY), p = openProfile(raw); if (raw && p && played(p)) write(GONE, raw); };

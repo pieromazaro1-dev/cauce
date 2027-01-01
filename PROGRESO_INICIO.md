@@ -3,7 +3,30 @@
 Rama `inicio-guiado`, desde `fase-rpg-9` (`9f5636b`, versión 0.25.0). Instrucciones: [PROMPT_VALDEHONDO_v4.md](PROMPT_VALDEHONDO_v4.md).
 **No se publica** ni se tocan `main`, `fase-rpg-9` ni `docs/` hasta que el dueño escriba «PUBLICA».
 
-**Fase actual:** 6. Desde el 2027-01-01 el dueño pidió encadenar las fases sin «SIGUE»: cada una se revisa al menos cinco veces. Nada se publica sin «PUBLICA».
+**Fase actual:** 7. Desde el 2027-01-01 el dueño pidió encadenar las fases sin «SIGUE»: cada una se revisa al menos cinco veces. Nada se publica sin «PUBLICA».
+
+## Fase 6 · Aprender jugando (cerrada)
+
+La primera expedición enseña una cosa por sala, cuando hace falta. El botón late, la frase sale a su lado y el resto baja a media luz; la vida y «¡Esquiva!» no se apagan nunca. Cada puerta dice su peligro, lo que da y cuánto pesas.
+
+| Criterio | Estado | Prueba |
+|---|---|---|
+| Cada lección aparece en su momento y se aprende como dice el plan | ✅ | `tests/tutor.test.ts` (11) |
+| Una por sala, sin pausar; si no se hace caso, la frase se va a los 12 s y el botón se queda | ✅ | `tests/tutor.test.ts` |
+| Botón sin enseñar oculto, pero su tecla funciona | ✅ | `e2e/tutor.spec.ts` |
+| Saltar en el prólogo y en Pausa; repetir desde Pausa | ✅ | `e2e/tutor.spec.ts` |
+| Caer en la sala 2 y recargar a mitad no repiten lo aprendido | ✅ | `e2e/tutor.spec.ts` |
+| Partida con expediciones: todo a la vista | ✅ | `e2e/tutor.spec.ts` |
+| Ante el jefe se ve todo lo disponible | ✅ | `tests/tutor.test.ts` |
+| Puertas con peligro, premio y peso, sin encimarse en cuatro tamaños | ✅ | `e2e/tutor.spec.ts` |
+
+Reglas: 459. Navegador (Chrome y motor de Safari): 146 de 146, más 4 pruebas nuevas del botón «Ya sé jugar». Fotogramas lentos en la aldea, 3 alternancias: 0.25.0 20,9 %, ahora 18,8 %. Capturas: `evidencias/fase-6/`.
+
+Fallos encontrados al revisar y arreglados: los rótulos de las puertas se amontonaban en apaisado y uno quedaba bajo la vida; «Ya sé jugar» descolocaba las tarjetas del Diario y pisaba el menú en pantallas estrechas; el aviso de enemigo nuevo coincidía con una lección.
+
+Decisiones: «Suelta monedas» se enseña en plena sala sin nadie encima, no en sala limpia, porque allí ese botón guarda toda la bolsa. Lo aprendido va en las marcas de la partida: el formato de guardado no cambia.
+
+Sin probar: teléfono real y personas que no conozcan el juego.
 
 ## Fase 5 · PC y móvil (2027-01-01)
 
