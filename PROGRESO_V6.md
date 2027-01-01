@@ -1,9 +1,9 @@
 # Progreso del encargo v6
 
 Rama `mundo-y-menus`, creada desde `fase-rpg-9` (`6029496`, versión 0.26.0). Plan: [`prompts-v6/00_MAESTRO.md`](prompts-v6/00_MAESTRO.md).
-**Sin publicar.** No se tocan `main`, `fase-rpg-9` ni lo compilado en `docs/` hasta que el dueño escriba «PUBLICA».
+**Se publica al cerrar cada fase en verde** (regla del dueño, 2027-01-01; detalle en el maestro, «Publicación»). En línea sigue la 0.26.0.
 
-**Fase actual: 0** (investigación y auditoría). **Fase 1 en curso.** El dueño aprobó el 2027-01-01 las cuatro recomendaciones de la Fase 0.
+**Fase actual: 1**, sin cerrar. Fase 0 entregada. El dueño aprobó el 2027-01-01 las cuatro recomendaciones de la Fase 0.
 
 ## Arranque (apartado 11 del maestro)
 - Rama, commit y versión: confirmados.
@@ -34,6 +34,8 @@ Nada todavía.
 | 1.5 Indicador de peso | `src/ui/ui.ts`, `src/ui/ui.css`, `src/main.ts`, `src/core/room.ts` | `e2e/peso.spec.ts`: tres estados con icono, palabra y color, sin cortes a 360 px; aviso al cambiar | Hecho. Las cifras del aviso salen de las mismas reglas que frenan al héroe |
 | 1.6 Recursos con nombre | `src/core/goods.ts` (nuevo), `src/ui/ui.ts`, `src/ui/ui.css`, `src/main.ts` | `tests/recursos.test.ts`, `e2e/recursos.spec.ts`: tocar dice nombre y uso 2 s, en marcador y ventanas; primera vez con nombre, después icono; una sola lista | Hecho. El nombre se ve también con el teclado en las ventanas. Las monedas no dan aviso de «primera vez»: las enseña el prólogo |
 | 1.7 Pausa y silencio, discretos | `src/ui/ui.css`, `src/ui/ui.ts` | `e2e/mandos.spec.ts`: dibujo de 32 a 36 px, opacidad de 0,6 a 0,7 en reposo, 48 px al tacto, dentro de la zona segura; silencio distinto encendido y apagado | Hecho. De paso, con muesca a los lados el marcador ya no queda debajo ni los avisos pisan las habilidades (simulado, no en teléfono) |
+| 1.8 Partidas antiguas y partida nueva | `e2e/partidas.spec.ts` y arreglos de la batería | Partidas de la 0.25.0 y 0.26.0 sin pérdidas; partida nueva hasta el final de la Cripta | Hecho. Falta repetir la batería completa |
+| 1.9 Salir a la pantalla principal (anexo) | Por definir antes de tocar código | Una prueba de navegador por fila del anexo, con dedo, ratón y teclado, también recargando; salir y continuar 5 veces | Pendiente: espera «SIGUE» |
 
 ## Informe de la Fase 0
 

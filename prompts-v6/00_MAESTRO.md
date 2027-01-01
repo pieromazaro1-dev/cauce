@@ -20,6 +20,7 @@ Si dos objetivos chocan, manda el primero de esta lista:
 ## 2. Cómo se usa esta carpeta
 
 - Este archivo vale siempre. Cada fase tiene el suyo: `FASE_00.md` a `FASE_15.md`, más `FASE_01B.md`, que va entre la 1 y la 2.
+- `ANEXO_GUARDIAN_TALES.md` completa a este archivo (aprobado por el dueño el 2027-01-01): de él se leen las referencias y el apartado de la fase en curso.
 - `PEDIDOS_DEL_DUENO.md` recoge mis palabras. Si dudas de la intención de una fase, manda lo que dice ahí.
 - **Lee solo este archivo, `PEDIDOS_DEL_DUENO.md`, `PROGRESO_V6.md` y la fase en curso.** No abras las siguientes ni adelantes trabajo.
 - Si la sesión se corta o se compacta, vuelve a leer esos cuatro archivos y sigue donde diga `PROGRESO_V6.md`.
@@ -69,7 +70,13 @@ Si dos objetivos chocan, manda el primero de esta lista:
 - Si una marca debe cambiar, actualiza todas las pruebas que la usan en el mismo commit y dilo.
 
 ### Publicación
-- **Este trabajo cambia una regla de `CLAUDE.md`: no publiques.** No toques `main` ni `fase-rpg-9` hasta que yo escriba **PUBLICA**: la carpeta `docs/` de `fase-rpg-9` es el juego en línea. En la rama de trabajo no copies lo compilado a `docs/`; sus documentos `.md` sí se ponen al día.
+- **Regla cambiada por el dueño el 2027-01-01: queda anulado el «no publiques hasta PUBLICA». Se publica al cerrar cada fase**, así:
+  1. Solo con build, test y e2e en verde, y con las partidas guardadas antiguas abriendo sin pérdidas. En rojo no se publica nunca.
+  2. Sube primero `mundo-y-menus`. Después pasa los cambios a `fase-rpg-9` con `docs/` compilado, e iguala `main`. Sin forzar la subida y sin borrar ramas.
+  3. Sube el número de versión y pon al día `CHANGELOG.md`, `AUDITORIA.md`, `RAMAS.md` y `manifiesto.json`.
+  4. Abre https://pieromazaro1-dev.github.io/valdehondo/ y comprueba que carga la versión nueva, en tamaño celular y PC, sin errores. Si falla, vuelve a la versión anterior con un commit nuevo y avisa al dueño.
+  5. Donde diga **PARA**: publica la fase cerrada, da el enlace con la lista de lo que debe probar y espera su respuesta.
+- La carpeta `docs/` de `fase-rpg-9` es el juego en línea. En la rama de trabajo no copies lo compilado a `docs/`; sus documentos `.md` sí se ponen al día.
 - Trabaja en una sola rama nueva, `mundo-y-menus`, creada desde `fase-rpg-9`. Puedes subir esa rama.
 - Necesitan mi sí: pagos, dependencias nuevas, paquetes de arte, herramientas de terceros, anuncios y borrar ramas. El repositorio es público: nunca subas claves.
 
@@ -99,9 +106,9 @@ Si dos objetivos chocan, manda el primero de esta lista:
 | 12 | Cofres y objetos clave | 1B, 6 y 9 | sigue |
 | 13 | Capas de mejora visual del mundo | 9 a 12 | **PARA** |
 | 14 | Personajes y paquetes de arte | 13 | **PARA** antes de aplicar |
-| 15 | Pulido y validación final | todas | **PARA** hasta «PUBLICA» |
+| 15 | Pulido y validación final | todas | **PARA** |
 
-«PARA» = entrega el informe y espera mi respuesta. «Sigue» = si el cierre está en verde, pasa a la siguiente sin preguntar. En rojo no se sigue nunca.
+«PARA» = publica la fase cerrada, entrega el informe con el enlace y lo que debo probar, y espera mi respuesta. «Sigue» = si el cierre está en verde, pasa a la siguiente sin preguntar. En rojo no se sigue nunca.
 
 Si tengo prisa puedo pedir una fase suelta: comprueba antes que lo que aparece en «Depende de» está cerrado.
 

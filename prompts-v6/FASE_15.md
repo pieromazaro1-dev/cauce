@@ -40,7 +40,7 @@ Resumen por fases sin mezclar: investigación, skills, cambios, errores corregid
 - [ ] puertas que se entienden sin carteles
 - [ ] sala oscura negra de verdad, con un premio que compensa
 - [ ] pasos y esquiva que suenan a lo que son, aprobados por mí
-- [ ] las 28 filas de `PEDIDOS_DEL_DUENO.md`, cumplidas
+- [ ] las 33 filas de `PEDIDOS_DEL_DUENO.md`, cumplidas
 - [ ] cofres que se abren y desaparecen, hallazgos con momento propio
 - [ ] el mundo y los personajes se ven mejor capa a capa sin caer los FPS
 - [ ] todo asset externo tiene licencia registrada
@@ -48,4 +48,6 @@ Resumen por fases sin mezclar: investigación, skills, cambios, errores corregid
 
 Si un punto falla, NO está terminado: vuelve a su fase y corrige.
 
-**PARA** y espera **PUBLICA**.
+**PARA**: publica la fase cerrada, da el enlace con la lista de lo que hay que probar y espera respuesta.
+
+> Regla cambiada por el dueño el 2027-01-01: queda anulado el «no publiques hasta PUBLICA». Ver «Publicación» en `00_MAESTRO.md`.

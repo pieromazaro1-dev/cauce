@@ -34,3 +34,8 @@ Si una fase se puede leer de dos maneras, decide con esta tabla. Al cerrar cada 
 | 26 | «el nombre te lo dejo a ti», para la lista de habilidades | Códice de Memorias, 6.5 |
 | 27 | «no elimines nada, pero sí incrementa y mejora» | Maestro, 3 |
 | 28 | «que no mezcle nada, que todo sea paso a paso y de existir errores debe corregirlo antes de continuar» | Maestro, 2 a 4 |
+| 29 | «el menú de pausa/escape no tiene un botón de salir de partida a pantalla principal» | 1.9 y Fase 4 |
+| 30 | «dicho menú debe ser rediseñado, toma de ejemplo menús de juegos TOP como Guardian Tales» | Fases 2 y 4 |
+| 31 | «toma de ejemplo el mismo juego para diseño y renderización de mapa, zonas, objetos, suelos, efectos» | Fases 9 a 13 |
+| 32 | «esto se juega tanto en celular como en PC» | Todas |
+| 33 | «debe usar sus skills de developer y de diseño artístico» | Todas |
