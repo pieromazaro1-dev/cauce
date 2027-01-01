@@ -3,7 +3,20 @@
 Rama `inicio-guiado`, desde `fase-rpg-9` (`9f5636b`, versión 0.25.0). Instrucciones: [PROMPT_VALDEHONDO_v4.md](PROMPT_VALDEHONDO_v4.md).
 **No se publica** ni se tocan `main`, `fase-rpg-9` ni `docs/` hasta que el dueño escriba «PUBLICA».
 
-**Fase actual:** 2 terminada. **Siguiente paso:** Fase 3, cuando el dueño escriba «SIGUE».
+**Fase actual:** 3 terminada. **Siguiente paso:** Fase 4, cuando el dueño escriba «SIGUE».
+
+## Fase 3 · Menú desplegable (2027-01-01)
+
+- Un botón redondo (`.menu`) sustituye a la fila de cuatro. Aldea: Equipo, Héroe, Diario y Mapa. Salas: Equipo y Héroe. Zurdo: a la izquierda.
+- Se cierra al elegir, al tocar fuera, con Esc y con Atrás. En las salas el juego se detiene mientras está abierto.
+- Esc cierra ahora **cualquier** ventana con la misma regla que Atrás (`goBack` en `ui/device.ts`); antes, en PC, no cerraba ninguna.
+- J abre el Diario en la aldea; en las salas sigue siendo habilidad.
+- Punto de aviso: `core/news.ts`. Lo visto se anota en `flags` (`newHero`, `newGear`, `newGearAt`, `newQuest`): el formato de la partida no cambia y las antiguas no se llenan de avisos.
+- En pelea, el botón baja de 64 a 48 px y queda atenuado, junto al arco de botones.
+- Pruebas: `abre(página, 'map')` en `e2e/ayuda.ts` y `.menu.home` como «estoy en la aldea» sustituyen a `.vil` en los 17 archivos.
+- **Fallo propio de la Fase 2, arreglado:** la tecla 2 había dejado de lanzar la segunda habilidad. Ahora tiene prueba.
+
+**Pruebas:** 443 reglas (`tests/avisos.test.ts`, nueva); 126 de Chrome y 5 del motor de Safari. **Fluidez:** la prueba oficial alternada falla por poco en las dos versiones (0.25.0, 2 de 3; la nueva, 2 de 4): no hay empeoramiento atribuible. Datos en `evidencias/fase-3/fluidez.txt`.
 
 ## Fase 2 · Aldea sin lluvia de rótulos (2027-01-01)
 
@@ -84,7 +97,6 @@ El resto de la tabla se confirma.
 
 | Riesgo | Qué se hará |
 |---|---|
-| 75 líneas en 16 archivos de pruebas usan la fila fija de botones (`.vil`) | Antes de la Fase 3, una sola ayuda de pruebas para «estoy en la aldea» y «abre tal pantalla» |
 | La Cripta llena no tiene margen de fluidez | Medir alternando versiones. Nada nuevo por fotograma si puede ser por evento |
 | La interfaz tiene letra de 10,8 a 13 px y el límite es 16 | Cada fase sube la letra de lo que toca; la Fase 5 revisa el resto |
 | Cerrar las puertas puede dejar sin alcance la acción de entrar | `tests/aldea.test.ts` y una prueba que entra por cada una |
@@ -114,6 +126,7 @@ El resto de la tabla se confirma.
 - En plena expedición se guarda solo el nombre: guardar lo demás permitiría repetir la sala con lo ya ganado.
 
 ## Fallos abiertos
+- La prueba oficial de fluidez no es estable en este PC: la propia 0.25.0 falla 2 de 3 (aldea o Cripta, 50 ms). Conviene decidir en la Fase 5 o la 12 si se aligera la aldea o se repite la medida.
 - La prueba oficial de fluidez falló en 2 de 4 ejecuciones de la Fase 1: aldea, 50 ms en el 5 % peor. Fueron siempre la primera ejecución tras arrancar. En 10 aperturas alternadas las dos versiones dan lo mismo (33,5 ms; 15 % de lentos). La aldea no tiene margen: vigilarla en cada fase.
 - Los del apartado «Correcciones» que no son de la Fase 1.
 

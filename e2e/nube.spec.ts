@@ -1,3 +1,4 @@
+import { abre } from './ayuda';
 import { expect, test, type BrowserContext, type Page } from '@playwright/test';
 /** Una nube de mentira que vive en la prueba: varios «teléfonos» la comparten. No se toca ningún servidor. */
 class Net {
@@ -26,9 +27,9 @@ const phone = async (page: Page, net: Net) => { const c = await page.context().b
 // Varios teléfonos y recargas por prueba: con el PC ocupado no caben en 40 s.
 test.describe.configure({ timeout: 90000 });
 test('cambiar el nombre llega a la cuenta y al otro teléfono', async ({ page }) => {
-  const net = new Net(); await wire(page.context(), net); await open(page); await plant(page, 11); await page.reload(); await form(page, 'new'); await expect.poll(() => net.saves.get('fran@ejemplo.test')?.level).toBe(11); await page.reload(); await page.locator('[data-e=play]').tap(); await expect(page.locator('.vil')).toBeVisible();
+  const net = new Net(); await wire(page.context(), net); await open(page); await plant(page, 11); await page.reload(); await form(page, 'new'); await expect.poll(() => net.saves.get('fran@ejemplo.test')?.level).toBe(11); await page.reload(); await page.locator('[data-e=play]').tap(); await expect(page.locator('.menu.home')).toBeVisible();
   await page.waitForTimeout(600); for (let k = 0; k < 8 && await page.locator('[data-skip]').count(); k++) { await page.locator('[data-skip]').first().click({ timeout: 800 }).catch(() => {}); await page.waitForTimeout(200); } await expect.poll(() => page.evaluate(() => (window as any).__vh.busy)).toBe(false);
-  await page.locator('.vil [data-p=hero]').tap(); await page.locator('[data-name]').tap(); await page.locator('.naming input').fill('Nerea'); await page.locator('.naming .go').tap(); await expect(page.locator('.hero h2')).toHaveText('Nerea');
+  await abre(page, 'hero'); await page.locator('[data-name]').tap(); await page.locator('.naming input').fill('Nerea'); await page.locator('.naming .go').tap(); await expect(page.locator('.hero h2')).toHaveText('Nerea');
   // Las subidas se agrupan; al dejar el juego en segundo plano sale lo pendiente.
   await page.evaluate(() => { Object.defineProperty(document, 'hidden', { value: true, configurable: true }); document.dispatchEvent(new Event('visibilitychange')); }); await expect.poll(() => JSON.parse(net.saves.get('fran@ejemplo.test')!.raw).hero.name).toBe('Nerea');
   const q = await phone(page, net); await form(q, 'in'); await expect(q.locator('[data-e=play]')).toHaveText('Continuar', { timeout: 20000 }); expect(await q.evaluate(() => JSON.parse(localStorage.getItem('valdehondo.partida')!).hero.name)).toBe('Nerea'); await q.context().close();
@@ -48,7 +49,7 @@ test('dos teléfonos con progreso distinto: se pregunta y no se pierde ninguna',
 test('al volver a abrir baja lo nuevo, sin red se juega igual, y una respuesta perdida no duplica', async ({ page }) => {
   const net = new Net(); await wire(page.context(), net); await open(page); await plant(page, 11); await page.reload(); net.loseReply = true; await form(page, 'new'); await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('valdehondo.cuenta') ?? '{}').rev)).toBe(1); expect(net.writes).toBe(1);
   const d = net.saves.get('fran@ejemplo.test'), p = JSON.parse(d.raw); p.level = 14; net.saves.set('fran@ejemplo.test', { rev: d.rev + 1, id: 'otro', raw: JSON.stringify(p), level: 14 }); await page.reload(); await expect.poll(() => level(page), { timeout: 20000 }).toBe(14);
-  net.down = true; await page.reload(); await expect(page.locator('[data-e=play]')).toHaveText('Continuar', { timeout: 20000 }); await page.locator('[data-e=play]').tap(); await expect(page.locator('.vil')).toBeVisible();
+  net.down = true; await page.reload(); await expect(page.locator('[data-e=play]')).toHaveText('Continuar', { timeout: 20000 }); await page.locator('[data-e=play]').tap(); await expect(page.locator('.menu.home')).toBeVisible();
 });
 test('empezar de cero no pisa la partida de la cuenta sin preguntar', async ({ page }) => {
   const net = new Net(); await wire(page.context(), net); await open(page); await plant(page, 20); await page.reload(); await form(page, 'new'); await expect.poll(() => net.saves.size).toBe(1); await page.waitForTimeout(300); await plant(page, 1, 'Nueva'); await page.reload(); await expect(page.locator('.card')).toContainText('¿Con cuál sigues?'); expect(net.saves.get('fran@ejemplo.test').level).toBe(20);
@@ -60,5 +61,5 @@ test('la pantalla de cuenta cabe a 320 px y en apaisado', async ({ page }) => {
   await wire(page.context(), new Net()); await open(page); await account(page); await expect(page.locator('[name=email]')).toBeVisible(); for (const [width, height] of [[320, 568], [844, 390]]) { await page.setViewportSize({ width, height }); await page.waitForTimeout(150); expect(await page.evaluate(() => [...document.querySelectorAll('.card, .card *')].every(e => e.getBoundingClientRect().right <= innerWidth + 1))).toBe(true); const x = page.locator('.card [data-x]'); await x.scrollIntoViewIfNeeded(); await expect(x).toBeInViewport(); }
 });
 test('quien no usa cuenta no carga nada de Firebase ni de Google', async ({ page }) => {
-  const seen: string[] = []; page.on('request', r => seen.push(r.url())); await open(page); await plant(page, 5); await page.reload(); await page.locator('[data-e=saves]').tap(); await expect(page.locator('.card')).toContainText('Cuenta'); await page.locator('[data-k="-1"]').tap(); await page.locator('[data-e=play]').tap(); await expect(page.locator('.vil')).toBeVisible(); expect(seen.filter(u => !u.startsWith('http://localhost') && !/^(blob|data):/.test(u) || /firebase-/.test(u))).toEqual([]);
+  const seen: string[] = []; page.on('request', r => seen.push(r.url())); await open(page); await plant(page, 5); await page.reload(); await page.locator('[data-e=saves]').tap(); await expect(page.locator('.card')).toContainText('Cuenta'); await page.locator('[data-k="-1"]').tap(); await page.locator('[data-e=play]').tap(); await expect(page.locator('.menu.home')).toBeVisible(); expect(seen.filter(u => !u.startsWith('http://localhost') && !/^(blob|data):/.test(u) || /firebase-/.test(u))).toEqual([]);
 });

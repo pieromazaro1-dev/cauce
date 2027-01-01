@@ -24,7 +24,7 @@ test('el código pasa la partida a otro navegador, y uno cortado no cambia nada'
   await q.locator('.vault').fill(code); await q.locator('[data-ok]').tap(); await expect(q.locator('[data-e=play]')).toHaveText('Continuar', { timeout: 20000 }); expect(await saved(q)).toEqual(['Fran', 11]); await other.close();
 });
 test('una pestaña vieja no pisa lo que se jugó en otra', async ({ page }) => {
-  await open(page); await plant(page, KEY); await page.reload(); await page.locator('[data-e=play]').tap(); await expect(page.locator('.vil')).toBeVisible(); await page.waitForTimeout(600); for (let k = 0; k < 8 && await page.locator('[data-skip]').count(); k++) { await page.locator('[data-skip]').first().click({ timeout: 800 }).catch(() => {}); await page.waitForTimeout(200); }
+  await open(page); await plant(page, KEY); await page.reload(); await page.locator('[data-e=play]').tap(); await expect(page.locator('.menu.home')).toBeVisible(); await page.waitForTimeout(600); for (let k = 0; k < 8 && await page.locator('[data-skip]').count(); k++) { await page.locator('[data-skip]').first().click({ timeout: 800 }).catch(() => {}); await page.waitForTimeout(200); }
   const b = await page.context().newPage(); await b.goto('/'); await b.waitForSelector('[data-e=play]'); await plant(b, KEY, 15); await b.close(); await page.bringToFront();
   await page.evaluate(() => (window as any).__vh.home()); await expect(page.locator('.card')).toContainText('otra pestaña'); expect(await saved(page)).toEqual(['Fran', 15]); await page.locator('[data-k="-1"]').tap(); await expect(page.locator('[data-e=play]')).toBeVisible({ timeout: 20000 }); expect(await saved(page)).toEqual(['Fran', 15]);
 });

@@ -6,7 +6,7 @@ const val = <T>(p: Page, e: string) => p.evaluate(`(() => { const g = window.__v
 async function partida(page: Page) {
   await page.goto('/'); await page.waitForSelector('[data-e=play]');
   await page.evaluate(() => { const p = (window as any).__vh.p; p.hero = { cls: 'mage', sex: 'f', name: '', style: 2, skin: 1, hair: 3, cloth: 0, hat: false }; p.level = 10; p.runs = 4; Object.assign(p.flags, { intro: 1, world: 1, bossKills: 2, bossSeen: 1, tipDodge: 1, metFerran: 1, gate: 1, gateForest: 1, gateRuins: 1, gate2: 1, news: 4 }); localStorage.setItem('valdehondo.partida', JSON.stringify(p)); });
-  await page.reload(); await page.click('[data-e=play]'); await expect(page.locator('.vil')).toBeVisible();
+  await page.reload(); await page.click('[data-e=play]'); await expect(page.locator('.menu.home')).toBeVisible();
 }
 const sala = (zone: string) => ({ seed: 5, depth: 1, type: 'combat', hp: 100, coins: 0, iron: 0, items: [], boons: [], keys: 0, names: [], secretAt: 9, secretDone: true, spared: false, kills: 0, next: ['elite', 'shrine'], danger: 0, foes: 4, zone });
 const poner = (page: Page, hour: string, weather: string) => page.evaluate(([hour, weather]) => { const g = (window as any).__vh; g.stage.forced = { hour, weather }; g.stage.enter(g.room, g.p); }, [hour, weather]);

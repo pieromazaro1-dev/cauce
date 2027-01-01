@@ -1,3 +1,4 @@
+import { abre } from './ayuda';
 import { expect, test, type Page } from '@playwright/test';
 const errors: string[] = [];
 test.beforeEach(({ page }) => { errors.length = 0; page.on('pageerror', e => errors.push(e.message)); page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); }); });
@@ -6,7 +7,7 @@ const val = <T>(p: Page, e: string) => p.evaluate(`(() => { const g = window.__v
 async function partida(page: Page, flags: object = {}, more: object = {}) {
   await page.goto('/'); await page.waitForSelector('[data-e=play]');
   await page.evaluate(([flags, more]) => { const p = (window as any).__vh.p; p.hero = { cls: 'warrior', sex: 'f', name: '', style: 0, skin: 1, hair: 3, cloth: 0, hat: false }; Object.assign(p.flags, { intro: 1, chapter: 1 }, flags); Object.assign(p, { level: 8, runs: 4 }, more); localStorage.setItem('valdehondo.partida', JSON.stringify(p)); }, [flags, more]);
-  await page.reload(); await page.click('[data-e=play]'); await expect(page.locator('.vil')).toBeVisible();
+  await page.reload(); await page.click('[data-e=play]'); await expect(page.locator('.menu.home')).toBeVisible();
 }
 test('intro entera: se avanza tocando, crea personaje, enseña con el dedo y llega a la aldea', async ({ page }) => {
   await page.goto('/'); await page.click('[data-e=play]'); const said: string[] = [];
@@ -21,7 +22,7 @@ test('intro entera: se avanza tocando, crea personaje, enseña con el dedo y lle
 test('diario: capítulo, objetivo, lo que se sabe y la intro otra vez', async ({ page }) => {
   await partida(page, { bossKills: 1, chapter: 1, gate: 1, gateForest: 1, q_boss: 1 }, { seen: ['tomo1', 'brasa1', 'note:mines1'] }); await expect(page.locator('#banner')).toContainText('Con tu propia letra'); await page.locator('.goal').tap();
   const m = page.locator('#modal'); await expect(m).toContainText('Capítulo 2'); await expect(m).toContainText('Madre Zarza'); await expect(m).toContainText('años que a cada uno le quedaban'); await expect(m).toContainText('Hojas sueltas · 1/15'); await expect(m).toContainText('por descubrir');
-  await page.click('[data-film]'); await expect(page.locator('.film-in')).toBeVisible(); await page.click('.film-in [data-skip]'); await expect(page.locator('.vil')).toBeVisible(); await expect.poll(() => val(page, 'g.busy')).toBe(false);
+  await page.click('[data-film]'); await expect(page.locator('.film-in')).toBeVisible(); await page.click('.film-in [data-skip]'); await expect(page.locator('.menu.home')).toBeVisible(); await expect.poll(() => val(page, 'g.busy')).toBe(false);
 });
 test('hoja suelta: se lee en una sala limpia, queda en el diario y no se repite', async ({ page }) => {
   await partida(page); await page.evaluate(() => void (window as any).__vh.go({ seed: 4, depth: 1, type: 'treasure', hp: 100, coins: 0, iron: 0, items: [], boons: [], keys: 0, names: [], secretAt: 9, secretDone: true, spared: false, kills: 0, next: ['elite', 'combat'], danger: 0, foes: 0, zone: 'crypt', boss: 'boss' })); await expect.poll(() => val(page, '!g.busy && g.room.uses.some(u => u.kind === "note")')).toBe(true);
@@ -33,5 +34,5 @@ test('los jefes hablan al cambiar de fase, y el objetivo se ve siempre sin tapar
   for (const [width, height] of [[320, 568], [390, 844], [844, 390], [667, 375]]) { await page.setViewportSize({ width, height }); const hit = await page.evaluate(() => { const box = (s: string) => document.querySelector(s)!.getBoundingClientRect(), g = box('.goal'), out: string[] = []; for (const s of ['.boss', '.who', '.bars', '[data-p=pause]', '.act .b-ult']) { const b = box(s); if (g.left < b.right && b.left < g.right && g.top < b.bottom && b.top < g.bottom) out.push(s); } return out; }); expect(hit, `${width}x${height}`).toEqual([]); }
 });
 test('los legendarios cuentan su historia', async ({ page }) => {
-  await partida(page, {}, { bag: [{ uid: 900, base: 'widow', rarity: 3, plus: 0, affixes: [], need: 1 }], nextUid: 950 }); await page.click('.vil [data-p=gear]'); await page.click('[data-i="900"]'); await expect(page.locator('.lore')).toContainText('panadera');
+  await partida(page, {}, { bag: [{ uid: 900, base: 'widow', rarity: 3, plus: 0, affixes: [], need: 1 }], nextUid: 950 }); await abre(page, 'gear'); await page.click('[data-i="900"]'); await expect(page.locator('.lore')).toContainText('panadera');
 });

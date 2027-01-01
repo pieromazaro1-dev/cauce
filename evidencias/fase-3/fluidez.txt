@@ -1,0 +1,8 @@
+versión 1 · p95 33.5 33.5 33.5 33.5 50.1 33.5 · lentos % 14.6 16.8 13.9 15.7 16.8 18.6 · último lento (de 280) 188 102 242 108 101 240
+versión 2 · p95 33.5 33.5 33.5 33.5 33.6 33.5 · lentos % 15.4 14.3 17.9 16.1 16.1 16.1 · último lento (de 280) 257 200 222 234 124 156
+pasada 1 · 0.25.0: "aldea" 33.6 "combate" 50.1 "mina inundada" 33.5 "palacio lleno" 33.5 "forest" 16.8 "ruins" 16.8 1 failed 
+pasada 1 · nueva: "aldea" 33.5 "combate" 33.5 "mina inundada" 33.5 "palacio lleno" 33.5 "forest" 16.8 "ruins" 16.8 1 passed 
+pasada 2 · 0.25.0: "aldea" 33.6 "combate" 33.5 "mina inundada" 33.4 "palacio lleno" 33.4 "forest" 16.8 "ruins" 16.8 1 passed 
+pasada 2 · nueva: "aldea" 33.5 "combate" 33.5 "mina inundada" 33.4 "palacio lleno" 33.5 "forest" 16.8 "ruins" 16.8 1 passed 
+pasada 3 · 0.25.0: "aldea" 50 "combate" 33.5 "mina inundada" 16.9 "palacio lleno" 33.5 "forest" 16.8 "ruins" 16.8 1 failed 
+pasada 3 · nueva: "aldea" 50.1 "combate" 33.5 "mina inundada" 33.4 "palacio lleno" 33.5 "forest" 16.8 "ruins" 16.8 1 failed 

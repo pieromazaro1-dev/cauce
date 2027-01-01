@@ -7,7 +7,7 @@ async function skip(page: Page) { for (let k = 0; k < 8 && await page.locator('[
 async function partida(page: Page, more: object = {}, query = '') {
   await page.goto('/' + query); await page.waitForSelector('[data-e=play]');
   await page.evaluate(more => { const p = (window as any).__vh.p; p.hero = { cls: 'warrior', sex: 'f', name: '', style: 0, skin: 1, hair: 3, cloth: 0, hat: false }; p.level = 10; p.runs = 4; p.deaths = 1; p.bank = 100; Object.assign(p.flags, { intro: 1, world: 1, bossKills: 2, bossSeen: 1, tipDodge: 1, metFerran: 1, gate: 1, gateForest: 1, gateRuins: 1, gate2: 1, news: 4 }); Object.assign(p, more); localStorage.setItem('valdehondo.partida', JSON.stringify(p)); }, more);
-  await page.reload(); await page.locator('[data-e=play]').tap(); await expect(page.locator('.vil')).toBeVisible(); await page.waitForTimeout(400); await skip(page);
+  await page.reload(); await page.locator('[data-e=play]').tap(); await expect(page.locator('.menu.home')).toBeVisible(); await page.waitForTimeout(400); await skip(page);
 }
 const sala = (type = 'combat') => ({ seed: 5, depth: 1, type, hp: 100, coins: 20, iron: 0, items: [], boons: [], keys: 0, names: [], secretAt: 9, secretDone: true, spared: false, kills: 0, next: ['elite', 'shrine'], danger: 0, foes: 4, zone: 'crypt' });
 

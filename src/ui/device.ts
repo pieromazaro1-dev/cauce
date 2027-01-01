@@ -13,8 +13,9 @@ export async function share(s: Shared): Promise<void> {
   if (isApp) return (await import('./native')).share(s);
   const { file, ...rest } = s; await navigator.share(file ? { ...rest, files: [file] } : rest);
 }
-/** Botón Atrás: cierra lo que esté abierto, pausa la partida o, en la portada, deja la app en segundo plano. */
+/** Botón Atrás: cierra el menú o lo que esté abierto, pausa la partida o, en la portada, deja la app en segundo plano. */
 export function goBack(playing: () => boolean, pause: () => void, leave: () => void) {
+  const list = document.querySelector<HTMLElement>('.menu[aria-expanded=true]'); if (list) return list.click();
   const m = document.querySelector('#modal')!; if (!m.children.length) return playing() ? pause() : undefined;
   if (m.querySelector('[data-e=play]')) return leave();
   for (const s of ['[data-cancel]', '[data-x]', '.x', '[data-k="-1"]', '[data-e=""]', '[data-no]', '[data-skip]']) { const b = m.querySelector<HTMLElement>(s); if (b) return b.click(); }

@@ -5,6 +5,7 @@ import { CLASSES, SKILLS, THIRD_SKILL, type Hero } from './core/hero';
 import { BUILD, canBuild, construct, gainXp, makeItem, maxPotions, played, setHero, stats, store, swapCommon, type Building } from './core/profile';
 import { ULTS } from './core/talents';
 import { claim, claimBounty, tracked } from './core/quests';
+import { seen } from './core/news';
 import { FALLEN, behind, goBack, leave, type Bag } from './core/bags';
 import { hourOf, market, newDay, WARES } from './core/today';
 import { PLAIN, lookOpen, LOOKS } from './core/looks';
@@ -25,7 +26,7 @@ import { resume } from './cloud/account';
 import { frameTime, note, saveFlow, summary, wipeDiary } from './ui/diary';
 import { bindInput, byKeys, readInput } from './ui/input';
 import { applyControls, keepSafe, loadProfile, lost, saveProfile, saveSettings, settings, tx, voice, wipe } from './ui/store';
-import { carePanel, cost, shopPanel, $, Hud, L, banner, choose, converse, createPanel, diary, faces, gearPanel, heroPanel, itemIcon, number, paused, pickBoon, questPanel, report, setFaces, setIcons, setPortrait, settingsPanel, survey, title, toast, coach, film, leaf, shout, type Press } from './ui/ui';
+import { carePanel, cost, shopPanel, $, Hud, menu, menuOpen, L, banner, choose, converse, createPanel, diary, faces, gearPanel, heroPanel, itemIcon, number, paused, pickBoon, questPanel, report, setFaces, setIcons, setPortrait, settingsPanel, survey, title, toast, coach, film, leaf, shout, type Press } from './ui/ui';
 import { mapPanel } from './ui/map';
 import { adPanel, offered, reviveOffer, simulated } from './ui/ads';
 import { showAd, useProvider } from './ads/provider';
@@ -294,13 +295,16 @@ class Game {
   private changed() { const face = this.stage.shot(this.p).face; if (faces.hero !== face) { faces.hero = face; const who = $('.who'); if (who) who.style.backgroundImage = `url(${face})`; } this.stage.weapon = this.p.gear.weapon.base; this.stage.gear(this.p); this.room.refresh(); if (!this.room.run) saveProfile(this.p); }
 
   // ---------- Entrada ----------
-  private key(e: KeyboardEvent) { if (e.repeat || (e.target as HTMLElement).closest?.('#modal')) return; const k = ({ Space: 'dodge', KeyQ: 'skill', KeyJ: 'skill', KeyX: 'skill2', KeyZ: 'skill3', Digit1: 'skill', Digitag: 'skill2', Digit3: 'skill3', KeyV: 'ult', KeyL: 'ult', KeyK: 'skill2', KeyE: 'use', Enter: 'use', KeyR: 'potion', KeyF: 'drop', Escape: 'pause', KeyI: 'gear', KeyC: 'hero', KeyM: 'map', KeyN: 'mute' } as Record<string, Press>)[e.code]; if (k) { e.preventDefault(); void this.press(k); } }
+  private key(e: KeyboardEvent) {
+    // Esc cierra primero lo que esté abierto, igual que Atrás en Android. La película lleva su propia tecla.
+    if (e.code === 'Escape' && !e.repeat && $('#modal').children.length && !this.stage.inFilm) { e.preventDefault(); return backKey(() => false, () => {}, () => {}); }
+    if (e.repeat || (e.target as HTMLElement).closest?.('#modal')) return; if ((e.code === 'Enter' || e.code === 'Space') && (e.target as HTMLElement).matches?.('#hud button:focus-visible')) return; if (e.code === 'Escape' && menuOpen()) { e.preventDefault(); return menu(false); } const k = ({ Space: 'dodge', KeyQ: 'skill', KeyJ: this.room.run ? 'skill' : 'quests', KeyX: 'skill2', KeyZ: 'skill3', Digit1: 'skill', Digit2: 'skill2', Digit3: 'skill3', KeyV: 'ult', KeyL: 'ult', KeyK: 'skill2', KeyE: 'use', Enter: 'use', KeyR: 'potion', KeyF: 'drop', Escape: 'pause', KeyI: 'gear', KeyC: 'hero', KeyM: 'map', KeyN: 'mute' } as Record<string, Press>)[e.code]; if (k) { e.preventDefault(); void this.press(k); } }
   private layersOn = '';
   /** Si cambió alguna capa gráfica, se vuelve a montar lo que se ve. La sala y la partida siguen igual. */
   private layered() { const now = JSON.stringify([settings.layers, settings.lite]); if (now === (this.layersOn ||= JSON.stringify([{}, false]))) return; this.layersOn = now; Room.physics = layer('physics'); this.stage.relayer(this.p); }
   async press(k: Press): Promise<void> {
     if (k === 'mute') { settings.mute = !settings.mute; saveSettings(); mix(); return; }
-    if (this.busy || paused() || k === 'map' && this.room.run) return; if (!this.room.run) board(this.p, Date.now());
+    if (this.busy || paused() || k === 'map' && this.room.run) return; menu(false); if (k === 'gear' || k === 'hero' || k === 'quests') { seen(this.p, k); this.hud.look(); if (!this.room.run) saveProfile(this.p); } if (!this.room.run) board(this.p, Date.now());
     if (k === 'ads') { if (offered()) await this.support(); return; }
     if (k === 'dodge' || k === 'skill' || k === 'skill2' || k === 'skill3' || k === 'ult' || k === 'drop' || k === 'use' || k === 'potion') { this.want[k] = true; return; }
     if (k === 'gear') { await gearPanel(this.p, false, () => this.changed(), this.room.run?.items, this.room.run?.boons); return; } if (k === 'hero') { if (await heroPanel(this.p, () => { this.changed(); this.hud.build(!this.room.run, this.p); }, !this.room.run, t => note('talento', { id: t }), this.room.run?.boons) === 'edit') { await this.create(); this.showVillage(); this.hud.build(true, this.p); this.busy = false; } return; } if (k === 'quests') return questPanel(this.p, k => this.stage.mug(k), () => this.retrack(), 'd', () => void this.replay(), { icon: b => this.stage.icon(b, this.p, true), wear: k => { this.p.hero!.cloth = k; this.stage.dress(this.p.hero!); this.changed(); }, card: () => void cardPanel(this.p, this.stage.shot(this.p).body) }); if (k === 'map') { const z = await mapPanel(this.p); if (z.startsWith('👝')) await this.rescue(+z.slice(2)); else if (z === '🌙') await this.dream(); else if (z === '📅') await this.week(); else if (z.startsWith('🌱')) await this.sow(z.slice(2)); else if (z) await this.descend(z as ZoneId); return; }
@@ -350,7 +354,7 @@ class Game {
   }
   private first = true; private told = false; private stale = false;
   private frame = (t: number) => {
-    requestAnimationFrame(this.frame); if (lost.full || lost.other) void this.trouble(); const real = Math.min(0.1, (t - this.last) / 1000); this.last = t; if (this.stage.inFilm) return this.stage.renderFilm(real); if (this.stage.inStudio) return this.stage.renderStudio(real); let dt = Math.min(0.05, real) * this.speed; const r = this.room, live = !this.busy && !paused();
+    requestAnimationFrame(this.frame); if (lost.full || lost.other) void this.trouble(); const real = Math.min(0.1, (t - this.last) / 1000); this.last = t; if (this.stage.inFilm) return this.stage.renderFilm(real); if (this.stage.inStudio) return this.stage.renderStudio(real); let dt = Math.min(0.05, real) * this.speed; const r = this.room, live = !this.busy && !paused() && !(r.run && menuOpen());
     if (this.freeze > 0) { this.freeze -= real; dt *= 0.08; } else if (live && this.lesson?.room === r && this.lesson.step === 'dodge') dt *= 0.75;
     if (live) { const [x, z] = readInput(), n = Math.max(1, Math.ceil(dt * 60)); for (let k = 0; k < n && this.room === r; k++) { r.step(dt / n, { ...this.want, x, z }); if (this.want.use || this.want.dodge || this.want.skill || this.want.skill2 || this.want.skill3 || this.want.ult || this.want.drop || this.want.potion) this.want = { x: 0, z: 0 }; } for (const e of r.events.splice(0)) this.event(e); if (this.lesson?.room === r && this.lesson.update(dt)) this.teach(); }
     // Una pulsación espera al siguiente paso del juego aunque haya un tirón; en pausa se olvida.
@@ -372,7 +376,7 @@ class Game {
   private drawVillage(r: Room) {
     const box = $('#labels'); box.hidden = paused() || this.busy; if (box.hidden) return; const now = performance.now(), want = r.facing, news = (u: Usable) => u.kind === 'npc' && !u.ref!.startsWith('lost:') && !!pending(this.p, u.ref as Who) || this.aims(u);
     if (!this.tag && !this.labels.size) for (const u of r.uses) if (news(u)) { const e = document.createElement('div'); e.className = this.aims(u) ? 'mark aim' : 'mark'; e.textContent = '!'; box.append(e); this.labels.set(u.id, e); }
-    for (const u of r.uses) { const e = this.labels.get(u.id); if (!e) continue; this.stage.project(u.x, this.tall(u), u.z, this.pt); const off = u === want || this.tag?.u === u || this.pt.x < 0 || this.pt.x > innerWidth || this.pt.y < 60 || this.pt.y > innerHeight - 76; e.classList.toggle('off', off); if (!off || u === want) e.style.transform = `translate(${this.pt.x.toFixed(1)}px,${this.pt.y.toFixed(1)}px) translate(-50%,-100%)`; }
+    for (const u of r.uses) { const e = this.labels.get(u.id); if (!e) continue; this.stage.project(u.x, this.tall(u), u.z, this.pt); const off = u === want || this.tag?.u === u || this.pt.x < 0 || this.pt.x > innerWidth || this.pt.y < 60 || this.pt.y > innerHeight; e.classList.toggle('off', off); if (!off || u === want) e.style.transform = `translate(${this.pt.x.toFixed(1)}px,${this.pt.y.toFixed(1)}px) translate(-50%,-100%)`; }
     if (!this.tag) { if (!want) return; const e = document.createElement('div'); e.className = 'lbl off'; e.addEventListener('pointerdown', ev => { if (this.room.near) { ev.preventDefault(); void this.press('use'); } }); box.append(e); this.tag = { e, u: want, key: '', w: 0, h: 0, x: 0, y: 0, off: -1e9 }; }
     const t = this.tag, ready = !!want && r.near === want && byKeys(), key = want ? `${want.id}${ready ? 'e' : ''}` : '';
     if (key !== t.key) {
