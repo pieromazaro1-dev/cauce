@@ -1,7 +1,7 @@
 import type { Synth } from './synth';
 
 const up = (f: number, n: number) => f * 2 ** (n / 12);
-let run = 0, when = 0;
+let run = 0, when = 0, side = 1;
 /** Efectos del juego. `v` va de 0 a 1 y significa algo distinto en cada uno: peso, rareza o vida que queda. */
 export const SFX = {
   // Armas, por clase.
@@ -39,7 +39,8 @@ export const SFX = {
   // Pasos por suelo: `v` es el peso.
   earth: (s, v) => step(s, v, 520, 200, 0.75, 0.2), grass: (s, v) => { step(s, v, 380, 200, 0.6, 0.1); s.hiss(3800 * s.vary(0.15), 2400, 0.09, 0.07, { q: 0.8, rise: 0.02 }); }, sand: (s, v) => { step(s, v, 300, 160, 0.5, 0.07); s.hiss(2700 * s.vary(0.12), 1500, 0.13, 0.1, { q: 0.6, rise: 0.03 }); },
   slab: (s, v) => { step(s, v, 900, 380, 1.2, 0.18); s.tone(330 * s.vary(0.1), 190, 0.035, 0.08, { type: 'triangle' }); }, plank: (s, v) => { step(s, v, 420, 210, 1.6, 0.16); s.tone(190 * s.vary(0.08) - v * 40, 120, 0.09, 0.16, { type: 'triangle' }); }, marble: (s, v) => { step(s, v, 1500, 700, 1.6, 0.12); s.tone(620 * s.vary(0.05), 420, 0.04, 0.07, { type: 'triangle' }); },
-  splash: (s, v) => { s.hiss(1500 * s.vary(0.18), 420, 0.17, 0.26 + v * 0.06, { q: 0.9 }); s.hiss(3400, 1800, 0.07, 0.05, { q: 1.5, at: 0.03 }); },
+  // Un pie y luego el otro: cada uno con su tono y su fuerza, así dos pasos seguidos nunca son iguales. Entra suave y baja con la carga.
+  splash: (s, v) => { side = -side; const deep = 1 - v * 0.34, k = (1 + side * 0.09) * s.vary(0.05) * deep, g = (1 - side * 0.07) * s.vary(0.05); s.hiss(720 * k, 240 * k, 0.21 + v * 0.1, (0.37 + v * 0.13) * g, { type: 'lowpass', q: 0.6, rise: 0.022 }); s.tone(170 * k, 290 * k, 0.09, (0.038 + v * 0.035) * g, { at: 0.035 + s.vary(0.3) * 0.02 }); s.hiss(1300 * k, 700 * k, 0.15, 0.05 * g, { q: 0.6, at: 0.05, rise: 0.04 }); },
   // Dinero y botín. La moneda sube de tono al encadenar y baja con la bolsa llena.
   coin: (s, v) => { const n = s.now; run = n - when < 0.35 ? Math.min(12, run + 1) : 0; when = n; const f = up(880, [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24, 26, 28][run] - v * 7); s.tone(f, f, 0.12, 0.09, { type: 'triangle' }); s.tone(f * 1.5, f * 1.5, 0.16, 0.07, { type: 'triangle', at: 0.04 }); if (v > 0.6) s.tone(f / 3, f / 3.4, 0.07, 0.12, { type: 'triangle' }); },
   jingle: (s, v) => { for (let i = 0; i < 1 + Math.round(v * 2); i++) clink(s, i * 0.04, 0.02 + v * 0.045); },
