@@ -1,0 +1,870 @@
+{
+ "tam": {
+  "360x640": {
+   "aldea": {
+    "rotulos": 7,
+    "botones": 8,
+    "menor48": [],
+    "letraMin": [
+     [
+      10.8,
+      "📍 Cripta del Bord"
+     ],
+     [
+      13,
+      "Brasa, herrera"
+     ],
+     [
+      13,
+      "Tomo, tabernero"
+     ]
+    ],
+    "enCentro50": [
+     "sq mute",
+     "goal"
+    ]
+   },
+   "sala1": {
+    "rotulos": 0,
+    "botones": 10,
+    "menor48": [],
+    "letraMin": [
+     [
+      12,
+      "❗ Derrota al jefe "
+     ],
+     [
+      12,
+      "0/1"
+     ],
+     [
+      12,
+      "1"
+     ]
+    ],
+    "enCentro50": [
+     "res",
+     "sq mute",
+     "goal run",
+     "b-dodge",
+     "b-skill",
+     "b-skill2",
+     "b-skill3",
+     "b-ult ",
+     "b-pot",
+     "b-drop"
+    ]
+   },
+   "puertas": {
+    "rotulos": 4,
+    "botones": 11,
+    "menor48": [],
+    "letraMin": [
+     [
+      12,
+      "❗ Derrota al jefe "
+     ],
+     [
+      12,
+      "0/1"
+     ],
+     [
+      12,
+      "1"
+     ]
+    ],
+    "enCentro50": [
+     "res",
+     "sq mute",
+     "goal run",
+     "b-dodge",
+     "b-skill",
+     "b-skill2",
+     "b-skill3",
+     "b-ult ",
+     "b-pot",
+     "b-drop",
+     "use go"
+    ],
+    "textos": [
+     "",
+     "Maldito",
+     "🗝",
+     "💀 Élite",
+     "🕯️ Altar",
+     ""
+    ]
+   },
+   "jefe": {
+    "rotulos": 0,
+    "botones": 11,
+    "menor48": [],
+    "letraMin": [
+     [
+      12,
+      "2"
+     ],
+     [
+      12,
+      "❗ Vence a: El Teso"
+     ],
+     [
+      12,
+      "El Tesorero"
+     ]
+    ],
+    "enCentro50": [
+     "res",
+     "sq bag",
+     "sq mute",
+     "goal run vs",
+     "b-dodge",
+     "b-skill",
+     "b-skill2",
+     "b-skill3",
+     "b-ult ",
+     "b-pot",
+     "b-drop"
+    ]
+   },
+   "errores": []
+  },
+  "1280x720": {
+   "aldea": {
+    "rotulos": 8,
+    "botones": 8,
+    "menor48": [],
+    "letraMin": [
+     [
+      10.8,
+      "📍 Cripta del Bord"
+     ],
+     [
+      13,
+      "Brasa, herrera"
+     ],
+     [
+      13,
+      "Tomo, tabernero"
+     ]
+    ],
+    "enCentro50": [
+     "goal"
+    ]
+   },
+   "sala1": {
+    "rotulos": 0,
+    "botones": 10,
+    "menor48": [],
+    "letraMin": [
+     [
+      12,
+      "❗ Derrota al jefe "
+     ],
+     [
+      12,
+      "0/1"
+     ],
+     [
+      12,
+      "1"
+     ]
+    ],
+    "enCentro50": [
+     "goal run",
+     "b-skill3"
+    ]
+   },
+   "puertas": {
+    "rotulos": 4,
+    "botones": 11,
+    "menor48": [],
+    "letraMin": [
+     [
+      12,
+      "❗ Derrota al jefe "
+     ],
+     [
+      12,
+      "0/1"
+     ],
+     [
+      12,
+      "1"
+     ]
+    ],
+    "enCentro50": [
+     "goal run",
+     "b-skill3",
+     "use go"
+    ],
+    "textos": [
+     "",
+     "Maldito",
+     "🗝",
+     "💀 Élite",
+     "🕯️ Altar",
+     ""
+    ]
+   },
+   "jefe": {
+    "rotulos": 0,
+    "botones": 11,
+    "menor48": [],
+    "letraMin": [
+     [
+      12,
+      "2"
+     ],
+     [
+      12,
+      "❗ Vence a: El Teso"
+     ],
+     [
+      12,
+      "El Tesorero"
+     ]
+    ],
+    "enCentro50": [
+     "b-skill3"
+    ]
+   },
+   "errores": []
+  },
+  "1920x1080": {
+   "aldea": {
+    "rotulos": 10,
+    "botones": 8,
+    "menor48": [],
+    "letraMin": [
+     [
+      10.8,
+      "📍 Cripta del Bord"
+     ],
+     [
+      13,
+      "Brasa, herrera"
+     ],
+     [
+      13,
+      "Tomo, tabernero"
+     ]
+    ],
+    "enCentro50": []
+   },
+   "sala1": {
+    "rotulos": 0,
+    "botones": 10,
+    "menor48": [],
+    "letraMin": [
+     [
+      12,
+      "❗ Derrota al jefe "
+     ],
+     [
+      12,
+      "0/1"
+     ],
+     [
+      12,
+      "1"
+     ]
+    ],
+    "enCentro50": []
+   },
+   "puertas": {
+    "rotulos": 4,
+    "botones": 11,
+    "menor48": [],
+    "letraMin": [
+     [
+      12,
+      "❗ Derrota al jefe "
+     ],
+     [
+      12,
+      "0/1"
+     ],
+     [
+      12,
+      "1"
+     ]
+    ],
+    "enCentro50": [
+     "use go"
+    ],
+    "textos": [
+     "",
+     "Maldito",
+     "🗝",
+     "💀 Élite",
+     "🕯️ Altar",
+     ""
+    ]
+   },
+   "jefe": {
+    "rotulos": 0,
+    "botones": 11,
+    "menor48": [],
+    "letraMin": [
+     [
+      12,
+      "2"
+     ],
+     [
+      12,
+      "❗ Vence a: El Teso"
+     ],
+     [
+      12,
+      "El Tesorero"
+     ]
+    ],
+    "enCentro50": []
+   },
+   "errores": []
+  },
+  "390x844": {
+   "aldea": {
+    "rotulos": 6,
+    "botones": 8,
+    "menor48": [],
+    "letraMin": [
+     [
+      10.8,
+      "📍 Cripta del Bord"
+     ],
+     [
+      13,
+      "Brasa, herrera"
+     ],
+     [
+      13,
+      "Tomo, tabernero"
+     ]
+    ],
+    "enCentro50": [
+     "goal"
+    ]
+   },
+   "sala1": {
+    "rotulos": 0,
+    "botones": 10,
+    "menor48": [],
+    "letraMin": [
+     [
+      12,
+      "❗ Derrota al jefe "
+     ],
+     [
+      12,
+      "0/1"
+     ],
+     [
+      12,
+      "1"
+     ]
+    ],
+    "enCentro50": [
+     "goal run",
+     "b-skill2",
+     "b-skill3",
+     "b-ult ",
+     "b-pot",
+     "b-drop"
+    ]
+   },
+   "puertas": {
+    "rotulos": 4,
+    "botones": 11,
+    "menor48": [],
+    "letraMin": [
+     [
+      12,
+      "❗ Derrota al jefe "
+     ],
+     [
+      12,
+      "0/1"
+     ],
+     [
+      12,
+      "1"
+     ]
+    ],
+    "enCentro50": [
+     "goal run",
+     "b-skill2",
+     "b-skill3",
+     "b-ult ",
+     "b-pot",
+     "b-drop",
+     "use go"
+    ],
+    "textos": [
+     "",
+     "Maldito",
+     "🗝",
+     "💀 Élite",
+     "🕯️ Altar",
+     ""
+    ]
+   },
+   "jefe": {
+    "rotulos": 0,
+    "botones": 11,
+    "menor48": [],
+    "letraMin": [
+     [
+      12,
+      "2"
+     ],
+     [
+      12,
+      "❗ Vence a: El Teso"
+     ],
+     [
+      12,
+      "El Tesorero"
+     ]
+    ],
+    "enCentro50": [
+     "goal run vs",
+     "b-skill2",
+     "b-skill3",
+     "b-ult ",
+     "b-pot",
+     "b-drop"
+    ]
+   },
+   "errores": []
+  },
+  "844x390": {
+   "aldea": {
+    "rotulos": 7,
+    "botones": 8,
+    "menor48": [],
+    "letraMin": [
+     [
+      10.8,
+      "📍 Cripta del Bord"
+     ],
+     [
+      13,
+      "Tomo, tabernero"
+     ],
+     [
+      13,
+      "Ágata, boticaria"
+     ]
+    ],
+    "enCentro50": [
+     "goal",
+     "Equipo",
+     "Héroe",
+     "Diario",
+     "Mapa"
+    ]
+   },
+   "sala1": {
+    "rotulos": 0,
+    "botones": 10,
+    "menor48": [],
+    "letraMin": [
+     [
+      12,
+      "❗ Derrota al jefe "
+     ],
+     [
+      12,
+      "0/1"
+     ],
+     [
+      12,
+      "1"
+     ]
+    ],
+    "enCentro50": [
+     "meter xp",
+     "res",
+     "goal run",
+     "b-skill",
+     "b-skill2",
+     "b-skill3",
+     "b-ult "
+    ]
+   },
+   "puertas": {
+    "rotulos": 2,
+    "botones": 11,
+    "menor48": [],
+    "letraMin": [
+     [
+      12,
+      "❗ Derrota al jefe "
+     ],
+     [
+      12,
+      "0/1"
+     ],
+     [
+      12,
+      "1"
+     ]
+    ],
+    "enCentro50": [
+     "meter xp",
+     "res",
+     "goal run",
+     "b-skill",
+     "b-skill2",
+     "b-skill3",
+     "b-ult ",
+     "use go"
+    ],
+    "textos": [
+     "",
+     "Maldito",
+     "🗝",
+     "",
+     "",
+     ""
+    ]
+   },
+   "jefe": {
+    "rotulos": 0,
+    "botones": 11,
+    "menor48": [],
+    "letraMin": [
+     [
+      12,
+      "2"
+     ],
+     [
+      12,
+      "❗ Vence a: El Teso"
+     ],
+     [
+      12,
+      "El Tesorero"
+     ]
+    ],
+    "enCentro50": [
+     "meter xp",
+     "res",
+     "goal run vs",
+     "b-skill",
+     "b-skill2",
+     "b-skill3",
+     "b-ult "
+    ]
+   },
+   "errores": []
+  }
+ },
+ "descarga": {
+  "msHastaTitulo": 2265,
+  "hastaTitulo": {
+   "bytes": 5533958,
+   "gzip": 3099416,
+   "archivos": 33
+  },
+  "trasCincoSegundos": {
+   "bytes": 5533958,
+   "gzip": 3099416,
+   "archivos": 33
+  },
+  "lista": [
+   [
+    "",
+    832,
+    442
+   ],
+   [
+    "assets/index-4_OlT-Ca.css",
+    29700,
+    7833
+   ],
+   [
+    "assets/index-Bsk8c0YZ.js",
+    1397452,
+    438637
+   ],
+   [
+    "modelos/animaciones.glb",
+    494320,
+    248995
+   ],
+   [
+    "modelos/mazmorra.glb",
+    702012,
+    419242
+   ],
+   [
+    "modelos/armas.glb",
+    289384,
+    201272
+   ],
+   [
+    "modelos/Knight.glb",
+    199336,
+    143693
+   ],
+   [
+    "modelos/Skeleton_Minion.glb",
+    150168,
+    109892
+   ],
+   [
+    "icono.svg",
+    1522,
+    588
+   ],
+   [
+    "blob:e5c76139-e09c-43fb-8ec5-9f42e408d68d",
+    15794,
+    11497
+   ],
+   [
+    "blob:137522f9-5f05-4877-810e-ef718447e207",
+    15089,
+    10553
+   ],
+   [
+    "blob:3ea048be-6f05-4c83-bf77-e3a59562f05d",
+    14172,
+    9674
+   ],
+   [
+    "blob:ca4b85b4-ac74-43ae-b6c7-a95604328ec2",
+    16670,
+    11984
+   ],
+   [
+    "blob:78fea5a7-8867-442a-9652-a74284fb7c48",
+    16311,
+    12605
+   ],
+   [
+    "blob:e319a2fb-3583-4f15-a2a6-4543651ccdbf",
+    17037,
+    12783
+   ],
+   [
+    "blob:61c37998-92a7-4765-985d-2888bfac930b",
+    14172,
+    9674
+   ],
+   [
+    "blob:069a8b24-1d68-48d8-a626-db45a9843901",
+    17037,
+    12783
+   ],
+   [
+    "modelos/Skeleton_Warrior.glb",
+    175572,
+    129639
+   ],
+   [
+    "modelos/Rogue.glb",
+    172124,
+    120181
+   ],
+   [
+    "modelos/Mage.glb",
+    157912,
+    113671
+   ],
+   [
+    "modelos/Barbarian.glb",
+    176464,
+    128738
+   ],
+   [
+    "blob:90896097-589f-4382-a800-3ddf8ac4ed39",
+    17037,
+    12783
+   ],
+   [
+    "blob:f2928439-4758-462c-bee7-84766d006f13",
+    16670,
+    11984
+   ],
+   [
+    "blob:a60d1e47-94c0-4d26-a240-856d4c548204",
+    16311,
+    12605
+   ],
+   [
+    "blob:74c72494-7d41-4f3d-851e-41b02991a401",
+    15089,
+    10553
+   ],
+   [
+    "modelos/aldea.glb",
+    871760,
+    524195
+   ],
+   [
+    "modelos/Rogue_Hooded.glb",
+    166272,
+    115131
+   ],
+   [
+    "blob:1f4b11b7-7306-4b95-a212-6c3a6d502fcb",
+    15783,
+    11924
+   ],
+   [
+    "modelos/Skeleton_Rogue.glb",
+    159376,
+    115155
+   ],
+   [
+    "modelos/Skeleton_Mage.glb",
+    131836,
+    93160
+   ],
+   [
+    "blob:faae05bf-84bf-4039-a137-022d5944bed9",
+    16670,
+    11984
+   ],
+   [
+    "blob:b1236660-a21a-4858-a610-e7ea7e172312",
+    17037,
+    12783
+   ],
+   [
+    "blob:849a0462-653b-464c-837a-eea6c1e8d806",
+    17037,
+    12783
+   ]
+  ]
+ },
+ "hechos": {
+  "puertasNueva": {
+   "crypt": [
+    0,
+    -14.05,
+    "abierta"
+   ],
+   "forest": [
+    -18.05,
+    3.6,
+    "cerrada"
+   ],
+   "mines": [
+    18.05,
+    -4,
+    "cerrada"
+   ],
+   "ruins": [
+    15.4,
+    -10.75,
+    "cerrada"
+   ],
+   "palace": [
+    -15.6,
+    -10.75,
+    "cerrada"
+   ]
+  },
+  "ratonMueve": [
+   1.25,
+   "joystick visible: true"
+  ],
+  "sombra": {
+   "hierba": {
+    "manchas": 5,
+    "visible": true
+   },
+   "camino": {
+    "manchas": 5,
+    "visible": true
+   },
+   "orilla": {
+    "manchas": 5,
+    "visible": true
+   }
+  },
+  "rio": {
+   "grass": 1,
+   "chapoteo": 9
+  },
+  "minasVacio": {
+   "plank": 1,
+   "chapoteo": 24
+  },
+  "minasCargado": {
+   "plank+tintineo": 1,
+   "chapoteo": 17
+  },
+  "sonido": {
+   "splash 0": {
+    "centroHz": 2786,
+    "graveMedioAgudo": [
+     1,
+     53,
+     46
+    ],
+    "picoSobreMedia": 17
+   },
+   "splash 1": {
+    "centroHz": 2754,
+    "graveMedioAgudo": [
+     1,
+     54,
+     44
+    ],
+    "picoSobreMedia": 17.8
+   },
+   "jingle 0.9": {
+    "centroHz": 2262,
+    "graveMedioAgudo": [
+     0,
+     71,
+     29
+    ],
+    "picoSobreMedia": 96.8
+   },
+   "plank 0.5": {
+    "centroHz": 143,
+    "graveMedioAgudo": [
+     100,
+     0,
+     0
+    ],
+    "picoSobreMedia": 14.3
+   }
+  },
+  "errores": [],
+  "puertasAbiertas": {
+   "crypt": [
+    0,
+    -14.05,
+    "abierta"
+   ],
+   "forest": [
+    -18.05,
+    3.6,
+    "abierta"
+   ],
+   "mines": [
+    18.05,
+    -4,
+    "abierta"
+   ],
+   "ruins": [
+    15.4,
+    -10.75,
+    "abierta"
+   ],
+   "palace": [
+    -15.6,
+    -10.75,
+    "abierta"
+   ]
+  }
+ }
+}

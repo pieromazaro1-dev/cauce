@@ -1,0 +1,333 @@
+{
+ "r": {
+  "prologoLimpio": true,
+  "cofre": true,
+  "salida": true,
+  "llegaAldea": 28,
+  "entra": true,
+  "sala1": true,
+  "pasa": true,
+  "sala2": {
+   "tipo": "combat",
+   "limpia": false
+  },
+  "vuelve": true,
+  "final": {
+   "tipo": "village",
+   "hp": 115
+  },
+  "mochila": {
+   "monedas": 61,
+   "hierro": 3,
+   "mochila": 2,
+   "muertes": 0,
+   "puntos": 2,
+   "nivel": 3
+  }
+ },
+ "total": 120.5,
+ "errores": [],
+ "log": [
+  {
+   "s": 8.1,
+   "momento": "1-prologo",
+   "rotulos": [],
+   "botones": [
+    "Héroe",
+    "Pausa",
+    "Silenciar",
+    "Esquivar",
+    "Giro",
+    "Embestida",
+    "Muro",
+    "Definitiva: Terremoto",
+    "Poción",
+    "Soltar monedas"
+   ],
+   "objetivo": "❗ Sal de la Cripta",
+   "ayuda": "Arrastra el dedo para andar",
+   "avisos": [],
+   "flecha": 0
+  },
+  {
+   "s": 21.8,
+   "momento": "2-prologo-limpio",
+   "rotulos": [],
+   "botones": [
+    "Héroe",
+    "Pausa",
+    "Silenciar",
+    "Esquivar",
+    "Giro",
+    "Embestida",
+    "Muro",
+    "Definitiva: Terremoto",
+    "Poción",
+    "Soltar monedas"
+   ],
+   "objetivo": "❗ Sal de la Cripta",
+   "ayuda": "Abre el cofre",
+   "avisos": [],
+   "flecha": 0
+  },
+  {
+   "s": 27.8,
+   "momento": "3-aldea",
+   "rotulos": [
+    "Brasa, herrera",
+    "Tomo, tabernero",
+    "Ágata, boticaria",
+    "🔨 la forja",
+    "🔨 la taberna",
+    "🔨 la botica",
+    "🔨 la capilla",
+    "🔒"
+   ],
+   "botones": [
+    "Héroe",
+    "Pausa",
+    "Silenciar",
+    "❗ Misión principal Derrota al jefe de la Cripta 0/1 📍 Cripta del Borde",
+    "Equipo",
+    "Héroe",
+    "Diario",
+    "Mapa"
+   ],
+   "objetivo": "❗ Misión principal Derrota al jefe de la Cripta 0/1 📍 Cripta del Borde",
+   "avisos": [
+    "Arrastra el dedo para caminar. Habla con Tomo, junto a la taberna."
+   ],
+   "flecha": 0
+  },
+  {
+   "s": 32.8,
+   "momento": "4-sala1",
+   "rotulos": [],
+   "botones": [
+    "Héroe",
+    "Pausa",
+    "Silenciar",
+    "Esquivar",
+    "Giro",
+    "Embestida",
+    "Muro",
+    "Definitiva: Terremoto",
+    "Poción",
+    "Soltar monedas"
+   ],
+   "objetivo": "❗ Derrota al jefe de la Cripta 0/1",
+   "avisos": [
+    "Acércate: atacas solo. Esquiva cuando veas un círculo rojo."
+   ],
+   "flecha": 0
+  },
+  {
+   "s": 66.6,
+   "momento": "5-sala1-puertas",
+   "rotulos": [
+    "🏠 A casa"
+   ],
+   "botones": [
+    "Héroe",
+    "Pausa",
+    "Silenciar",
+    "Esquivar",
+    "Giro",
+    "Embestida",
+    "Muro",
+    "Definitiva: Terremoto",
+    "Poción",
+    "Soltar monedas"
+   ],
+   "objetivo": "❗ Derrota al jefe de la Cripta 0/1",
+   "avisos": [],
+   "flecha": 0
+  },
+  {
+   "s": 70.5,
+   "momento": "6-sala2",
+   "rotulos": [],
+   "botones": [
+    "Héroe",
+    "Pausa",
+    "Silenciar",
+    "Esquivar",
+    "Giro",
+    "Embestida",
+    "Muro",
+    "Definitiva: Terremoto",
+    "Poción",
+    "Soltar monedas"
+   ],
+   "objetivo": "❗ Derrota al jefe de la Cripta 0/1",
+   "avisos": [
+    "Tu carga atrae a una élite: más peligro, mejor botín."
+   ],
+   "flecha": 0
+  },
+  {
+   "s": 115.6,
+   "momento": "7-sala2-fin",
+   "rotulos": [],
+   "botones": [
+    "Héroe",
+    "Pausa",
+    "Equipo",
+    "Silenciar",
+    "Esquivar",
+    "Giro",
+    "Embestida",
+    "Muro",
+    "Definitiva: Terremoto",
+    "Poción",
+    "Soltar monedas"
+   ],
+   "objetivo": "❗ Derrota al jefe de la Cripta 0/1",
+   "avisos": [],
+   "flecha": 0
+  },
+  {
+   "s": 120.4,
+   "momento": "8-regreso",
+   "rotulos": [
+    "Brasa, herrera",
+    "Tomo, tabernero",
+    "Ágata, boticaria",
+    "🔨 la forja",
+    "🔨 la taberna",
+    "🔨 la botica",
+    "🔨 la capilla",
+    "🔒"
+   ],
+   "botones": [
+    "Héroe",
+    "Pausa",
+    "Silenciar",
+    "❗ Misión principal Derrota al jefe de la Cripta 0/1 📍 Cripta del Borde",
+    "Equipo",
+    "Héroe ●",
+    "Diario",
+    "Mapa"
+   ],
+   "objetivo": "❗ Misión principal Derrota al jefe de la Cripta 0/1 📍 Cripta del Borde",
+   "avisos": [],
+   "flecha": 0
+  }
+ ],
+ "ventanas": [
+  {
+   "s": 26.4,
+   "texto": "Saltar"
+  },
+  {
+   "s": 31.3,
+   "texto": "Cripta del Borde\n\nSeis salas. Lo que lleves encima se pierde si caes; lo que traigas a casa es tuyo.\n\n⚔️\nBajar\nNivel 1 · 2 pociones\nTodavía no"
+  },
+  {
+   "s": 66.1,
+   "texto": "Un nombre te ayuda\n\nElige un favor. Dura hasta volver a la aldea.\n\n🔥\nMoneda ardiente\nTus golpes queman: +25 % de daño. Las monedas que sueltas, también.\n🌵\nZarzal\nQuien te golpea recibe 35 de daño, y tú un 12 % menos.\n🌀\nTorbellino\nTus habilidades pegan más, "
+  },
+  {
+   "s": 118.4,
+   "texto": "Un nombre te ayuda\n\nElige un favor. Dura hasta volver a la aldea.\n\n🍀\nBuena estrella\n+15 % de crítico, críticos más fuertes y más objetos.\n🌀\nTorbellino\nTus habilidades pegan más, llegan más lejos y se recargan antes.\n👝\nBolsa rota\n+20 de carga, pero al esquiv"
+  },
+  {
+   "s": 118.7,
+   "texto": "¿Volver a casa?\n\nGuardas todo lo que llevas y termina la expedición.\n\n🏠\nVolver ahora\n🪙 37 · ⛏ 3 · 🎒 1\nSeguir bajando"
+  },
+  {
+   "s": 118.9,
+   "texto": "Vuelves a casa\n\nAl fundir las monedas se oyen nombres: Aurelia, Nicanor, Olalla…\n\n🪙 37 monedas para la aldea\n⛏ 3 de hierro\n🧵 2 retales\n🏅 Marca nueva: enemigos en una expedición\n🏅 Marca nueva: monedas de una vez\n◆ Sello de asedio\nA la aldea"
+  }
+ ],
+ "avisos": [
+  [
+   0.7,
+   "¡Sal del círculo rojo!"
+  ],
+  [
+   3.2,
+   "Acércate: atacas solo"
+  ],
+  [
+   13.7,
+   "Abre el cofre"
+  ],
+  [
+   14.6,
+   "Pesan. Suelta unas pocas"
+  ],
+  [
+   15.1,
+   "◆ Hacha de leñador Toca 🎒 para equiparlo"
+  ],
+  [
+   16.1,
+   "Sal por la luz con lo que lleves"
+  ],
+  [
+   18.3,
+   "Arrastra el dedo para caminar. Habla con Tomo, junto a la taberna."
+  ],
+  [
+   18.3,
+   "Capítulo 1 Despertar sin nombre Anotado en el diario"
+  ],
+  [
+   23.7,
+   "Acércate: atacas solo. Esquiva cuando veas un círculo rojo."
+  ],
+  [
+   23.7,
+   "⚔️ Combate Cripta del Borde · 1/6"
+  ],
+  [
+   35.4,
+   "El guardia se cubre: rodéalo, usa una habilidad o espera a que ataque."
+  ],
+  [
+   48.4,
+   "Carga media: más lento, pero atraes élites con mejor botín."
+  ],
+  [
+   54.1,
+   "¡Subes de nivel! Toca tu retrato para mejorar"
+  ],
+  [
+   60.8,
+   "⚔️ Combate Cripta del Borde · 2/6"
+  ],
+  [
+   60.8,
+   "Tu carga atrae a una élite: más peligro, mejor botín."
+  ],
+  [
+   69.9,
+   "¡Definitiva lista! Toca el botón que brilla."
+  ],
+  [
+   70.6,
+   "◆ Sello de asedio Toca 🎒 para equiparlo"
+  ],
+  [
+   72.6,
+   "🗝 Llave"
+  ],
+  [
+   73,
+   "Carga pesada: el Cobrador te huele. Suelta monedas o vuelve a casa."
+  ],
+  [
+   83,
+   "El Cobrador Viene a por lo que pesa"
+  ],
+  [
+   84.9,
+   "El tintineo de la bolsa ha atraído a alguien. Párate un momento y dejará de oírse."
+  ],
+  [
+   91.9,
+   "El Cobrador se lleva 16 monedas"
+  ]
+ ]
+}
