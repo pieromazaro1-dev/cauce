@@ -1,6 +1,6 @@
 # Doce capas gráficas
 
-Registro del trabajo pedido en los seis archivos de instrucciones (inicial y prompts 0 a 4). Rama `capas-3d`, creada desde la versión 0.23.0 (`6fa9638`). `main` y la web publicada no se tocan. Copia de seguridad: el propio `6fa9638`, que está en GitHub en `main`.
+Registro del trabajo pedido en los seis archivos de instrucciones (inicial y prompts 0 a 4). Rama `capas-3d`, creada desde la versión 0.23.0 (`6fa9638`). Durante el trabajo no se tocaron `main` ni la web; se publicó después, en la 0.24.0 (2026-12-31), con la aprobación del dueño. Copia de seguridad: el propio `6fa9638`, que está en GitHub en `main`.
 
 ---
 

@@ -1,5 +1,12 @@
 # Cambios
 
+## 0.24.0 — 2026-12-31 · Doce capas gráficas
+- **Figuras con más detalle:** el equipo va por piezas, la capa cuelga y ondea, y los enemigos caen con peso.
+- **Mejor luz:** sombras suaves, niebla con volumen, reflejos y brillo según la rareza del equipo.
+- **Más vida en los golpes:** partículas, resplandor y desenfoque al moverse rápido.
+- **Pausa → Gráficos:** cada capa se enciende o se apaga, y hay un modo rendimiento para teléfonos modestos.
+- Tu partida sigue igual. [Detalle y mediciones](docs/CAPAS_3D.md).
+
 ## 0.23.0 — 2026-12-30 · Se lee y se entiende mejor
 - **Iconos propios en todo el juego:** ya no queda ningún emoji del teléfono. Se ven igual en todos los móviles.
 - **Texto grande** (Pausa): crecen las ventanas, las misiones y los avisos.
