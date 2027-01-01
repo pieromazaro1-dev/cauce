@@ -51,3 +51,10 @@ test('con muesca a los lados, arriba o abajo, nada del marcador cae debajo ni se
     expect(await p.evaluate(() => { const t = document.createElement('div'); t.className = 'toast'; t.style.animation = 'none'; t.textContent = 'Las placas que brillan sacan pinchos. También hieren a los muertos.'; document.querySelector('#toasts')!.replaceChildren(t); const a = t.getBoundingClientRect(), hit = [...document.querySelectorAll<HTMLElement>('.act button')].filter(e => { const b = e.getBoundingClientRect(); return b.width && a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top; }).map(e => e.className); t.remove(); return hit; }), `aviso ${w}×${h}`).toEqual([]);
   } await p.context().close();
 });
+test('un aviso nunca tapa el menú abierto, en ningún tamaño (E7)', async ({ browser, baseURL }) => {
+  const p = await abre(browser, baseURL, 390, 844, true); await sala(p, {}); const bad: string[] = [];
+  for (const [width, height] of [[360, 640], [390, 844], [844, 390], [667, 375], [1180, 820]]) {
+    await p.setViewportSize({ width, height }); await p.locator('.menu').tap(); await expect(p.locator('#menu')).toBeVisible();
+    bad.push(...await p.evaluate(at => { const box = document.querySelector('#toasts')!, t = document.createElement('div'); t.className = 'toast'; t.style.cssText = 'pointer-events:auto;animation:none'; t.innerHTML = 'Las placas que brillan sacan pinchos.<br>También hieren a los muertos.'; box.append(t); const out = [...document.querySelectorAll('#menu button')].filter(b => { const r = b.getBoundingClientRect(); return [0.1, 0.5, 0.9].some(k => !b.contains(document.elementFromPoint(r.left + r.width * k, r.top + r.height / 2))); }).map(b => `${at} ${b.textContent}`); t.remove(); return out; }, `${width}x${height}`)); await p.locator('.menu').tap(); await expect(p.locator('#menu')).toBeHidden();
+  } expect(bad).toEqual([]); await p.context().close();
+});
