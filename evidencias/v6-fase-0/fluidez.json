@@ -1,0 +1,458 @@
+{
+ "aldea": [
+  {
+   "mediana": 16.7,
+   "p95": 33.5,
+   "grafica": 15.32,
+   "dibujos": 60,
+   "triangulos": 133727,
+   "nitidez": 1.6,
+   "memoriaMB": 109,
+   "geometrias": 73,
+   "texturas": 33,
+   "pc": 36
+  },
+  {
+   "mediana": 16.7,
+   "p95": 16.9,
+   "grafica": 13.55,
+   "dibujos": 60,
+   "triangulos": 133727,
+   "nitidez": 1.6,
+   "memoriaMB": 58,
+   "geometrias": 73,
+   "texturas": 33,
+   "pc": 34
+  },
+  {
+   "mediana": 16.7,
+   "p95": 33.4,
+   "grafica": 14.47,
+   "dibujos": 62,
+   "triangulos": 133729,
+   "nitidez": 1.6,
+   "memoriaMB": 121,
+   "geometrias": 73,
+   "texturas": 33,
+   "pc": 38
+  }
+ ],
+ "camino crypt": [
+  {
+   "mediana": 16.7,
+   "p95": 16.8,
+   "grafica": 10.04,
+   "dibujos": 22,
+   "triangulos": 75539,
+   "nitidez": 1.6,
+   "memoriaMB": 51,
+   "geometrias": 71,
+   "texturas": 32,
+   "pc": 23
+  },
+  {
+   "mediana": 16.7,
+   "p95": 16.8,
+   "grafica": 10.08,
+   "dibujos": 22,
+   "triangulos": 75539,
+   "nitidez": 1.6,
+   "memoriaMB": 91,
+   "geometrias": 71,
+   "texturas": 32,
+   "pc": 33
+  },
+  {
+   "mediana": 16.7,
+   "p95": 16.8,
+   "grafica": 10.91,
+   "dibujos": 22,
+   "triangulos": 75539,
+   "nitidez": 1.6,
+   "memoriaMB": 55,
+   "geometrias": 71,
+   "texturas": 32,
+   "pc": 35
+  }
+ ],
+ "camino forest": [
+  {
+   "mediana": 16.7,
+   "p95": 16.8,
+   "grafica": 14.17,
+   "dibujos": 22,
+   "triangulos": 178452,
+   "nitidez": 1.6,
+   "memoriaMB": 65,
+   "geometrias": 71,
+   "texturas": 32,
+   "pc": 36
+  },
+  {
+   "mediana": 16.7,
+   "p95": 16.8,
+   "grafica": 12.05,
+   "dibujos": 22,
+   "triangulos": 178452,
+   "nitidez": 1.6,
+   "memoriaMB": 111,
+   "geometrias": 71,
+   "texturas": 32,
+   "pc": 34
+  },
+  {
+   "mediana": 16.7,
+   "p95": 16.8,
+   "grafica": 13.4,
+   "dibujos": 22,
+   "triangulos": 178452,
+   "nitidez": 1.6,
+   "memoriaMB": 67,
+   "geometrias": 71,
+   "texturas": 32,
+   "pc": 37
+  }
+ ],
+ "camino mines": [
+  {
+   "mediana": 16.7,
+   "p95": 16.8,
+   "grafica": 10.8,
+   "dibujos": 23,
+   "triangulos": 95338,
+   "nitidez": 1.6,
+   "memoriaMB": 90,
+   "geometrias": 72,
+   "texturas": 32,
+   "pc": 22
+  },
+  {
+   "mediana": 16.7,
+   "p95": 16.8,
+   "grafica": 10.91,
+   "dibujos": 23,
+   "triangulos": 95338,
+   "nitidez": 1.6,
+   "memoriaMB": 104,
+   "geometrias": 72,
+   "texturas": 32,
+   "pc": 30
+  },
+  {
+   "mediana": 16.7,
+   "p95": 33.5,
+   "grafica": 11.59,
+   "dibujos": 23,
+   "triangulos": 95338,
+   "nitidez": 1.6,
+   "memoriaMB": 77,
+   "geometrias": 72,
+   "texturas": 32,
+   "pc": 54
+  }
+ ],
+ "camino ruins": [
+  {
+   "mediana": 16.7,
+   "p95": 16.8,
+   "grafica": 12.49,
+   "dibujos": 20,
+   "triangulos": 125401,
+   "nitidez": 1.6,
+   "memoriaMB": 82,
+   "geometrias": 69,
+   "texturas": 32,
+   "pc": 37
+  },
+  {
+   "mediana": 16.7,
+   "p95": 16.8,
+   "grafica": 11.47,
+   "dibujos": 20,
+   "triangulos": 125401,
+   "nitidez": 1.6,
+   "memoriaMB": 166,
+   "geometrias": 69,
+   "texturas": 32,
+   "pc": 34
+  },
+  {
+   "mediana": 16.7,
+   "p95": 16.8,
+   "grafica": 12.74,
+   "dibujos": 20,
+   "triangulos": 125401,
+   "nitidez": 1.6,
+   "memoriaMB": 97,
+   "geometrias": 69,
+   "texturas": 32,
+   "pc": 35
+  }
+ ],
+ "camino palace": [
+  {
+   "mediana": 16.7,
+   "p95": 16.8,
+   "grafica": 15.53,
+   "dibujos": 25,
+   "triangulos": 113395,
+   "nitidez": 1.6,
+   "memoriaMB": 102,
+   "geometrias": 76,
+   "texturas": 32,
+   "pc": 23
+  },
+  {
+   "mediana": 16.7,
+   "p95": 16.8,
+   "grafica": 15,
+   "dibujos": 25,
+   "triangulos": 113395,
+   "nitidez": 1.6,
+   "memoriaMB": 95,
+   "geometrias": 76,
+   "texturas": 32,
+   "pc": 36
+  },
+  {
+   "mediana": 16.7,
+   "p95": 16.8,
+   "grafica": 14.91,
+   "dibujos": 25,
+   "triangulos": 113395,
+   "nitidez": 1.6,
+   "memoriaMB": 127,
+   "geometrias": 76,
+   "texturas": 32,
+   "pc": 29
+  }
+ ],
+ "mazmorra crypt": [
+  {
+   "mediana": 16.8,
+   "p95": 33.6,
+   "grafica": 20.65,
+   "dibujos": 94,
+   "triangulos": 67510,
+   "nitidez": 1.6,
+   "memoriaMB": 114,
+   "geometrias": 88,
+   "texturas": 45,
+   "pc": 25
+  },
+  {
+   "mediana": 33.4,
+   "p95": 50.2,
+   "grafica": 24.04,
+   "dibujos": 85,
+   "triangulos": 65968,
+   "nitidez": 1.6,
+   "memoriaMB": 109,
+   "geometrias": 90,
+   "texturas": 45,
+   "pc": 35
+  },
+  {
+   "mediana": 33.4,
+   "p95": 50.2,
+   "grafica": 23.31,
+   "dibujos": 87,
+   "triangulos": 66762,
+   "nitidez": 1.6,
+   "memoriaMB": 137,
+   "geometrias": 88,
+   "texturas": 45,
+   "pc": 39
+  }
+ ],
+ "mazmorra forest": [
+  {
+   "mediana": 16.7,
+   "p95": 33.5,
+   "grafica": 8.01,
+   "dibujos": 90,
+   "triangulos": 44544,
+   "nitidez": 1.6,
+   "memoriaMB": 100,
+   "geometrias": 108,
+   "texturas": 33,
+   "pc": 35
+  },
+  {
+   "mediana": 16.7,
+   "p95": 33.5,
+   "grafica": 8.25,
+   "dibujos": 84,
+   "triangulos": 43714,
+   "nitidez": 1.6,
+   "memoriaMB": 107,
+   "geometrias": 110,
+   "texturas": 33,
+   "pc": 35
+  },
+  {
+   "mediana": 16.7,
+   "p95": 16.9,
+   "grafica": 12.9,
+   "dibujos": 96,
+   "triangulos": 45612,
+   "nitidez": 1.6,
+   "memoriaMB": 152,
+   "geometrias": 108,
+   "texturas": 33,
+   "pc": 28
+  }
+ ],
+ "mazmorra mines": [
+  {
+   "mediana": 33.4,
+   "p95": 50.2,
+   "grafica": 22.17,
+   "dibujos": 85,
+   "triangulos": 70192,
+   "nitidez": 1.6,
+   "memoriaMB": 125,
+   "geometrias": 109,
+   "texturas": 46,
+   "pc": 35
+  },
+  {
+   "mediana": 33.4,
+   "p95": 33.6,
+   "grafica": 22.18,
+   "dibujos": 79,
+   "triangulos": 65508,
+   "nitidez": 1.6,
+   "memoriaMB": 116,
+   "geometrias": 112,
+   "texturas": 46,
+   "pc": 30
+  },
+  {
+   "mediana": 33.4,
+   "p95": 50.1,
+   "grafica": 20.67,
+   "dibujos": 82,
+   "triangulos": 69762,
+   "nitidez": 1.6,
+   "memoriaMB": 121,
+   "geometrias": 112,
+   "texturas": 46,
+   "pc": 34
+  }
+ ],
+ "mazmorra ruins": [
+  {
+   "mediana": 16.7,
+   "p95": 16.8,
+   "grafica": 10.3,
+   "dibujos": 155,
+   "triangulos": 48431,
+   "nitidez": 1.6,
+   "memoriaMB": 131,
+   "geometrias": 127,
+   "texturas": 34,
+   "pc": 22
+  },
+  {
+   "mediana": 16.7,
+   "p95": 50.1,
+   "grafica": 4.98,
+   "dibujos": 156,
+   "triangulos": 47827,
+   "nitidez": 1.6,
+   "memoriaMB": 115,
+   "geometrias": 132,
+   "texturas": 34,
+   "pc": 53
+  },
+  {
+   "mediana": 16.7,
+   "p95": 16.9,
+   "grafica": 4.94,
+   "dibujos": 167,
+   "triangulos": 48635,
+   "nitidez": 1.6,
+   "memoriaMB": 126,
+   "geometrias": 132,
+   "texturas": 34,
+   "pc": 43
+  }
+ ],
+ "mazmorra palace": [
+  {
+   "mediana": 33.4,
+   "p95": 50.2,
+   "grafica": 25.48,
+   "dibujos": 80,
+   "triangulos": 72810,
+   "nitidez": 1.6,
+   "memoriaMB": 136,
+   "geometrias": 145,
+   "texturas": 46,
+   "pc": 39
+  },
+  {
+   "mediana": 33.5,
+   "p95": 50.3,
+   "grafica": 26.49,
+   "dibujos": 87,
+   "triangulos": 73110,
+   "nitidez": 1.6,
+   "memoriaMB": 117,
+   "geometrias": 139,
+   "texturas": 46,
+   "pc": 39
+  },
+  {
+   "mediana": 33.4,
+   "p95": 33.6,
+   "grafica": 23.32,
+   "dibujos": 89,
+   "triangulos": 73368,
+   "nitidez": 1.6,
+   "memoriaMB": 117,
+   "geometrias": 139,
+   "texturas": 46,
+   "pc": 30
+  }
+ ],
+ "jefe Tesorero": [
+  {
+   "mediana": 16.7,
+   "p95": 17,
+   "grafica": 11.15,
+   "dibujos": 30,
+   "triangulos": 46668,
+   "nitidez": 1.6,
+   "memoriaMB": 110,
+   "geometrias": 132,
+   "texturas": 35,
+   "pc": 39
+  },
+  {
+   "mediana": 16.7,
+   "p95": 16.8,
+   "grafica": 11.58,
+   "dibujos": 28,
+   "triangulos": 46614,
+   "nitidez": 1.6,
+   "memoriaMB": 118,
+   "geometrias": 132,
+   "texturas": 35,
+   "pc": 35
+  },
+  {
+   "mediana": 16.7,
+   "p95": 16.8,
+   "grafica": 11.96,
+   "dibujos": 28,
+   "triangulos": 46614,
+   "nitidez": 1.6,
+   "memoriaMB": 122,
+   "geometrias": 132,
+   "texturas": 35,
+   "pc": 53
+  }
+ ]
+}

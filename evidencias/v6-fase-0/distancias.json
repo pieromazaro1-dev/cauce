@@ -1,0 +1,253 @@
+{
+ "360x640": {
+  "aldea normal": {
+   "pisa": [
+    "bars",
+    "🔮 219",
+    "💠 7",
+    "meter xp"
+   ]
+  },
+  "sala normal": {
+   "menu": [
+    11.6,
+    "b-skill"
+   ],
+   "pisa": []
+  },
+  "aldea zurdo": {
+   "pisa": [
+    "bars",
+    "🔮 219",
+    "💠 7",
+    "meter xp"
+   ]
+  },
+  "sala zurdo": {
+   "menu": [
+    11.6,
+    "b-skill"
+   ],
+   "pisa": []
+  },
+  "aldea grandes": {
+   "pisa": [
+    "bars",
+    "🧵 138",
+    "🔮 219",
+    "💠 7",
+    "meter xp"
+   ]
+  },
+  "sala grandes": {
+   "menu": [
+    13.9,
+    "b-skill"
+   ],
+   "pisa": []
+  },
+  "aldea texto": {
+   "pisa": [
+    "bars",
+    "🔮 219",
+    "💠 7",
+    "meter xp"
+   ]
+  },
+  "sala texto": {
+   "menu": [
+    11.6,
+    "b-skill"
+   ],
+   "pisa": []
+  }
+ },
+ "390x844": {
+  "aldea normal": {
+   "pisa": [
+    "bars",
+    "🔮 219",
+    "💠 7",
+    "meter xp"
+   ]
+  },
+  "sala normal": {
+   "menu": [
+    11.6,
+    "b-skill"
+   ],
+   "pisa": []
+  },
+  "aldea zurdo": {
+   "pisa": [
+    "bars",
+    "🔮 219",
+    "💠 7",
+    "meter xp"
+   ]
+  },
+  "sala zurdo": {
+   "menu": [
+    11.6,
+    "b-skill"
+   ],
+   "pisa": []
+  },
+  "aldea grandes": {
+   "pisa": [
+    "bars",
+    "🔮 219",
+    "💠 7",
+    "meter xp"
+   ]
+  },
+  "sala grandes": {
+   "menu": [
+    13.9,
+    "b-skill"
+   ],
+   "pisa": []
+  },
+  "aldea texto": {
+   "pisa": [
+    "bars",
+    "🔮 219",
+    "💠 7",
+    "meter xp"
+   ]
+  },
+  "sala texto": {
+   "menu": [
+    11.6,
+    "b-skill"
+   ],
+   "pisa": []
+  }
+ },
+ "844x390": {
+  "aldea normal": {
+   "pisa": []
+  },
+  "sala normal": {
+   "menu": [
+    11.6,
+    "b-skill"
+   ],
+   "pisa": []
+  },
+  "aldea zurdo": {
+   "pisa": []
+  },
+  "sala zurdo": {
+   "menu": [
+    11.6,
+    "b-skill"
+   ],
+   "pisa": []
+  },
+  "aldea grandes": {
+   "pisa": []
+  },
+  "sala grandes": {
+   "menu": [
+    13.9,
+    "b-skill"
+   ],
+   "pisa": []
+  },
+  "aldea texto": {
+   "pisa": []
+  },
+  "sala texto": {
+   "menu": [
+    11.6,
+    "b-skill"
+   ],
+   "pisa": []
+  }
+ },
+ "667x375": {
+  "aldea normal": {
+   "pisa": []
+  },
+  "sala normal": {
+   "menu": [
+    11.6,
+    "b-skill"
+   ],
+   "pisa": []
+  },
+  "aldea zurdo": {
+   "pisa": []
+  },
+  "sala zurdo": {
+   "menu": [
+    11.6,
+    "b-skill"
+   ],
+   "pisa": []
+  },
+  "aldea grandes": {
+   "pisa": []
+  },
+  "sala grandes": {
+   "menu": [
+    13.9,
+    "b-skill"
+   ],
+   "pisa": []
+  },
+  "aldea texto": {
+   "pisa": []
+  },
+  "sala texto": {
+   "menu": [
+    11.6,
+    "b-skill"
+   ],
+   "pisa": []
+  }
+ },
+ "1180x820": {
+  "aldea normal": {
+   "pisa": []
+  },
+  "sala normal": {
+   "menu": [
+    11.6,
+    "b-skill"
+   ],
+   "pisa": []
+  },
+  "aldea zurdo": {
+   "pisa": []
+  },
+  "sala zurdo": {
+   "menu": [
+    11.6,
+    "b-skill"
+   ],
+   "pisa": []
+  },
+  "aldea grandes": {
+   "pisa": []
+  },
+  "sala grandes": {
+   "menu": [
+    13.9,
+    "b-skill"
+   ],
+   "pisa": []
+  },
+  "aldea texto": {
+   "pisa": []
+  },
+  "sala texto": {
+   "menu": [
+    11.6,
+    "b-skill"
+   ],
+   "pisa": []
+  }
+ }
+}
