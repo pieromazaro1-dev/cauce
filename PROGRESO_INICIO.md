@@ -10,13 +10,13 @@ Rama `inicio-guiado`, desde `fase-rpg-9` (`9f5636b`, versión 0.25.0). Instrucci
 | Fallo | Causa | Arreglo | Prueba |
 |---|---|---|---|
 | Puertas | En la aldea las entradas no tenían colisión | `SHUT` en `core/village.ts`: hoja, marco y muro de cada una. Las salas ya frenaban bien | `tests/puertas.test.ts`: cinco puertas, abiertas y cerradas, tres ángulos, andando y esquivando; no se rodean; salidas de las cinco zonas |
-| Agua | El propio chapoteo: ruido ancho centrado en 2.700 Hz que arrancaba de golpe, y la carga apenas lo cambiaba. Ni monedas ni pasos | `splash` en `audio/sfx.ts`: centro en 560 Hz en vacío y 260 con carga pesada; un pie y otro con tono y volumen distintos | `tests/audio.test.ts`; `evidencias/fase-1/agua-antes.mp3` y `agua-ahora.mp3` |
+| Agua | El chapoteo era ruido filtrado. Bajarle el tono no bastó: el dueño lo rechazó el 2027-01-01. Además sonaba más seguido que los pasos en seco | Siete pasos **grabados** de alguien vadeando agua (CC0, `src/audio/agua.mp3`, 42 KB), uno por zancada; nunca dos seguidos iguales, más graves, lentos y fuertes con la carga. Se recortan con `herramientas/inicio-guiado/cortar-pasos.py` | `tests/audio.test.ts`, `e2e/inicio.spec.ts`; `evidencias/fase-1/agua-antes.mp3` y `agua-ahora.mp3` |
 | Sombra | La mancha era casi del tamaño del cuerpo. En Cripta y Palacio quedaba debajo de las losas, para todas las figuras | Mancha propia, más ancha y llena; todas suben por encima del suelo; en el agua, sobre la superficie | `e2e/inicio.spec.ts`; `evidencias/fase-1/sombra-*.jpg` |
 | Nombre | Solo se cambiaba pasando por la creación, en la aldea | Lápiz en la ficha, también en expedición; límite y aviso al escribir | `e2e/inicio.spec.ts`, `e2e/nube.spec.ts`, `e2e/app.spec.ts` |
 
 Oscurecimiento del suelo junto a los pies: antes 0–10 %; ahora 25–33 % en la aldea y las zonas, 12–16 % dentro del agua.
 
-**Pruebas:** 431 reglas; 114 de Chrome y 5 del motor de Safari. **Fluidez:** igual que la 0.25.0 (`evidencias/fase-1/fluidez.txt`).
+**Pruebas:** 432 reglas; 115 de Chrome y 5 del motor de Safari. **Fluidez:** igual que la 0.25.0 (`evidencias/fase-1/fluidez.txt`).
 
 ## Fase 0 · Línea base (2026-12-31)
 
@@ -104,3 +104,4 @@ El resto de la tabla se confirma.
 ## Sin probar
 - Teléfono real: fluidez, calor, batería y sonido.
 - Timbre del agua de oído: lo aprueba el dueño.
+- Al publicar: `docs/ARQUITECTURA.md` dice que todo el sonido es por código; ya hay un efecto grabado.

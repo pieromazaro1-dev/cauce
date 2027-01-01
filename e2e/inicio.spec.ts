@@ -29,3 +29,11 @@ test('la sombra del héroe queda por encima del suelo en todas las zonas, tambi�
     for (const [zone, floor] of [['crypt', 0.07], ['palace', 0.07], ['mines', 0.13], ['forest', 0], ['ruins', 0]] as const) { await enter(page, { ...sala, zone }); await page.waitForTimeout(150); const s = await look(); expect(s.on, zone).toBe(true); expect(s.y, zone).toBeGreaterThan(floor); }
   }
 });
+test('en el río suena un chapoteo por zancada, con la grabación cargada', async ({ page }) => {
+  await start(page); await page.evaluate(() => { const g = (window as any).__vh, s = g.stage, old = s.onsplash, h = g.room.hero; (window as any).__t = []; s.onsplash = () => { (window as any).__t.push(s.time); old(); }; h.x = 11.6; h.z = 9; }); await page.keyboard.down('KeyW');
+  for (let k = 0; k < 24; k++) { await page.waitForTimeout(100); await page.evaluate(() => { const h = (window as any).__vh.room.hero; h.x = 11.5 + Math.sin(h.z * 0.22) * 1.6 - 1.4; if (h.z < 2) h.z = 9; }); } await page.keyboard.up('KeyW');
+  const t = await page.evaluate(() => (window as any).__t as number[]); expect(t.length).toBeGreaterThan(3); for (let k = 1; k < t.length; k++) expect(t[k] - t[k - 1]).toBeGreaterThan(0.29);
+  // El golpe llega con el pie, y no más fuerte que los demás pasos.
+  const hits = await page.evaluate(async () => { const out: [number, number][] = []; for (let k = 0; k < 8; k++) { let hit = false; const d: Float32Array = await (window as any).__vhSound.record(0.4, (q: any) => { if (!hit) { hit = true; q.play('splash', 0); } }); const m = d.reduce((x, v) => Math.max(x, Math.abs(v)), 0); out.push([m, d.findIndex(v => Math.abs(v) > m / 2) / 44.1]); } return out; });
+  for (const [m, at] of hits) { expect(m).toBeGreaterThan(0.06); expect(m).toBeLessThan(0.35); expect(at).toBeLessThan(100); }
+});

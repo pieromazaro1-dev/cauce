@@ -16,7 +16,8 @@
 | KayKit Medieval Hexagon | 1.0 (84fa4e9) | https://github.com/KayKit-Game-Assets/KayKit-Medieval-Hexagon-Pack-1.0 | CC0 1.0 | Sí |
 | Fuentes | Las del dispositivo (Georgia, system-ui) | — | No se distribuye ninguna | Sí |
 | Emojis | Los del dispositivo | — | No se distribuye ninguno | Sí en el juego; ver dudas |
-| Sonido y música | Propios, por código | `src/audio/` | Del proyecto | Sí |
+| Pasos en el agua (`src/audio/agua.mp3`), recortados | «Wading in Shallow Water», de ryansitz | https://freesound.org/people/ryansitz/sounds/342932/ | CC0 1.0, leída en su página el 2027-01-01 | Sí |
+| Resto del sonido y la música | Propios, por código | `src/audio/` | Del proyecto | Sí |
 | Icono y portada | Propios | `tienda/`, `public/icono.svg` | Del proyecto | Sí |
 | Capturas de tienda | Del propio juego; enseñan figuras de KayKit y emojis del sistema | `tienda/capturas/` | Del proyecto; figuras CC0 | Sí; para los emojis, ver dudas |
 | Iconos de botones, texturas de agua y brillo | Propios, por código | `src/ui/ui.ts`, `src/view/` | Del proyecto | Sí |

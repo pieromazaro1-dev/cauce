@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { SECTION, TRACKS, loopSteps, notesAt, stepTime, type TrackId } from '../src/audio/score';
+import { nextStep, split } from '../src/audio/agua';
 import { SFX, hitOf } from '../src/audio/sfx';
 import { ENEMIES, type EnemyKind } from '../src/core/data';
 
@@ -20,11 +21,10 @@ describe('partituras', () => {
 describe('efectos', () => {
   it('cada habilidad y cada clase tienen el suyo', () => { for (const k of ['spin', 'charge', 'ward', 'meteor', 'nova', 'blink', 'volley', 'trap', 'leap', 'ultWarrior', 'ultMage', 'ultHunter', 'legend', 'door']) expect(SFX).toHaveProperty(k); });
   it('todo enemigo tiene un golpe que existe', () => { const used = new Set(Object.keys(ENEMIES).map(k => hitOf(k as EnemyKind))); for (const s of used) expect(SFX).toHaveProperty(s); expect(used.size).toBeGreaterThanOrEqual(5); });
-  it('el agua suena suave, nunca dos pasos seguidos iguales, y más grave con más carga', () => {
-    type Call = { f: number; len: number; vol: number; rise?: number }; let n = 7; const rnd = () => { n = (n * 16807) % 2147483647; return n / 2147483647; };
-    const step = (v: number) => { const out: Call[] = [], s = { vary: (k = 0.05) => 1 + (rnd() * 2 - 1) * k, pick: (m: number) => Math.floor(rnd() * m), hiss: (a: number, _b: number, len: number, vol: number, o: { rise?: number } = {}) => out.push({ f: a, len, vol, rise: o.rise ?? 0 }), tone: (a: number, _b: number, len: number, vol: number) => out.push({ f: a, len, vol }) }; SFX.splash(s as never, v); return out; };
-    const body = (c: Call[]) => c.reduce((a, b) => b.vol > a.vol ? b : a), mean = (v: number) => Array.from({ length: 60 }, () => body(step(v)).f).reduce((a, b) => a + b, 0) / 60;
-    for (const v of [0, 0.5, 1]) { let old = body(step(v)); for (let k = 0; k < 200; k++) { const c = step(v), now = body(c); expect(Math.abs(now.f / old.f - 1), 'tono').toBeGreaterThan(0.05); expect(now.vol).not.toBe(old.vol); for (const q of c) { expect(q.f, 'nada chillón').toBeLessThan(2000); if (q.rise !== undefined) expect(q.rise, 'sin chasquido al empezar').toBeGreaterThan(0.015); } old = now; } }
-    expect(mean(0.5)).toBeLessThan(mean(0) * 0.9); expect(mean(1)).toBeLessThan(mean(0.5) * 0.9);
+  it('en el agua, nunca dos pasos seguidos iguales, y más graves y fuertes con más carga', () => {
+    let n = 7; const rnd = () => { n = (n * 16807) % 2147483647; return n / 2147483647; }, step = (v: number) => nextStep(7, v, k => 1 + (rnd() * 2 - 1) * k, m => Math.floor(rnd() * m)), mean = (v: number, k: 'rate' | 'vol') => Array.from({ length: 200 }, () => step(v)[k]).reduce((a, b) => a + b, 0) / 200;
+    for (const v of [0, 0.5, 1]) { let old = step(v); const seen = new Set<number>(); for (let k = 0; k < 300; k++) { const now = step(v); expect(now.i).not.toBe(old.i); expect(now.i).toBeLessThan(7); expect(Math.abs(now.rate / old.rate - 1)).toBeGreaterThan(0.02); seen.add(now.i); old = now; } expect(seen.size).toBe(7); }
+    expect(mean(0.5, 'rate')).toBeLessThan(mean(0, 'rate') * 0.93); expect(mean(1, 'rate')).toBeLessThan(mean(0.5, 'rate') * 0.93); expect(mean(1, 'vol')).toBeGreaterThan(mean(0, 'vol') * 1.2);
   });
+  it('los pasos grabados se separan por el silencio', () => { const r = 1000, d = new Float32Array(2000); for (const [a, z] of [[200, 600], [800, 1100], [1500, 1900]]) for (let i = a; i < z; i++) d[i] = i % 2 ? 0.2 : -0.2; expect(split(d, r).length).toBe(3); expect(split(new Float32Array(2000), r)).toEqual([]); });
 });

@@ -23,6 +23,8 @@ export class Synth {
     const t = this.now + (o.at ?? 0), c = this.ctx, s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); s.buffer = this.noise; s.loop = true; f.type = o.type ?? 'bandpass'; f.Q.value = o.q ?? 1; f.frequency.setValueAtTime(from, t); f.frequency.exponentialRampToValueAtTime(to, t + len);
     if (o.rise) { g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + o.rise); } else g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + len); s.connect(f).connect(g).connect(o.out ?? this.out); s.start(t, this.rnd() * 0.5); s.stop(t + len + 0.02);
   }
+  /** Un sonido grabado, más lento y grave si `rate` baja de 1. */
+  sample(b: AudioBuffer, rate: number, vol: number) { const t = this.now, s = this.ctx.createBufferSource(), g = this.ctx.createGain(); s.buffer = b; s.playbackRate.value = rate; g.gain.value = vol; s.connect(g).connect(this.out); s.start(t); }
   /** Una nota de la partitura en el segundo `t`, con `len` segundos de duración. */
   note(inst: Inst, midi: number, t: number, len: number, vel: number, out: AudioNode) {
     const at = t - this.now, hz = 440 * 2 ** ((midi - 69) / 12), c = this.ctx;

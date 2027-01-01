@@ -1,3 +1,4 @@
+import { loadWater } from '../audio/agua';
 import { Ambience, type Around } from '../audio/ambience';
 import { Band } from '../audio/band';
 import type { TrackId } from '../audio/score';
@@ -28,7 +29,7 @@ const session = () => { const s = (navigator as { audioSession?: { type: string 
  */
 export function unlock() {
   try {
-    if (!live) { session(); live = new AudioContext(); desk = new Desk(live); score(); setInterval(() => { if (live!.state === 'running' && !settings.mute) { if (settings.vol.music) desk!.band.run(); if (settings.vol.amb) desk!.around.run(); } }, 110); }
+    if (!live) { session(); live = new AudioContext(); void loadWater(); desk = new Desk(live); score(); setInterval(() => { if (live!.state === 'running' && !settings.mute) { if (settings.vol.music) desk!.band.run(); if (settings.vol.amb) desk!.around.run(); } }, 110); }
     // iPhone usa además «interrupted», tras una llamada o al bloquear la pantalla.
     if (live.state !== 'running' && !document.hidden) live.resume().catch(() => {});
   } catch { /* sin audio */ }
@@ -54,4 +55,4 @@ export function bossPhase(n: number) { if (mood === 'boss') desk?.band.phase(n);
 /** Lo que suena ahora, para las pruebas. */
 export const nowPlaying = () => ({ track: desk?.band.playing, danger: desk?.band.level ?? 0, phase: desk?.band.air.phase ?? 0, state: live?.state, mood });
 /** Graba sin altavoz: para medir el volumen y escuchar cada pieza fuera del juego. */
-export async function record(seconds: number, act: (d: Desk, at: number) => void, rate = 44100): Promise<Float32Array> { let n = 7; const rnd = () => { n = (n * 16807) % 2147483647; return n / 2147483647; }, off = new OfflineAudioContext(1, Math.ceil(seconds * rate), rate), d = new Desk(off, rnd); act(d, 0); for (let t = 0.128 * 2; t < seconds; t += 0.128 * 2) void off.suspend(t).then(() => { act(d, off.currentTime); return off.resume(); }); return (await off.startRendering()).getChannelData(0); }
+export async function record(seconds: number, act: (d: Desk, at: number) => void, rate = 44100): Promise<Float32Array> { await loadWater(); let n = 7; const rnd = () => { n = (n * 16807) % 2147483647; return n / 2147483647; }, off = new OfflineAudioContext(1, Math.ceil(seconds * rate), rate), d = new Desk(off, rnd); act(d, 0); for (let t = 0.128 * 2; t < seconds; t += 0.128 * 2) void off.suspend(t).then(() => { act(d, off.currentTime); return off.resume(); }); return (await off.startRendering()).getChannelData(0); }
