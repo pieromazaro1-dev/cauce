@@ -14,7 +14,7 @@ Rama `inicio-guiado`, desde `fase-rpg-9` (`9f5636b`, versión 0.25.0). Instrucci
 | Muerte en la sala 2 | ✅ | `e2e/tutor.spec.ts` |
 | Partida vieja | ✅ | `e2e/region.spec.ts`, con una partida creada por la 0.25.0 publicada |
 | Sin conexión | ✅ con el juego ya abierto | `e2e/nube.spec.ts`. La web no se abre sin red; la app lleva todo dentro |
-| App de Android | ✅ en teléfono emulado | [Ejecución en GitHub](https://github.com/pieromazaro1-dev/valdehondo/actions/runs/53122572101), versión de prueba y de tienda. Es anterior a los dos arreglos de letra y avisos |
+| App de Android | ✅ en teléfono emulado | [Ejecución en GitHub](https://github.com/pieromazaro1-dev/valdehondo/actions/runs/53126736542), versión de prueba y de tienda. |
 | Tres clases, dos idiomas, cinco tamaños | ✅ | `e2e/recorridos.spec.ts`: diez recorridos de aldea, camino y combate. Cada tamaño en los dos idiomas y con dos de las clases |
 | Cinco personas | **Pendiente** | [`PRUEBA_5_PERSONAS.md`](PRUEBA_5_PERSONAS.md). Una máquina no puede hacerla |
 
