@@ -156,6 +156,8 @@ export class Room {
   get coins() { return this.run?.coins ?? 0; }
   get load() { return this.coins / this.st.carry; }
   /** 0 ligera, 1 media, 2 pesada. */
+  /** Soltar solo sirve con monedas encima y peso que quitarse. Manda igual para el botón y para la tecla. */
+  get canDrop() { return this.coins > 0 && this.burden > 0; }
   get burden() { return this.load >= 1 ? 2 : this.load >= 0.5 ? 1 : 0; }
   get alive() { return this.enemies.filter(e => e.state !== 'dead' && e.kind !== 'debt').length; }
   get boss() { return this.enemies.find(e => isBoss(e.kind) && e.state !== 'dead'); }
@@ -310,7 +312,7 @@ export class Room {
     const slow = (h.chill > 0 ? 0.65 : 1) * (this.thorns?.at(h.x, h.z) && !has(this.p, 'briarheart') ? this.soft < 1 ? 0.8 : 0.6 : 1) * (this.wet(h) && !has(this.p, 'undertow') ? 0.72 : 1) * (this.burden === 2 ? 0.74 : this.burden === 1 && !this.tal('lightfoot') && !this.tal('drift') && !has(this.p, 'bottomless') ? 0.88 : 1) * (h.rage > 0 ? 1.15 : 1) * (h.swift > 0 ? 1.15 : 1) * (h.stride > 0 ? 1.25 : 1);
     h.moving = 0;
     if (i.potion && run && this.p.potions > 0 && h.hp < this.st.maxHp && h.state !== 'dodge') { this.p.potions--; this.heal(this.st.maxHp * (run.remedy === 'tonic' ? 0.65 : 0.45)); this.events.push({ t: 'potion' }); }
-    if (i.drop && run && run.coins > 0) { if (this.canStash) this.stash(); else this.spill(Math.min(8, run.coins)); }
+    if (i.drop && run && this.canDrop) { if (this.canStash) this.stash(); else this.spill(Math.min(8, run.coins)); }
     // Una pulsación un poco adelantada se recuerda: el botón nunca parece fallar.
     this.wantDodge = i.dodge ? 0.16 : Math.max(0, this.wantDodge - dt); [i.skill, i.skill2, i.skill3].forEach((on, k) => { this.wantSkill[k] = on ? 0.16 : Math.max(0, this.wantSkill[k] - dt); });
     this.wantUlt = i.ult ? 0.16 : Math.max(0, this.wantUlt - dt);

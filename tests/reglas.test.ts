@@ -42,7 +42,7 @@ describe('combate', () => {
 });
 describe('botín', () => {
   it('el peso frena', () => { const dist = (coins: number) => { const { r, run } = room('shrine'); run.coins = coins; const z = r.hero.z; wait(r, 0.5, { x: 0, z: -1 }); return z - r.hero.z; }; expect(dist(100)).toBeLessThan(dist(0) * 0.85); });
-  it('soltar monedas en plena sala conserva la cuenta', () => { const { r, run } = room('shrine'); r.cleared = false; run.coins = 20; r.step(1 / 60, { x: 0, z: 0, drop: true }); expect(run.coins + r.picks.length).toBe(20); wait(r, 6); expect(run.coins).toBe(20); });
+  it('soltar monedas en plena sala conserva la cuenta', () => { const { r, run } = room('shrine'); r.cleared = false; run.coins = 60; r.step(1 / 60, { x: 0, z: 0, drop: true }); expect(run.coins).toBe(52); expect(run.coins + r.picks.length).toBe(60); wait(r, 6); expect(run.coins).toBe(60); });
   it('el cofre dorado exige llave', () => { const { r, run } = room('treasure'); r.uses = []; r.obstacles = []; r.addUse('gold', r.hero.x, r.hero.z); r.step(1 / 60, { x: 0, z: 0, use: true }); expect(r.uses[0].used).toBe(false); run.keys = 1; r.step(1 / 60, { x: 0, z: 0, use: true }); expect(r.uses[0].used).toBe(true); expect(run.keys).toBe(0); });
   it('cargar demasiado atrae al Cobrador, que quita parte', () => { const { r, run } = room('shrine'); r.obstacles = []; run.coins = 100; wait(r, 25); expect(run.coins).toBeLessThan(100); expect(run.coins).toBeGreaterThan(30); });
 });

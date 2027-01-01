@@ -30,7 +30,8 @@ Nada todavía.
 | 1.2 «Sala X de 6» y «¡Esquiva!» separados, y E2 | `src/core/goal.ts`, `src/ui/ui.ts`, `src/ui/ui.css`, `src/main.ts` | `tests/objetivo`, `e2e/objetivo.spec.ts`: la pastilla no cambia con el peligro; el aviso no tapa al héroe ni al que golpea; recursos a la vista | Hecho. Además, «6/6» se ve también ante el jefe y al elegir puerta |
 | E3 Esc y Atrás en Gráficos | `src/ui/device.ts` | `e2e/app.spec.ts` | Hecho |
 | 1.3 Objetivo con destino visible | `src/core/goal.ts`, `src/core/news.ts`, `src/ui/ui.ts`, `src/main.ts` | `tests/objetivo.test.ts`, `e2e/objetivo.spec.ts`: punto en el menú, Equipo y pieza resaltados, uno cada vez; se quita al equipar | Hecho. También vale para «Elige tu próxima expedición» (Mapa) y el encargo de Tomo (Diario). Si sales de expedición sin ponértela, no insiste más |
-| 1.4 Soltar solo cuando sirve | `src/ui/ui.ts`, `src/main.ts`, `src/core/room.ts` | `tests/peso.test.ts`, `e2e/peso.spec.ts`: ligero, ni botón ni tecla; cargado, sí; prólogo y primera expedición sin bloqueo | En curso |
+| 1.4 Soltar solo cuando sirve | `src/ui/ui.ts`, `src/main.ts`, `src/core/room.ts` | `tests/peso.test.ts`, `e2e/peso.spec.ts`: ligero, ni botón ni tecla; cargado, sí; prólogo y primera expedición sin bloqueo | Hecho. Consecuencia: con la sala en calma, dejar la bolsa en el suelo también pide carga media o más |
+| 1.5 Indicador de peso | `src/ui/ui.ts`, `src/ui/ui.css`, `src/main.ts`, `src/core/room.ts` | `e2e/peso.spec.ts`: tres estados con icono, palabra y color, sin cortes a 360 px; aviso al cambiar | En curso |
 
 ## Informe de la Fase 0
 
