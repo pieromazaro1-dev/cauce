@@ -7,7 +7,7 @@ Consulta: **2027-01-01**. No repite `ANALISIS_TOP.md`, `INVESTIGACION.md` ni `IN
 - **77** enseñan algún menú. De los otros **23** solo se vio la partida: cuentan como juego revisado, no como prueba de cómo es su menú.
 - **Pausa vista en 29 juegos.** Inventario, equipo, colección o elección de personaje, en unos 69.
 - Lo que más se repite: seguir jugando va primero, el juego se ve apagado detrás, entre 3 y 8 opciones, héroe grande al centro con sus huecos y menú lejos de los mandos.
-- **En rojo:** el tema «pasos y esquiva». No puedo oír y solo hay evidencia escrita de dos juegos.
+- **En rojo:** la fase pide cinco juegos de nivel A por tema. Cinco temas llegan. En habilidades (2), puertas (5) y oscuridad (6) hay cinco juegos, pero parte es texto leído, nivel B. En pasos y esquiva (7) no puedo oír: solo hay texto de dos juegos.
 
 ## Cómo se hizo
 - **Puestos.** Steam, por reseñas positivas según SteamSpy en cada etiqueta, o por jugadores simultáneos; App Store de Estados Unidos; ventas oficiales de Nintendo; y Poki, que no publica un top: se anota el orden en que aparece en su portada. «Top» significa eso, no una opinión. Las listas cambian a diario.

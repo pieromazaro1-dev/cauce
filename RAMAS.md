@@ -7,6 +7,7 @@ Revisado el 2027-01-01 en GitHub, no en una copia local. Todas las ramas locales
 | Rama | Último commit | Fecha | Versión | Qué contiene |
 |---|---|---|---|---|
 | [`fase-rpg-9`](https://github.com/pieromazaro1-dev/valdehondo/tree/fase-rpg-9) | [el último](https://github.com/pieromazaro1-dev/valdehondo/commits/fase-rpg-9) | 2027-01-01 | 0.26.0 | **El juego más avanzado:** todo lo anterior, cierre y auditoría. **Rama oficial** |
+| [`mundo-y-menus`](https://github.com/pieromazaro1-dev/valdehondo/tree/mundo-y-menus) | [el último](https://github.com/pieromazaro1-dev/valdehondo/commits/mundo-y-menus) | 2027-01-01 | 0.26.0 | Encargo v6, **sin publicar**. Fase 0: investigación y auditoría; el juego es el mismo |
 | [`inicio-guiado`](https://github.com/pieromazaro1-dev/valdehondo/tree/inicio-guiado) | [el último](https://github.com/pieromazaro1-dev/valdehondo/commits/inicio-guiado) | 2027-01-01 | 0.26.0 | Inicio guiado, menú recogido y cinco regiones a pie. Sale de `fase-rpg-9`. Ya está en la oficial |
 | [`capas-3d`](https://github.com/pieromazaro1-dev/valdehondo/tree/capas-3d) | [el último](https://github.com/pieromazaro1-dev/valdehondo/commits/capas-3d) | 2026-12-31 | 0.25.0 | Doce capas gráficas. Ya está en la oficial |
 | [`capas-3d-copia-p4`](https://github.com/pieromazaro1-dev/valdehondo/tree/capas-3d-copia-p4) | [el último](https://github.com/pieromazaro1-dev/valdehondo/commits/capas-3d-copia-p4) | 2026-12-31 | 0.23.0 | Copia intermedia del Prompt 4. Ya no hace falta |
