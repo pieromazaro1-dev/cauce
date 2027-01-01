@@ -8,7 +8,8 @@ import { gearFigure } from './wear';
 /** Amuletos y mochilas hechos por código: ningún paquete gratuito traía piezas a juego. */
 type Bit = [T.BufferGeometry, number, number?, number?, number?];
 const cord: Bit = [new T.TorusGeometry(0.5, 0.035, 5, 24), 0x8a5a34, 0, 0.55];
-const GEAR: Record<string, () => Bit[]> = {
+/** Cada accesorio y mochila, también los legendarios, tiene la suya. */
+export const GEAR: Record<string, () => Bit[]> = {
   tooth: () => [cord, [new T.ConeGeometry(0.2, 0.75, 7).rotateZ(3.1416), 0xeef2fa, 0, -0.25], [new T.CylinderGeometry(0.22, 0.22, 0.14, 8), 0x9aa6bb, 0, 0.1]],
   bell: () => [cord, [new T.CylinderGeometry(0.14, 0.4, 0.55, 12), 0xe0ac3a, 0, -0.2], [new T.SphereGeometry(0.15, 10, 6), 0xffd45e, 0, 0.08], [new T.SphereGeometry(0.1, 8, 6), 0x7a5620, 0, -0.52]],
   ring: () => [[new T.TorusGeometry(0.42, 0.09, 8, 28), 0xe0ac3a, 0, -0.1], [new T.OctahedronGeometry(0.24), 0xe0455e, 0, 0.45]],
@@ -24,6 +25,17 @@ const GEAR: Record<string, () => Bit[]> = {
   sack: () => [[new T.SphereGeometry(0.55, 12, 8).scale(1, 0.95, 0.85), 0xc9a066, 0, -0.18], [new T.CylinderGeometry(0.34, 0.18, 0.3, 10), 0xb58a50, 0, 0.45], [new T.TorusGeometry(0.2, 0.05, 6, 14).rotateX(1.571), 0x7a4a26, 0, 0.31]],
   frame: () => [[new T.BoxGeometry(0.8, 0.85, 0.4), 0x8a5a34, 0, -0.1], ...[-0.45, 0.45].map((x): Bit => [new T.BoxGeometry(0.09, 1.4, 0.09), 0x5b3a20, x, 0]), [new T.CylinderGeometry(0.17, 0.17, 1.05, 10).rotateZ(1.571), 0x4f8fa8, 0, 0.5, 0.05], [new T.BoxGeometry(0.86, 0.1, 0.46), 0xd9a640, 0, -0.1]],
   satchel: () => [[new T.TorusGeometry(0.42, 0.045, 5, 20, 3.1416), 0x6b4326, 0, 0.15], [new T.BoxGeometry(0.95, 0.65, 0.3), 0xa0622f, 0, -0.2], [new T.BoxGeometry(1, 0.36, 0.36), 0x7f4a22, 0, -0.03], [new T.BoxGeometry(0.16, 0.18, 0.4), 0xffd45e, 0, -0.2]],
+  // Legendarios.
+  nameless: () => [[new T.TorusGeometry(0.42, 0.09, 8, 28), 0xb4b0c4, 0, -0.1], [new T.TorusGeometry(0.17, 0.05, 6, 4).rotateZ(0.785), 0x8d88a2, 0, 0.47], [new T.BoxGeometry(0.06, 0.24, 0.2).rotateZ(0.5), 0x3a3550, 0.3, -0.4]],
+  undertow: () => [[new T.TorusGeometry(0.42, 0.09, 8, 28), 0x2f7f9a, 0, -0.1], [new T.TorusGeometry(0.2, 0.08, 7, 16, 4.4).rotateZ(-0.5), 0x8fe0f0, 0, 0.52], [new T.SphereGeometry(0.08, 8, 6), 0xffffff, 0.27, 0.6], [new T.SphereGeometry(0.055, 8, 6), 0xffffff, 0.38, 0.42]],
+  evergreen: () => [[new T.TorusGeometry(0.42, 0.08, 7, 28), 0x7a5a34, 0, -0.1], ...[-1, 1].map((s): Bit => [new T.SphereGeometry(0.2, 8, 6).scale(0.55, 1.5, 0.3).rotateZ(-s * 0.7), s > 0 ? 0x6fc25a : 0x4f9a44, s * 0.2, 0.55]), [new T.SphereGeometry(0.15, 8, 6).scale(0.5, 1.4, 0.3).rotateZ(1.2), 0x6fc25a, -0.42, -0.34, 0.1]],
+  splitbell: () => [cord, ...[-1, 1].map((s): Bit => [new T.CylinderGeometry(0.14, 0.42, 0.58, 10, 1, false, s > 0 ? 0 : 3.1416, 3.1416).rotateZ(s * 0.22), s > 0 ? 0xe0ac3a : 0xb98426, s * 0.1, -0.24]), [new T.SphereGeometry(0.11, 8, 6), 0xff8a5c, 0, -0.56]],
+  sundisc: () => [cord, [new T.CylinderGeometry(0.3, 0.3, 0.1, 18).rotateX(1.571), 0xffd45e, 0, -0.3], [new T.CylinderGeometry(0.15, 0.15, 0.06, 14).rotateX(1.571), 0xfff3c0, 0, -0.3, 0.06], ...Array.from({ length: 8 }, (_, k): Bit => [new T.ConeGeometry(0.08, 0.2, 4).rotateZ(-k * 0.785), 0xff9d3c, Math.sin(k * 0.785) * 0.42, -0.3 + Math.cos(k * 0.785) * 0.42])],
+  kingsbane: () => [cord, [new T.CylinderGeometry(0.34, 0.3, 0.16, 12, 1, true), 0xffd45e, 0, 0], ...[-0.27, 0, 0.27].map((x): Bit => [new T.ConeGeometry(0.08, 0.24, 4), 0xffd45e, x, 0.18, 0.1]), ...[-0.2, 0.06, 0.3].map((x): Bit => [new T.ConeGeometry(0.1, 0.72, 5).rotateZ(3.1416 + x * 0.8), 0x8f2436, x, -0.42, 0.1])],
+  ownname: () => [cord, [new T.CylinderGeometry(0.46, 0.46, 0.1, 20).rotateX(1.571), 0xfff0c0, 0, -0.3], [new T.TorusGeometry(0.46, 0.05, 6, 24), 0xe0ac3a, 0, -0.3], [new T.SphereGeometry(0.12, 8, 6).scale(0.75, 2, 0.3).rotateZ(-0.6), 0x8a4fc0, 0.06, -0.22, 0.09], [new T.ConeGeometry(0.035, 0.26, 4).rotateZ(2.54), 0x3a2050, -0.16, -0.5, 0.1]],
+  bottomless: () => [[new T.TorusGeometry(0.42, 0.045, 5, 20, 3.1416), 0x4a3560, 0, 0.15], [new T.BoxGeometry(0.95, 0.65, 0.3), 0x5b3d7a, 0, -0.2], [new T.CylinderGeometry(0.33, 0.33, 0.04, 18).rotateX(1.571).scale(1, 0.75, 1), 0x120c20, 0, -0.18, 0.17], ...([[-0.14, -0.1, 0.06], [0.12, -0.24, 0.045], [0.06, -0.06, 0.03]] as const).map(([x, y, r]): Bit => [new T.OctahedronGeometry(r), 0xbfeaff, x, y, 0.22])],
+  shortfuse: () => [[new T.BoxGeometry(0.95, 0.14, 0.5), 0x5b3a20, 0, -0.52], ...[-0.3, 0, 0.3].map((x): Bit => [new T.CylinderGeometry(0.15, 0.15, 0.85, 10), 0xc8402e, x, -0.1]), [new T.BoxGeometry(0.98, 0.1, 0.36), 0xe6d5b0, 0, -0.1], [new T.TorusGeometry(0.2, 0.03, 5, 12, 3.1416), 0xd8c4a0, 0.2, 0.34], [new T.OctahedronGeometry(0.13), 0xffd45e, 0.4, 0.38], [new T.OctahedronGeometry(0.08), 0xff8a3c, 0.5, 0.5]],
+  paidoff: () => [[new T.TorusGeometry(0.42, 0.045, 5, 20, 3.1416), 0x33512f, 0, 0.15], [new T.BoxGeometry(0.95, 0.65, 0.3), 0x4f7a45, 0, -0.2], [new T.BoxGeometry(0.5, 0.52, 0.04), 0xfff6dc, 0, -0.14, 0.18], [new T.BoxGeometry(0.07, 0.18, 0.04).rotateZ(0.7), 0xc8402e, -0.1, -0.18, 0.22], [new T.BoxGeometry(0.07, 0.36, 0.04).rotateZ(-0.6), 0xc8402e, 0.06, -0.11, 0.22]],
 };
 function model(id: string): T.Object3D {
   const g = new T.Group(); for (const [geo, c, x = 0, y = 0, z = 0] of GEAR[id]()) { const m = new T.Mesh(geo, new T.MeshLambertMaterial({ color: c, side: T.DoubleSide })); m.position.set(x, y, z); g.add(m); } return g;
@@ -47,11 +59,11 @@ export function drawIcon(renderer: T.WebGLRenderer, base: string, hero: Hero, si
   const b = baseOf(base), id = b.from ?? base, s = new T.Scene(), box = new T.Box3(), key = new T.DirectionalLight(0xfff0dd, 2.6), hold = new T.Group(); let actor: Actor | undefined, half: number;
   key.position.set(2, 3, 4); s.add(new T.HemisphereLight(0xffffff, 0x665577, 2.2), key, hold); s.background = new T.Color(b.legend ? 0x5a3c10 : 0x2c2440);
   const cam = new T.OrthographicCamera(-1, 1, 1, -1, 0.1, 40);
-  if (b.slot === 'armor') { actor = new Actor(hero, { wear: { armor: base } }); actor.root.scale.setScalar(1); actor.root.rotation.y = 0.35; actor.play('Idle'); actor.update(0.4); hold.add(actor.root); half = 0.72; cam.position.set(0, 0.92, 10); }
+  if (b.slot === 'armor') { actor = new Actor(hero, { wear: { armor: base } }); actor.root.scale.setScalar(1); actor.root.rotation.y = 0.35; actor.play('Idle'); actor.update(0.4); hold.add(actor.root); half = 0.68; cam.position.set(0, 0.84, 10); }
   else {
     if (b.weapon) { const w = b.weapon, main = prop('armas', w.model), two = w.shield; if (w.model.startsWith('crossbow')) flat(main); else main.rotation.y = 0.35; hold.add(main); if (two) { const o = prop('armas', two); if (two === w.model) { flat(o); main.position.x -= 0.42; o.position.x += 0.42; o.position.y -= 0.3; } else { o.position.set(0.25, 0.25, -0.35); o.rotation.y = 0.3; } hold.add(o); } if (w.model[0] === '~') main.rotation.y = 0; hold.rotation.z = w.model === 'spellbook_open' ? 0 : -0.72; if (w.model === 'spellbook_open') hold.rotation.x = 0.7; }
     else if (b.slot === 'helm' || b.slot === 'boots') { hold.add(gearFigure(base)); hold.rotation.set(0.22, b.slot === 'helm' ? -0.5 : -0.7, 0); }
-    else { hold.add(model(id)); hold.rotation.set(0.12, -0.45, 0); }
+    else { hold.add(model(GEAR[base] ? base : id)); hold.rotation.set(0.12, -0.45, 0); }
     hold.updateMatrixWorld(true); box.setFromObject(hold, true); const c = box.getCenter(new T.Vector3()), z = box.getSize(new T.Vector3()); half = Math.max(z.x, z.y) / 2 * 1.12; cam.position.set(c.x, c.y, c.z + 15);
   }
   plain(hold);
