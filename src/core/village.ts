@@ -3,7 +3,7 @@ import { hasWork, wellOpen } from './works';
 import { Rng } from './rng';
 import { Noise } from './noise';
 import type { Building, Profile } from './profile';
-import type { Room } from './room';
+import type { Obstacle, Room } from './room';
 import type { Hour } from './today';
 import { ORDER, ZONES, type ZoneId } from './run';
 
@@ -60,6 +60,16 @@ const BROTHER: [number, number] = [5.6, 2.2];
 export const bridgeFree = (x: number, z: number) => Math.abs(x - river(z)) > 2.6;
 /** Puerta de cada zona. La de la Cripta está al fondo del camino central. */
 export const GATES: Record<ZoneId, [number, number]> = { crypt: [0, -12.2], forest: [-16.6, 3.6], mines: [16.4, -4], ruins: [15.4, -9.4], palace: [-15.6, -10.2] };
+/** Lo que no se atraviesa en cada entrada: hoja, marco y muro de al lado. Sigue a lo que pintan `places.ts` y `gateways()`. */
+const SHUT: Record<ZoneId, (open: boolean) => Obstacle[]> = {
+  crypt: () => [{ x: 0, z: -13.9, hw: 3.6, hd: 1 }, ...[-2.7, 2.7].map(x => ({ x, z: -13.1, hw: 1.1, hd: 0.85 }))],
+  forest: () => [{ x: -18.5, z: 3.6, hw: 1, hd: 2.3 }],
+  // La verja está girada: cinco escalones siguen su línea. Rectos, para frenar en seco y no resbalar fuera del alcance de entrar.
+  mines: () => [{ x: 18, z: -6.95, hw: 0.8, hd: 0.75 }, ...Array.from({ length: 5 }, (_, k) => ({ x: 17.46 + k * 0.3, z: -5.8 + k * 0.78, hw: 0.9, hd: 0.4 }))],
+  // Cerradas, los matorrales salen más que las columnas.
+  ruins: open => [{ x: 15.9, z: -11.4, hw: 2.9, hd: open ? 1.05 : 1.6 }],
+  palace: () => [{ x: -15.6, z: -12.3, hw: 3.2, hd: 1.1 }],
+};
 /** Arco dorado, camino de la Cripta: medio ancho y sitio. */
 export const ARCH: [number, number] = [2.2, -8.6];
 /** Puesto de Olmo: figura y mostrador. */
@@ -82,6 +92,6 @@ export function villageRules(room: Room, p: Profile, hour: Hour = 'day', fresh =
   p.names.forEach((n, k) => { const at = mood ? MOOD[mood][k] : HOURS[hour]?.at[k] ?? FOLK[k]; if (at) room.addUse('npc', at[0], at[1], 1.6, { ref: 'lost:' + n }); });
   room.folk = routines(room, hour, mood);
   for (const [b, s] of Object.entries(SPOTS)) if (!p.build[b as Building]) room.addUse('site', s.sx, s.sz, 1.5, { ref: b });
-  for (const z of ORDER) room.addUse(ZONES[z].open(p) ? 'crypt' : 'closed', ...GATES[z], 2, { ref: z });
+  for (const z of ORDER) { room.addUse(ZONES[z].open(p) ? 'crypt' : 'closed', ...GATES[z], 2, { ref: z }); room.obstacles.push(...SHUT[z](ZONES[z].open(p))); }
   if (p.flags.ending) { room.addUse('npc', ...BROTHER, 2, { ref: 'brother' }); room.obstacles.push({ x: BROTHER[0], z: BROTHER[1], r: 0.5 }, { x: FEAST[0], z: FEAST[1], r: 0.75 }); }
 }
