@@ -3,7 +3,21 @@
 Rama `inicio-guiado`, desde `fase-rpg-9` (`9f5636b`, versión 0.25.0). Instrucciones: [PROMPT_VALDEHONDO_v4.md](PROMPT_VALDEHONDO_v4.md).
 **No se publica** ni se tocan `main`, `fase-rpg-9` ni `docs/` hasta que el dueño escriba «PUBLICA».
 
-**Fase actual:** 12. Desde el 2027-01-01 el dueño pidió encadenar las fases sin «SIGUE»: cada una se revisa al menos cinco veces. Nada se publica sin «PUBLICA».
+**Fase actual:** 13. Desde el 2027-01-01 el dueño pidió encadenar las fases sin «SIGUE»: cada una se revisa al menos cinco veces. Nada se publica sin «PUBLICA».
+
+## Fase 12 · Gráficos: solo lo que faltaba (cerrada)
+
+Miradas de cerca las salas de las cinco zonas, las puertas, el agua y el equipo. Dos cambios; ninguno añade capas ni trabajo por fotograma.
+
+| Visto | Beneficio | Coste | ¿Se hace? |
+|---|---|---|---|
+| Ruinas: camino, suelo y piedra del mismo color | Alto: no se veía por dónde pasar | Ninguno: solo cambian colores | **Sí** · `ruinas-antes.jpg`, `ruinas-despues.jpg` |
+| La niebla tapa los cofres en Bosque y Minas | Alto: se pasaba de largo | Ninguno medible: un material que ya existía | **Sí** · `cofres-antes-despues.jpg`. El cofre falso lleva el mismo, para no delatarse |
+| Orilla del lago con alguna punta | Bajo | Más triángulos | No |
+| Muros y manchas que se repiten | Bajo: el ruido por semilla ya las varía | Texturas nuevas que descargar | No |
+| Equipo borroso o estirado | No se ha visto | — | No |
+
+Fotogramas lentos en combate con 12 enemigos, 0.25.0 frente a esta versión, media de tres vueltas: Cripta 37 y 40 %, Bosque 2,5 y 4,2 %, Ruinas 0,2 y 1,9 %, Palacio 34 y 47 %. Minas, con cinco vueltas: 38 y 36 %. Cada medida varía mucho de una vuelta a otra (en el Palacio, de 8 a 48 % con la misma versión), así que no demuestran ni mejora ni pérdida.
 
 ## Fase 11 · Zonas vivas (cerrada)
 
