@@ -18,3 +18,10 @@ test('gráficos: cada capa se apaga y se enciende sin salir de la partida, y se 
 test('la física nunca mueve al jugador: quieto un rato, no cambia de sitio', async ({ page }) => {
   await village(page, 'hunter'); const at = () => page.evaluate(() => { const h = (window as any).__vh.room.hero; return [h.x, h.z]; }), a = await at(); await page.waitForTimeout(2500); expect(await at()).toEqual(a);
 });
+
+test('el aspecto completo se prepara en plena partida de uno en uno, y llega entero (E6)', async ({ page }) => {
+  await page.addInitScript(() => { const P = WebGL2RenderingContext.prototype, link = P.linkProgram, w = window as any; w.__turn = 0; w.__links = []; P.linkProgram = function (p) { w.__links.push(w.__turn); return link.call(this, p); }; const f = () => { w.__turn++; requestAnimationFrame(f); }; requestAnimationFrame(f); });
+  await village(page); const full = () => page.evaluate(() => (window as any).__vh.stage.renderer.info.programs.filter((p: any) => /materia,\d,\dtrue/.test(p.cacheKey)).length), from = await page.evaluate(() => (window as any).__turn);
+  await expect.poll(full, { timeout: 20000 }).toBeGreaterThanOrEqual(6); await expect.poll(() => page.evaluate(() => (window as any).__vh.stage.changing), { timeout: 20000 }).toBe(false);
+  const most = await page.evaluate(from => { const n: Record<number, number> = {}; for (const t of (window as any).__links) if (t > from) n[t] = (n[t] ?? 0) + 1; return Math.max(0, ...Object.values(n)); }, from); expect(most).toBe(1);
+});

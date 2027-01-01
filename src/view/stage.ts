@@ -105,8 +105,10 @@ export class Stage {
   /** Con la partida ya en marcha, prepara de fondo el aspecto completo y lo cambia al estar listo: así abrir el juego no tarda más. */
   finish(dt: number) {
     if (this.changing) this.changing = enrich();
-    if (this.ready || (this.played += dt) < 1.5) return; this.ready = true; richer(); const done = this.lens.ready(this.renderer, samples(), this.cam, this.scene); simpler(); void done.catch(() => {}).then(() => { richer(); this.changing = true; });
+    if (this.ready || (this.played += dt) < 1.5) return; this.ready = true; void this.ripen().catch(() => {}).then(() => { richer(); this.changing = true; });
   }
+  /** De uno en uno: preparar las seis variantes a la vez ocupa el procesador y el juego da tirones. Solo es completo lo que se pide entre `richer` y `simpler`. */
+  private async ripen() { for (const o of [...samples().children]) { richer(); const done = this.lens.ready(this.renderer, o, this.cam, this.scene); simpler(); await done; } }
   private film?: Film; private filmS = 4;
   get inFilm() { return !!this.film; }
   /** Cinemática: ocupa la pantalla entera mientras el juego espera. */
