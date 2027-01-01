@@ -5,6 +5,12 @@ const keys = new Set<string>();
 let id = -1, ox = 0, oy = 0, vx = 0, vy = 0;
 const KEYS: Record<string, [number, number]> = { KeyW: [0, -1], ArrowUp: [0, -1], KeyS: [0, 1], ArrowDown: [0, 1], KeyA: [-1, 0], ArrowLeft: [-1, 0], KeyD: [1, 0], ArrowRight: [1, 0] };
 
+/** Con qué se juega ahora: lo último que se usó, no el tamaño de la pantalla. */
+let typing = matchMedia('(hover: hover) and (pointer: fine)').matches;
+export const byKeys = () => typing;
+window.addEventListener('pointerdown', e => { typing = e.pointerType === 'mouse' && matchMedia('(any-pointer: fine)').matches; }, true);
+window.addEventListener('keydown', e => { if (/^(Key|Arrow|Digit|Space|Enter|Tab|Escape)/.test(e.code)) typing = true; }, true);
+
 export function releaseInput() { id = -1; vx = vy = 0; keys.clear(); stick.hidden = true; }
 export function bindInput(area: HTMLElement, onFirst: () => void) {
   area.addEventListener('pointerdown', e => {

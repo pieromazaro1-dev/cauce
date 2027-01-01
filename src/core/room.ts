@@ -1,3 +1,4 @@
+import { focus, within } from './focus';
 import { nextNote } from './lore';
 import { isBoss, BOONS, ENEMIES, LOST, baseOf, type BoonId, type EnemyKind, type Shot, type Trait } from './data';
 import { CLASSES, SKILLS, type SkillId } from './hero';
@@ -98,7 +99,7 @@ export class Room {
   st: Stats;
   cleared = false;
   time = 0;
-  near: Usable | null = null;
+  near: Usable | null = null; /** En la aldea: a quién se nombra, aunque aún no se llegue a tocar. */ facing: Usable | null = null;
   /** Solo en las salas de pelea de las Minas. */
   tide?: Tide;
   /** Solo en las salas de pelea del Palacio. */
@@ -349,6 +350,7 @@ export class Room {
     }
     this.near = null; let best = 1e9;
     for (const u of this.uses) { if (u.used) continue; const d = Math.hypot(u.x - h.x, u.z - h.z); if (d < u.r + 0.35 && d < best) { best = d; this.near = u; } }
+    if (this.type === 'village') { const f = this.facing = focus(this.uses, h.x, h.z, this.facing); this.near = f && within(f, h.x, h.z) ? f : null; }
     const u = this.near as Usable | null;
     if (u && (this.cleared || this.type === 'village') && ((u.auto && best < 1.1) || (i.use && !u.auto))) this.activate(u);
   }

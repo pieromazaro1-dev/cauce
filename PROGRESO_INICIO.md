@@ -3,7 +3,22 @@
 Rama `inicio-guiado`, desde `fase-rpg-9` (`9f5636b`, versión 0.25.0). Instrucciones: [PROMPT_VALDEHONDO_v4.md](PROMPT_VALDEHONDO_v4.md).
 **No se publica** ni se tocan `main`, `fase-rpg-9` ni `docs/` hasta que el dueño escriba «PUBLICA».
 
-**Fase actual:** 1 terminada, pendiente de que el dueño apruebe de oído el agua. **Siguiente paso:** Fase 2, cuando escriba «SIGUE».
+**Fase actual:** 2 terminada. **Siguiente paso:** Fase 3, cuando el dueño escriba «SIGUE».
+
+## Fase 2 · Aldea sin lluvia de rótulos (2027-01-01)
+
+- Un solo rótulo: lo decide `core/focus.ts`, y es lo mismo que responde a la E o al botón. Se nombra a 1,6 del alcance de uso; otro solo le quita el sitio si está 0,5 más cerca.
+- «!» en quien tiene algo que contar; relleno en dorado, el destino de la misión elegida. Fuera de la pantalla sigue la flecha, que se aparta del rótulo.
+- Teclado: pastilla «E · Hablar con Tomo» encima del vecino. Dedo: nombre encima y botón corto («Hablar»). Lo decide la última entrada usada (`byKeys()` en `ui/input.ts`); la Fase 5 parte de ahí.
+- Salas: las puertas siguen con su rótulo, y ahora también se ven en PC y desde lejos; ya no quedan bajo la caja de misión.
+- Letra de los rótulos: de 13 a 16 px (18 con texto grande).
+
+| Rótulos a la vez | 360×640 | 390×844 | 844×390 | 1280×720 | 1920×1080 |
+|---|---|---|---|---|---|
+| 0.25.0 | 7 | 6 | 7 | 8 | 10 |
+| Ahora, como mucho | 1 | 1 | 1 | 1 | 1 |
+
+**Pruebas:** 438 reglas (`tests/rotulos.test.ts`, nueva); 119 de Chrome y 5 del motor de Safari; recorrido de la aldea en PC, móvil y apaisado en `e2e/inicio.spec.ts`. **Fluidez de la aldea**, seis aperturas alternadas: 16,3 % de fotogramas lentos frente a 16,9 % de la 0.25.0. Evidencias en `evidencias/fase-2/`.
 
 ## Fase 1 · Cuatro fallos (2026-12-31)
 
@@ -59,7 +74,7 @@ Capturas y datos: `evidencias/fase-0/`.
 | Puertas | También se cruza la entrada del Bosque, cerrada o abierta (x = −18,05; marco en −17,9), y en las Ruinas se entra en los matorrales que la cierran (z = −10,75). En el Palacio el muro frena antes |
 | Agua | En el río solo suena el chapoteo: ni tintineo ni pasos. En las Minas con carga, 17 chapoteos por 1 paso con tintineo. El chapoteo tiene su centro en 2.750 Hz, con el 45 % de la energía por encima de 2.500 y casi nada grave. Sospechoso principal: su propio timbre. Falta confirmarlo de oído |
 | Tutorial | En PC también dice «Arrastra el dedo» y «Toca…» (`lesson.ts`, `main.ts`) |
-| Puertas de las salas | En PC a 1280×720 los rótulos no se ven al acabar la sala 1: se ocultan a menos de 90 px del borde superior (`drawLabels()`). En móvil los tapan la caja de misión y los botones |
+| Puertas de las salas (arreglado en la Fase 2) | En PC a 1280×720 los rótulos no se ven al acabar la sala 1: se ocultan a menos de 90 px del borde superior (`drawLabels()`). En móvil los tapan la caja de misión y los botones |
 | Victoria | En 844×390 el botón «A la aldea» queda cortado |
 | `referencias-ui/` | Ya está en el repositorio |
 
@@ -93,6 +108,7 @@ El resto de la tabla se confirma.
 | 13 Validación | pruebas y documentos |
 
 ## Decisiones
+- Agua: el dueño aprobó el sonido grabado con el «SIGUE» de la Fase 2.
 - Las herramientas de medida quedan en `herramientas/inicio-guiado/` para repetir lo mismo en cada fase.
 - Fluidez: se mantienen los topes de 18 y 34 ms; en vez de «+0,5 ms» se compara el porcentaje de fotogramas lentos alternando versiones (aceptado con el «SIGUE» de la Fase 1).
 - En plena expedición se guarda solo el nombre: guardar lo demás permitiría repetir la sala con lo ya ganado.
@@ -103,5 +119,4 @@ El resto de la tabla se confirma.
 
 ## Sin probar
 - Teléfono real: fluidez, calor, batería y sonido.
-- Timbre del agua de oído: lo aprueba el dueño.
 - Al publicar: `docs/ARQUITECTURA.md` dice que todo el sonido es por código; ya hay un efecto grabado.
