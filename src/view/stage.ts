@@ -9,7 +9,7 @@ import { drawIcon } from './relics';
 import { Actor, loaded, piece, prop, type CharId, type Wear } from './assets';
 import { Beast, type Figure } from './beast';
 import { foeActor } from './foes';
-import { Arcs, Particles, ZoneMark, beam, glow, glowTex } from './fx';
+import { Arcs, Particles, ZoneMark, beam, footprint, glow, glowTex } from './fx';
 import { DECK, FLOOD, SINK } from './mine';
 import { ripple } from './alive';
 import { fauna } from './fauna';
@@ -58,7 +58,7 @@ export class Stage {
   private hemi = new T.HemisphereLight(); private sun = new T.DirectionalLight();
   private foes = new Map<number, Foe>(); private npcs = new Map<number, Figure>(); private zones = new Map<number, ZoneMark>(); private loot = new Map<number, T.Object3D>();
   private flying = new Map<number, T.Object3D>(); private shell?: T.Mesh;
-  private coins: T.InstancedMesh; private bars: T.InstancedMesh; private blobs: T.InstancedMesh;
+  private coins: T.InstancedMesh; private bars: T.InstancedMesh; private blobs: T.InstancedMesh; /** Mancha bajo el héroe: más llena que las demás, porque su propio cuerpo tapa el centro. */ private foot = footprint();
   private pile = new T.Group(); private gearKey = ''; private pileKey = -1;
   private focus = new T.Vector3(); private shake = 0; private time = 0; private dist = 22; private heroState = '';
   private lift = 0; private dim = 1; private carts: { m: T.Object3D; t: number; x: number; z: number; ang: number; len: number }[] = []; private slowT = 0; private slowN = 0; ratio = 2; shaking = true;
@@ -71,6 +71,7 @@ export class Stage {
     prop('mazmorra', 'coin'); this.coins = inst(coin, surface({ map: piece('mazmorra', 'coin').mat.map, tint: false, body: true }), 160); // Material propio: si lo compartiera con las salas, se recalcularía en cada fotograma.
     this.coins.castShadow = false;
     this.bars = inst(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({ depthTest: false, transparent: true, fog: false }), 40); this.bars.renderOrder = 9;
+    this.scene.add(this.foot);
     this.blobs = inst(new T.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ map: glowTex, color: 0, transparent: true, opacity: 0.8, depthWrite: false }), 30); this.blobs.renderOrder = 1;
     this.scene.add(this.hemi, this.sun, this.sun.target, this.bits.points, this.arcs.group); for (const l of [this.hemi, this.sun]) l.layers.enable(SHINY); this.scene.fog = new T.Fog(0, 20, 50);
     addEventListener('resize', () => this.resize()); this.resize();
@@ -322,7 +323,9 @@ export class Stage {
     if (h.moving > 0.4 && h.state === 'free' && !wet(h.x, h.z) && this.time > this.trod) { this.trod = this.time + 0.3 + room.burden * 0.04; this.onstep(home ? footing(h.x, h.z) : room.tide ? 'plank' : ({ crypt: 'slab', forest: 'grass', mines: 'slab', ruins: 'sand', palace: 'marble' } as const)[room.place], home ? 0 : room.load); const rain = this.climate.weather === 'rain' && (home || room.place === 'forest'); this.bits.burst(h.x - Math.sin(h.face) * 0.25, 0.1, h.z - Math.cos(h.face) * 0.25, rain ? 0xbcd4e8 : { crypt: 0x8f8aa8, forest: 0x7a9a5a, mines: 0x7c8a8c, ruins: 0xf0d8a0, palace: 0xcabce0 }[home ? 'ruins' : room.place], room.burden === 2 ? 5 : 2, 0.9, { up: rain ? 1.8 : 0.9, life: 0.4, grav: rain ? 9 : 1.5 }); }
 
     let bar = 0, blob = 0; const m = new T.Matrix4(), q = this.cam.quaternion, v = new T.Vector3(), sc = new T.Vector3(), c = new T.Color(), flat = new T.Quaternion();
-    const shadow = (x: number, z: number, s: number) => { if (blob < 30 && !wet(x, z)) this.blobs.setMatrixAt(blob++, m.compose(v.set(x, 0.045 + (tide?.onDeck(x, z) ? DECK : home ? up(x, z) : 0), z), flat, sc.set(s, 1, s))); }; shadow(h.x, h.z, 2); if (this.wade(0, h.x, h.z, wet, home ? RIVER_Y : FLOOD, 0.5, 1)) this.onsplash();
+    // Las losas llegan a 0,07 y la tierra de mina a 0,13: la mancha va por encima, o no se vería.
+    const over = home || room.place === 'forest' || room.place === 'ruins' ? 0.045 : tide || room.place === 'mines' || room.type === 'story' || room.type === 'secret' ? 0.14 : 0.09, foot = (x: number, z: number) => tide?.onDeck(x, z) ? DECK + 0.045 : over + (home ? up(x, z) : 0);
+    const shadow = (x: number, z: number, s: number) => { if (blob < 30 && !wet(x, z)) this.blobs.setMatrixAt(blob++, m.compose(v.set(x, foot(x, z), z), flat, sc.set(s, 1, s))); }; { const w = wet(h.x, h.z), f = this.foot; f.position.set(h.x, w ? (home ? RIVER_Y : FLOOD) + 0.18 : foot(h.x, h.z) + 0.005, h.z); f.material.opacity = w ? 0.72 : 0.78; } if (this.wade(0, h.x, h.z, wet, home ? RIVER_Y : FLOOD, 0.5, 1)) this.onsplash();
     for (const f of this.foes.values()) f.seen = false;
     for (const e of room.enemies) {
       const f = this.foes.get(e.id) ?? this.addFoe(e), d = ENEMIES[e.kind], moved = Math.hypot(e.x - f.x, e.z - f.z) / Math.max(dt, 0.001); const was = { x: f.x, z: f.z }; f.seen = true; f.x = e.x; f.z = e.z;
