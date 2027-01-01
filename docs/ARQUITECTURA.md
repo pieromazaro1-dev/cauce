@@ -32,7 +32,7 @@ La sala no conoce los gráficos: deja **eventos** (`hit`, `hurt`, `die`, `pick`�
 | Un solo material físico para todo, en `surface()` | Piedra, madera, metal, tela y cuero sin texturas nuevas; pocos programas gráficos que preparar al abrir | Lo que cambia entre objetos va en variables. Cada variante nueva alarga la carga |
 | Tres focos propios en vez de luces de la biblioteca | Cuestan menos en cada punto de la imagen | No dan sombra |
 | Calidad que baja sola | Por debajo de 54 fps baja nitidez, reflejos, resplandor y sombras, por pasos; si no gana, lo devuelve todo | La imagen puede cambiar durante la partida |
-| Sonido generado por código | Cero archivos y cero licencias | Suena sencillo |
+| Sonido generado por código, salvo los pasos en el agua (`src/audio/agua.mp3`, CC0) | Casi sin archivos ni licencias | Suena sencillo |
 
 ## Qué archivo tocar
 | Para cambiar | Archivo | Cuidado con |

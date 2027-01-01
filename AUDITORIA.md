@@ -1,6 +1,6 @@
 # Auditoría · `fase-rpg-9`
 
-Fecha: 2026-12-31, versión 0.25.0. `fase-rpg-9` es la rama oficial y de ella sale la web; el resto, en [`RAMAS.md`](RAMAS.md). Es el juego principal: https://pieromazaro1-dev.github.io/valdehondo/.
+Fecha: 2027-01-01, versión 0.26.0. `fase-rpg-9` es la rama oficial y de ella sale la web; el resto, en [`RAMAS.md`](RAMAS.md). Es el juego principal: https://pieromazaro1-dev.github.io/valdehondo/.
 
 ## Cola de 8 mejoras
 | Mejora | Versión | Rama | Estado |
@@ -1040,10 +1040,12 @@ El juego se sirve desde GitHub Pages: GitHub puede registrar la dirección IP de
 
 **Skills usadas:** `gamedev:game-visuals` (comparar la misma escena antes y después, y no subir lo que tapa el combate), `gamedev:shader-programming` (encontrar en qué orden se sumaba la luz que borraba la sombra) y `gamedev:performance-optimization` (medir las dos versiones alternadas).
 
-## Inicio guiado y regiones (sin publicar)
+## Inicio guiado y regiones (0.26.0)
 
 Rama `inicio-guiado`, fases 0 a 13. Detalle, medidas y fallos en [PROGRESO_INICIO.md](PROGRESO_INICIO.md).
 
 **Pruebas:** 471 reglas y el navegador completo en Chrome y en el motor de Safari (170 de 170), todas bien. App probada en un teléfono emulado. Partida de la 0.25.0 abierta sin perder nada.
 
 **Sin probar:** teléfonos reales y personas. **Privacidad:** sin cambios; ningún servicio ni dependencia nueva.
+
+**Publicada en la 0.26.0** el 2027-01-01, con la aprobación del dueño. La prueba con 5 personas sigue pendiente.

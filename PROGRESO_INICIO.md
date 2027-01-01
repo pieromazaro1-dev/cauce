@@ -1,9 +1,9 @@
 # Progreso · Inicio guiado
 
 Rama `inicio-guiado`, desde `fase-rpg-9` (`9f5636b`, versión 0.25.0). Instrucciones: [PROMPT_VALDEHONDO_v4.md](PROMPT_VALDEHONDO_v4.md).
-**No se publica** ni se tocan `main`, `fase-rpg-9` ni `docs/` hasta que el dueño escriba «PUBLICA».
+**Publicada como 0.26.0** el 2027-01-01, cuando el dueño escribió «PUBLICA».
 
-**Fase actual:** ninguna; las 13 están hechas. Falta la prueba con 5 personas y que el dueño escriba «PUBLICA». Desde el 2027-01-01 el dueño pidió encadenar las fases sin «SIGUE»: cada una se revisa al menos cinco veces. Nada se publica sin «PUBLICA».
+**Fase actual:** ninguna; las 13 están hechas. Falta la prueba con 5 personas. Desde el 2027-01-01 el dueño pidió encadenar las fases sin «SIGUE»: cada una se revisa al menos cinco veces. Nada se publica sin «PUBLICA».
 
 ## Fase 13 · Validación final (cerrada, salvo la prueba con personas)
 

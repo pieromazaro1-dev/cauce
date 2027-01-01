@@ -1,6 +1,6 @@
 # Cambios
 
-## Sin publicar · rama `inicio-guiado`
+## 0.26.0 — 2027-01-01 · Aprende jugando y sal al camino
 - **Aprender jugando:** el prólogo y las primeras expediciones enseñan una cosa cada vez. «Ya sé jugar» se lo salta.
 - **Un objetivo, siempre:** una frase corta y una flecha dorada dicen adónde ir.
 - **Menos pantalla:** el menú se recoge en un botón y la aldea ya no se llena de rótulos.

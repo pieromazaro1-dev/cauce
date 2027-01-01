@@ -7,7 +7,7 @@
 - Cinco personas que **no conozcan** el juego. Mejor si al menos tres usan su propio teléfono.
 - Una a una, unos 15 minutos cada una, con sonido.
 - Partida nueva: abrir el juego en una ventana privada del navegador.
-- Mientras la rama no esté publicada, se juega desde el ordenador: `npm run build` y `npm run dev:movil`. Los teléfonos entran por la misma wifi, en la dirección que sale en pantalla con el puerto 4180.
+- Se juega en https://pieromazaro1-dev.github.io/valdehondo/
 - Ten un cronómetro y una copia de la tabla de abajo.
 
 ## Qué decir

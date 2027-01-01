@@ -6,10 +6,8 @@ Con lo que traigas a casa mejoras tu equipo y reconstruyes la aldea.
 
 ![Valdehondo: aldea, combate, jefe, equipo y mapa](docs/capturas/119-m8-tienda.jpg)
 
-> **Versión 0.25.0**, 2026-12-31. Rama oficial: `fase-rpg-9`; de ella sale la web, y `main` se iguala al publicar. Las demás ramas: [`RAMAS.md`](RAMAS.md).
+> **Versión 0.26.0**, 2027-01-01. Rama oficial: `fase-rpg-9`; de ella sale la web, y `main` se iguala al publicar. Las demás ramas: [`RAMAS.md`](RAMAS.md).
 > Se puede jugar de principio a fin. Sin probar todavía en teléfonos reales ni con personas. Estado detallado: [`AUDITORIA.md`](AUDITORIA.md).
-
-> **En preparación, sin publicar:** la rama `inicio-guiado` añade un inicio que enseña jugando y cinco regiones que se recorren a pie. Ver [`PROGRESO_INICIO.md`](PROGRESO_INICIO.md).
 
 ## Qué hay hoy
 **Cinco zonas**, de seis salas cada una:
@@ -21,6 +19,8 @@ Con lo que traigas a casa mejoras tu equipo y reconstruyes la aldea.
 | Ruinas del Archivo | Venciendo en el Bosque | Un rayo que gira; las columnas lo tapan | El Archivista |
 | Palacio del Rey | Venciendo en las Ruinas | Losas que cobran monedas | El Rey sin Nombre; dos finales |
 | Minas Ahogadas, opcional | Venciendo en la Cripta | Agua que sube y arrastra | El Capataz |
+
+**De la aldea a cada zona se va a pie.** Cada región tiene un camino seguro, otro peligroso con cofre, un atajo que se abre para siempre y un vecino con consejos. A lo que ya conoces puedes ir directo desde el mapa. El inicio enseña una cosa cada vez, y «Ya sé jugar» se lo salta. Detalle: [`PROGRESO_INICIO.md`](PROGRESO_INICIO.md).
 
 **Tres clases.** Cada una lleva sus tres habilidades a la vez; la tercera se abre a nivel 4:
 
@@ -34,7 +34,7 @@ Hay 36 talentos, 12 por clase en dos rutas. **No hay nivel máximo:** tras la hi
 
 **Cada expedición cambia.** Las salas se generan con una semilla, que se puede compartir para jugar la misma. Las monedas pesan, hacen ruido y, si caes, tu bolsa te espera donde la dejaste.
 
-**Suena propio.** Nueve piezas de música y todos los efectos están escritos en código para este juego. El peligro añade capas a la música.
+**Suena propio.** Nueve piezas de música y casi todos los efectos están escritos en código para este juego; solo los pasos en el agua son una grabación, de uso libre. El peligro añade capas a la música.
 
 **Equipo.** Seis huecos: arma, casco, armadura, botas, amuleto y mochila. Son 69 objetos normales y 24 legendarios, en cuatro rarezas, con seis conjuntos. Se comparan, mejoran, funden, crean, compran y venden solo con monedas y materiales del juego. Arma, armadura, casco y botas se ven en el personaje.
 
