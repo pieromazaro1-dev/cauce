@@ -21,7 +21,7 @@ const level = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getIte
 const open = async (page: Page) => { await page.goto('/'); await page.waitForSelector('[data-e=play]'); };
 const account = async (page: Page) => { await page.locator('[data-e=saves]').tap(); await page.locator('[data-k="0"]').tap(); };
 const form = async (page: Page, how: 'in' | 'new', pass = 'secreto-largo') => { await account(page); await page.locator('[name=email]').fill('fran@ejemplo.test'); await page.locator('[name=pass]').fill(pass); await page.locator(`[data-${how}]`).tap(); };
-const phone = async (page: Page, net: Net) => { const c = await page.context().browser()!.newContext({ locale: 'es-ES', viewport: { width: 390, height: 844 }, hasTouch: true, baseURL: 'http://localhost:4181' }); await wire(c, net); const p = await c.newPage(); await open(p); return p; };
+const phone = async (page: Page, net: Net) => { const c = await page.context().browser()!.newContext({ locale: 'es-ES', viewport: { width: 390, height: 844 }, hasTouch: true, baseURL: new URL(page.url()).origin }); await wire(c, net); const p = await c.newPage(); await open(p); return p; };
 
 // Varios teléfonos y recargas por prueba: con el PC ocupado no caben en 40 s.
 test.describe.configure({ timeout: 90000 });

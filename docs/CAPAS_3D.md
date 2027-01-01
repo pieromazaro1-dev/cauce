@@ -253,6 +253,6 @@ En la tabla del cierre, «no se nota» habla del coste, no del aspecto. El dueñ
 
 **Pruebas.** Reglas: 363 de 363. Navegador: 115 de 115, con los motores de Chrome y Safari. Cero errores de consola en las capturas.
 
-**Rendimiento, sin dar por bueno.** Con el procesador cuatro veces más lento, la prueba falló una vez al esperar más de 5 s la entrada a las Minas; medida aparte, esa entrada tarda lo mismo que en la 0.24.0 (0,5 a 0,8 s) y el fallo no se repitió. En tres pasadas alternas, la 0.24.0 y la 0.25.0 dieron lo mismo: pasa una y fallan dos por fotogramas lentos. Ese rato otros programas del PC usaban la gráfica. Falta repetirla con el PC libre.
+**Rendimiento.** Con el procesador cuatro veces más lento, la 0.25.0 pasó tres de tres veces al repetir la prueba, con los mismos tiempos que la 0.24.0: 60 FPS de mediana en los seis sitios (16,7 a 16,8 ms). En aldea, Cripta, Minas y Palacio, el 5 % más lento llega a 33,5 ms, justo por debajo del límite de 34. Por eso la prueba falla si otros programas usan la gráfica, como pasó antes con las dos versiones. Falta medirla en un teléfono.
 
 **Pendiente.** Teléfono real.
