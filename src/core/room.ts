@@ -796,6 +796,10 @@ export class Room {
       if (d < 0.6) { this.picks.splice(this.picks.indexOf(p), 1); this.take(p); }
     }
   }
+  /** Recoge de golpe lo que quede por el suelo: nada se pierde al volver a casa. */
+  sweep() { const n = this.events.length; for (const p of this.picks.splice(0)) this.take(p); this.events.length = n; }
+  /** Cofres que se podrían abrir y siguen cerrados. */
+  get shut() { return this.uses.filter(u => !u.used && (u.kind === 'chest' || u.kind === 'hoard' || u.kind === 'gold' && (u.ref === 'free' || !!this.run?.keys))).length; }
   private take(p: Pickup) {
     const r = this.run; if (!r) return;
     let name: string | undefined;

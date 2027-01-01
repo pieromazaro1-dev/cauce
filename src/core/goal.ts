@@ -50,3 +50,5 @@ export const BEHIND: Record<RoomType, [number, Tx]> = {
   dark: [3, ['Cofre y favor', 'Chest and favour']], flood: [2, ['Cofre y favor', 'Chest and favour']], sleeper: [2, ['Cofre y favor', 'Chest and favour']], hoard: [3, ['Muchas monedas', 'Lots of coins']], boss: [3, ['Gran botín', 'Great loot']], secret: [0, ['Tesoro', 'Treasure']], village: [0, ['', '']] };
 export const RISK: Tx[] = [['Sin peligro', 'No danger'], ['Peligro bajo', 'Low danger'], ['Peligro medio', 'Medium danger'], ['Peligro alto', 'High danger']];
 export const WEIGHS: Tx[] = [['Peso: ligero', 'Load: light'], ['Peso: medio', 'Load: medium'], ['Peso: alto', 'Load: heavy']];
+/** «Has vencido al Tesorero». */
+export const beaten = (k: import('./data').EnemyKind): Tx => { const n = ENEMIES[k].name; return [`Has vencido a ${n[0]}`.replace(' a El ', ' al ').replace(' a La ', ' a la '), `You beat ${n[1].replace(/^The /, 'the ')}`]; };

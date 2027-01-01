@@ -3,7 +3,36 @@
 Rama `inicio-guiado`, desde `fase-rpg-9` (`9f5636b`, versión 0.25.0). Instrucciones: [PROMPT_VALDEHONDO_v4.md](PROMPT_VALDEHONDO_v4.md).
 **No se publica** ni se tocan `main`, `fase-rpg-9` ni `docs/` hasta que el dueño escriba «PUBLICA».
 
-**Fase actual:** 7. Desde el 2027-01-01 el dueño pidió encadenar las fases sin «SIGUE»: cada una se revisa al menos cinco veces. Nada se publica sin «PUBLICA».
+**Fase actual:** 9. Desde el 2027-01-01 el dueño pidió encadenar las fases sin «SIGUE»: cada una se revisa al menos cinco veces. Nada se publica sin «PUBLICA».
+
+## Fase 8 · Objetos con identidad (cerrada)
+
+Los 93 objetos tienen icono, ninguno se confunde con otro y todos se pueden llevar puestos.
+
+| Criterio | Estado | Prueba |
+|---|---|---|
+| Lista de los que fallaban | ✅ | 1 sin icono ni figura («Cara de piedra»), 1 sin figura puesta propia («Corazón de zarza»), 10 legendarios calcados de su pieza normal |
+| Cero objetos sin diseño | ✅ | `tests/objetos.test.ts`, `e2e/objetos.spec.ts` (pinta, compara y viste todos) |
+| Rareza por marco y símbolo | ✅ | ● ◆ ★ ✦, además del color |
+| Hoja de muestra a 48 px | ✅ | `evidencias/fase-8/objetos-48px.jpg`; se repite con `herramientas/inicio-guiado/objetos.mjs` |
+
+**Fallo grave encontrado:** en la 0.25.0 publicada, llevar puesto «Cara de piedra» (casco legendario de las Ruinas) da un error al dibujar al héroe. Comprobado en `docs/`. Arreglado aquí; llega a los jugadores al publicar.
+
+Las piezas nuevas están hechas por código: no hay descargas ni licencias nuevas. Las cinco armas legendarias conservan la forma de su arma normal, con fondo dorado, destellos y brillo propio. El dueño delegó la elección de la muestra: se hicieron solo las que fallaban.
+
+## Fase 7 · Victoria que se siente (cerrada)
+
+Vencer, volver y caer acaban en la misma pantalla: logro, botín con rareza y «Mejor que lo que llevas», monedas y nivel que suben, y lo que se abre. La fiesta dura 1,5 s y se salta con un toque.
+
+| Criterio | Estado | Prueba |
+|---|---|---|
+| 0, 1 y 12 objetos, con legendario y con subida de nivel | ✅ | `e2e/final.spec.ts`, `tests/final.test.ts` |
+| Móvil apaisado y cinco tamaños más, letra de 16 px o mayor, botón siempre visible | ✅ | `e2e/final.spec.ts` |
+| Movimiento reducido: todo sale puesto | ✅ | `e2e/final.spec.ts` |
+| Se recoge todo el suelo; si queda un cofre, avisa | ✅ | `e2e/final.spec.ts` |
+| Volver y caer, con su tono y sin fiesta | ✅ | `e2e/final.spec.ts` |
+
+Arreglado de paso: repetir una zona en un peligro bajo anunciaba como nuevo un peligro ya abierto. «Seguir» en la Pesadilla sigue siendo la puerta de la sala: la pantalla sale al volver a casa. Capturas: `evidencias/fase-7/`.
 
 ## Fase 6 · Aprender jugando (cerrada)
 

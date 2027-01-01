@@ -17,6 +17,7 @@ import { CHAPTERS, CLUES, FILM, MYSTERIES, chapter, known, loreOf, noteOf, NOTES
 import { play } from './audio';
 import type { Goal } from '../core/goal';
 import { news } from '../core/news';
+import type { Loot, Outcome } from '../core/outcome';
 import { learning, shown as taught } from '../core/tutor';
 import { byKeys, releaseInput } from './input';
 import { LAYERS, ALL_ON, type Layer } from '../view/capas';
@@ -265,6 +266,23 @@ export function survey(): Promise<Record<string, string | number> | null> {
   });
 }
 export const report = (head: string, text: string, rows: string[], btn: string) => dialog<void>('', done => { const b = el(`<div class="card"><h2>${head}</h2><p>${text}</p><div class="det big" style="min-height:0">${rows.map(r => `<div>${r}</div>`).join('')}</div><button class="go" data-x>${btn}</button></div>`); on(b, '[data-x]', () => done()); return b; });
+
+const still = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
+/** Final de la expedición: logro, botín, lo que crece y lo que se abre. Dura 1,5 s y un toque lo deja todo puesto. */
+export const outcome = (p: Profile, o: Outcome, face?: string) => dialog<void>(`ending ${o.tone}`, done => {
+  const g = o.grown, few = o.loot.length > 4 ? 3 : 4, n = (v: number) => `<b data-n="${v}">${v}</b>`, piece = (l: Loot) => { const r = RARITY[l.item.rarity], ready = icon(l.item.base, p, false); return `<li class="r${l.item.rarity}" style="--c:${r.color}"><span class="ic">${baseOf(l.item.base).icon}<img alt="" data-b="${l.item.base}" ${ready ? `src="${ready}"` : ''}></span><div><strong>${itemName(l.item, settings.lang)}</strong><small>${r.mark} ${tx(r.name)}</small>${l.melted ? `<small class="dim">${L('Mochila llena: fundida', 'Bag full: melted')}</small>` : l.better ? `<small class="up">▲ ${L('Mejor que lo que llevas', 'Better than yours')}</small>` : ''}</div></li>`; };
+  const b = el(`<div class="card end" role="dialog" aria-label="${o.title}">${o.tone === 'win' ? `<div class="sparks">${'<i></i>'.repeat(14)}</div>` : ''}<header>${face ? `<img alt="" src="${face}">` : ''}<div><h2>${o.title}</h2><p>${o.text}</p></div></header>
+    ${o.loot.length ? `<section><h3>${L('Botín', 'Loot')} · ${o.loot.length}</h3><ul class="loot">${o.loot.slice(0, few).map(piece).join('')}</ul>${o.loot.length > few ? `<details><summary>${L(`Ver ${o.loot.length - few} más`, `See ${o.loot.length - few} more`)}</summary><ul class="loot">${o.loot.slice(few).map(piece).join('')}</ul></details>` : ''}</section>` : ''}
+    <section class="gains">${o.coins || o.tone !== 'fall' ? `<div class="sum">🪙 ${n(o.coins)} <span>${o.coinsText}</span></div>` : ''}${o.mats.length ? `<div class="mats">${o.mats.map(([i, v, t]) => `<span>${i} ${n(v)} ${t}</span>`).join('')}</div>` : ''}${g ? `<div class="lv"><strong>${L('Nivel', 'Level')} ${g.now}${g.now > g.level ? ` <em>⬆ +${g.now - g.level}</em>` : ''}</strong>${g.gain ? `<span>+${n(g.gain)} XP</span>` : ''}</div><div class="xpb"><i style="--a:${g.from};--b:${g.to}"></i></div>` : ''}</section>
+    ${o.opens.length ? `<section class="opens">${o.opens.map(x => `<div><span>${x.icon}</span><p><strong>${tx(x.text)}</strong>${x.more ? `<small>${tx(x.more)}</small>` : ''}</p></div>`).join('')}</section>` : ''}
+    ${o.notes.length ? `<section class="notes">${o.notes.map(t => `<div>${t}</div>`).join('')}</section>` : ''}
+    <footer><button class="go" data-x disabled>${o.btn}</button></footer></div>`);
+  const nums = [...b.querySelectorAll<HTMLElement>('[data-n]')].map(e => [e, +e.dataset.n!] as const), t0 = performance.now(); let over = false;
+  const end = () => { if (over) return; over = true; b.classList.add('still'); for (const [e, v] of nums) e.textContent = String(v); const go = $('.go', b) as HTMLButtonElement; go.disabled = false; removeEventListener('keydown', end, true); if (byKeys()) go.focus({ preventScroll: true }); };
+  const tick = () => { if (over) return; const k = Math.min(1, (performance.now() - t0) / 1500), q = 1 - (1 - k) ** 3; for (const [e, v] of nums) e.textContent = String(Math.round(v * q)); if (k >= 1) end(); else requestAnimationFrame(tick); };
+  if (still()) end(); else { tick(); setTimeout(end, 1600); b.addEventListener('pointerdown', end); addEventListener('keydown', end, true); if (o.loot.some(l => l.item.rarity === 3)) play('legend'); }
+  on(b, '[data-x]', () => { removeEventListener('keydown', end, true); done(); }); fillIcons(b, p); return b;
+});
 
 // ---------- Avisos ----------
 export function toast(html: string) { while (toasts.children.length > 1) toasts.firstChild!.remove(); const t = el(`<div class="toast">${html}</div>`); toasts.append(t); setTimeout(() => t.remove(), 2900); }

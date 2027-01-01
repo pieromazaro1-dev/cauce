@@ -36,6 +36,8 @@ export interface RunState {
   time?: number; cut?: boolean;
   /** Se ha vuelto atrás a por una bolsa, y si ya se había vencido al jefe. */
   back?: boolean; won?: boolean;
+  /** Nivel, experiencia y zonas abiertas al salir: para contar lo ganado. Falta antes de la 0.26.0. */
+  from?: import('./outcome').Start;
   /** Se empezó con el código de otra persona. */
   shared?: boolean;
   /** Se levantó una vez con un anuncio: no vuelve a ofrecerse ni cuenta para récords. */ helped?: boolean;
