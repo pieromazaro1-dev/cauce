@@ -21,7 +21,7 @@ import { Rng } from './core/rng';
 import { ARCHIVIST_AGAIN, ARCHIVIST_COPY, ARCHIVIST_IN, ARCHIVIST_OUT, GATE_FOREST, GATE_RUINS, IRIA, MATRON_AGAIN, MATRON_IN, MATRON_OUT, TEO, BELL_AGAIN, BELL_IN, BELL_OUT, BOSS_AGAIN, BOSS_IN, BOSS_OUT, CLERK, CREDITS, ENDINGS, FERRAN, FOREMAN_AGAIN, FOREMAN_IN, FOREMAN_OUT, GATE, GATE_PALACE, KING_AGAIN, KING_IN, KING_OUT, LOPE, WHO, pending, talk, type Line, type Who } from './core/story';
 import { CHAPTERS, NOTES, SHOUTS, WAKE, chapter } from './core/lore';
 import { Lesson } from './core/lesson';
-import { BEHIND, RISK, WEIGHS, beaten, goal, type Goal } from './core/goal';
+import { BEHIND, RISK, WEIGHS, beaten, goal, warning, type Goal } from './core/goal';
 import { affordable, growth, lootOf, melt, opened, startOf, type Outcome } from './core/outcome';
 import { Tutor, again, knowAll, knows, learning, lessons } from './core/tutor';
 import { around, hitOf, hush, mix, nowPlaying, play, record, bossPhase, setMood, setNight, threat, unlock } from './ui/audio';
@@ -31,7 +31,7 @@ import { resume } from './cloud/account';
 import { frameTime, note, saveFlow, summary, wipeDiary } from './ui/diary';
 import { bindInput, byKeys, readInput } from './ui/input';
 import { applyControls, keepSafe, loadProfile, lost, saveFlags, saveProfile, saveSettings, settings, tx, voice, wipe } from './ui/store';
-import { carePanel, cost, shopPanel, $, Hud, menu, menuOpen, L, banner, choose, converse, createPanel, diary, faces, gearPanel, heroPanel, itemIcon, number, paused, pickBoon, questPanel, outcome, report, setFaces, setIcons, setPortrait, settingsPanel, survey, title, toast, coach, film, leaf, shout, type Press } from './ui/ui';
+import { carePanel, cost, shopPanel, $, Hud, menu, menuOpen, L, banner, choose, converse, createPanel, diary, faces, gearPanel, heroPanel, itemIcon, number, paused, pickBoon, questPanel, outcome, report, setFaces, setIcons, setPortrait, settingsPanel, survey, title, toast, coach, film, leaf, shout, type Body, type Press } from './ui/ui';
 import { mapPanel } from './ui/map';
 import { adPanel, offered, reviveOffer, simulated } from './ui/ads';
 import { showAd, useProvider } from './ads/provider';
@@ -390,7 +390,7 @@ class Game {
     if (live) { const [x, z] = readInput(), n = Math.max(1, Math.ceil(dt * 60)); for (let k = 0; k < n && this.room === r; k++) { r.step(dt / n, { ...this.want, x, z }); if (this.want.use || this.want.dodge || this.want.skill || this.want.skill2 || this.want.skill3 || this.want.ult || this.want.drop || this.want.potion) this.want = { x: 0, z: 0 }; } this.tutor?.update(dt); if (this.late.length && !this.tutor?.say) r.events.push(this.late.shift()!); for (const e of r.events.splice(0)) this.event(e); if (this.lesson?.room === r && this.lesson.update(dt)) this.teach(); }
     // Una pulsación espera al siguiente paso del juego aunque haya un tirón; en pausa se olvida.
     else this.want = { x: 0, z: 0 };
-    if (this.room !== r) return; this.stage.sync(r, live || r.hero.state === 'dead' ? dt : paused() ? 0 : dt); this.stage.render(real); this.listen(r); if (live) frameTime(real); if (live && !this.lesson) this.stage.finish(real); if (live && r.run) { this.fpsT += real; if (++this.fpsN === 600) { note('fps', { n: Math.round(600 / this.fpsT) }); this.fpsN = this.fpsT = 0; } } if (live) { this.target(r); this.hud.update(this.p, r, this.useText(r), this.aim); } this.drawLabels(r); this.guide(r);
+    if (this.room !== r) return; this.stage.sync(r, live || r.hero.state === 'dead' ? dt : paused() ? 0 : dt); this.stage.render(real); this.listen(r); if (live) frameTime(real); if (live && !this.lesson) this.stage.finish(real); if (live && r.run) { this.fpsT += real; if (++this.fpsN === 600) { note('fps', { n: Math.round(600 / this.fpsT) }); this.fpsN = this.fpsT = 0; } } if (live) { this.target(r); const risk = warning(r, this.lesson?.room === r ? this.lesson.step : undefined); this.hud.update(this.p, r, this.useText(r), this.aim, risk, risk ? this.fighters(r) : []); } this.drawLabels(r); this.guide(r);
   };
   private useText(r: Room) {
     if (r.type === 'village' && !r.region) return byKeys() ? '' : this.verb(r.near);
@@ -445,6 +445,8 @@ class Game {
   private aim: Goal = { kind: 'quest', text: ['', ''] }; private aimAt = 0; private aimIn?: Room;
   /** En las salas el objetivo se mira en cada imagen; en la aldea, cuatro veces por segundo. */
   private target(r: Room) { const now = performance.now(); if (!r.run && this.aimIn === r && now < this.aimAt) return; this.aimAt = now + 250; this.aimIn = r; this.aim = goal(this.p, r, this.lesson?.room === r ? this.lesson.step : undefined, byKeys(), this.tutor); }
+  /** Dónde se ven en pantalla quien juega y quien le va a pegar: ahí no se pone ningún aviso. */
+  private fighters(r: Room): Body[] { const from = r.threat?.from; return [{ b: r.hero, tall: 2.3 }, ...r.enemies.filter(e => e.id === from).map(e => ({ b: e, tall: isBoss(e.kind) ? 4 : 2.3 }))].map(({ b, tall }) => { this.stage.project(b.x, tall, b.z, this.pt); const top = this.pt.y; this.stage.project(b.x, 0, b.z, this.pt); return { x: this.pt.x, top, foot: this.pt.y }; }); }
   private arrow?: HTMLElement;
   private spot = new Map<number, [number, number]>(); private tags: [x: number, bottom: number, half: number, tall: number][] = [];
   /** Flecha dorada: sobre el destino si se ve, o en el borde hacia donde queda. Se va al llegar. */

@@ -9,7 +9,7 @@ import { LAST, type RoomType, type ZoneId } from './run';
 import { WHO } from './story';
 import { knows, learning, type Tutor } from './tutor';
 
-/** De más a menos urgente: peligro, lección, decisión y misión. */
+/** De más a menos urgente: lección, decisión y misión. `danger` solo es la lección de esquivar. */
 export interface Goal { kind: 'danger' | 'lesson' | 'choice' | 'quest'; text: Tx; /** Botón que toca: late, y el resto se apaga. */ press?: string; /** Lo que señala la flecha. Sin él no hay un único sitio al que ir. */ to?: (u: Usable) => boolean }
 const ENTER: Record<ZoneId, Tx> = { crypt: ['Entra en la Cripta', 'Enter the Crypt'], forest: ['Entra en el Bosque', 'Enter the Wood'], ruins: ['Entra en las Ruinas', 'Enter the Ruins'], mines: ['Baja a las Minas', 'Go down the Mines'], palace: ['Sube al Palacio', 'Climb to the Palace'] };
 const is = (...k: Usable['kind'][]) => (u: Usable) => !u.used && k.includes(u.kind);
@@ -27,19 +27,24 @@ function atHome(p: Profile): Goal {
   const q = tracked(p); if (q) return errand(q);
   return { kind: 'quest', text: bounty(p) ? ['Cumple el encargo de Tomo', 'Fulfil Tomo\'s request'] : ['Elige tu próxima expedición', 'Choose your next expedition'] };
 }
-/** De camino a una zona: se avisa de lo que cae; si no, adónde se va. */
-function outside(r: Room): Goal { if (r.threat) return { kind: 'danger', text: ['¡Esquiva!', 'Dodge!'] }; return { kind: 'quest', text: REACH[r.region!], to: is('crypt') }; }
+const outside = (r: Room): Goal => ({ kind: 'quest', text: REACH[r.region!], to: is('crypt') });
+/** Aviso de golpe: va aparte del objetivo, que no se mueve ni cambia por él. En el paso que enseña a esquivar ya lo dice la lección. */
+export function warning(r: Room, step?: Step): Tx | undefined {
+  const z = step === 'dodge' || r.hero.state === 'dead' || !r.region && (!r.run || r.cleared) ? undefined : r.threat; if (!z) return;
+  return z.shape === 'flood' ? ['¡Sube a una tarima!', 'Get on a deck!'] : ['¡Esquiva!', 'Dodge!'];
+}
+/** «Sala 2 de 6», o el piso de la Pesadilla. */
+export const where = (run: { night?: number; depth: number }): Tx => run.night ? [`Pesadilla ${run.night}`, `Nightmare ${run.night}`] : [`Sala ${run.depth + 1} de ${LAST + 1}`, `Room ${run.depth + 1} of ${LAST + 1}`];
 const REACH: Record<ZoneId, Tx> = { crypt: ['Llega a la Cripta', 'Reach the Crypt'], forest: ['Llega al Bosque', 'Reach the Wood'], mines: ['Llega a las Minas', 'Reach the Mines'], ruins: ['Llega a las Ruinas', 'Reach the Ruins'], palace: ['Llega al Palacio', 'Reach the Palace'] };
 export function goal(p: Profile, r: Room, step?: Step, keys = false, tutor?: Tutor): Goal {
   const run = r.run; if (!run) return r.region ? outside(r) : atHome(p);
-  const say = step && step !== 'done' ? keys && COACH[step].k || COACH[step].t : undefined, risk = r.hero.state === 'dead' ? undefined : r.threat;
+  const say = step && step !== 'done' ? keys && COACH[step].k || COACH[step].t : undefined;
   if (step === 'dodge') return { kind: 'danger', text: say!, press: 'dodge' };
-  if (risk) return { kind: 'danger', text: risk.shape === 'flood' ? ['¡Sube a una tarima!', 'Get on a deck!'] : ['¡Esquiva!', 'Dodge!'] };
   if (say) return { kind: 'lesson', text: say, press: COACH[step as 'load'].press, to: step === 'chest' ? is('chest') : step === 'home' ? is('exit') : undefined };
   const tip = tutor?.room === r ? tutor.say : undefined; if (tip) return { kind: 'lesson', ...tip };
   const boss = r.boss; if (boss && boss.gold > 0) return { kind: 'quest', text: ['Rompe su armadura de monedas', 'Break its coin armour'] };
   if (boss) { const n = ENEMIES[boss.kind].name; return { kind: 'quest', text: [`Vence a ${n[0]}`.replace('a El ', 'al ').replace('a La ', 'a la '), `Defeat ${n[1].replace(/^The /, 'the ')}`] }; }
-  if (!r.cleared) { if (run.prologue) return { kind: 'quest', text: ['Sal de la Cripta', 'Get out of the Crypt'] }; return { kind: 'quest', text: run.night ? [`Pesadilla ${run.night} · Sobrevive`, `Nightmare ${run.night} · Survive`] : [`Sala ${run.depth + 1} de ${LAST + 1} · Sobrevive`, `Room ${run.depth + 1} of ${LAST + 1} · Survive`] }; }
+  if (!r.cleared) { if (run.prologue) return { kind: 'quest', text: ['Sal de la Cripta', 'Get out of the Crypt'] }; const w = where(run); return { kind: 'quest', text: [`${w[0]} · Sobrevive`, `${w[1]} · Survive`] }; }
   const doors = r.uses.filter(is('door')).length, out = r.uses.some(is('exit'));
   if (r.uses.some(is('bag'))) return { kind: 'quest', text: ['Recoge tu bolsa', 'Pick up your bag'], to: is('bag') };
   if (doors && out) return { kind: 'choice', text: ['¿Sigues o vuelves?', 'Press on or go home?'] };

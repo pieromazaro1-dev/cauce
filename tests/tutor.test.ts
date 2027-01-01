@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { goal } from '../src/core/goal';
+import { goal, warning } from '../src/core/goal';
 import { newProfile, setHero, type Profile } from '../src/core/profile';
 import { defaultHero, type ClassId } from '../src/core/hero';
 import { Room } from '../src/core/room';
@@ -15,7 +15,7 @@ const tip = (t: Tutor) => { t.update(0.1); return t.say?.text[0]; };
 describe('aprender jugando', () => {
   it('habilidad 1: con tres enemigos a alcance, y se aprende acertando dos veces', () => {
     const p = fresh(), r = room(p), t = new Tutor(r, p); expect(shown(p, 'skill')).toBe(false); foes(r, 2, 2); expect(tip(t)).toBeUndefined(); foes(r, 1, 1.5); expect(tip(t)).toBe('Usa Giro'); expect(shown(p, 'skill')).toBe(true);
-    expect(goal(p, r, undefined, false, t)).toMatchObject({ kind: 'lesson', press: 'skill', text: ['Usa Giro', 'Use Spin'] }); r.zone(r.hero.x, r.hero.z, 2, 2, 5, -1); expect(goal(p, r, undefined, false, t).text[0]).toBe('¡Esquiva!'); r.zones = [];
+    expect(goal(p, r, undefined, false, t)).toMatchObject({ kind: 'lesson', press: 'skill', text: ['Usa Giro', 'Use Spin'] }); r.zone(r.hero.x, r.hero.z, 2, 2, 5, -1); expect(goal(p, r, undefined, false, t).text[0]).toBe('Usa Giro'); expect(warning(r)?.[0]).toBe('¡Esquiva!'); r.zones = [];
     t.saw({ t: 'cast', id: 'spin' }); expect(knows(p, 'skill')).toBe(false); t.saw({ t: 'cast', id: 'spin' }); expect(knows(p, 'skill')).toBe(true); expect(tip(t)).toBeUndefined();
   });
   it('un fallo no cuenta: sin nadie a alcance no se ha aprendido nada', () => { const p = fresh(), r = room(p), t = new Tutor(r, p); foes(r, 3, 7); t.saw({ t: 'cast', id: 'spin' }); t.saw({ t: 'cast', id: 'spin' }); expect(knows(p, 'skill')).toBe(false); });

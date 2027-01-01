@@ -25,7 +25,7 @@ test('primera vez en el Bosque: se va andando, se elige en los sitios y lo ganad
 });
 test('el camino peligroso avisa y esquivar sirve; se vuelve a la aldea ante su puerta', async ({ page }) => {
   await partida(page, {}); await usar(page, "u.ref === 'forest'"); await fuera(page, 'forest');
-  await page.evaluate(() => { const g = (window as any).__vh, h = g.room.hero; h.x = 5; h.z = -10.4; }); await expect(page.locator('.goal')).toHaveText('¡Esquiva!', { timeout: 9000 }); await page.locator('.b-dodge').tap(); await expect.poll(() => val(page, 'g.room.hero.hp < g.room.st.maxHp'), { timeout: 15000 }).toBe(true); await expect.poll(() => page.locator('[data-v=hp]').innerText()).not.toMatch(/^(\d+) \/ \1$/);
+  await page.evaluate(() => { const g = (window as any).__vh, h = g.room.hero; h.x = 5; h.z = -10.4; }); await expect(page.locator('.warn')).toHaveText('¡Esquiva!', { timeout: 9000 }); await expect(page.locator('.goal')).toHaveText(/^Llega/); await page.locator('.b-dodge').tap(); await expect.poll(() => val(page, 'g.room.hero.hp < g.room.st.maxHp'), { timeout: 15000 }).toBe(true); await expect.poll(() => page.locator('[data-v=hp]').innerText()).not.toMatch(/^(\d+) \/ \1$/);
   await usar(page, "u.kind === 'road'"); await expect.poll(() => val(page, '!g.busy && !g.room.region && g.room.type')).toBe('village'); expect(await val<number>(page, 'Math.hypot(g.room.hero.x + 16.6, g.room.hero.z - 3.6)')).toBeLessThan(6); await expect(page.locator('.menu.home')).toBeVisible(); await expect(page.locator('.b-dodge')).toHaveCount(0);
 });
 test('las cinco regiones se abren, y cada vecino habla con su cara', async ({ page }) => {

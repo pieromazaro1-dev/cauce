@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { goal } from '../src/core/goal';
+import { goal, warning } from '../src/core/goal';
 import { COACH, type Step } from '../src/core/lesson';
 import { ENEMIES } from '../src/core/data';
 import { QUESTS } from '../src/core/quests';
@@ -30,9 +30,9 @@ describe('un objetivo, siempre', () => {
     const [a, b] = room('crypt', 1, { next: [], }); open(b); expect(es(a, b)).toBe('Vuelve a casa'); expect(b.uses.filter(goal(a, b).to!)).toHaveLength(1);
     const [c, d] = room('crypt', 2, { night: 12 }); expect(es(c, d)).toBe('Pesadilla 12 · Sobrevive');
   });
-  it('el peligro va delante de todo, y solo si el golpe daría', () => {
-    const [p, r] = room(), h = r.hero; r.zones = []; r.zone(h.x + 9, h.z, 1, 2, 5, -1); expect(es(p, r)).toMatch(/^Sala/); r.zone(h.x, h.z, 1.5, 2, 5, -1); expect(es(p, r)).toBe('¡Esquiva!'); expect(es(p, r, 'fight')).toBe('¡Esquiva!');
-    r.zones = []; r.zone(h.x, h.z, 1.5, 2, 5, -1, { friendly: true }); expect(es(p, r)).toMatch(/^Sala/); r.zones = []; r.zone(0, 0, 0, 4, 5, -1, { shape: 'flood' }); expect(es(p, r)).toBe('¡Sube a una tarima!');
+  it('el peligro avisa aparte, solo si el golpe daría, y el objetivo no cambia', () => {
+    const [p, r] = room(), h = r.hero; r.zones = []; r.zone(h.x + 9, h.z, 1, 2, 5, -1); expect(es(p, r)).toMatch(/^Sala/); r.zone(h.x, h.z, 1.5, 2, 5, -1); expect(es(p, r)).toMatch(/^Sala/); expect(warning(r)?.[0]).toBe('¡Esquiva!'); expect(warning(r, 'fight')?.[0]).toBe('¡Esquiva!'); expect(warning(r, 'dodge')).toBeUndefined(); r.hero.state = 'dead'; expect(warning(r)).toBeUndefined(); r.hero.state = 'free';
+    r.zones = []; r.zone(h.x, h.z, 1.5, 2, 5, -1, { friendly: true }); expect(es(p, r)).toMatch(/^Sala/); r.zones = []; r.zone(0, 0, 0, 4, 5, -1, { shape: 'flood' }); expect(warning(r)?.[0]).toBe('¡Sube a una tarima!');
     h.state = 'dead'; expect(es(p, r)).toMatch(/^Sala/);
   });
   it('los seis jefes y los seis pasos del prólogo', () => {
