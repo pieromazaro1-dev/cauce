@@ -589,6 +589,7 @@ cauce/
 ├── AUDITORIA.md                             Estado real, pruebas, bugs y privacidad
 ├── capacitor.config.json                    Nombre, identificador y ajustes de la app
 ├── CHANGELOG.md                             Cambios por versión
+├── CLAUDE.md                                Reglas de trabajo del proyecto
 ├── DISENO_RPG.md                            Diseño previsto
 ├── ESTUDIO_DEFINITIVA_TALENTOS.md           Estudio de definitivas y talentos
 ├── firestore.rules                          Quién puede leer y escribir cada partida

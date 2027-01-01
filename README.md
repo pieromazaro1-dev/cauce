@@ -6,7 +6,7 @@ Con lo que traigas a casa mejoras tu equipo y reconstruyes la aldea.
 
 ![Valdehondo: aldea, combate, jefe, equipo y mapa](docs/capturas/119-m8-tienda.jpg)
 
-> **Versión 0.25.0**, 2026-12-31. Rama oficial: `fase-rpg-9`; de ella sale la web, y `main` se iguala cuando el dueño lo aprueba. Las demás ramas: [`RAMAS.md`](RAMAS.md).
+> **Versión 0.25.0**, 2026-12-31. Rama oficial: `fase-rpg-9`; de ella sale la web, y `main` se iguala al publicar. Las demás ramas: [`RAMAS.md`](RAMAS.md).
 > Se puede jugar de principio a fin. Sin probar todavía en teléfonos reales ni con personas. Estado detallado: [`AUDITORIA.md`](AUDITORIA.md).
 
 ## Qué hay hoy

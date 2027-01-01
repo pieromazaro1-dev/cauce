@@ -47,7 +47,7 @@ El último commit de `fase-rpg-9` y de `main` se enlaza, no se escribe: un archi
 - `fase-rpg-9` contiene la historia completa de `main`, `muestra-v1` de las ocho ramas `mejora-*` y de todas las `fase-rpg-*` anteriores, más `fase-0-reestudio`, `fase-1-valdehondo`, `fase-2-pulido` y `fase-3-clases`.
 - `fase-4-definitiva` tiene 16 commits propios. Solo tocan `docs/`: son publicaciones del juego compilado. Todo lo que servía está copiado aquí.
 - `fase-1-prototipo` tiene 4 commits propios: es otro juego, en 2D.
-- `main` es la portada del repositorio: recibe lo de la rama oficial cuando el dueño aprueba el merge. Se trabaja en `fase-rpg-9`, y de ella sale la web.
+- `main` es la portada del repositorio: recibe lo de la rama oficial al publicar. Se trabaja en `fase-rpg-9`, y de ella sale la web.
 - **`muestra-v1` no enseña el juego actual:** es la muestra 0.2.0, guardada como historia.
 
 No se ha borrado ninguna rama.
