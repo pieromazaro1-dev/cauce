@@ -18,5 +18,5 @@ export function goBack(playing: () => boolean, pause: () => void, leave: () => v
   const list = document.querySelector<HTMLElement>('.menu[aria-expanded=true]'); if (list) return list.click();
   const m = document.querySelector('#modal')!; if (!m.children.length) return playing() ? pause() : undefined;
   if (m.querySelector('[data-e=play]')) return leave();
-  for (const s of ['[data-cancel]', '[data-x]', '.x', '[data-k="-1"]', '[data-e=""]', '[data-no]', '[data-skip]']) { const b = m.querySelector<HTMLElement>(s); if (b) return b.click(); }
+  for (const s of ['[data-back]', '[data-cancel]', '[data-x]', '.x', '[data-k="-1"]', '[data-e=""]', '[data-no]', '[data-skip]', '[data-k=""]']) { const b = m.querySelector<HTMLElement>(s); if (b) return b.click(); }
 }
