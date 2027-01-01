@@ -6,6 +6,7 @@ import { TRIBUTE, WARES, echo, factor, hourOf, market, newDay, type Ware } from 
 import { PEOPLE, villageRules } from '../src/core/village';
 import { PRICE, buyPrice, goodPrice, newProfile, readProfile, sellPrice, stats, stock } from '../src/core/profile';
 import { ORDER, startRun, type RoomType } from '../src/core/run';
+import { loadNote } from '../src/core/goal';
 import { Rng } from '../src/core/rng';
 import { Room } from '../src/core/room';
 import { fresh } from './bot';
@@ -22,6 +23,10 @@ describe('peso', () => {
   });
   it('quien acude entra a la vista y lejos', () => { for (let k = 0; k < 12; k++) { const { r } = enter('combat', 1 + k % 4, 200); r.hero.x = k % 2 ? 3 : -3; r.noise = 0.999; walk(r, 0.4); const e = r.events.find(e => e.t === 'noise') as { x: number; z: number } | undefined; expect(e).toBeTruthy(); expect(Math.hypot(e!.x - r.hero.x, e!.z - r.hero.z)).toBeGreaterThan(4); expect(Math.abs(e!.x)).toBeLessThan(r.hw); expect(Math.abs(e!.z)).toBeLessThan(r.hd); } });
   it('la esquiva se acorta por tramos', () => { const roll = (coins: number) => { const { r } = enter('shrine', 1, coins); r.obstacles.length = 0; r.hero.x = -r.hw + 1; const x = r.hero.x; r.step(1 / 60, { x: 1, z: 0, dodge: true }); while (r.hero.state === 'dodge') r.step(1 / 60, { x: 1, z: 0 }); return r.hero.x - x; }; const c = stats(fresh()).carry, [a, b, d] = [roll(0), roll(Math.ceil(c * 0.6)), roll(c)]; expect(b).toBeLessThan(a * 0.92); expect(d).toBeLessThan(b * 0.85); });
+  it('lo que dice el aviso es lo que pasa al andar', () => {
+    const run = (coins: number) => { const { r } = enter('combat', 1, coins); r.obstacles.length = 0; r.enemies = []; r.hero.x = -r.hw + 1; const x = r.hero.x; for (let k = 0; k < 20; k++) r.step(1 / 60, { x: 1, z: 0 }); return [r.hero.x - x, loadNote(r)[0]] as const; }; const c = stats(fresh()).carry, [a, b, d] = [run(0), run(Math.ceil(c * 0.6)), run(c)];
+    for (const [far, text] of [b, d]) expect(Math.abs((1 - far / a[0]) * 100 - Number(/(\d+) %/.exec(text)![1]))).toBeLessThan(2); expect(a[1]).toContain('Ligero');
+  });
   it('cargado se pega más y se aprende más', () => { const go = (coins: number) => { const { r, p } = enter('combat', 1, coins); r.enemies = []; const e = r.spawn('minion', 1, 1); e.state = 'move'; e.max = e.hp = 500; r.st.crit = 0; (r as any).rng = new Rng(1); (r as any).land(e, 4, false, true, 0); const hit = 500 - e.hp; const xp = p.xp + p.level * 1e4; e.hp = 1; (r as any).damage(e, 100, true); return [hit, p.xp + p.level * 1e4 - xp]; }; const a = go(0), b = go(200); expect(b[0] / a[0]).toBeGreaterThan(1.04); expect(b[1]).toBeGreaterThan(a[1]); });
 });
 

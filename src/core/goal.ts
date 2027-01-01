@@ -1,4 +1,5 @@
 /** Qué toca hacer ahora, dicho una sola vez. De aquí salen la pastilla de arriba, la flecha dorada y los consejos del prólogo. */
+import { WEIGHT } from './bags';
 import { ENEMIES, type Tx } from './data';
 import { COACH, type Step } from './lesson';
 import { finds, type News } from './news';
@@ -65,5 +66,14 @@ export const BEHIND: Record<RoomType, [number, Tx]> = {
   dark: [3, ['Cofre y favor', 'Chest and favour']], flood: [2, ['Cofre y favor', 'Chest and favour']], sleeper: [2, ['Cofre y favor', 'Chest and favour']], hoard: [3, ['Muchas monedas', 'Lots of coins']], boss: [3, ['Gran botín', 'Great loot']], secret: [0, ['Tesoro', 'Treasure']], village: [0, ['', '']] };
 export const RISK: Tx[] = [['Sin peligro', 'No danger'], ['Peligro bajo', 'Low danger'], ['Peligro medio', 'Medium danger'], ['Peligro alto', 'High danger']];
 export const WEIGHS: Tx[] = [['Peso: ligero', 'Load: light'], ['Peso: medio', 'Load: medium'], ['Peso: alto', 'Load: heavy']];
+/** Estado de la carga, para la barra: icono y palabra; el color lo pone la barra. */
+export const LOADS: { icon: string; name: Tx }[] = [{ icon: '👣', name: ['ligero', 'light'] }, { icon: '⚖', name: ['cargado', 'loaded'] }, { icon: '🪨', name: ['pesado', 'heavy'] }];
+/** Lo que cambia de verdad al pasar de un estado a otro. Las cifras salen de las reglas. */
+export function loadNote(r: Room): Tx {
+  const b = r.burden, slow = Math.round((1 - WEIGHT.walk[b]) * 100), last = r.type === 'boss' || (r.run?.depth ?? 0) >= LAST;
+  if (!b) return ['Ligero: corres y esquivas a tope', 'Light: full speed and dodge'];
+  if (b === 1) return r.nimble ? ['Cargado: mejor botín y nada te frena', 'Loaded: better loot and nothing slows you'] : [`Cargado: ${slow} % más lento, mejor botín`, `Loaded: ${slow}% slower, better loot`];
+  return last ? [`Pesado: ${slow} % más lento, mejor botín`, `Heavy: ${slow}% slower, better loot`] : [`Pesado: ${slow} % más lento. El Cobrador te busca`, `Heavy: ${slow}% slower. The Collector is after you`];
+}
 /** «Has vencido al Tesorero». */
 export const beaten = (k: import('./data').EnemyKind): Tx => { const n = ENEMIES[k].name; return [`Has vencido a ${n[0]}`.replace(' a El ', ' al ').replace(' a La ', ' a la '), `You beat ${n[1].replace(/^The /, 'the ')}`]; };

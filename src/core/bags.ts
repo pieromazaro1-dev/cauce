@@ -7,7 +7,7 @@ export const BAGS = 3;
 /** Lo que se salva de la carga al caer. La primera vez, todo. */
 export const FALLEN = 0.6;
 /** Pega más y aprende más quien va cargado: índice 0 ligera, 1 media, 2 pesada. */
-export const WEIGHT = { hit: [1, 1.03, 1.08], xp: [1, 1.04, 1.1], dodge: [1, 0.86, 0.68], /** Ruido por segundo andando, y por esquiva. */ step: [0, 0.055, 0.11], roll: [0, 0.07, 0.14], hush: 0.16, most: 2 };
+export const WEIGHT = { walk: [1, 0.88, 0.74], hit: [1, 1.03, 1.08], xp: [1, 1.04, 1.1], dodge: [1, 0.86, 0.68], /** Ruido por segundo andando, y por esquiva. */ step: [0, 0.055, 0.11], roll: [0, 0.07, 0.14], hush: 0.16, most: 2 };
 /** Deja una bolsa. En la misma sala se junta con la que hubiera; si ya hay tres, se pierde la más pequeña. Devuelve la perdida. */
 export function leave(p: Profile, b: Bag): Bag | undefined {
   if (b.coins <= 0) return; b.depth = Math.min(b.depth, LAST - 1); const same = p.bags.find(o => o.zone === b.zone && o.depth === b.depth); if (same) { same.coins += b.coins; same.run = b.run; if (!b.fell) delete same.fell; return; }

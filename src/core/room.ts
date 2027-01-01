@@ -155,9 +155,11 @@ export class Room {
   private wet(o: { x: number; z: number }) { return !!this.tide?.wet(o.x, o.z); }
   get coins() { return this.run?.coins ?? 0; }
   get load() { return this.coins / this.st.carry; }
-  /** 0 ligera, 1 media, 2 pesada. */
   /** Soltar solo sirve con monedas encima y peso que quitarse. Manda igual para el botón y para la tecla. */
   get canDrop() { return this.coins > 0 && this.burden > 0; }
+  /** Quien va igual de suelto con carga media. */
+  get nimble() { return this.tal('lightfoot') || this.tal('drift') || has(this.p, 'bottomless'); }
+  /** 0 ligero, 1 cargado, 2 pesado. */
   get burden() { return this.load >= 1 ? 2 : this.load >= 0.5 ? 1 : 0; }
   get alive() { return this.enemies.filter(e => e.state !== 'dead' && e.kind !== 'debt').length; }
   get boss() { return this.enemies.find(e => isBoss(e.kind) && e.state !== 'dead'); }
@@ -309,7 +311,7 @@ export class Room {
     this.frostCd -= dt; h.chill = Math.max(0, h.chill - dt); h.t += dt; h.inv = Math.max(0, h.inv - dt); h.atkCd -= dt; h.dodgeCd = Math.max(0, h.dodgeCd - dt); h.ward = Math.max(0, h.ward - dt); for (const k of [0, 1, 2]) h.skillCd[k] = Math.max(0, h.skillCd[k] - dt);
     h.rage = Math.max(0, h.rage - dt); h.swift = Math.max(0, h.swift - dt); h.edge = Math.max(0, h.edge - dt); h.stride = Math.max(0, h.stride - dt);
     const dirx = m > 0.1 ? i.x / m : 0, dirz = m > 0.1 ? i.z / m : 0;
-    const slow = (h.chill > 0 ? 0.65 : 1) * (this.thorns?.at(h.x, h.z) && !has(this.p, 'briarheart') ? this.soft < 1 ? 0.8 : 0.6 : 1) * (this.wet(h) && !has(this.p, 'undertow') ? 0.72 : 1) * (this.burden === 2 ? 0.74 : this.burden === 1 && !this.tal('lightfoot') && !this.tal('drift') && !has(this.p, 'bottomless') ? 0.88 : 1) * (h.rage > 0 ? 1.15 : 1) * (h.swift > 0 ? 1.15 : 1) * (h.stride > 0 ? 1.25 : 1);
+    const slow = (h.chill > 0 ? 0.65 : 1) * (this.thorns?.at(h.x, h.z) && !has(this.p, 'briarheart') ? this.soft < 1 ? 0.8 : 0.6 : 1) * (this.wet(h) && !has(this.p, 'undertow') ? 0.72 : 1) * (this.burden === 1 && this.nimble ? 1 : WEIGHT.walk[this.burden]) * (h.rage > 0 ? 1.15 : 1) * (h.swift > 0 ? 1.15 : 1) * (h.stride > 0 ? 1.25 : 1);
     h.moving = 0;
     if (i.potion && run && this.p.potions > 0 && h.hp < this.st.maxHp && h.state !== 'dodge') { this.p.potions--; this.heal(this.st.maxHp * (run.remedy === 'tonic' ? 0.65 : 0.45)); this.events.push({ t: 'potion' }); }
     if (i.drop && run && this.canDrop) { if (this.canStash) this.stash(); else this.spill(Math.min(8, run.coins)); }
@@ -335,7 +337,7 @@ export class Room {
       this.events.push({ t: 'cast', id });
     }
     if (h.state === 'dodge') {
-      const v = 12.5 * (this.boon('shadow') || this.burden === 1 && (this.tal('lightfoot') || this.tal('drift') || has(this.p, 'bottomless')) ? 1 : WEIGHT.dodge[this.burden]);
+      const v = 12.5 * (this.boon('shadow') || this.burden === 1 && this.nimble ? 1 : WEIGHT.dodge[this.burden]);
       this.slide(h, h.dx * v * dt, h.dz * v * dt, HERO_R);
       if (this.tal('frostwake')) for (const e of this.targets()) if (!h.rammed.has(e.id) && !isBoss(e.kind) && this.gap(e) < 1.1) { h.rammed.add(e.id); this.stagger(e, 1); this.events.push({ t: 'burst', x: e.x, z: e.z, r: 0.8, look: 'spark' }); }
       if (this.tal('ram')) for (const e of this.targets()) if (!h.rammed.has(e.id) && this.gap(e) < 0.4) { h.rammed.add(e.id); this.damage(e, this.st.dmg * 0.6, true); }
