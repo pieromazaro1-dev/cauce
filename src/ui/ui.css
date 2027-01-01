@@ -35,7 +35,7 @@ button{font:inherit;font-weight:700;color:var(--text);background:#3a2f50;border:
 .ultn{color:#ffb52e;font-size:27px}#banner div:has(.ultn){animation-duration:.95s;margin-bottom:22vh}
 #boot{position:fixed;inset:0;z-index:9;background:var(--ink);display:grid;place-content:center;gap:18px;text-align:center;transition:opacity .4s}#boot h1{font-size:42px}#boot .bar{height:8px;width:220px;margin:auto;background:#3a2f50;border-radius:4px;overflow:hidden}#boot i{display:block;height:100%;background:var(--gold);transform-origin:left;transform:scaleX(0)}
 @media(orientation:landscape) and (min-height:521px) and (max-height:760px){.boss{top:42px;left:36%;right:90px}}
-@media(orientation:landscape) and (max-height:520px){.use,.big .use{bottom:calc(24px + var(--sb))}#toasts,.big #toasts{bottom:82px}.toast{max-width:calc(100vw - 440px)}.boss{top:40px;left:max(41%,345px);right:76px}.title-in h1{font-size:40px}.say p{min-height:48px}}
+@media(orientation:landscape) and (max-height:520px){.use,.big .use{bottom:calc(24px + var(--sb))}#toasts,.big #toasts{bottom:82px}.toast{max-width:calc(100vw - 440px)}.boss{top:58px;left:max(41%,345px);right:124px}.title-in h1{font-size:40px}.say p{min-height:48px}}
 @media(prefers-reduced-motion:reduce){#banner div,.toast{animation-duration:2.5s;animation-timing-function:steps(1)}}
 .lic{display:block;text-align:center;color:var(--dim);font-size:16px;padding:12px}
 
@@ -89,7 +89,7 @@ button{font:inherit;font-weight:700;color:var(--text);background:#3a2f50;border:
 @media(orientation:landscape){.goal,.goal.run{top:calc(12px + var(--st))}.goal.run.vs{top:calc(118px + var(--st))}}
 @media(orientation:landscape) and (max-height:760px){.goal.run.vs{top:calc(8px + var(--st))}}
 @media(orientation:landscape) and (min-height:521px) and (max-height:760px){.goal.run.vs{left:calc((136vw - 90px)/2)}}
-@media(orientation:landscape) and (max-height:520px){.goal,.goal.run,.goal.run.vs{left:calc((max(41vw,345px) + 100vw - 76px)/2);max-width:calc(100vw - max(41vw,345px) - 84px)}}
+@media(orientation:landscape) and (max-height:520px){.goal,.goal.run,.goal.run.vs{left:calc((max(41vw,345px) + 100vw - 124px)/2);max-width:calc(100vw - max(41vw,345px) - 132px)}.goal.run.vs{white-space:normal;padding:0 4px}}
 
 /* Con teclado y ratón: sin palanca ni arco. Una barra pequeña abajo, con la tecla de cada cosa y lo que le falta. */
 .act kbd{display:none}.pc #stick,.pc .coach{display:none}
@@ -125,3 +125,6 @@ button{font:inherit;font-weight:700;color:var(--text);background:#3a2f50;border:
 #toasts .toast{font-size:16px}
 /* Móviles de 320 px: no cabe la letra de 16, así que se quedan con la suya. */
 @media(max-width:350px){.num.blk{font-size:15px}.who span{font-size:14px}.who em{font-size:14px}.meter span{font-size:13px}.res{font-size:14px}pre.det{font-size:13px}.act small{font-size:12px}.say .ft{font-size:13px}.pick span{font-size:14px}.set{font-size:14px}.craft strong{font-size:14px}.goods button{font-size:14px}.route{font-size:12px}.route b{font-size:14px}.it small{font-size:12px}.it em{font-size:14px}.it u{font-size:11px}.det{font-size:15px}.big{font-size:15px}.tab{font-size:15px}.skl span{font-size:12px}.sub{font-size:15px}.opt{font-size:14px}.tier button{font-size:13px}.tier b{font-size:15px}.lic{font-size:14px}.sheet>div{font-size:13px}.sheet s{font-size:14px}.sheet small{font-size:12px}.sheet.small>div{font-size:13px}.sheet.small b{font-size:14px}.sheet.small s{font-size:13px}.attr>span{font-size:13px}.trial{font-size:13px}.det.done{font-size:14px}.know p{font-size:15px}.seed input{font-size:15px}.det.dmg p.dim{font-size:13px}.det.dmg span small{font-size:12px}.tabs:has(.tab:nth-child(4)) .tab{font-size:13px}.today{font-size:13px}.sq.adb small{font-size:12px}.ads table{font-size:14px}.map .spot{font-size:11px;padding:0 5px}.tabs .tab{font-size:13px;padding:8px 2px}.sheet s,.sheet b{font-size:15px}.sheet small{font-size:11px}}
+/* Fuera de la aldea, el menú va arriba a la derecha, junto a Pausa: lejos del pulgar que pelea. */
+#hud .menu:not(.home){left:auto;right:calc(10px + env(safe-area-inset-right,0px));bottom:auto;top:calc(68px + var(--st));width:48px;height:48px}#hud .menu:not(.home)+#menu{left:auto;right:calc(10px + env(safe-area-inset-right,0px));bottom:auto;top:calc(124px + var(--st))}
+@media(orientation:landscape) and (max-height:520px){#hud .menu:not(.home){top:calc(10px + var(--st));right:calc(66px + env(safe-area-inset-right,0px))}#hud .menu:not(.home)+#menu{top:calc(66px + var(--st))}}
