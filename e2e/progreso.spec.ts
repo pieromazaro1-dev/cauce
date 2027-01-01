@@ -6,7 +6,7 @@ test.afterEach(() => expect(errors).toEqual([]));
 const val = <T>(p: Page, e: string) => p.evaluate(`(() => { const g = window.__vh; return ${e}; })()`) as Promise<T>;
 async function partida(page: Page, o: object = {}) {
   await page.goto('/'); await page.waitForSelector('[data-e=play]');
-  await page.evaluate(o => { const p = (window as any).__vh.p; p.hero = { cls: 'warrior', sex: 'f', name: '', style: 0, skin: 1, hair: 3, cloth: 0, hat: false }; Object.assign(p.flags, { intro: 1, bossKills: 2, bossSeen: 1, forestKills: 1, ruinKills: 1, kingKills: 1, ending: 1, end1: 1, metFerran: 1, gate: 1, gateForest: 1, gateRuins: 1, gate2: 1, news: 3 }); Object.assign(p, { level: 24, runs: 30, points: 3, mlevel: 4 }, o); localStorage.setItem('valdehondo.partida', JSON.stringify(p)); }, o);
+  await page.evaluate(o => { const p = (window as any).__vh.p; p.hero = { cls: 'warrior', sex: 'f', name: '', style: 0, skin: 1, hair: 3, cloth: 0, hat: false }; Object.assign(p.flags, { intro: 1, seen_forest: 1, seen_mines: 1, seen_ruins: 1, seen_palace: 1, bossKills: 2, bossSeen: 1, forestKills: 1, ruinKills: 1, kingKills: 1, ending: 1, end1: 1, metFerran: 1, gate: 1, gateForest: 1, gateRuins: 1, gate2: 1, news: 3 }); Object.assign(p, { level: 24, runs: 30, points: 3, mlevel: 4 }, o); localStorage.setItem('valdehondo.partida', JSON.stringify(p)); }, o);
   await page.goto('/'); await page.click('[data-e=play]'); await expect(page.locator('.menu.home')).toBeVisible();
 }
 test('el daño se lee como arma + atributo = total, y cada clase usa el suyo', async ({ page }) => {

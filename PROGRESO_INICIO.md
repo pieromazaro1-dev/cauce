@@ -3,7 +3,52 @@
 Rama `inicio-guiado`, desde `fase-rpg-9` (`9f5636b`, versión 0.25.0). Instrucciones: [PROMPT_VALDEHONDO_v4.md](PROMPT_VALDEHONDO_v4.md).
 **No se publica** ni se tocan `main`, `fase-rpg-9` ni `docs/` hasta que el dueño escriba «PUBLICA».
 
-**Fase actual:** 9. Desde el 2027-01-01 el dueño pidió encadenar las fases sin «SIGUE»: cada una se revisa al menos cinco veces. Nada se publica sin «PUBLICA».
+**Fase actual:** 12. Desde el 2027-01-01 el dueño pidió encadenar las fases sin «SIGUE»: cada una se revisa al menos cinco veces. Nada se publica sin «PUBLICA».
+
+## Fase 11 · Zonas vivas (cerrada)
+
+Cada camino tiene quien vive en él, el río tiene peces y vencer al jefe cambia el lugar.
+
+| Criterio | Estado | Prueba |
+|---|---|---|
+| Cada zona se reconoce sin texto | ✅ | `evidencias/fase-11/regiones-sin-texto.jpg` |
+| Aviso corto con el nombre al entrar | ✅ | «De camino» y el nombre de la zona |
+| Un vecino propio por región, con consejo útil | ✅ | Petra, Fresno, Salina, Cosme y Nevia; prueba «las cinco regiones se abren» en `e2e/region.spec.ts` |
+| Peces que no estorban | ✅ | Río de la aldea y lago de las Minas; no chocan ni se tocan. `evidencias/fase-11/peces.jpg` |
+| Vencer al jefe se nota | ✅ | Faroles en los caminos, estandartes en la puerta, más flores, y el vecino dice otra cosa. Las obras de la aldea ya se veían |
+| Fluidez | ✅ | Ver Fase 10; la aldea con peces no va peor que la 0.25.0 |
+
+**Fallo encontrado al mirar las capturas:** la guía del Palacio pedía un peinado que no existe. Entrar al Palacio fallaba y devolvía al título. Arreglado, con una prueba que entra en las cinco regiones.
+
+## Fase 10 · El mundo entre la aldea y las mazmorras (cerrada)
+
+Cinco regiones a pie. En cada una hay un camino seguro con fuente, otro peligroso con cofre, y un atajo que se abre una vez y queda abierto.
+
+| Criterio | Estado | Prueba |
+|---|---|---|
+| Dos rutas de verdad a cada mazmorra | ✅ | `tests/region.test.ts` recorre las dos en las cinco |
+| Menos de 20 s entre sitios de interés | ✅ | Misma prueba |
+| Límites naturales, sin muros invisibles | ✅ | Roca, árboles, agua y nieve donde se acaba el paso |
+| El mapa sale de los mismos datos que el mundo | ✅ | `src/ui/map.ts` dibuja `REGIONS`; ya no dice «anillo». `evidencias/fase-10/mapa.jpg` |
+| Ir directo a lo ya conocido | ✅ | «Ir allí» e «Ir andando» en el mapa |
+| Una partida de la 0.25.0 conserva zonas, bolsa y misiones | ✅ | `tests/partida-0.25.0.json`, creada con la versión publicada; `e2e/region.spec.ts` |
+
+Medidas en móvil simulado (390×844, procesador cuatro veces más lento, tres vueltas):
+
+| | Aldea | Cripta | Bosque | Minas | Ruinas | Palacio |
+|---|---|---|---|---|---|---|
+| Lentos, % | 25 · 0,8 · 15 | 1,3 · 15,8 · 0,4 | 0 · 0,4 · 0 | 0,4 · 0 · 0,8 | 0 · 0 · 0 | 0,8 · 0,8 · 1,3 |
+| Entrar, s | 0,6 | 1,9 | 2,0 | 1,6 | 3,3 | 3,1 |
+
+Aldea, 0.25.0 frente a esta versión: 19,3 · 17,9 · 19,3 % de lentos frente a 16,8 · 16,8 · 18,6 %. Descarga: +2,2 % antes de los vecinos y los peces, con un máximo de +5 %.
+
+**Decisiones:** la primera visita a una zona es andando, y después se puede ir directo. El peligro del camino no mata: nunca baja del 30 % de la vida. El formato de la partida no cambia.
+**Revisiones (Fases 9 a 11):** 1 reglas (471), 2 navegador completo en Chrome y Safari (159 de 159), 3 capturas de las cinco regiones en PC y móvil, 4 fluidez alternada con la 0.25.0, 5 capturas sin texto, 6 perfil de carga, 7 partida vieja.
+**Límite conocido:** entrar en Ruinas y Palacio tarda unos 3 s en un móvil lento simulado (0,8 s en PC).
+
+## Fase 9 · Qué mundo construir (cerrada)
+
+Elegido: **regiones conectadas**. Comparación, prototipo y datos en `evidencias/fase-9/DECISION.md`.
 
 ## Fase 8 · Objetos con identidad (cerrada)
 

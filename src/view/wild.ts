@@ -29,9 +29,9 @@ const DUST: Partial<Record<RoomType, Tone>> & { combat: Tone } = {
   combat: { bg: 0xe8cf98, sky: 0xfff0d0, low: 0xb08a58, sun: 0xfff2d0, power: 2.5 }, elite: { bg: 0xe09a68, sky: 0xffd8b8, low: 0xa06a48, sun: 0xffc890, power: 2.4 },
   boss: { bg: 0x8a5a78, sky: 0xf0c0d0, low: 0x8a5a48, sun: 0xffb070, power: 2.2 }, story: { bg: 0xf2dcae, sky: 0xffffff, low: 0xb89868, sun: 0xfff6dc, power: 2.4 }, secret: { bg: 0xf0d080, sky: 0xfff0b0, low: 0xb08a48, sun: 0xffe090, power: 2.5 },
 };
-const box = (w: number, h: number, d: number, x: number, y: number, z: number) => new T.BoxGeometry(w, h, d).translate(x, y, z);
-const place = (bits: Bit[], x: number, z: number, rot = 0, s = 1, y = 0): Bit[] => bits.map(([g, c, w]) => [g.scale(s, s, s).rotateY(rot).translate(x, y, z), c, w]);
-const mesh = (bits: Bit[]) => { const m = new T.Mesh(join(bits, 'rock'), VERTEX); m.castShadow = m.receiveShadow = true; m.customDepthMaterial = swayDepth; m.userData.own = true; return m; };
+export const box = (w: number, h: number, d: number, x: number, y: number, z: number) => new T.BoxGeometry(w, h, d).translate(x, y, z);
+export const place = (bits: Bit[], x: number, z: number, rot = 0, s = 1, y = 0): Bit[] => bits.map(([g, c, w]) => [g.scale(s, s, s).rotateY(rot).translate(x, y, z), c, w]);
+export const mesh = (bits: Bit[]) => { const m = new T.Mesh(join(bits, 'rock'), VERTEX); m.castShadow = m.receiveShadow = true; m.customDepthMaterial = swayDepth; m.userData.own = true; return m; };
 
 function floor(room: Room, q: number, r: Rng, wood: boolean) {
   const w = room.hw * 2 + 34, d = room.hd * 2 + 34, g = new T.PlaneGeometry(w, d, 62, 70).rotateX(-HALF), p = g.getAttribute('position'), col = new Float32Array(p.count * 3), c = new T.Color(), soft = layer('relief') ? new Noise(room.run!.seed + room.run!.depth * 7) : undefined;
@@ -45,11 +45,11 @@ function floor(room: Room, q: number, r: Rng, wood: boolean) {
   g.setAttribute('color', new T.BufferAttribute(col, 3)); g.computeVertexNormals(); const m = new T.Mesh(g, surface({ soil: wood ? [0x5f9244, 0x3f7238, 0x86704a, 0x5e4a30, 0x86704a] : [0xe0c48a, 0xc9a566, 0xd6b87c, 0xbf9a5e, 0xe6cc94], dunes: !wood })); m.receiveShadow = true; m.userData.own = true; return m;
 }
 /** Tronco enorme, sin copa sobre la pelea para no tapar nada. */
-const trunk = (r: Rng, k: number, h = 3.4): Bit[] => [[new T.CylinderGeometry(k * 0.72, k, h, 9).translate(0, h / 2, 0), 0x6a4c36], [new T.CylinderGeometry(k * 0.6, k * 0.6, 0.06, 9).translate(0, h, 0), 0xd2ac78], [new T.IcosahedronGeometry(k * 0.75, 0).scale(1, 0.35, 1).translate(k * 0.3, h * 0.62, k * 0.55), 0x7aa24e], ...[0, 1, 2, 3, 4].map((j): Bit => { const a = j * 1.257 + r.next(); return [new T.ConeGeometry(k * 0.34, k * 1.7, 5).rotateX(HALF * 0.86).translate(0, 0.16, k * 1.05).rotateY(a), 0x5a402e]; }), [new T.ConeGeometry(k * 0.16, k * 1.4, 5).rotateZ(-0.9).translate(k * 1.05, h * 0.8, 0).rotateY(r.next() * 6), 0x6a4c36]];
+export const trunk = (r: Rng, k: number, h = 3.4): Bit[] => [[new T.CylinderGeometry(k * 0.72, k, h, 9).translate(0, h / 2, 0), 0x6a4c36], [new T.CylinderGeometry(k * 0.6, k * 0.6, 0.06, 9).translate(0, h, 0), 0xd2ac78], [new T.IcosahedronGeometry(k * 0.75, 0).scale(1, 0.35, 1).translate(k * 0.3, h * 0.62, k * 0.55), 0x7aa24e], ...[0, 1, 2, 3, 4].map((j): Bit => { const a = j * 1.257 + r.next(); return [new T.ConeGeometry(k * 0.34, k * 1.7, 5).rotateX(HALF * 0.86).translate(0, 0.16, k * 1.05).rotateY(a), 0x5a402e]; }), [new T.ConeGeometry(k * 0.16, k * 1.4, 5).rotateZ(-0.9).translate(k * 1.05, h * 0.8, 0).rotateY(r.next() * 6), 0x6a4c36]];
 const COLS = [0xead6a6, 0xe0c890, 0xd8bd84];
-const pillar = (r: Rng, k: number, h = 3.5): Bit[] => [[box(k * 2.3, 0.28, k * 2.3, 0, 0.14, 0), 0xc4a670], ...Array.from({ length: Math.ceil(h / 0.8) }, (_, j): Bit => [new T.CylinderGeometry(k * 0.84, k * 0.88, 0.78, 10).rotateY(j).translate(r.range(-0.03, 0.03), 0.67 + j * 0.8, r.range(-0.03, 0.03)), COLS[r.int(3)]]), [box(k * 2.2, 0.3, k * 2.2, 0, 0.42 + Math.ceil(h / 0.8) * 0.8, 0), 0xf4e4b8]];
+export const pillar = (r: Rng, k: number, h = 3.5): Bit[] => [[box(k * 2.3, 0.28, k * 2.3, 0, 0.14, 0), 0xc4a670], ...Array.from({ length: Math.ceil(h / 0.8) }, (_, j): Bit => [new T.CylinderGeometry(k * 0.84, k * 0.88, 0.78, 10).rotateY(j).translate(r.range(-0.03, 0.03), 0.67 + j * 0.8, r.range(-0.03, 0.03)), COLS[r.int(3)]]), [box(k * 2.2, 0.3, k * 2.2, 0, 0.42 + Math.ceil(h / 0.8) * 0.8, 0), 0xf4e4b8]];
 /** Muro de sillares, más bajo cuanto más roto. */
-function wall(r: Rng, a: number, c: number, h: number, bits: Bit[], at: (v: number) => [number, number, number]) {
+export function wall(r: Rng, a: number, c: number, h: number, bits: Bit[], at: (v: number) => [number, number, number]) {
   for (let v = a; v < c - 0.2;) { const w = Math.min(c - v, r.range(1, 1.7)), top = Math.max(1, Math.round((h * (0.55 + r.next() * 0.6)) / 0.62)), [x, z, rot] = at(v + w / 2); for (let j = 0; j < top; j++) bits.push(...place([[new T.BoxGeometry(w - 0.04, 0.6, 0.9 + r.range(-0.06, 0.06)), COLS[r.int(3)]]], x, z, rot, 1, 0.3 + j * 0.62)); v += w; }
 }
 export function wilderness(room: Room): Place {

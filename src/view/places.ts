@@ -21,6 +21,7 @@ import { PALACE, court, feast } from './palace';
 import { chapter } from '../core/lore';
 import { hasWork, riverLights, wellOpen } from '../core/works';
 import { petals, works } from './works';
+import { shoal } from './fish';
 import { ZONES } from '../core/run';
 import { gateways, lamps, massif, vault, waystone, wilderness } from './wild';
 
@@ -192,8 +193,9 @@ export function village(room: Room, p: Profile): Place {
   // Rayos de tarde entre los árboles del borde y luz que sale de la fragua y la taberna.
   { const rays = new Shafts(); for (const [x, z, w] of [[-13.4, -5, 1.6], [-9.6, 1.6, 1.3], [-16, 7.2, 1.8], [1.2, -11.6, 1.7], [10.2, 3.6, 1.5], [7.4, 8.4, 1.6], [-9.4, 11.6, 1.6], [14, -7.4, 1.8]] as const) rays.put([x - 4.6, 8.2, z + 1.4], [x, 0.05, z], w, 0xffdc98, 0.13); if (p.build.tavern) rays.put([5.6, 1.9, -5.2], [5.7, 0.3, -2.6], 0.9, 0xffc070, 0.16); if (p.build.forge) rays.put([-8, 1.7, -3.6], [-7.7, 0.1, -1.2], 1, 0xff9040, 0.2); group.add(rays.build()); }
   const birds = flock(5, { size: 0.26, colors: [0xf4f0ea, 0x4a4458], y: [6.5, 9], r: [7, 13], speed: 2.6, flap: 9 }), flutter = flock(6, { size: 0.13, colors: [0xffd45e, 0xf09ab0, 0x9ad0ff], y: [0.6, 1.3], r: [0.7, 1.6], speed: 0.9, flap: 16, at: [[-3.4, 5.6], [8.4, 5], [-11, 1], [2.4, -8.6], [-8.6, 9.2], [7.4, -0.6]] }); group.add(birds.g, flutter.g);
+  const fishes = shoal(7, { at: v => [river(v), v], from: -13, to: 13.5, wide: 0.75, y: RIVER_Y, skip: v => Math.abs(v - BRIDGE) < 2.2 }); group.add(fishes.mesh);
   const E = p.flags.ending;
-  return { group, bg: E === 1 ? 0xffd9b0 : E === 2 ? 0xc4b4ec : sky[0], fog: [at ? 38 : 28, at ? 78 : 62], hemi: [E === 1 ? 0xffeedd : E === 2 ? 0xe8dcff : sky[1], 0x7a8a5a, sky[2]], sun: [E === 1 ? 0xffdca0 : sky[3], sky[4], new T.Vector3(-9, 16, 8)], hero: [0xffffff, 0], lights, marks, sky: [0.3, 1], mirror: () => RIVER_Y, tick: t => { if (spin) spin.rotation.z = t * 0.55 + Math.sin(t * 0.37) * 0.5; birds.move(t); flutter.move(t); } };
+  return { group, bg: E === 1 ? 0xffd9b0 : E === 2 ? 0xc4b4ec : sky[0], fog: [at ? 38 : 28, at ? 78 : 62], hemi: [E === 1 ? 0xffeedd : E === 2 ? 0xe8dcff : sky[1], 0x7a8a5a, sky[2]], sun: [E === 1 ? 0xffdca0 : sky[3], sky[4], new T.Vector3(-9, 16, 8)], hero: [0xffffff, 0], lights, marks, sky: [0.3, 1], mirror: () => RIVER_Y, tick: t => { if (spin) spin.rotation.z = t * 0.55 + Math.sin(t * 0.37) * 0.5; birds.move(t); flutter.move(t); fishes.move(t); } };
 }
 /** Río y mar en una malla: la corriente sigue el cauce, y en la costa las olas entran hacia la arena. */
 function water() {

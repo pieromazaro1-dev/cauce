@@ -6,7 +6,7 @@ test.afterEach(() => expect(errors).toEqual([]));
 const val = <T>(p: Page, e: string) => p.evaluate(`(() => { const g = window.__vh; return ${e}; })()`) as Promise<T>;
 async function partida(page: Page, flags: object = {}, more: object = {}) {
   await page.goto('/'); await page.waitForSelector('[data-e=play]');
-  await page.evaluate(([flags, more]) => { const p = (window as any).__vh.p; p.hero = { cls: 'warrior', sex: 'f', name: '', style: 0, skin: 1, hair: 3, cloth: 0, hat: false }; Object.assign(p.flags, { intro: 1, chapter: 1 }, flags); Object.assign(p, { level: 8, runs: 4 }, more); localStorage.setItem('valdehondo.partida', JSON.stringify(p)); }, [flags, more]);
+  await page.evaluate(([flags, more]) => { const p = (window as any).__vh.p; p.hero = { cls: 'warrior', sex: 'f', name: '', style: 0, skin: 1, hair: 3, cloth: 0, hat: false }; Object.assign(p.flags, { intro: 1, seen_forest: 1, seen_mines: 1, seen_ruins: 1, seen_palace: 1, chapter: 1 }, flags); Object.assign(p, { level: 8, runs: 4 }, more); localStorage.setItem('valdehondo.partida', JSON.stringify(p)); }, [flags, more]);
   await page.reload(); await page.click('[data-e=play]'); await expect(page.locator('.menu.home')).toBeVisible();
 }
 test('intro entera: se avanza tocando, crea personaje, enseña con el dedo y llega a la aldea', async ({ page }) => {

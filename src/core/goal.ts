@@ -27,8 +27,11 @@ function atHome(p: Profile): Goal {
   const q = tracked(p); if (q) return errand(q);
   return { kind: 'quest', text: bounty(p) ? ['Cumple el encargo de Tomo', 'Fulfil Tomo\'s request'] : ['Elige tu próxima expedición', 'Choose your next expedition'] };
 }
+/** De camino a una zona: se avisa de lo que cae; si no, adónde se va. */
+function outside(r: Room): Goal { if (r.threat) return { kind: 'danger', text: ['¡Esquiva!', 'Dodge!'] }; return { kind: 'quest', text: REACH[r.region!], to: is('crypt') }; }
+const REACH: Record<ZoneId, Tx> = { crypt: ['Llega a la Cripta', 'Reach the Crypt'], forest: ['Llega al Bosque', 'Reach the Wood'], mines: ['Llega a las Minas', 'Reach the Mines'], ruins: ['Llega a las Ruinas', 'Reach the Ruins'], palace: ['Llega al Palacio', 'Reach the Palace'] };
 export function goal(p: Profile, r: Room, step?: Step, keys = false, tutor?: Tutor): Goal {
-  const run = r.run; if (!run) return atHome(p);
+  const run = r.run; if (!run) return r.region ? outside(r) : atHome(p);
   const say = step && step !== 'done' ? keys && COACH[step].k || COACH[step].t : undefined, risk = r.hero.state === 'dead' ? undefined : r.threat;
   if (step === 'dodge') return { kind: 'danger', text: say!, press: 'dodge' };
   if (risk) return { kind: 'danger', text: risk.shape === 'flood' ? ['¡Sube a una tarima!', 'Get on a deck!'] : ['¡Esquiva!', 'Dodge!'] };

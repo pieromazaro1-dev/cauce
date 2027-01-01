@@ -11,6 +11,7 @@ import { classOf, fullSet, gainXp, has, hasTalent, makeItem, skillOpen, stats, t
 import { Rng } from './rng';
 import { FIGHTS, plan, sub, type P } from './dungeon';
 import { DANGER, danger, LAST, NEWCOMERS, WAY, PAGES, roomSeed, steep, ZONES, type RoomType, type ZoneId, type RunState } from './run';
+import { FLOOR } from './region';
 import { BOSS_DECKS, MINE_ROOMS, Pool, Tide } from './water';
 import { COLUMNS, GROVES, PRICK, Spikes, Sun, Thorns, VAULTS, type SpikePhase, type SunPhase } from './wilds';
 import { WILD, assault, flinch, lunge, prowl, shelled } from './beasts';
@@ -69,7 +70,7 @@ export interface Missile { id: number; look: Shot['look']; x: number; z: number;
 export interface Trap { id: number; x: number; z: number; t: number }
 export type PickKind = 'coin' | 'iron' | 'silver' | 'cloth' | 'essence' | 'heart' | 'item' | 'key' | 'name' | 'page';
 export interface Pickup { id: number; kind: PickKind; x: number; z: number; y: number; vx: number; vz: number; vy: number; age: number; item?: Item; name?: string; lure?: number }
-export type UseKind = 'chest' | 'gold' | 'cursed' | 'altar' | 'merchant' | 'crack' | 'ferran' | 'exit' | 'door' | 'npc' | 'crypt' | 'closed' | 'site' | 'shop' | 'note' | 'hoard' | 'stab' | 'bag' | 'well';
+export type UseKind = 'chest' | 'gold' | 'cursed' | 'altar' | 'merchant' | 'crack' | 'ferran' | 'exit' | 'door' | 'npc' | 'crypt' | 'closed' | 'site' | 'shop' | 'note' | 'hoard' | 'stab' | 'bag' | 'well' | 'road' | 'sign' | 'spot';
 export interface Usable { id: number; kind: UseKind; x: number; z: number; r: number; used: boolean; ref?: string; to?: RoomType; auto?: boolean }
 export type Ev =
   | { t: 'noise'; x: number; z: number; left: number } | { t: 'stash'; u: Usable; coins: number; lost: number } | { t: 'bag'; coins: number; x: number; z: number }
@@ -100,6 +101,8 @@ export class Room {
   cleared = false;
   time = 0;
   near: Usable | null = null; /** En la aldea: a quién se nombra, aunque aún no se llegue a tocar. */ facing: Usable | null = null;
+  /** Exterior de qué zona es. Se anda en paz, como la aldea, y sin expedición. */
+  region?: ZoneId; /** Cuánto se sale de lo andable en los exteriores: positivo, en el monte. */ wall?: (x: number, z: number) => number;
   /** Solo en las salas de pelea de las Minas. */
   tide?: Tide;
   /** Solo en las salas de pelea del Palacio. */
@@ -139,7 +142,7 @@ export class Room {
   private tal(t: TalentId) { return hasTalent(this.p, t); }
   boon(b: BoonId) { return !!this.run?.boons.includes(b); }
   get danger() { return this.run?.danger ?? danger(this.p); }
-  get place() { return this.run?.zone ?? 'crypt'; }
+  get place() { return this.region ?? this.run?.zone ?? 'crypt'; }
   /** Peligro más lo que pesa la zona: manda en la vida y el daño del enemigo. */
   /** El Palacio ya empieza alto: su peligro sube a la mitad de ritmo. */
   get weight() { return this.run?.night ? nightWeight(this.run.night) : steep(this.danger) * (this.place === 'palace' ? 0.55 : 1) + ZONES[this.place].base; }
@@ -541,6 +544,8 @@ export class Room {
   sunReady() { if (this.tideCd > 0) return false; this.tideCd = 17; return true; }
   private hurt(n: number, from: Enemy | undefined, by = 'zona') {
     const h = this.hero; if (h.inv > 0 || n <= 0 || h.state === 'dead') return;
+    // Camino de una zona: avisa y quita, pero nunca tumba.
+    if (!this.run) { h.hp = Math.min(h.hp, Math.max(Math.ceil(this.st.maxHp * FLOOR), Math.round(h.hp - n * taken(this.st.armor)))); h.inv = 0.7; this.events.push({ t: 'hurt', n: Math.round(n) }); return; }
     if (this.vigil) { this.vigil = false; n *= 0.45; this.events.push({ t: 'guarded' }); }
     const warded = h.ward > 0; if (warded) { n *= 0.3; this.events.push({ t: 'ward', x: h.x, z: h.z }); if (from) this.land(from, this.power(1.2), true, true, Math.atan2(from.x - h.x, from.z - h.z)); }
     n = Math.max(1, Math.round(n * taken(this.st.armor) * (has(this.p, 'leadheart') && this.burden === 2 ? 0.65 : 1) * (has(this.p, 'stoneface') && this.still > 0.8 ? 0.6 : 1) * (this.boon('thorns') ? 0.88 : 1) * (classOf(this.p) === 'warrior' ? 1 - 0.05 * Math.min(4, this.targets().filter(e => this.gap(e) < 3).length) : 1) * (this.tal('lastbreath') && h.hp < this.st.maxHp * 0.3 ? 0.8 : 1))); this.lastHit = from ? from.kind + (from.elite ? '+' : '') : by;
@@ -846,9 +851,11 @@ export class Room {
   }
 
   // ---------- Colisiones ----------
-  blocked(x: number, z: number, r: number) { return this.obstacles.some(o => 'r' in o ? Math.hypot(x - o.x, z - o.z) < o.r + r : Math.abs(x - o.x) < o.hw + r && Math.abs(z - o.z) < o.hd + r); }
+  /** En los exteriores el borde empuja hacia dentro: se resbala por él, sin trabarse. */
+  private shove(b: { x: number; z: number }, r: number) { const w = this.wall; if (!w) return; for (let k = 0; k < 3; k++) { const d = w(b.x, b.z) + r; if (d <= 0) return; const e = 0.05, gx = w(b.x + e, b.z) - w(b.x - e, b.z), gz = w(b.x, b.z + e) - w(b.x, b.z - e), l = Math.hypot(gx, gz) || 1; b.x -= gx / l * d; b.z -= gz / l * d; } }
+  blocked(x: number, z: number, r: number) { return !!this.wall && this.wall(x, z) > -r || this.obstacles.some(o => 'r' in o ? Math.hypot(x - o.x, z - o.z) < o.r + r : Math.abs(x - o.x) < o.hw + r && Math.abs(z - o.z) < o.hd + r); }
   slide(b: { x: number; z: number }, dx: number, dz: number, r: number) {
-    b.x += dx; b.z += dz;
+    b.x += dx; b.z += dz; this.shove(b, r);
     for (const o of this.obstacles) {
       if ('r' in o) { const ox = b.x - o.x, oz = b.z - o.z, d = Math.hypot(ox, oz), m = o.r + r; if (d < m) { b.x = o.x + (d > 0.001 ? ox / d : 1) * m; b.z = o.z + (d > 0.001 ? oz / d : 0) * m; } }
       else { const ox = b.x - o.x, oz = b.z - o.z, px = o.hw + r - Math.abs(ox), pz = o.hd + r - Math.abs(oz); if (px > 0 && pz > 0) { if (px < pz) b.x += (ox < 0 ? -1 : 1) * px; else b.z += (oz < 0 ? -1 : 1) * pz; } }

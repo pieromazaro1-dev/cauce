@@ -18,6 +18,7 @@ import type { Grade } from './lens';
 import { villageSlot, weatherOf, type Climate } from '../core/sky';
 import { hourOf } from '../core/today';
 import { river } from '../core/village';
+import { trail } from './trail';
 import { dungeon, footing, groundAt, mark, RIVER_Y, village, type Place } from './places';
 import { finished, hueOf } from './brillo';
 import { AIR, LAMPS, MIST, SKIN, enrich, plain, richer, samples, simpler, surface } from './surface';
@@ -35,6 +36,9 @@ const CAST: Partial<Record<Who, () => Figure>> = {
   iria: () => new Actor({ cls: 'hunter', sex: 'f', name: '', style: 1, skin: 3, hair: 1, cloth: 2, hat: true }, { scale: 0.96 }),
   teo: () => { const a = new Actor({ cls: 'warrior', sex: 'm', name: '', style: 1, skin: 2, hair: 4, cloth: 4, hat: false }); a.hold('r', '~maul'); return a; },
   brother: () => { const a = new Actor('Barbarian', { tint: 0xe0ecff, scale: 0.96 }); a.hold('r', 'mug_full'); return a; },
+  petra: () => { const a = new Actor('Mage', { tint: 0xb8a8d8, scale: 0.95 }); a.hold('r', '~pick'); return a; }, fresno: () => { const a = new Actor('Barbarian', { tint: 0xb8e0a0, scale: 1.02 }); a.hold('r', 'axe_2handed'); return a; },
+  salina: () => { const a = new Actor('Rogue', { tint: 0xa0e0e8, scale: 0.96 }); a.hold('r', 'staff'); return a; }, cosme: () => { const a = new Actor('Mage', { tint: 0xffe8a8, scale: 0.93 }); a.hold('l', 'spellbook_open'); return a; },
+  nevia: () => new Actor({ cls: 'hunter', sex: 'f', name: '', style: 1, skin: 1, hair: 5, cloth: 1, hat: true }, { scale: 0.97 }),
   lope: () => { const a = new Actor('Barbarian', { tint: 0xffd8b0, scale: 0.98 }); a.hold('r', '~pick'); return a; },
 };
 let look: Hero = defaultHero();
@@ -45,7 +49,7 @@ export function castNpc(ref: string): Figure {
   return new Actor(id, { tint: [0xffc4d8, 0xc4dcff, 0xe4c8ff, 0xffe0b0, 0xc8fff0][k], scale: 0.92 });
 }
 /** Oficio de cada vecino: gesto, cada cuántos segundos, cuánto dura y hacia dónde mira. */
-const JOBS: Record<string, [string, number, number, number]> = { brasa: ['1H_Melee_Attack_Chop', 1.6, 0.9, -2.5], tomo: ['Use_Item', 6, 1.8, 0.3], agata: ['Interact', 4.5, 1.6, 2.6], lope: ['PickUp', 5.5, 1.3, 0.8], teo: ['2H_Melee_Attack_Chop', 2.9, 1.3, -1.2], iria: ['1H_Ranged_Shoot', 5.2, 1, -0.6], olmo: ['Interact', 5, 1.5, 0.2], debt: ['Spellcasting', 8, 2.2, 0] };
+const JOBS: Record<string, [string, number, number, number]> = { brasa: ['1H_Melee_Attack_Chop', 1.6, 0.9, -2.5], tomo: ['Use_Item', 6, 1.8, 0.3], agata: ['Interact', 4.5, 1.6, 2.6], lope: ['PickUp', 5.5, 1.3, 0.8], teo: ['2H_Melee_Attack_Chop', 2.9, 1.3, -1.2], iria: ['1H_Ranged_Shoot', 5.2, 1, -0.6], olmo: ['Interact', 5, 1.5, 0.2], debt: ['Spellcasting', 8, 2.2, 0], petra: ['2H_Melee_Attack_Chop', 4.4, 1.5, -0.7], fresno: ['2H_Melee_Attack_Chop', 2.8, 1.2, 0.9], salina: ['Interact', 6, 1.8, 0.4], cosme: ['Interact', 4.8, 1.6, 0.5], nevia: ['Interact', 7, 1.6, -0.6] };
 interface Foe { /** Lo que falta por recorrer del último empujón. */ ox?: number; oz?: number; kick?: { a: number; k: number }; y?: number; a: Figure; state: string; x: number; z: number; ring?: T.Sprite; seen: boolean }
 
 export class Stage {
@@ -129,8 +133,8 @@ export class Stage {
     const out = { face: take(144, 144, 26, 1.75), body: take(264, 336, 34, 1.2, -0.16) }; a.dispose(); this.resize(); if (this.shots.size > 30) this.shots.clear(); this.shots.set(key, out); return out;
   }
   /** Retratos sacados de las propias figuras 3D: siempre coinciden con el juego. */
-  portraits(have: Record<string, string>): Record<string, string> {
-    const all = [['brasa', 0x8a3f26, 'Rogue'], ['tomo', 0x8a6420, 'Barbarian'], ['agata', 0x2f6b45, 'Mage'], ['debt', 0x3c2a63, 'Rogue_Hooded'], ['ferran', 0x4a4a58, 'Skeleton_Minion'], ['boss', 0x7a4412, 'Skeleton_Warrior'], ['bell', 0x1f5a58, 'Skeleton_Mage'], ['foreman', 0x5a3a20, 'Skeleton_Warrior'], ['lope', 0x5a4a30, 'Barbarian'], ['brother', 0x6a5a30, 'Barbarian'], ['king', 0x4a2a5a, 'Skeleton_Warrior'], ['iria', 0x3f6a30, 'Mage'], ['teo', 0x7a6236, 'Barbarian'], ['matron', 0x4a2a3a, 'Knight'], ['archivist', 0x6a4a28, 'Knight']] as const, todo = all.filter(([w, , c]) => !have[w] && loaded(c)); if (!todo.length) return have;
+  portraits(have: Record<string, string>, guide?: Who): Record<string, string> {
+    const all = [...(guide ? [[guide as string, { petra: 0x4a3f6a, fresno: 0x3f6a35, salina: 0x1f5f6a, cosme: 0x8a6a2a, nevia: 0x4a5f8a }[guide as 'petra'], ({ petra: 'Mage', fresno: 'Barbarian', salina: 'Rogue', cosme: 'Mage', nevia: 'Rogue_Hooded' } as const)[guide as 'petra']] as const] : []), ['brasa', 0x8a3f26, 'Rogue'], ['tomo', 0x8a6420, 'Barbarian'], ['agata', 0x2f6b45, 'Mage'], ['debt', 0x3c2a63, 'Rogue_Hooded'], ['ferran', 0x4a4a58, 'Skeleton_Minion'], ['boss', 0x7a4412, 'Skeleton_Warrior'], ['bell', 0x1f5a58, 'Skeleton_Mage'], ['foreman', 0x5a3a20, 'Skeleton_Warrior'], ['lope', 0x5a4a30, 'Barbarian'], ['brother', 0x6a5a30, 'Barbarian'], ['king', 0x4a2a5a, 'Skeleton_Warrior'], ['iria', 0x3f6a30, 'Mage'], ['teo', 0x7a6236, 'Barbarian'], ['matron', 0x4a2a3a, 'Knight'], ['archivist', 0x6a4a28, 'Knight']] as const, todo = all.filter(([w, , c]) => !have[w] && loaded(c)); if (!todo.length) return have;
     const out: Record<string, string> = { ...have }, s = new T.Scene(), cam = new T.PerspectiveCamera(26, 1, 0.1, 30), c = document.createElement('canvas'); c.width = c.height = 144;
     const key = new T.DirectionalLight(0xfff0dd, 2.6); key.position.set(2, 3, 4); s.add(new T.HemisphereLight(0xffffff, 0x665577, 2), key); this.renderer.setPixelRatio(2); this.renderer.setSize(144, 144, false);
     for (const [who, bg] of todo) {
@@ -155,8 +159,8 @@ export class Stage {
   climate: Climate = { hour: 'day', weather: 'clear' }; forced?: Climate; private tone?: Grade; private critters?: (t: number, dt: number) => void; private trod = 0;
   private now(room: Room): Climate { if (this.forced) return this.forced; if (room.run?.prologue) return { hour: 'day', weather: 'clear' }; const place = room.type === 'village' ? 'village' : room.place === 'forest' || room.place === 'ruins' ? room.place : undefined; return { hour: hourOf(new Date().getHours()), weather: place ? weatherOf(place, place === 'village' ? villageSlot(Date.now()) : room.run!.seed) : 'clear' }; }
   enter(room: Room, p: Profile) {
-    this.leave(); this.room = room; this.calm = 2; this.slowT = this.slowN = 0; this.resize(); const pl = this.place = room.type === 'village' ? village(room, p) : dungeon(room); this.scene.add(pl.group);
-    const spot = room.type === 'village' ? 'village' : room.place; this.climate = this.now(room); this.tone = dress(pl, this.climate, spot, layer('color') && room.type === 'boss' ? bossTone(DEEP[spot]) : layer('color') ? DEEP[spot] : GRADES[spot], [room.hw, room.hd]); { const f = fauna(room, room.run ? room.run.seed + room.run.depth : 3, (x, z) => room.type === 'village' ? groundAt(x, z) : room.tide?.onDeck(x, z) ? DECK : 0); if (f) pl.group.add(f.mesh); this.critters = f?.tick; }
+    this.leave(); this.room = room; this.calm = 2; this.slowT = this.slowN = 0; this.resize(); const pl = this.place = room.region ? trail(room, p) : room.type === 'village' ? village(room, p) : dungeon(room); this.scene.add(pl.group);
+    const spot = room.region ?? (room.type === 'village' ? 'village' : room.place); this.climate = this.now(room); this.tone = dress(pl, this.climate, spot, layer('color') && room.type === 'boss' ? bossTone(DEEP[spot]) : layer('color') ? DEEP[spot] : GRADES[spot], [room.hw, room.hd]); { const f = fauna(room, room.run ? room.run.seed + room.run.depth : 3, (x, z) => room.region ? 0 : room.type === 'village' ? groundAt(x, z) : room.tide?.onDeck(x, z) ? DECK : 0); if (f) pl.group.add(f.mesh); this.critters = f?.tick; }
     this.scene.background = new T.Color(pl.bg); const f = this.scene.fog as T.Fog; f.color.set(pl.bg); f.near = pl.fog[0]; f.far = pl.fog[1];
     this.hemi.color.set(pl.hemi[0]); this.hemi.groundColor.set(pl.hemi[1]); this.hemi.intensity = pl.hemi[2]; this.sun.color.set(pl.sun[0]); this.sun.intensity = pl.sun[1]; LAMPS.lampHue.value[0].set(pl.hero[0]); LAMPS.lampAt.value[0].w = pl.hero[1]; LAMPS.hall.value.set(room.hw, -room.hd, room.type === 'village' ? 0 : pl.sky?.[0] ? 0.16 : 0.5); AIR.cloud.value = pl.sky?.[0] ?? 0; this.layered(room); this.lens.grade(this.tone); 
     for (const u of room.uses) { const who = u.kind === 'npc' ? u.ref! : u.kind === 'ferran' ? u.ref ?? 'ferran' : u.kind === 'merchant' ? 'debt' : u.kind === 'shop' ? 'olmo' : ''; if (who) { const a = castNpc(who); a.root.position.set(u.x, 0, u.z); this.scene.add(reflectable(a.root)); this.npcs.set(u.id, a); if (who === 'ferran') a.play('Interact', { speed: 0.6 }); } }
@@ -280,7 +284,7 @@ export class Stage {
   private bank = 0; private shore: Grade = { low: [1, 1, 1], high: [1, 1, 1], tune: [1, 1, 0] };
   /** Junto al río, la aldea toma su paleta poco a poco. */
   private riverside(room: Room, dt: number) {
-    if (room.type !== 'village' || !this.tone) return; const want = layer('color') ? Math.max(0, 1 - Math.max(0, Math.abs(room.hero.x - river(room.hero.z)) - 1.5) / 4) : 0, was = this.bank; this.bank += (want - was) * Math.min(1, dt * 2); if (Math.abs(this.bank - was) < 1e-4) return;
+    if (room.type !== 'village' || room.region || !this.tone) return; const want = layer('color') ? Math.max(0, 1 - Math.max(0, Math.abs(room.hero.x - river(room.hero.z)) - 1.5) / 4) : 0, was = this.bank; this.bank += (want - was) * Math.min(1, dt * 2); if (Math.abs(this.bank - was) < 1e-4) return;
     for (const k of ['low', 'high', 'tune'] as const) for (let i = 0; i < 3; i++) this.shore[k][i] = this.tone[k][i] * (1 + (PALETTES.river[k][i] / GRADES.village[k][i] - 1) * this.bank * 0.7); this.lens.grade(this.shore);
   }
   private sip = 0;
@@ -311,7 +315,7 @@ export class Stage {
   sync(room: Room, dt: number) {
     this.time += dt; AIR.time.value = this.time; const h = room.hero, H = this.hero, pl = this.place!;
     // En las Minas el suelo tiene dos alturas: sobre la tarima, o con los pies en el agua.
-    const tide = room.tide, home = room.type === 'village', wet = (x: number, z: number) => home ? groundAt(x, z) < RIVER_Y + 0.02 : !!tide?.wet(x, z), up = (x: number, z: number) => tide ? tide.onDeck(x, z) ? DECK : -SINK * tide.level : home ? groundAt(x, z) : 0, soft = Math.min(1, dt * 12), dark = room.light;
+    const tide = room.tide, home = room.type === 'village' && !room.region, wet = (x: number, z: number) => home ? groundAt(x, z) < RIVER_Y + 0.02 : !!tide?.wet(x, z), up = (x: number, z: number) => tide ? tide.onDeck(x, z) ? DECK : -SINK * tide.level : home ? groundAt(x, z) : 0, soft = Math.min(1, dt * 12), dark = room.light;
     this.dim += (dark - this.dim) * Math.min(1, dt * 5); if (tide || room.lamps.length) { this.hemi.intensity = pl.hemi[2] * this.dim; this.sun.intensity = pl.sun[1] * this.dim; } this.lift += (up(h.x, h.z) - this.lift) * soft;
     H.root.position.set(h.x, this.lift, h.z); H.root.rotation.y = h.face;
     if (h.state === 'dodge') { if (this.heroState !== 'dodge') H.play('Dodge_Forward', { once: true, dur: 0.42, fade: 0.04, again: true }); }
@@ -320,11 +324,11 @@ export class Stage {
     else if (h.state === 'free') { if (h.moving > 0.05) H.move(room.burden === 2, h.moving); else if (!H.busy || H.playing.startsWith('Dodge')) H.stand(twoHanded(baseOf(this.weapon).weapon!.model)); }
     if (H.doll && h.state !== 'dead') H.rise(); H.windy = pl.sky?.[0] ? 1 : 0.3; this.heroState = h.state; H.root.visible = !(h.inv > 0 && h.state === 'free' && room.type !== 'village' && Math.sin(this.time * 45) > 0.55); H.update(dt); this.coinPile(room);
     // Cada zancada levanta algo del suelo que pisa: polvo, arena, hojas o agua.
-    if (h.moving > 0.4 && h.state === 'free' && !wet(h.x, h.z) && this.time > this.trod) { this.trod = this.time + 0.3 + room.burden * 0.04; this.onstep(home ? footing(h.x, h.z) : room.tide ? 'plank' : ({ crypt: 'slab', forest: 'grass', mines: 'slab', ruins: 'sand', palace: 'marble' } as const)[room.place], home ? 0 : room.load); const rain = this.climate.weather === 'rain' && (home || room.place === 'forest'); this.bits.burst(h.x - Math.sin(h.face) * 0.25, 0.1, h.z - Math.cos(h.face) * 0.25, rain ? 0xbcd4e8 : { crypt: 0x8f8aa8, forest: 0x7a9a5a, mines: 0x7c8a8c, ruins: 0xf0d8a0, palace: 0xcabce0 }[home ? 'ruins' : room.place], room.burden === 2 ? 5 : 2, 0.9, { up: rain ? 1.8 : 0.9, life: 0.4, grav: rain ? 9 : 1.5 }); }
+    if (h.moving > 0.4 && h.state === 'free' && !wet(h.x, h.z) && this.time > this.trod) { this.trod = this.time + 0.3 + room.burden * 0.04; this.onstep(home ? footing(h.x, h.z) : room.region ? ({ crypt: 'earth', forest: 'grass', mines: 'grass', ruins: 'sand', palace: 'sand' } as const)[room.region] : room.tide ? 'plank' : ({ crypt: 'slab', forest: 'grass', mines: 'slab', ruins: 'sand', palace: 'marble' } as const)[room.place], home ? 0 : room.load); const rain = this.climate.weather === 'rain' && (home || room.place === 'forest'); this.bits.burst(h.x - Math.sin(h.face) * 0.25, 0.1, h.z - Math.cos(h.face) * 0.25, rain ? 0xbcd4e8 : { crypt: 0x8f8aa8, forest: 0x7a9a5a, mines: 0x7c8a8c, ruins: 0xf0d8a0, palace: 0xcabce0 }[home ? 'ruins' : room.place], room.burden === 2 ? 5 : 2, 0.9, { up: rain ? 1.8 : 0.9, life: 0.4, grav: rain ? 9 : 1.5 }); }
 
     let bar = 0, blob = 0; const m = new T.Matrix4(), q = this.cam.quaternion, v = new T.Vector3(), sc = new T.Vector3(), c = new T.Color(), flat = new T.Quaternion();
     // Las losas llegan a 0,07 y la tierra de mina a 0,13: la mancha va por encima, o no se vería.
-    const over = home || room.place === 'forest' || room.place === 'ruins' ? 0.045 : tide || room.place === 'mines' || room.type === 'story' || room.type === 'secret' ? 0.14 : 0.09, foot = (x: number, z: number) => tide?.onDeck(x, z) ? DECK + 0.045 : over + (home ? up(x, z) : 0);
+    const over = home || room.region || room.place === 'forest' || room.place === 'ruins' ? 0.045 : tide || room.place === 'mines' || room.type === 'story' || room.type === 'secret' ? 0.14 : 0.09, foot = (x: number, z: number) => tide?.onDeck(x, z) ? DECK + 0.045 : over + (home ? up(x, z) : 0);
     const shadow = (x: number, z: number, s: number) => { if (blob < 30 && !wet(x, z)) this.blobs.setMatrixAt(blob++, m.compose(v.set(x, foot(x, z), z), flat, sc.set(s, 1, s))); }; { const w = wet(h.x, h.z), f = this.foot; f.position.set(h.x, w ? (home ? RIVER_Y : FLOOD) + 0.18 : foot(h.x, h.z) + 0.005, h.z); f.material.opacity = w ? 0.72 : 0.78; } if (this.wade(0, h.x, h.z, wet, home ? RIVER_Y : FLOOD, 0.5, 1) && this.time > this.trod) { this.trod = this.time + 0.32 + room.burden * 0.05; /* Suena a cada zancada, como en seco; los círculos del agua van aparte. */ this.onsplash(); }
     for (const f of this.foes.values()) f.seen = false;
     for (const e of room.enemies) {
