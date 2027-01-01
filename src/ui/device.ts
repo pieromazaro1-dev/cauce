@@ -17,5 +17,5 @@ export async function share(s: Shared): Promise<void> {
 export function goBack(playing: () => boolean, pause: () => void, leave: () => void) {
   const m = document.querySelector('#modal')!; if (!m.children.length) return playing() ? pause() : undefined;
   if (m.querySelector('[data-e=play]')) return leave();
-  for (const s of ['[data-x]', '.x', '[data-k="-1"]', '[data-e=""]', '[data-no]', '[data-skip]']) { const b = m.querySelector<HTMLElement>(s); if (b) return b.click(); }
+  for (const s of ['[data-cancel]', '[data-x]', '.x', '[data-k="-1"]', '[data-e=""]', '[data-no]', '[data-skip]']) { const b = m.querySelector<HTMLElement>(s); if (b) return b.click(); }
 }

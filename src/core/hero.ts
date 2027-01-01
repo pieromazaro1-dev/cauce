@@ -41,7 +41,11 @@ export const PASSIVES: Record<ClassId, { id: PassiveId; name: Tx; desc: Tx }> = 
 };
 export const defaultHero = (cls: ClassId = 'warrior', sex: Sex = 'm'): Hero => ({ cls, sex, name: '', style: 0, skin: 1, hair: sex === 'm' ? 3 : 2, cloth: { warrior: 0, mage: 3, hunter: 2 }[cls], hat: false });
 /** El nombre se muestra en pantalla: solo letras, números y separadores sencillos. */
-export const cleanName = (s: unknown) => String(s ?? '').normalize('NFC').replace(/[^\p{L}\p{N} .'’-]/gu, '').trimStart().slice(0, 14);
+export const NAME_MAX = 14;
+const plain = (s: unknown) => String(s ?? '').normalize('NFC').replace(/[^\p{L}\p{N} .'’-]/gu, '').trimStart();
+export const cleanName = (s: unknown) => plain(s).slice(0, NAME_MAX);
+/** Lo escrito, ya limpio, y qué se ha quitado: un signo que no vale o lo que pasa del límite. */
+export const checkName = (s: string): { name: string; bad?: 'sign' | 'long' } => { const name = cleanName(s); return plain(s).length > NAME_MAX ? { name, bad: 'long' } : plain(s) !== s.normalize('NFC').trimStart() ? { name, bad: 'sign' } : { name }; };
 export function readHero(h: unknown): Hero | null {
   const o = h as Hero; if (!o || !(o.cls in CLASSES) || !['m', 'f'].includes(o.sex)) return null;
   const n = (v: unknown, max: number) => Number.isInteger(v) && (v as number) >= 0 && (v as number) < max ? v as number : 0;
