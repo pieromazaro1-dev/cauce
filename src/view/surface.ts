@@ -118,11 +118,13 @@ const DETAIL = `
   lay *= step(.5, kind) * step(kind, 1.5);
   float settle = dust.a * smoothstep(.55, .95, vFace.y) * smoothstep(.38, .62, m.r * .5 + n.g * .5) * step(.5, kind) * settles; diffuseColor.rgb = mix(diffuseColor.rgb, dust.rgb, settle * .7); rough = mix(rough, .95, settle);
   // El barniz de la rareza alisa el metal y un poco el cuero; piel y tela, nunca.
-  { float takes = kind > 2.7 && kind < 3.5 ? 1. : kind > 5.5 && kind < 6.5 ? .45 : 0.; rough = clamp(rough - coat.w * takes, .14, 1.); glaze = coat.x * takes; }
+  { float takes = kind > 2.7 && kind < 3.5 ? 1. : kind > 5.5 && kind < 6.5 ? .45 : 0.; rough = clamp(rough - coat.w * takes, .14, 1.); glaze = coat.x * takes; diffuseColor.rgb *= 1. + min(coat.w, 0.) * takes; }
   #endif
   #ifdef RICO
+  // Más contraste en suelo y muros: el grano hunde y levanta, y las grietas se leen. Nada en personajes ni objetos.
+  if (vary.z * settles > 0. && kind < 2.7) { float k = vary.z * (flatTop ? 1. : .8); diffuseColor.rgb *= 1. + k * ((n.g - .5) * .34 + (n.a - .5) * .16); if (kind > .5) diffuseColor.rgb *= 1. - k * .3 * smoothstep(.07, .0, n.b) * smoothstep(.4, .65, m.r); relief *= 1. + k * .7; }
   // Manchas amplias de luz y de tono: dos escalas que no casan, para que ninguna losa se lea repetida.
-  if (vary.z * settles > 0. && kind < 6.5) { vec4 wide = texture2D(noise, vSpot.xz * .017 + vary.yx * .37), mid = texture2D(noise, vSpot.zx * .071 + vary.xy * .61); float v = (wide.r - .5) * .7 + (mid.g - .5) * .45; diffuseColor.rgb *= 1. + v * vary.z * .62; diffuseColor.rgb *= mix(vec3(1.), vec3(1.07, 1., .9), clamp((wide.g - .5) * 3. * vary.z, -1., 1.)); }
+  if (vary.z * settles > 0. && kind < 6.5) { vec4 wide = texture2D(noise, vSpot.xz * .017 + vary.yx * .37), mid = texture2D(noise, vSpot.zx * .071 + vary.xy * .61); float v = (wide.r - .5) * .7 + (mid.g - .5) * .45; diffuseColor.rgb *= 1. + v * vary.z * .85; diffuseColor.rgb *= mix(vec3(1.), vec3(1.07, 1., .9), clamp((wide.g - .5) * 3. * vary.z, -1., 1.)); }
   #endif
   // Sombra que se junta donde un muro o un mueble toca el suelo.
   { float foot = 0.; if (settles > .5 && lampOn > .5) { if (!flatTop) foot = .42 * exp(-max(vSpot.y, 0.) * 2.4) * step(.5, kind); else if (hall.z > 0. && vSpot.y < .5) foot = hall.z * (exp(-max(hall.x - abs(vSpot.x), 0.) * 1.5) + exp(-max(vSpot.z - hall.y, 0.) * 1.5)); } diffuseColor.rgb *= 1. - min(foot, .7); }
@@ -139,9 +141,10 @@ export const FOG = `if (lampOn > .5) { float open = smoothstep(1.5, 6.5, distanc
     // Con volumen: lo que la mirada atraviesa de una capa que adelgaza con la altura. Dos cortes del ruido a distinta altura dan grosor al mover la cámara.
     vec3 V = normalize(cameraPosition - vSpot); float up = max(V.y, .25); vec2 lean = V.xz / up * rise, drift = vec2(time * .009, time * .005);
     float a = texture2D(noise, (vSpot.xz + lean * .3) * .031 + drift).r, b = texture2D(noise, (vSpot.xz + lean * 1.2) * .058 - drift * 1.7 + .4).g, thick = smoothstep(.3, .72, a * .62 + b * .38) * 1.25 + .05;
-    float gate = ways.w > .5 ? smoothstep(1., 3.6, min(distance(vSpot.xz, ways.xz), distance(vSpot.xz, ways.yz))) : 1., deepness = mist.a * thick * exp(-max(vSpot.y, 0.) / rise) / up * mix(.2, 1., open) * mix(.25, 1., gate);
+    float behind = smoothstep(4., 15., distance(vSpot.xz, lampAt[0].xz)) * smoothstep(1., -9., vSpot.z - lampAt[0].z); open = smoothstep(2.5, 8., distance(vSpot.xz, lampAt[0].xz));
+    float gate = ways.w > .5 ? smoothstep(1., 3.6, min(distance(vSpot.xz, ways.xz), distance(vSpot.xz, ways.yz))) : 1., deepness = mist.a * thick * exp(-max(vSpot.y, 0.) / rise) / up * mix(.12, 1. + 1.3 * behind, open) * mix(.25, 1., gate);
     vec3 glowing = mist.rgb * mix(.78, 1.12, a); for (int i = 1; i < 3; i++) { vec3 to = lampAt[i].xyz - vSpot; glowing += lampHue[i] * clamp(lampAt[i].w / 34., 0., 1.) * .42 * exp(-dot(to.xz, to.xz) * .07); }
-    outgoingLight = mix(outgoingLight, glowing, min(.42, 1. - exp(-deepness * haze)) * veil);
+    outgoingLight = mix(outgoingLight, glowing, min(.42 + .16 * behind, 1. - exp(-deepness * haze)) * veil);
   } else
   #endif
   { float bank = smoothstep(.36, .7, sky.g * .65 + sky.b * .1 + .28 * sin(vSpot.x * .35 + vSpot.z * .22 - time * .17) * sky.r), low = exp(-max(vSpot.y, 0.) / rise); outgoingLight = mix(outgoingLight, mist.rgb * mix(.75, 1.1, sky.r), mist.a * bank * low * mix(.25, 1., open) * mix(.35, 1., settles)); } }`;
@@ -170,16 +173,16 @@ export function surface(o: Paint = {}): T.MeshStandardMaterial {
       .replace('#include <opaque_fragment>', `if (lampOn > .5) { vec3 eye = normalize(vViewPosition), sum = vec3(0.); float dim = 0.; float hard = mix(120., 10., roughnessFactor), gloss = (1. - roughnessFactor) * mix(.5, 2.6, metalnessFactor);
         for (int i = 0; i < 3; i++) { vec3 to = lampAt[i].xyz - vSpot; float d2 = dot(to, to); if (lampAt[i].w <= 0. || d2 > 121.) continue; float d = sqrt(d2), cut = 1. - d2 * d2 / 14641., fall = lampAt[i].w * cut * cut / pow(max(d, .5), 1.6); vec3 L = (viewMatrix * vec4(to / d, 0.)).xyz; float nl = dot(normal, L);
           #ifdef RICO
-          if (shade > .5 && i > 0 && settles > .5 && flatTop && d2 < 64.) for (int j = 0; j < 6; j++) { vec4 o = occ[j]; if (o.z <= 0.) break; vec2 way = to.xz, from = o.xy - vSpot.xz; float at = clamp(dot(from, way) / max(dot(way, way), .01), 0., 1.), tall = to.y * at, soft = .08 + .2 * at * length(way); float lost = (1. - smoothstep(max(o.z - soft, 0.), o.z + soft, length(from - way * at))) * (1. - smoothstep(o.w * .7, o.w * 1.1, tall)); dim = max(dim, lost * clamp(lampAt[i].w / 26., 0., 1.) * (1. - smoothstep(34., 64., d2))); fall *= 1. - .85 * lost; }
+          if (shade > .5 && i > 0 && settles > .5 && flatTop && d2 < 110.) for (int j = 0; j < 6; j++) { vec4 o = occ[j]; if (o.z <= 0.) break; vec2 way = to.xz, from = o.xy - vSpot.xz; float at = clamp(dot(from, way) / max(dot(way, way), .01), 0., 1.), tall = vSpot.y + to.y * at, soft = .05 + .13 * at * length(way); float lost = (1. - smoothstep(max(o.z - soft, 0.), o.z + soft, length(from - way * at))) * (1. - smoothstep(o.w * .7, o.w * 1.1, tall)); dim = max(dim, lost * clamp(lampAt[i].w / 26., 0., 1.) * (1. - smoothstep(50., 110., d2))); fall *= 1. - .96 * lost; }
           #endif
           sum += lampHue[i] * fall * (diffuseColor.rgb * (1. - .6 * metalnessFactor) * max(nl * .85 + .15, 0.) * .3183 + mix(vec3(.25), diffuseColor.rgb, metalnessFactor) * gloss * pow(max(dot(normal, normalize(L + eye)), 0.), hard) * step(0., nl)); }
-        outgoingLight *= 1. - dim * .52; sum *= mix(.62, 1., settles); outgoingLight += sum / (1. + max(sum.r, max(sum.g, sum.b)) * mix(1.5, .5, settles)); } if (settles < .5 && lampOn > .5) { float rim = 1. - abs(dot(normal, normalize(vViewPosition))); outgoingLight = outgoingLight * 1.08 + (diffuseColor.rgb * .7 + .14) * rim * rim * rim * .75; }
+        outgoingLight *= 1. - dim * .7; sum *= mix(.62, 1., settles) * (1. - dim * .62); outgoingLight += sum / (1. + max(sum.r, max(sum.g, sum.b)) * mix(1.5, .5, settles)); } if (settles < .5 && lampOn > .5) { float rim = 1. - abs(dot(normal, normalize(vViewPosition))); outgoingLight = outgoingLight * 1.08 + (diffuseColor.rgb * .7 + .14) * rim * rim * rim * .75; }
         #ifdef RICO
         if (flesh > 0.) { float e = 1. - abs(dot(normal, normalize(vViewPosition))); outgoingLight += diffuseColor.rgb * vec3(.34, .1, .06) * e * e; }
         // Segunda capa lisa sobre la armadura: refleja un cielo calculado y los focos. No pinta la escena otra vez.
-        if (glaze > 0. && quick < .5) { vec3 eye = normalize(vViewPosition); float nv = clamp(dot(nonPerturbedNormal, eye), 0., 1.), fres = .05 + .95 * pow(1. - nv, 4.); vec3 rd = (vec4(reflect(-eye, nonPerturbedNormal), 0.) * viewMatrix).xyz; vec3 seen = mix(around[1], rd.y > 0. ? around[0] : around[2], smoothstep(0., .35, abs(rd.y)));
+        if (glaze > 0. && quick < .5) { vec3 eye = normalize(vViewPosition); float nv = clamp(dot(nonPerturbedNormal, eye), 0., 1.), fres = .05 + .2 * glaze * glaze + .75 * pow(1. - nv, 4.); vec3 rd = (vec4(reflect(-eye, nonPerturbedNormal), 0.) * viewMatrix).xyz; vec3 seen = mix(around[1], rd.y > 0. ? around[0] : around[2], smoothstep(0., .35, abs(rd.y)));
           for (int i = 0; i < 2; i++) if (lampAt[i].w > 0.) { vec3 to = normalize(lampAt[i].xyz - vSpot); seen += lampHue[i] * pow(max(dot(rd, to), 0.), coat.y) * coat.y * .05; }
-          float sweep = coat.z * pow(max(0., sin(dot(vSpot, vec3(.9, 1.5, .5)) * 1.6 - time * 1.7)), 26.); outgoingLight = mix(outgoingLight, seen, min(.6, glaze * fres * (.35 + .65 * wetness))) + (diffuseColor.rgb * .6 + vec3(.4, .32, .16)) * sweep * glaze * .75; }
+          float sweep = coat.z * pow(max(0., sin(dot(vSpot, vec3(.9, 1.5, .5)) * 1.6 - time * 1.7)), 26.); outgoingLight = mix(outgoingLight, seen, min(.6, glaze * fres * (.35 + .65 * wetness))) + (diffuseColor.rgb * .6 + vec3(.4, .32, .16)) * sweep * glaze * 1.1; if (ember > .5 && aura.w > 0.) outgoingLight += aura.rgb * pow(1. - nv, 3.) * glaze * .55; }
         #endif
         if (calm > .5) { float top = max(outgoingLight.r, max(outgoingLight.g, outgoingLight.b)); outgoingLight *= min(1., (1.04 - .1 * exp(-max(top - .94, 0.) * 2.)) / max(top, .94)); } outgoingLight += diffuseColor.rgb * lit;
         #ifdef RICO

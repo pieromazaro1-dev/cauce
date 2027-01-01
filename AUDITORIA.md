@@ -1,6 +1,6 @@
 # Auditoría · `fase-rpg-9`
 
-Fecha: 2026-12-31, versión 0.24.0. `fase-rpg-9` es la rama oficial y de ella sale la web; el resto, en [`RAMAS.md`](RAMAS.md). Es el juego principal: https://pieromazaro1-dev.github.io/valdehondo/.
+Fecha: 2026-12-31, versión 0.25.0. `fase-rpg-9` es la rama oficial y de ella sale la web; el resto, en [`RAMAS.md`](RAMAS.md). Es el juego principal: https://pieromazaro1-dev.github.io/valdehondo/.
 
 ## Cola de 8 mejoras
 | Mejora | Versión | Rama | Estado |
@@ -1035,3 +1035,7 @@ El juego se sirve desde GitHub Pages: GitHub puede registrar la dirección IP de
 ## Capas 3D · Prompt 4
 
 **Skills usadas:** `gamedev:game-visuals` (el brillo, en pocos sitios; comparar la misma escena con y sin efecto) y `gamedev:shader-programming` (ramas solo por variables fijas, pocas lecturas de imagen). `gamedev:performance-optimization` (medir antes de tocar: encontró el arranque lento y su causa).
+
+## Capas 3D · Capas más visibles (0.25.0)
+
+**Skills usadas:** `gamedev:game-visuals` (comparar la misma escena antes y después, y no subir lo que tapa el combate), `gamedev:shader-programming` (encontrar en qué orden se sumaba la luz que borraba la sombra) y `gamedev:performance-optimization` (medir las dos versiones alternadas).

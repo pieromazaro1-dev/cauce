@@ -35,6 +35,11 @@ export const GRADES: Record<'village' | 'crypt' | 'mines' | 'palace' | 'forest' 
   village: { low: [1.02, 0.95, 0.98], high: [1.1, 1, 0.84], tune: [1.08, 1.03, 0.2] }, crypt: { low: [0.74, 0.92, 1.34], high: [0.9, 1, 1.14], tune: [0.86, 1.06, 0.42] }, mines: { low: [0.76, 1.06, 1.12], high: [1.03, 1.03, 0.94], tune: [1, 1.1, 0.4] },
   forest: { low: [0.84, 1.05, 1], high: [1.02, 1.07, 0.86], tune: [1.02, 1.1, 0.36] }, ruins: { low: [1.06, 0.95, 0.9], high: [1.1, 0.99, 0.78], tune: [1.06, 1, 0.24] }, palace: { low: [0.94, 0.95, 1.1], high: [1.03, 1, 0.95], tune: [0.42, 1.08, 0.42] },
 };
+/** Lo mismo con cada zona más suya: cripta azul, minas verde agua, bosque verde, ruinas de arena y palacio malva. Solo con la capa de color. */
+export const DEEP: Record<keyof typeof GRADES, Grade> = {
+  village: { low: [1.03, 0.94, 1], high: [1.13, 1.01, 0.82], tune: [1.14, 1.03, 0.2] }, crypt: { low: [0.72, 0.9, 1.43], high: [0.84, 0.98, 1.22], tune: [0.9, 1.08, 0.42] }, mines: { low: [0.72, 1.12, 1.16], high: [0.94, 1.1, 1], tune: [1.06, 1.1, 0.4] },
+  forest: { low: [0.8, 1.13, 0.92], high: [1, 1.13, 0.8], tune: [1.1, 1.09, 0.36] }, ruins: { low: [1.14, 0.94, 0.82], high: [1.17, 0.99, 0.72], tune: [1.1, 1, 0.24] }, palace: { low: [0.98, 0.88, 1.24], high: [1.08, 0.97, 1.03], tune: [0.6, 1.08, 0.42] },
+};
 /**
  * La lente del juego: la escena se pinta con luz sin recortar, lo que brilla se reparte alrededor en
  * unas pocas pasadas diminutas y el resultado se corrige una sola vez al llegar a la pantalla.

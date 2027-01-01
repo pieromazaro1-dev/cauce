@@ -21,7 +21,7 @@ import { river } from '../core/village';
 import { dungeon, footing, groundAt, mark, RIVER_Y, village, type Place } from './places';
 import { finished, hueOf } from './brillo';
 import { AIR, LAMPS, MIST, SKIN, enrich, plain, richer, samples, simpler, surface } from './surface';
-import { GRADES, Lens, PALETTES, bossTone } from './lens';
+import { DEEP, GRADES, Lens, PALETTES, bossTone } from './lens';
 import { Film } from './film';
 import { GLASS, Mirror, SHINY, reflectable } from './mirror';
 import { layer, lite } from './capas';
@@ -155,7 +155,7 @@ export class Stage {
   private now(room: Room): Climate { if (this.forced) return this.forced; if (room.run?.prologue) return { hour: 'day', weather: 'clear' }; const place = room.type === 'village' ? 'village' : room.place === 'forest' || room.place === 'ruins' ? room.place : undefined; return { hour: hourOf(new Date().getHours()), weather: place ? weatherOf(place, place === 'village' ? villageSlot(Date.now()) : room.run!.seed) : 'clear' }; }
   enter(room: Room, p: Profile) {
     this.leave(); this.room = room; this.calm = 2; this.slowT = this.slowN = 0; this.resize(); const pl = this.place = room.type === 'village' ? village(room, p) : dungeon(room); this.scene.add(pl.group);
-    const spot = room.type === 'village' ? 'village' : room.place; this.climate = this.now(room); this.tone = dress(pl, this.climate, spot, layer('color') && room.type === 'boss' ? bossTone(GRADES[spot]) : GRADES[spot], [room.hw, room.hd]); { const f = fauna(room, room.run ? room.run.seed + room.run.depth : 3, (x, z) => room.type === 'village' ? groundAt(x, z) : room.tide?.onDeck(x, z) ? DECK : 0); if (f) pl.group.add(f.mesh); this.critters = f?.tick; }
+    const spot = room.type === 'village' ? 'village' : room.place; this.climate = this.now(room); this.tone = dress(pl, this.climate, spot, layer('color') && room.type === 'boss' ? bossTone(DEEP[spot]) : layer('color') ? DEEP[spot] : GRADES[spot], [room.hw, room.hd]); { const f = fauna(room, room.run ? room.run.seed + room.run.depth : 3, (x, z) => room.type === 'village' ? groundAt(x, z) : room.tide?.onDeck(x, z) ? DECK : 0); if (f) pl.group.add(f.mesh); this.critters = f?.tick; }
     this.scene.background = new T.Color(pl.bg); const f = this.scene.fog as T.Fog; f.color.set(pl.bg); f.near = pl.fog[0]; f.far = pl.fog[1];
     this.hemi.color.set(pl.hemi[0]); this.hemi.groundColor.set(pl.hemi[1]); this.hemi.intensity = pl.hemi[2]; this.sun.color.set(pl.sun[0]); this.sun.intensity = pl.sun[1]; LAMPS.lampHue.value[0].set(pl.hero[0]); LAMPS.lampAt.value[0].w = pl.hero[1]; LAMPS.hall.value.set(room.hw, -room.hd, room.type === 'village' ? 0 : pl.sky?.[0] ? 0.16 : 0.5); AIR.cloud.value = pl.sky?.[0] ?? 0; this.layered(room); this.lens.grade(this.tone); 
     for (const u of room.uses) { const who = u.kind === 'npc' ? u.ref! : u.kind === 'ferran' ? u.ref ?? 'ferran' : u.kind === 'merchant' ? 'debt' : u.kind === 'shop' ? 'olmo' : ''; if (who) { const a = castNpc(who); a.root.position.set(u.x, 0, u.z); this.scene.add(reflectable(a.root)); this.npcs.set(u.id, a); if (who === 'ferran') a.play('Interact', { speed: 0.6 }); } }

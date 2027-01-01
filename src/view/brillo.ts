@@ -19,9 +19,9 @@ export const elementOf = (base: string): Element | undefined => { const b = base
 export const hueOf = (i: { base: string; rarity: number }) => { const e = elementOf(i.base); return e && i.rarity > 1 ? HUE[e] : RARE[i.rarity]; };
 
 /** Barniz por rareza: cuánto, qué tan afilado el brillo, cuánto barre la luz y cuánto se alisa el metal (negativo: más mate). */
-export const COAT: [number, number, number, number][] = [[0, 12, 0, -0.16], [0.28, 16, 0, 0.02], [0.75, 70, 0, 0.1], [0.95, 110, 1, 0.13]];
+export const COAT: [number, number, number, number][] = [[0, 12, 0, -0.26], [0.3, 16, 0, 0.02], [0.8, 70, 0, 0.12], [1.1, 110, 1, 0.17]];
 /** Luz propia por rareza: solo épico y legendario. */
-export const AURA = [0, 0, 0.8, 1.5];
+export const AURA = [0, 0, 0.9, 2];
 const C = new T.Color();
 /** Da a un material el acabado de una pieza. */
 export function polish(m: T.Material, i: { base: string; rarity: number }, light = 1, woven = false) {

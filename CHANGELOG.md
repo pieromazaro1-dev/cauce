@@ -1,5 +1,12 @@
 # Cambios
 
+## 0.25.0 — 2026-12-31 · Las capas se notan más
+- **Sombras de antorcha:** se alargan detrás del héroe y de los enemigos. Antes la propia luz las borraba.
+- **Suelo y muros** con más grano y grietas que se leen.
+- **Niebla** más espesa al fondo y limpia alrededor del héroe.
+- **Color:** cada zona se distingue más de las otras.
+- **Equipo:** el común es más apagado; el épico y el legendario brillan más en los bordes y las runas.
+
 ## 0.24.0 — 2026-12-31 · Doce capas gráficas
 - **Figuras con más detalle:** el equipo va por piezas, la capa cuelga y ondea, y los enemigos caen con peso.
 - **Mejor luz:** sombras suaves, niebla con volumen, reflejos y brillo según la rareza del equipo.

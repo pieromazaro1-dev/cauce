@@ -225,3 +225,34 @@ Para 60 FPS hay 16,7 ms por fotograma.
 **Cómo probarlo.** `npm ci`, `npm run build` y `npx vite preview`; abre la dirección que aparece. Dentro del juego: Pausa → Gráficos. Cada capa se apaga y se enciende sin salir de la partida.
 
 **Pendiente de verdad.** Probar en teléfonos reales: velocidad, calor y batería. Las sombras de antorcha son discretas. Los elementos de las armas son solo visuales. Volcán y nieve no existen como zonas.
+
+# Mejora posterior · Capas más visibles (0.25.0)
+
+![Sombras de antorcha: 0.24.0 a la izquierda, ahora a la derecha](capas3d/05-antorchas.jpg)
+![Zonas: 0.24.0 arriba, ahora debajo](capas3d/05-zonas.jpg)
+![Rareza, de común a legendario: 0.24.0 arriba, ahora debajo](capas3d/05-rareza.jpg)
+
+En la tabla del cierre, «no se nota» habla del coste, no del aspecto. El dueño pidió que cinco capas se vieran más:
+
+1. **Sombras de antorcha.** La sombra estaba bien colocada, pero la luz de las antorchas se sumaba después y la borraba. Ahora también se apaga en la sombra. Llega más lejos y ya no mancha la tapa de las columnas.
+2. **Relieve.** Más contraste y grietas más marcadas en suelo y muros.
+3. **Niebla.** Más densa al fondo y limpia cerca del héroe; las salidas siguen despejadas. En la aldea y las ruinas no cambia.
+4. **Color.** Paletas `DEEP`: cada par de zonas queda más separado que antes; lo vigila una regla. Con la capa apagada se usan las de siempre.
+5. **Materiales.** Metal común más mate y apagado. Épico y legendario, con borde del color de su elemento y runas más vivas. En la ropa de tela la diferencia sigue siendo pequeña.
+
+**Coste en la gráfica** (ms, móvil simulado en este PC, doce enemigos; una pasada tranquila de cada versión; una primera, con ruido, no se usa):
+
+| Sitio | 0.24.0 | 0.25.0 |
+|---|---|---|
+| Aldea | 5,54 | 5,50 |
+| Cripta | 5,89 | 6,60 |
+| Minas | 5,88 | 6,44 |
+| Bosque | 3,80 | 3,92 |
+| Ruinas | 3,33 | 3,35 |
+| Palacio | 6,77 | 7,46 |
+
+**Pruebas.** Reglas: 363 de 363. Navegador: 115 de 115, con los motores de Chrome y Safari. Cero errores de consola en las capturas.
+
+**Rendimiento, sin dar por bueno.** Con el procesador cuatro veces más lento, la prueba falló una vez al esperar más de 5 s la entrada a las Minas; medida aparte, esa entrada tarda lo mismo que en la 0.24.0 (0,5 a 0,8 s) y el fallo no se repitió. En tres pasadas alternas, la 0.24.0 y la 0.25.0 dieron lo mismo: pasa una y fallan dos por fotogramas lentos. Ese rato otros programas del PC usaban la gráfica. Falta repetirla con el PC libre.
+
+**Pendiente.** Teléfono real.
