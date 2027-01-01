@@ -3,7 +3,20 @@
 Rama `inicio-guiado`, desde `fase-rpg-9` (`9f5636b`, versión 0.25.0). Instrucciones: [PROMPT_VALDEHONDO_v4.md](PROMPT_VALDEHONDO_v4.md).
 **No se publica** ni se tocan `main`, `fase-rpg-9` ni `docs/` hasta que el dueño escriba «PUBLICA».
 
-**Fase actual:** 0 terminada. **Siguiente paso:** Fase 1, cuando el dueño escriba «SIGUE».
+**Fase actual:** 1 terminada, pendiente de que el dueño apruebe de oído el agua. **Siguiente paso:** Fase 2, cuando escriba «SIGUE».
+
+## Fase 1 · Cuatro fallos (2026-12-31)
+
+| Fallo | Causa | Arreglo | Prueba |
+|---|---|---|---|
+| Puertas | En la aldea las entradas no tenían colisión | `SHUT` en `core/village.ts`: hoja, marco y muro de cada una. Las salas ya frenaban bien | `tests/puertas.test.ts`: cinco puertas, abiertas y cerradas, tres ángulos, andando y esquivando; no se rodean; salidas de las cinco zonas |
+| Agua | El propio chapoteo: ruido ancho centrado en 2.700 Hz que arrancaba de golpe, y la carga apenas lo cambiaba. Ni monedas ni pasos | `splash` en `audio/sfx.ts`: centro en 560 Hz en vacío y 260 con carga pesada; un pie y otro con tono y volumen distintos | `tests/audio.test.ts`; `evidencias/fase-1/agua-antes.mp3` y `agua-ahora.mp3` |
+| Sombra | La mancha era casi del tamaño del cuerpo. En Cripta y Palacio quedaba debajo de las losas, para todas las figuras | Mancha propia, más ancha y llena; todas suben por encima del suelo; en el agua, sobre la superficie | `e2e/inicio.spec.ts`; `evidencias/fase-1/sombra-*.jpg` |
+| Nombre | Solo se cambiaba pasando por la creación, en la aldea | Lápiz en la ficha, también en expedición; límite y aviso al escribir | `e2e/inicio.spec.ts`, `e2e/nube.spec.ts`, `e2e/app.spec.ts` |
+
+Oscurecimiento del suelo junto a los pies: antes 0–10 %; ahora 25–33 % en la aldea y las zonas, 12–16 % dentro del agua.
+
+**Pruebas:** 431 reglas; 114 de Chrome y 5 del motor de Safari. **Fluidez:** igual que la 0.25.0 (`evidencias/fase-1/fluidez.txt`).
 
 ## Fase 0 · Línea base (2026-12-31)
 
@@ -81,11 +94,13 @@ El resto de la tabla se confirma.
 
 ## Decisiones
 - Las herramientas de medida quedan en `herramientas/inicio-guiado/` para repetir lo mismo en cada fase.
+- Fluidez: se mantienen los topes de 18 y 34 ms; en vez de «+0,5 ms» se compara el porcentaje de fotogramas lentos alternando versiones (aceptado con el «SIGUE» de la Fase 1).
+- En plena expedición se guarda solo el nombre: guardar lo demás permitiría repetir la sala con lo ya ganado.
 
 ## Fallos abiertos
-Los del apartado «Correcciones» y los ya señalados en el prompt. Ninguno arreglado todavía: la Fase 0 no toca código del juego.
+- La prueba oficial de fluidez falló en 2 de 4 ejecuciones de la Fase 1: aldea, 50 ms en el 5 % peor. Fueron siempre la primera ejecución tras arrancar. En 10 aperturas alternadas las dos versiones dan lo mismo (33,5 ms; 15 % de lentos). La aldea no tiene margen: vigilarla en cada fase.
+- Los del apartado «Correcciones» que no son de la Fase 1.
 
 ## Sin probar
 - Teléfono real: fluidez, calor, batería y sonido.
-- Timbre del agua de oído.
-- Sombra en la orilla y en las cinco zonas: se captura en la Fase 1.
+- Timbre del agua de oído: lo aprueba el dueño.

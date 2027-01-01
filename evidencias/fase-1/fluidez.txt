@@ -1,0 +1,31 @@
+aldea 1    mediana 16.7 / 16.7 · p95 33.5 / 16.8 · lentos % 14.3 / 1.3 · media ms 20.29 / 17.06
+crypt 1    mediana 16.7 / 16.8 · p95 33.5 / 33.5 · lentos % 11 / 27.7 · media ms 19.12 / 21.63
+mines 1    mediana 16.7 / 16.7 · p95 16.8 / 16.9 · lentos % 2 / 3 · media ms 17.17 / 17.23
+forest 1   mediana 16.7 / 16.7 · p95 16.8 / 16.8 · lentos % 2 / 0.3 · media ms 17.12 / 16.78
+ruins 1    mediana 16.7 / 16.7 · p95 16.8 / 16.8 · lentos % 0 / 0 · media ms 16.73 / 16.73
+palace 1   mediana 16.7 / 16.7 · p95 16.8 / 16.8 · lentos % 1 / 2 · media ms 16.89 / 17.06
+aldea 2    mediana 16.7 / 16.7 · p95 16.8 / 16.8 · lentos % 1 / 2 · media ms 16.95 / 17.28
+crypt 2    mediana 16.7 / 16.7 · p95 33.5 / 33.5 · lentos % 22.3 / 24.3 · media ms 20.8 / 20.96
+mines 2    mediana 16.7 / 16.7 · p95 16.8 / 16.8 · lentos % 3.7 / 2.7 · media ms 17.45 / 17.17
+forest 2   mediana 16.7 / 16.7 · p95 16.8 / 16.8 · lentos % 0 / 1 · media ms 16.73 / 16.89
+ruins 2    mediana 16.7 / 16.7 · p95 16.8 / 16.8 · lentos % 0.3 / 0.3 · media ms 16.78 / 16.78
+palace 2   mediana 16.7 / 16.7 · p95 16.8 / 16.8 · lentos % 0.3 / 1.3 · media ms 16.78 / 17
+1 = 0.25.0 publicada, 2 = esta rama
+
+Prueba oficial, alternada:
+== nueva 1
+"aldea" 16.7 50.2 "combate" 16.7 16.9 16.7 16.9 16.7 16.8 "forest" 16.7 16.8 "ruins" 16.7 16.8 1 failed 
+== 0.25.0 1
+"aldea" 16.7 33.5 "combate" 16.7 33.5 16.7 16.8 16.7 33.4 "forest" 16.7 16.8 "ruins" 16.7 16.8 1 passed 
+== nueva 2
+"aldea" 16.7 33.6 "combate" 16.7 33.4 16.7 16.8 16.7 16.9 "forest" 16.7 16.8 "ruins" 16.7 16.8 1 passed 
+== 0.25.0 2
+"aldea" 16.7 33.6 "combate" 16.7 33.5 16.7 16.8 16.7 16.8 "forest" 16.7 16.8 "ruins" 16.7 16.8 1 passed 
+== nueva 3
+"aldea" 16.7 33.6 "combate" 16.7 33.5 16.7 16.9 16.7 16.8 "forest" 16.7 16.8 "ruins" 16.7 16.8 1 passed 
+== 0.25.0 3
+"aldea" 16.7 33.5 "combate" 16.7 33.5 16.7 16.8 16.7 16.9 "forest" 16.7 16.8 "ruins" 16.7 16.8 1 passed 
+
+Aldea, 10 aperturas alternadas (1 = 0.25.0, 2 = esta rama):
+versión 1 · p95 33.5 33.5 33.6 33.5 33.5 33.6 33.5 33.5 33.5 33.5 · lentos % 14.3 16.1 18.6 14.3 16.8 15 13.2 15.7 14.6 14.3 · último lento (de 280) 180 131 239 132 108 84 98 115 252 114
+versión 2 · p95 33.5 33.5 33.5 33.5 33.5 33.5 33.5 33.5 33.5 33.5 · lentos % 14.6 15 14.6 15.4 15 16.1 14.3 14.6 13.9 15.7 · último lento (de 280) 107 99 96 190 110 90 95 105 95 221

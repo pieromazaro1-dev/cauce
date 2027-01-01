@@ -25,6 +25,14 @@ const phone = async (page: Page, net: Net) => { const c = await page.context().b
 
 // Varios teléfonos y recargas por prueba: con el PC ocupado no caben en 40 s.
 test.describe.configure({ timeout: 90000 });
+test('cambiar el nombre llega a la cuenta y al otro teléfono', async ({ page }) => {
+  const net = new Net(); await wire(page.context(), net); await open(page); await plant(page, 11); await page.reload(); await form(page, 'new'); await expect.poll(() => net.saves.get('fran@ejemplo.test')?.level).toBe(11); await page.reload(); await page.locator('[data-e=play]').tap(); await expect(page.locator('.vil')).toBeVisible();
+  await page.waitForTimeout(600); for (let k = 0; k < 8 && await page.locator('[data-skip]').count(); k++) { await page.locator('[data-skip]').first().click({ timeout: 800 }).catch(() => {}); await page.waitForTimeout(200); } await expect.poll(() => page.evaluate(() => (window as any).__vh.busy)).toBe(false);
+  await page.locator('.vil [data-p=hero]').tap(); await page.locator('[data-name]').tap(); await page.locator('.naming input').fill('Nerea'); await page.locator('.naming .go').tap(); await expect(page.locator('.hero h2')).toHaveText('Nerea');
+  // Las subidas se agrupan; al dejar el juego en segundo plano sale lo pendiente.
+  await page.evaluate(() => { Object.defineProperty(document, 'hidden', { value: true, configurable: true }); document.dispatchEvent(new Event('visibilitychange')); }); await expect.poll(() => JSON.parse(net.saves.get('fran@ejemplo.test')!.raw).hero.name).toBe('Nerea');
+  const q = await phone(page, net); await form(q, 'in'); await expect(q.locator('[data-e=play]')).toHaveText('Continuar', { timeout: 20000 }); expect(await q.evaluate(() => JSON.parse(localStorage.getItem('valdehondo.partida')!).hero.name)).toBe('Nerea'); await q.context().close();
+});
 test('crear cuenta en un teléfono y seguir en otro', async ({ page }) => {
   const net = new Net(); await wire(page.context(), net); await open(page); await plant(page, 11); await page.reload(); await form(page, 'new', 'corta'); await expect(page.locator('.bad')).toContainText('8 caracteres'); await page.locator('[name=pass]').fill('secreto-largo'); await page.locator('[data-new]').tap(); await expect.poll(() => net.saves.get('fran@ejemplo.test')?.level).toBe(11);
   const q = await phone(page, net); await form(q, 'in', 'otra-cosa'); await expect(q.locator('.bad')).toContainText('incorrectos'); await q.locator('[name=pass]').fill('secreto-largo'); await q.locator('[data-in]').tap(); await expect(q.locator('[data-e=play]')).toHaveText('Continuar', { timeout: 20000 }); expect(await level(q)).toBe(11); await q.context().close();
