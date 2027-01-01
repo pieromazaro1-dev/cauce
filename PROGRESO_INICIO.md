@@ -3,7 +3,37 @@
 Rama `inicio-guiado`, desde `fase-rpg-9` (`9f5636b`, versión 0.25.0). Instrucciones: [PROMPT_VALDEHONDO_v4.md](PROMPT_VALDEHONDO_v4.md).
 **No se publica** ni se tocan `main`, `fase-rpg-9` ni `docs/` hasta que el dueño escriba «PUBLICA».
 
-**Fase actual:** 13. Desde el 2027-01-01 el dueño pidió encadenar las fases sin «SIGUE»: cada una se revisa al menos cinco veces. Nada se publica sin «PUBLICA».
+**Fase actual:** ninguna; las 13 están hechas. Falta la prueba con 5 personas y que el dueño escriba «PUBLICA». Desde el 2027-01-01 el dueño pidió encadenar las fases sin «SIGUE»: cada una se revisa al menos cinco veces. Nada se publica sin «PUBLICA».
+
+## Fase 13 · Validación final (cerrada, salvo la prueba con personas)
+
+| Recorrido | Estado | Prueba |
+|---|---|---|
+| Jugador nuevo | ✅ | `e2e/tutor.spec.ts`, `e2e/juego.spec.ts` (expedición completa) |
+| «Ya sé jugar» | ✅ | `e2e/tutor.spec.ts` |
+| Muerte en la sala 2 | ✅ | `e2e/tutor.spec.ts` |
+| Partida vieja | ✅ | `e2e/region.spec.ts`, con una partida creada por la 0.25.0 publicada |
+| Sin conexión | ✅ con el juego ya abierto | `e2e/nube.spec.ts`. La web no se abre sin red; la app lleva todo dentro |
+| App de Android | ✅ en teléfono emulado | [Ejecución en GitHub](https://github.com/pieromazaro1-dev/valdehondo/actions/runs/53122572101), versión de prueba y de tienda. Es anterior a los dos arreglos de letra y avisos |
+| Tres clases, dos idiomas, cinco tamaños | ✅ | `e2e/recorridos.spec.ts`: diez recorridos de aldea, camino y combate. Cada tamaño en los dos idiomas y con dos de las clases |
+| Cinco personas | **Pendiente** | [`PRUEBA_5_PERSONAS.md`](PRUEBA_5_PERSONAS.md). Una máquina no puede hacerla |
+
+**Nota visual**, puesta por quien lo ha programado mirando las capturas; conviene que Piero ponga la suya:
+
+| Paleta | Estilo | Luz | Silueta | Interfaz | Respuesta |
+|---|---|---|---|---|---|
+| 4 | 4 | 4 | 3 | 4 | 4 |
+
+La silueta se queda en 3: con mucha niebla, y con la bolsa llena a la espalda, cuesta más distinguir al héroe de un vistazo.
+
+**Equilibrio:** `npm run equilibrio` da el mismo resultado, letra por letra, que en la 0.25.0.
+**Descarga:** 5,80 MB frente a 5,67 MB, un 2,3 % más. El máximo es un 5 %.
+
+**Fallos encontrados aquí y arreglados:**
+- En móvil, los avisos de trampas y enemigos tapaban al héroe en pleno combate. Ahora salen arriba, con prueba propia.
+- Los paneles tenían letra de 13 a 15 px. Toda pasa a 16 y los cinco tamaños siguen sin cortes; los móviles de 320 px conservan la suya porque no cabe (`evidencias/fase-13/paneles-360.jpg`).
+
+**Revisiones:** 1 reglas (471), 2 recorridos cruzados, 3 capturas de las tres clases, 4 letra y cortes panel a panel, 5 equilibrio comparado, 6 app en teléfono emulado, 7 navegador completo en Chrome y Safari (170 de 170).
 
 ## Fase 12 · Gráficos: solo lo que faltaba (cerrada)
 
@@ -260,8 +290,10 @@ El resto de la tabla se confirma.
 ## Fallos abiertos
 - La prueba oficial de fluidez no es estable en este PC: la propia 0.25.0 falla 2 de 3 (aldea o Cripta, 50 ms). Conviene decidir en la Fase 5 o la 12 si se aligera la aldea o se repite la medida.
 - La prueba oficial de fluidez falló en 2 de 4 ejecuciones de la Fase 1: aldea, 50 ms en el 5 % peor. Fueron siempre la primera ejecución tras arrancar. En 10 aperturas alternadas las dos versiones dan lo mismo (33,5 ms; 15 % de lentos). La aldea no tiene margen: vigilarla en cada fase.
+- Varios avisos de enemigos pasan de seis palabras. No se han acortado: explican cómo defenderse.
 - Los del apartado «Correcciones» que no son de la Fase 1.
 
 ## Sin probar
+- Con personas: la aceptación final del apartado 8.
 - Teléfono real: fluidez, calor, batería y sonido.
 - Al publicar: `docs/ARQUITECTURA.md` dice que todo el sonido es por código; ya hay un efecto grabado.

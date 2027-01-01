@@ -1039,3 +1039,11 @@ El juego se sirve desde GitHub Pages: GitHub puede registrar la dirección IP de
 ## Capas 3D · Capas más visibles (0.25.0)
 
 **Skills usadas:** `gamedev:game-visuals` (comparar la misma escena antes y después, y no subir lo que tapa el combate), `gamedev:shader-programming` (encontrar en qué orden se sumaba la luz que borraba la sombra) y `gamedev:performance-optimization` (medir las dos versiones alternadas).
+
+## Inicio guiado y regiones (sin publicar)
+
+Rama `inicio-guiado`, fases 0 a 13. Detalle, medidas y fallos en [PROGRESO_INICIO.md](PROGRESO_INICIO.md).
+
+**Pruebas:** 471 reglas y el navegador completo en Chrome y en el motor de Safari (170 de 170), todas bien. App probada en un teléfono emulado. Partida de la 0.25.0 abierta sin perder nada.
+
+**Sin probar:** teléfonos reales y personas. **Privacidad:** sin cambios; ningún servicio ni dependencia nueva.

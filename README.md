@@ -9,6 +9,8 @@ Con lo que traigas a casa mejoras tu equipo y reconstruyes la aldea.
 > **Versión 0.25.0**, 2026-12-31. Rama oficial: `fase-rpg-9`; de ella sale la web, y `main` se iguala al publicar. Las demás ramas: [`RAMAS.md`](RAMAS.md).
 > Se puede jugar de principio a fin. Sin probar todavía en teléfonos reales ni con personas. Estado detallado: [`AUDITORIA.md`](AUDITORIA.md).
 
+> **En preparación, sin publicar:** la rama `inicio-guiado` añade un inicio que enseña jugando y cinco regiones que se recorren a pie. Ver [`PROGRESO_INICIO.md`](PROGRESO_INICIO.md).
+
 ## Qué hay hoy
 **Cinco zonas**, de seis salas cada una:
 

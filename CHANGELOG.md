@@ -1,5 +1,20 @@
 # Cambios
 
+## Sin publicar · rama `inicio-guiado`
+- **Aprender jugando:** el prólogo y las primeras expediciones enseñan una cosa cada vez. «Ya sé jugar» se lo salta.
+- **Un objetivo, siempre:** una frase corta y una flecha dorada dicen adónde ir.
+- **Menos pantalla:** el menú se recoge en un botón y la aldea ya no se llena de rótulos.
+- **Un mundo entre la aldea y las mazmorras:** cinco regiones a pie. Cada una tiene un camino seguro, otro con peligro y cofre, y un atajo que se abre para siempre.
+- **Mapa nuevo,** dibujado con los mismos datos que el mundo. A lo que ya conoces puedes ir directo.
+- **Cinco vecinos nuevos,** uno en cada camino, con consejos sobre la zona y su jefe.
+- **Más vida:** peces en el río y en el lago. Al vencer a un jefe, su camino se llena de faroles, estandartes y flores.
+- **Victorias y caídas** con pantalla propia: qué ganas, qué conservas y qué te espera.
+- **Objetos:** los 93 tienen dibujo propio y se pueden llevar puestos.
+- **Se ve mejor:** la niebla ya no tapa los cofres y en las Ruinas se distingue el camino.
+- **Arreglo:** llevar puesto el casco legendario «Cara de piedra» daba un error al dibujar al héroe.
+- **Arreglo:** andar por el río suena a chapoteo.
+- Tu partida sigue igual.
+
 ## 0.25.0 — 2026-12-31 · Las capas se notan más
 - **Sombras de antorcha:** se alargan detrás del héroe y de los enemigos. Antes la propia luz las borraba.
 - **Suelo y muros** con más grano y grietas que se leen.

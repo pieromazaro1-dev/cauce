@@ -7,6 +7,14 @@
   "ramaOficial": "fase-rpg-9",
   "webDesde": "fase-rpg-9:/docs",
   "ramas": "RAMAS.md",
+  "sinPublicar": {
+    "rama": "inicio-guiado",
+    "estado": "Fases 0 a 13 hechas; falta la prueba con 5 personas y la aprobación del dueño",
+    "progreso": "PROGRESO_INICIO.md",
+    "regionesAPie": 5,
+    "vecinosNuevos": 5,
+    "pruebaConPersonas": "pendiente"
+  },
   "resumen": {
     "zonas": [
       "Cripta del Borde",
