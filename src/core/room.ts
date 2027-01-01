@@ -110,7 +110,7 @@ export class Room {
   /** Faroles de la sala oscura. */
   lamps: { x: number; z: number; lit: boolean }[] = [];
   /** Obstáculos de la propia sala, y los macizos que le dan forma: lo demás son cofres y gente. */
-  solid = new Set<Obstacle>(); walls = new Set<Obstacle>(); private boxes = false; private spots: P[] = [];
+  solid = new Set<Obstacle>(); walls = new Set<Obstacle>(); private spots: P[] = [];
   /** Azar del botín, aparte del de la pelea: esquivar mejor o peor no cambia lo que cae. */
   private fate!: Rng;
   /** Zarzas del Bosque, obelisco de las Ruinas y pinchos de la Cripta. Cada uno solo en su zona. */
@@ -199,7 +199,7 @@ export class Room {
     const crack = d === s.secretAt && !s.secretDone && this.type !== 'secret', at: P[] = [[0, -2], [2.2, -2], [0, -5]];
     if (made) {
       const m = plan(seed, this.place, this.type, s.next.length === 1 ? 1 : 2, crack ? swap : 0), hot = FIGHTS.includes(this.type); this.hw = m.hw; this.hd = m.hd; this.hero.z = m.hd - 1.6; this.spots = m.spots; at.splice(0, m.uses.length, ...m.uses);
-      this.obstacles = [...m.posts, ...m.tombs, ...m.walls]; this.walls = new Set(m.walls); this.boxes = !!(m.walls.length + m.tombs.length); this.lamps = m.lamps.map(([x, z]) => ({ x, z, lit: false }));
+      this.obstacles = [...m.posts, ...m.tombs, ...m.walls]; this.walls = new Set(m.walls); this.lamps = m.lamps.map(([x, z]) => ({ x, z, lit: false }));
       if (m.spikes.length && this.foes) this.spikes = new Spikes(m.spikes); if (m.slabs.length) this.tax = new Toll(m.slabs, true); if (m.decks.length) this.tide = this.type === 'flood' ? new Pool(m.decks, swap === 1 ? 1 : -1) : new Tide(m.decks, swap === 1 ? 1 : -1, true);
       if (this.place === 'forest' && hot) { this.thorns = new Thorns(true); for (const [x, z, q] of m.briars) this.thorns.grow(x, z, q, 60, 0.4); } if (this.place === 'ruins' && (this.type === 'combat' || this.type === 'elite')) this.sun = new Sun(true);
     }
@@ -620,11 +620,11 @@ export class Room {
     for (const o of this.enemies) if (o !== e && o.state !== 'dead') { const ox = e.x - o.x, oz = e.z - o.z, od = Math.hypot(ox, oz); if (od < 1.3 && od > 0.01) { mx += ox / od * 0.7; mz += oz / od * 0.7; } }
     if (v) [mx, mz] = this.steer(e, mx, mz); this.slide(e, mx * v * dt, mz * v * dt, d.r);
   }
-  /** Los sarcófagos son rectos y en ellos no se resbala: quien los tiene delante los rodea siempre por el mismo lado. */
+  /** Quien tiene delante un sarcófago o una columna los rodea por el lado más corto y no cambia de idea. En las columnas se resbala, pero empujando de frente no se avanza. */
   steer(e: { x: number; z: number; side?: number }, mx: number, mz: number): [number, number] {
-    if (!this.spikes && !this.boxes) return [mx, mz]; const free = (a: number) => !this.blocked(e.x + Math.sin(a) * 0.9, e.z + Math.cos(a) * 0.9, 0.45), a = Math.atan2(mx, mz), m = Math.hypot(mx, mz);
+    if (!this.obstacles.length) return [mx, mz]; const free = (a: number) => !this.blocked(e.x + Math.sin(a) * 0.9, e.z + Math.cos(a) * 0.9, 0.45), a = Math.atan2(mx, mz), m = Math.hypot(mx, mz);
     if (free(a)) { if (free(a + 0.5) && free(a - 0.5)) e.side = undefined; return [mx, mz]; }
-    for (const s of e.side ? [e.side] : [1, -1]) for (let k = 1; k < 5; k++) if (free(a + s * k * 0.45)) { e.side = s; return [Math.sin(a + s * k * 0.45) * m, Math.cos(a + s * k * 0.45) * m]; }
+    for (let k = 1; k < 5; k++) for (const s of e.side ? [e.side] : [1, -1]) if (free(a + s * k * 0.45)) { e.side = s; return [Math.sin(a + s * k * 0.45) * m, Math.cos(a + s * k * 0.45) * m]; }
     e.side = undefined; return [mx, mz];
   }
   private attack(e: Enemy, a: number, dist: number, fast: number) {

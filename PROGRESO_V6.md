@@ -3,7 +3,7 @@
 Rama `mundo-y-menus`, creada desde `fase-rpg-9` (`6029496`, versión 0.26.0). Plan: [`prompts-v6/00_MAESTRO.md`](prompts-v6/00_MAESTRO.md).
 **Sin publicar.** No se tocan `main`, `fase-rpg-9` ni lo compilado en `docs/` hasta que el dueño escriba «PUBLICA».
 
-**Fase actual: 0** (investigación y auditoría). **Cerrada con dos casillas en rojo. PARA: espera la respuesta del dueño.**
+**Fase actual: 0** (investigación y auditoría). **Fase 1 en curso.** El dueño aprobó el 2027-01-01 las cuatro recomendaciones de la Fase 0.
 
 ## Arranque (apartado 11 del maestro)
 - Rama, commit y versión: confirmados.
@@ -21,6 +21,12 @@ Nada todavía.
 | 0.3 Estudio de cerca | El mismo | 5 juegos por tema | Hecho; falta nivel A en 4 temas |
 | 0.4 Síntesis | El mismo | Patrones con número de juegos | Hecho |
 | 0.5 Auditoría | `AUDITORIA_V6.md` | Tabla del apartado 5, pantallas, teclas, pruebas y causas | Hecho |
+
+## Fase 1
+| Punto | Archivos | Prueba que lo cierra | Estado |
+|---|---|---|---|
+| E1 Enemigos atascados en columnas | `src/core/room.ts` | `tests/columnas.test.ts`, `e2e/safari.webkit.ts` repetida y `npm run equilibrio` antes y después | Hecho |
+| 1.1 Menú lejos de los mandos | `src/ui/ui.css`, `src/ui/ui.ts`, `e2e/mandos.spec.ts` | 48 px o más al botón de acción más cercano, en todos los tamaños y modos, sin pisar nada | En curso |
 
 ## Informe de la Fase 0
 
