@@ -17,13 +17,9 @@ export const loadSteps = () => job ??= (async () => {
 /** Quién pisa y dónde: lo pone el juego antes de cada sonido. */
 export const how = { foot: 1, /** Lo que roza al moverse. */ wear: 'mail' as 'mail' | 'cloth' | 'leather', /** Sala de piedra: eco corto. */ hall: false, /** Hacia dónde va o de dónde viene, de −1 a 1. */ side: 0, floor: 'slab' as Floor };
 interface Layer { clip: Clip; /** Toma concreta; si falta, una al azar. */ k?: number; rate: number; vol: number; lp?: number; hp?: number; at?: number; len?: number }
-/** Cada suelo, sus capas: golpe del tacón, cuerpo grave y roce de la suela. La piedra tiene tres propuestas; en el juego suena la C. */
-const SLAB: Record<string, Layer[]> = {
-  a: [{ clip: 'body', rate: 0.95, vol: 0.5, lp: 3200 }, { clip: 'stone', rate: 1.1, vol: 0.05, hp: 1500, len: 0.06 }],
-  b: [{ clip: 'stone', rate: 0.84, vol: 0.28, lp: 6500 }, { clip: 'body', rate: 0.8, vol: 0.28, lp: 420 }],
-  c: [{ clip: 'stone', rate: 1.08, vol: 0.13, hp: 1600, len: 0.055 }, { clip: 'body', rate: 0.88, vol: 0.42, lp: 2200 }, { clip: 'stone', rate: 0.92, vol: 0.085, hp: 800, lp: 5200, at: 0.05, len: 0.15 }],
-};
-const FLOOR: Record<Exclude<Floor, 'slab'>, Layer[]> = {
+/** Cada suelo, sus capas: golpe del tacón, cuerpo grave y roce de la suela. La losa y la esquiva son la propuesta A, elegida por el dueño. */
+const FLOOR: Record<Floor, Layer[]> = {
+  slab: [{ clip: 'body', rate: 0.95, vol: 0.5, lp: 3200 }, { clip: 'stone', rate: 1.1, vol: 0.05, hp: 1500, len: 0.06 }],
   marble: [{ clip: 'stone', rate: 1.24, vol: 0.16, hp: 1900, len: 0.05 }, { clip: 'body', rate: 1.08, vol: 0.4, lp: 3400 }, { clip: 'stone', rate: 1.15, vol: 0.04, hp: 2500, at: 0.05, len: 0.1 }],
   earth: [{ clip: 'body', rate: 0.84, vol: 0.44, lp: 950 }, { clip: 'sand', rate: 0.8, vol: 0.085, lp: 3200 }],
   grass: [{ clip: 'sand', rate: 1.12, vol: 0.13, hp: 1400, lp: 7500 }, { clip: 'body', rate: 0.82, vol: 0.27, lp: 620 }],
@@ -49,19 +45,19 @@ function lay(s: Synth, l: Layer, take: number, rate: number, vol: number, side: 
 /** Pisada. `v` es el peso, de 0 a 1: más grave, más lenta y más llena. `big`, alguien grande; `near`, lo cerca que está. */
 export function tread(s: Synth, floor: Floor, v: number, big = 0, side = 0, near = 1) {
   if (!clips.body) return; const take = nextTake(6, n => s.pick(n)), rate = (1 + how.foot * 0.025) * s.vary(0.04) * (1 - v * 0.16) * (1 - big * 0.34), vol = (1 + v * 0.45) * s.vary(0.22) * (1 - how.foot * 0.05) * (big ? 0.5 + big * 0.5 : 1) * near * TREAD;
-  for (const l of floor === 'slab' ? SLAB[s.take] : FLOOR[floor]) lay(s, l, take, rate, vol, side, how.hall);
+  for (const l of FLOOR[floor]) lay(s, l, take, rate, vol, side, how.hall);
   if (!big && how.wear === 'mail') lay(s, { clip: 'mail', rate: 1.25, vol: 0.06, hp: 2500, at: 0.03, len: 0.09 }, take, s.vary(0.08), TREAD, 0, false);
 }
-const ROLL: Record<string, { scrape: number; cloth: number; air: number; land: number }> = { a: { scrape: 0.34, cloth: 0.2, air: 0.05, land: 0.95 }, b: { scrape: 0.13, cloth: 0.62, air: 0.15, land: 0.5 }, c: { scrape: 0.24, cloth: 0.42, air: 0.1, land: 0.75 } };
+const ROLL = { scrape: 0.34, cloth: 0.2, air: 0.05, land: 0.95 };
 /** Esquiva, primeros dos momentos: la bota rasca al impulsarse, y la ropa y el aire van hacia el lado del movimiento. */
 export function roll(s: Synth, v: number) {
-  if (!clips.body) return; const r = ROLL[s.take], take = nextTake(6, n => s.pick(n)), k = s.vary(0.05) * (1 - v * 0.16), w = how.wear;
+  if (!clips.body) return; const r = ROLL, take = nextTake(6, n => s.pick(n)), k = s.vary(0.05) * (1 - v * 0.16), w = how.wear;
   lay(s, { clip: how.floor === 'sand' || how.floor === 'grass' || how.floor === 'earth' ? 'sand' : 'stone', rate: 0.78, vol: r.scrape, hp: 250, lp: 3800, len: 0.13 }, take, k, ROLLED, -how.side * 0.3, false); lay(s, { clip: 'body', rate: 1.05, vol: r.scrape * 0.8, lp: 900 }, take, k, ROLLED, 0, false);
   lay(s, { clip: 'cloth', rate: w === 'cloth' ? 1.25 : 1.45, vol: r.cloth * (w === 'cloth' ? 1.15 : 0.8), at: 0.035, len: 0.24 }, take, k, ROLLED, how.side, false); if (w !== 'cloth') lay(s, { clip: w, rate: w === 'mail' ? 0.95 : 1.1, vol: r.cloth * (w === 'mail' ? 0.16 : 0.6), hp: w === 'mail' ? 1200 : undefined, at: 0.06, len: 0.16 }, take, k, ROLLED, how.side, false);
   s.hiss(320 * k, 760 * k, 0.24, r.air * ROLLED * (1 + v * 0.4), { q: 0.7, rise: 0.09, at: 0.02 });
 }
 /** Tercer momento: un apoyo firme sobre el suelo que toque. */
 export function land(s: Synth, v: number) {
-  if (!clips.body) return; const f = how.floor, take = nextTake(6, n => s.pick(n)), k = s.vary(0.04) * (1 - v * 0.14), vol = ROLL[s.take].land * (1 + v * 0.3) * ROLLED; lay(s, { clip: 'body', rate: 0.8, vol, lp: f === 'slab' || f === 'marble' ? 2000 : 900, len: 0.13 }, take, k, 1, how.side * 0.4, how.hall);
+  if (!clips.body) return; const f = how.floor, take = nextTake(6, n => s.pick(n)), k = s.vary(0.04) * (1 - v * 0.14), vol = ROLL.land * (1 + v * 0.3) * ROLLED; lay(s, { clip: 'body', rate: 0.8, vol, lp: f === 'slab' || f === 'marble' ? 2000 : 900, len: 0.13 }, take, k, 1, how.side * 0.4, how.hall);
   lay(s, { clip: f === 'slab' || f === 'marble' || f === 'plank' ? 'stone' : 'sand', rate: 0.95, vol: vol * 0.2, hp: 600, len: 0.12 }, take, k, 1, how.side * 0.4, false);
 }

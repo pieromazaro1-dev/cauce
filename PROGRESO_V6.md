@@ -3,7 +3,7 @@
 Rama `mundo-y-menus`, creada desde `fase-rpg-9` (`6029496`, versión 0.26.0). Plan: [`prompts-v6/00_MAESTRO.md`](prompts-v6/00_MAESTRO.md).
 **Se publica al cerrar cada fase en verde** (regla del dueño, 2027-01-01; detalle en el maestro, «Publicación»). En línea sigue la 0.26.0.
 
-**Fase actual: 1B**. La 1 está hecha, pero sin publicar: falta la prueba de fluidez con la gráfica libre, que el dueño dejó pendiente el 2027-01-01. Fase 0 entregada. El dueño aprobó el 2027-01-01 las cuatro recomendaciones de la Fase 0.
+**Fase actual: 2**. La 1B está cerrada: el dueño eligió el paso A y la esquiva A el 2027-01-01. La 1 está hecha, pero sin publicar: falta la prueba de fluidez con la gráfica libre, que el dueño dejó pendiente el 2027-01-01. Fase 0 entregada. El dueño aprobó el 2027-01-01 las cuatro recomendaciones de la Fase 0.
 
 ## Arranque (apartado 11 del maestro)
 - Rama, commit y versión: confirmados.
@@ -111,7 +111,7 @@ Rama `mundo-y-menus`, creada desde `fase-rpg-9` (`6029496`, versión 0.26.0). Pl
 | 4 | La gráfica varía más de 0,5 ms entre vueltas iguales. ¿Comparo antes y después en la misma sesión, alternando? | Sí. Una cifra suelta no distingue medio milisegundo |
 
 ## Informe de la Fase 1B
-**Fase 1B: VERDE, menos la fluidez, que está aplazada.** Falta el visto bueno del sonido, que es de Piero.
+**Fase 1B: VERDE, menos la fluidez, que está aplazada.** Sonido elegido por el dueño: paso A y esquiva A. Las otras dos propuestas salieron del juego; siguen en `escuchar.html`.
 
 Las puertas se explican con una señal y solo se nombra lo que se tiene delante. Las salas oscuras son negras de verdad y dan un premio propio. Pasos y esquiva son grabaciones y van con el pie.
 

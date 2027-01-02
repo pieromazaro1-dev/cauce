@@ -23,8 +23,6 @@ export class Synth {
     const t = this.now + (o.at ?? 0), c = this.ctx, s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); s.buffer = this.noise; s.loop = true; f.type = o.type ?? 'bandpass'; f.Q.value = o.q ?? 1; f.frequency.setValueAtTime(from, t); f.frequency.exponentialRampToValueAtTime(to, t + len);
     if (o.rise) { g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + o.rise); } else g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + len); s.connect(f).connect(g).connect(o.out ?? this.out); s.start(t, this.rnd() * 0.5); s.stop(t + len + 0.02);
   }
-  /** Propuesta de paso y esquiva que suena: en el juego, la C. Las otras solo las usa la página para comparar. */
-  take: 'a' | 'b' | 'c' = 'c';
   /** Un sonido grabado, más lento y grave si `rate` baja de 1. `len` lo apaga antes de que acabe; `send` lleva una copia al eco. */
   sample(b: AudioBuffer, rate: number, vol: number, o: { at?: number; lp?: number; hp?: number; len?: number; side?: number; send?: AudioNode } = {}) {
     const c = this.ctx, t = this.now + (o.at ?? 0), s = c.createBufferSource(), g = c.createGain(); s.buffer = b; s.playbackRate.value = rate; let n: AudioNode = s;
