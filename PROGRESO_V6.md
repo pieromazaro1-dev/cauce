@@ -502,3 +502,18 @@ La mochila y la ficha larga sí se desplazan por dentro.
 - Con texto grande, los rótulos de las pestañas y los botones conservan su tamaño.
 
 **Evidencias:** `evidencias/v6-fase-5/`.
+
+## Fase 6
+Memorias y menú de combate que se descubre. Fuera: talentos, maestría, definitivas nuevas y más de doce Memorias.
+
+**Cómo se guarda (decidido antes de programar):** `p.skills` sigue teniendo solo las tres de clase. Las Memorias van encima, en `flags`: `mem_<id>` para lo descubierto y aprendido, y el hueco aparte. Al quitarse el objeto asoma sola la habilidad de clase que había debajo; cambiar de clase no toca nada, y una versión anterior del juego conserva lo que no conoce.
+
+| Punto | Archivos | Prueba | Estado |
+|---|---|---|---|
+| 6.1 Trampas 2, 3 y 4 | `src/core/profile.ts`, `room.ts`, `tutor.ts` | `tests/memorias.test.ts`: fallaban las tres antes del arreglo | Hecho |
+| 6.1 Trampas 1, 5 y 6 | `src/core/memorias.ts` (nuevo) | Recargar, cambiar de clase y volver, código y nube | Pendiente, junto con 6.3 |
+| 6.2 El menú se descubre | `src/core/tutor.ts`, `src/main.ts`, `src/ui/ui.ts` | Partida nueva, botón a botón; tecla y botón juntos | Pendiente |
+| 6.3 Prestada y aprendida | `src/core/memorias.ts` | Requisitos, quitar y vender el objeto | Pendiente |
+| 6.4 Las doce | `src/core/room.ts`, `data.ts` | Una prueba de efecto por Memoria | Pendiente |
+| 6.5 Códice | `src/ui/codice.ts` (nuevo) | Cabe en los 12 tamaños; las ocultas no se delatan | Pendiente |
+| 6.6 Equilibrio | `tests/bot.ts` | No más de 5 puntos sobre la combinación normal | Pendiente |

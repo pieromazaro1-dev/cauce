@@ -398,7 +398,8 @@ export class Room {
     else if (id === 'meteor') { if (first(0.2)) { const e = this.nearest(9), x = e?.x ?? h.x + h.dx * 4, z = e?.z ?? h.z + h.dz * 4; this.zone(x, z, 2.4 * big, 0.45, this.power(2.2), -1, { friendly: true }); if (this.tal('twin')) this.zone(x, z, 2.4 * big, 0.85, this.power(1.1), -1, { friendly: true }); } done(0.5); }
     else if (id === 'volley') { if (first(0.18)) { this.volley({ look: 'bolt', speed: 18, n: this.tal('dense') ? 10 : 7, spread: 1.0, pierce: 1, splash: 0 }, this.power(0.5), 7.5 * big, true); this.events.push({ t: 'skill', id, r: 0, x: h.x, z: h.z }); } done(0.45); }
     else if (id === 'trap') { if (first(0.15)) { this.traps.push({ id: this.id++, x: h.x + h.dx * 0.9, z: h.z + h.dz * 0.9, t: 0 }); if (this.tal('twintrap')) this.traps.push({ id: this.id++, x: h.x - h.dx * 1.6, z: h.z - h.dz * 1.6, t: 0 }); while (this.traps.length > (this.tal('twintrap') ? 4 : 2)) this.traps.shift(); this.events.push({ t: 'skill', id, r: 0, x: h.x, z: h.z }); } done(0.35); }
-    else { if (first(0)) this.volley({ look: 'bolt', speed: 18, n: 3, spread: 0.35, pierce: 1, splash: 0 }, this.power(0.7), 7.5 * big, true); this.slide(h, -h.dx * 13 * dt, -h.dz * 13 * dt, HERO_R); done(0.3); }
+    else if (id === 'leap') { if (first(0)) this.volley({ look: 'bolt', speed: 18, n: 3, spread: 0.35, pierce: 1, splash: 0 }, this.power(0.7), 7.5 * big, true); this.slide(h, -h.dx * 13 * dt, -h.dz * 13 * dt, HERO_R); done(0.3); }
+    else { const none: never = id; throw new Error(`Habilidad sin su caso: ${none}`); }
   }
   /** La carga sale de pegar, de recibir y de esquivar por poco: quien pelea la consigue antes. */
   private charge(n: number) {

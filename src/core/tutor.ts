@@ -1,6 +1,6 @@
 /** Lecciones de las primeras expediciones: como mucho una cosa nueva por sala, y solo cuando hace falta. Lo aprendido se anota en la partida. */
 import type { Tx } from './data';
-import { SKILLS } from './hero';
+import { SKILLS, type SkillId } from './hero';
 import { classOf, skillOpen, type Profile } from './profile';
 import type { Ev, Room } from './room';
 import { ULTS } from './talents';
@@ -18,6 +18,8 @@ export const lessons = (p: Profile) => Object.fromEntries(Object.entries(p.flags
 export function knowAll(p: Profile) { p.flags.learn = 2; }
 export function again(p: Profile) { for (const k of Object.keys(lessons(p))) delete p.flags[k]; p.flags.learn = 1; }
 
+/** A qué distancia viene a cuento cada habilidad. Una nueva sin su número no compila. */
+export const REACH: Record<SkillId, number> = { spin: 2.8, charge: 5, ward: 4, meteor: 8, nova: 3.2, blink: 3, volley: 7, trap: 4, leap: 7 };
 export class Tutor {
   tip?: Tip; /** Segundos que otra ayuda sigue en pantalla: una cada vez. */ wait = 0; private used = false; private t = 0; private on = false;
   constructor(readonly room: Room, readonly p: Profile, private readonly keep: () => void = () => {}) { if (room.type === 'boss' && learning(p)) this.show(...TIPS_ALL.filter(k => k !== 'skill3' || this.open(2))); }
@@ -30,7 +32,7 @@ export class Tutor {
     else if (e.t === 'cast') { const n = p.skills.indexOf(e.id); if (n >= 0 && this.near(e.id === 'ward' ? 4 : this.far(n)) > 0) k = (['skill', 'skill2', 'skill3'] as const)[n]; }
     if (!k) return; const had = knows(p, k); p.flags['ya_' + k] = Math.min(NEED[k], (p.flags['ya_' + k] ?? 0) + 1); this.show(k); if (!had) this.keep();
   }
-  private far(k: number) { return ({ spin: 2.8, charge: 5, ward: 4, meteor: 8, nova: 3.2, blink: 3, volley: 7, trap: 4, leap: 7 })[this.p.skills[k]]; }
+  private far(k: number) { return REACH[this.p.skills[k]]; }
   private near(r: number) { const h = this.room.hero; return this.room.enemies.filter(e => e.state !== 'dead' && e.state !== 'spawn' && Math.hypot(e.x - h.x, e.z - h.z) < r + 0.5).length; }
   /** ¿Viene a cuento ahora mismo? `first`: para empezar se pide más que para seguir. */
   private fits(k: Tip, first: boolean) {

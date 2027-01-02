@@ -110,7 +110,8 @@ export function setHero(p: Profile, hero: Hero) {
     if (old.rarity || old.plus || old.lock) store(p, [old]);
   }
 }
-export const skillOpen = (p: Profile, s: SkillId) => CLASSES[classOf(p)].skills.indexOf(s) < 2 || p.level >= THIRD_SKILL;
+/** Las dos primeras de su clase, siempre; la tercera, con nivel. Una ajena a la clase, nunca. */
+export const skillOpen = (p: Profile, s: SkillId) => { const at = CLASSES[classOf(p)].skills.indexOf(s); return at >= 0 && (at < 2 || p.level >= THIRD_SKILL); };
 /** Cambia una habilidad de botón; la que estaba allí ocupa su sitio. */
 export function setSkill(p: Profile, slot: 0 | 1 | 2, s: SkillId) { const at = p.skills.indexOf(s); if (at < 0 || !skillOpen(p, s) || !skillOpen(p, p.skills[slot])) return; p.skills[at] = p.skills[slot]; p.skills[slot] = s; }
 
