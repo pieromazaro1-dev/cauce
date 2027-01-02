@@ -25,3 +25,11 @@ test('el aspecto completo se prepara en plena partida de uno en uno, y llega ent
   await expect.poll(full, { timeout: 20000 }).toBeGreaterThanOrEqual(6); await expect.poll(() => page.evaluate(() => (window as any).__vh.stage.changing), { timeout: 20000 }).toBe(false);
   const most = await page.evaluate(from => { const n: Record<number, number> = {}; for (const t of (window as any).__links) if (t > from) n[t] = (n[t] ?? 0) + 1; return Math.max(0, ...Object.values(n)); }, from); expect(most).toBe(1);
 });
+
+test('la calidad no se da por inútil comparando dos sitios distintos (E8)', async ({ page }) => {
+  await village(page); const low = (fps: number[]) => page.evaluate(fps => { const s = (window as any).__vh.stage; s.calm = 99; for (const f of fps) s.tune(f); return [s.tier, s.ratio]; }, fps);
+  // Todo en la misma escena y sin mejorar: el límite no es el dibujo, se devuelve la calidad.
+  await page.evaluate(() => { const g = (window as any).__vh, s = g.stage; s.tier = 0; s.quality(0); s.enter(g.room, g.p); }); const top = await page.evaluate(() => (window as any).__vh.stage.ratio); expect(await low([50, 50, 50, 50, 50])).toEqual([9, top]);
+  // Empieza a bajar en un sitio y termina en otro más pesado: no se pueden comparar, y se sigue bajando.
+  await page.evaluate(() => { const g = (window as any).__vh, s = g.stage; s.tier = 0; s.quality(0); s.enter(g.room, g.p); }); await low([51, 51, 51]); await page.evaluate(() => { const g = (window as any).__vh; g.stage.enter(g.room, g.p); }); expect(await low([45, 45])).toEqual([5, 1]);
+});

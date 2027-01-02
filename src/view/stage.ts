@@ -161,7 +161,7 @@ export class Stage {
   climate: Climate = { hour: 'day', weather: 'clear' }; forced?: Climate; private tone?: Grade; private critters?: (t: number, dt: number) => void; private trod = 0;
   private now(room: Room): Climate { if (this.forced) return this.forced; if (room.run?.prologue) return { hour: 'day', weather: 'clear' }; const place = room.type === 'village' ? 'village' : room.place === 'forest' || room.place === 'ruins' ? room.place : undefined; return { hour: hourOf(new Date().getHours()), weather: place ? weatherOf(place, place === 'village' ? villageSlot(Date.now()) : room.run!.seed) : 'clear' }; }
   enter(room: Room, p: Profile) {
-    this.leave(); this.room = room; this.calm = 2; this.slowT = this.slowN = 0; this.resize(); const pl = this.place = room.region ? trail(room, p) : room.type === 'village' ? village(room, p) : dungeon(room); this.scene.add(pl.group);
+    this.leave(); this.room = room; this.calm = 2; this.slowT = this.slowN = this.first = 0; this.resize(); const pl = this.place = room.region ? trail(room, p) : room.type === 'village' ? village(room, p) : dungeon(room); this.scene.add(pl.group);
     const spot = room.region ?? (room.type === 'village' ? 'village' : room.place); this.climate = this.now(room); this.tone = dress(pl, this.climate, spot, layer('color') && room.type === 'boss' ? bossTone(DEEP[spot]) : layer('color') ? DEEP[spot] : GRADES[spot], [room.hw, room.hd]); { const f = fauna(room, room.run ? room.run.seed + room.run.depth : 3, (x, z) => room.region ? 0 : room.type === 'village' ? groundAt(x, z) : room.tide?.onDeck(x, z) ? DECK : 0); if (f) pl.group.add(f.mesh); this.critters = f?.tick; }
     this.scene.background = new T.Color(pl.bg); const f = this.scene.fog as T.Fog; f.color.set(pl.bg); f.near = pl.fog[0]; f.far = pl.fog[1];
     this.hemi.color.set(pl.hemi[0]); this.hemi.groundColor.set(pl.hemi[1]); this.hemi.intensity = pl.hemi[2]; this.sun.color.set(pl.sun[0]); this.sun.intensity = pl.sun[1]; LAMPS.lampHue.value[0].set(pl.hero[0]); LAMPS.lampAt.value[0].w = pl.hero[1]; LAMPS.hall.value.set(room.hw, -room.hd, room.type === 'village' ? 0 : pl.sky?.[0] ? 0.16 : 0.5); AIR.cloud.value = pl.sky?.[0] ?? 0; this.layered(room); this.lens.grade(this.tone); 
@@ -447,9 +447,9 @@ export class Stage {
   /** Posición en pantalla de un punto del mundo, para los rótulos. */
   project(x: number, y: number, z: number, out: { x: number; y: number }) { const v = PV.set(x, y, z).project(this.cam); out.x = (v.x + 1) / 2 * innerWidth; out.y = (1 - v.y) / 2 * innerHeight; }
   private mirrors = true; private ready = false; private beat = 0; private tier = 0; private first = 0; /** Segundos sin medir tras cargar una sala. */ private calm = 3;
-  /** Escalones de calidad: nitidez, reflejos, brillo, sombras y otra vez nitidez. Si bajarlos no ayuda, el límite no es el dibujo: se devuelve todo. */
+  /** Escalones de calidad: nitidez, reflejos, brillo, sombras y otra vez nitidez. Si bajarlos no ayuda, el límite no es el dibujo: se devuelve todo. Solo vale comparar en el mismo sitio: al entrar en otro, `first` se olvida. */
   private tune(fps: number) {
-    if (this.tier > 5 || fps > 54) return; if (!this.tier) this.first = fps; else if (this.tier === 4 && fps < this.first * 1.08) { this.tier = 9; this.quality(0); return; }
+    if (this.tier > 5 || fps > 54) return; if (!this.tier) this.first = fps; else if (this.tier === 4 && this.first && fps < this.first * 1.08) { this.tier = 9; this.quality(0); return; }
     this.quality(++this.tier);
   }
   private quality(t: number) { const top = Math.min(devicePixelRatio, 1.6); this.ratio = t < 1 ? top : t < 4 ? Math.min(top, 1.4) : t < 5 ? Math.min(top, 1.2) : 1; this.mirrors = t < 2; this.lens.glow = t < 3; this.sun.castShadow = t < 5; this.shades(); this.resize(); }

@@ -10,6 +10,7 @@
 - **Pausa y Silencio** más discretos. En móviles con muesca a los lados, el marcador ya no queda debajo.
 - **Salir a la pantalla principal** desde la aldea, los caminos, las salas y el prólogo. Antes dice qué se pierde, y avisa si no se pudo guardar.
 - **Arreglo:** menos tirones en los primeros segundos de cada partida.
+- **Arreglo:** en equipos justos, la calidad gráfica ya baja cuando hace falta y no se queda al máximo por error.
 - **Arreglo:** los enemigos ya no se quedan atascados contra las columnas.
 - **Arreglo:** Esc y el botón Atrás cierran también la ventana de Gráficos.
 
