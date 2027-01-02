@@ -1,6 +1,6 @@
 # Auditoría · `fase-rpg-9`
 
-Fecha: 2027-01-02, versión 0.27.0. `fase-rpg-9` es la rama oficial y de ella sale la web; el resto, en [`RAMAS.md`](RAMAS.md). Es el juego principal: https://pieromazaro1-dev.github.io/valdehondo/.
+Fecha: 2027-01-02, versión 0.28.0. `fase-rpg-9` es la rama oficial y de ella sale la web; el resto, en [`RAMAS.md`](RAMAS.md). Es el juego principal: https://pieromazaro1-dev.github.io/valdehondo/.
 
 ## Cola de 8 mejoras
 | Mejora | Versión | Rama | Estado |
@@ -1061,3 +1061,15 @@ Rama `mundo-y-menus`. Detalle, medidas y fallos en [PROGRESO_V6.md](PROGRESO_V6.
 **Sin probar:** iPhone real, app de Android con esta versión y personas. **Privacidad:** sin cambios. Recursos nuevos: sonidos CC0 y la letra Alegreya (OFL), con su licencia.
 
 **Publicada en la 0.27.0** el 2027-01-02, por la regla del dueño de publicar al cerrar cada fase en verde.
+
+## Encargo v6, fase 3 (0.28.0)
+
+Botones de combate nuevos. Ni daño, ni esperas, ni teclas cambian: `npm run equilibrio` da el mismo resultado, byte a byte.
+
+**Pruebas:** 502 reglas. Navegador en Chrome y en el motor de Safari: 259 de 259. Fluidez con el procesador 4 veces más lento: 60 imágenes por segundo de mediana en seis escenarios.
+
+**Teléfono real:** un POCO M7 Pro 5G, con Chrome. 50 toques sin fallos. La pelea va a unas 30 imágenes por segundo, igual que la 0.27.0, y la respuesta al toque pasa de 100 ms: sigue abierto E12.
+
+**Sin probar:** iPhone real, app de Android con esta versión y personas. **Privacidad:** sin cambios. Recursos nuevos: iconos propios.
+
+**Publicada en la 0.28.0** el 2027-01-02, por la regla del dueño de publicar al cerrar cada fase en verde.
