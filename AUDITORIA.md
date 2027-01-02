@@ -1,6 +1,6 @@
 # Auditoría · `fase-rpg-9`
 
-Fecha: 2027-01-02, versión 0.30.0. `fase-rpg-9` es la rama oficial y de ella sale la web; el resto, en [`RAMAS.md`](RAMAS.md). Es el juego principal: https://pieromazaro1-dev.github.io/valdehondo/.
+Fecha: 2027-01-02, versión 0.31.0. `fase-rpg-9` es la rama oficial y de ella sale la web; el resto, en [`RAMAS.md`](RAMAS.md). Es el juego principal: https://pieromazaro1-dev.github.io/valdehondo/.
 
 ## Cola de 8 mejoras
 | Mejora | Versión | Rama | Estado |
@@ -1094,3 +1094,12 @@ Commit del juego: [`468438a`](https://github.com/pieromazaro1-dev/valdehondo/com
 - En un POCO M7 Pro: Equipo abre en 78 ms de mediana y el héroe gira a 60 imágenes por segundo.
 
 **Publicada en la 0.30.0** el 2027-01-02, por la regla del dueño de publicar al cerrar cada fase en verde.
+
+## Encargo v6, fase 6 (0.31.0)
+Commit del juego: [`d5ef90d`](https://github.com/pieromazaro1-dev/valdehondo/commit/d5ef90d). Informe completo en `PROGRESO_V6.md`; capturas y doce vídeos en `evidencias/v6-fase-6/`.
+
+- Doce Memorias guardadas en objetos, prestadas o aprendidas; Códice de Memorias; en una partida nueva, el menú de combate se descubre botón a botón.
+- Reglas 552 de 552; navegador 300 de 300; fluidez en verde; equilibrio de siempre idéntico y ninguna combinación a más de 3 puntos sobre la normal; las partidas 0.25.0 y 0.26.0 abren sin perder nada.
+- Bandada está hecha, pero aún no se puede conseguir.
+
+**Publicada en la 0.31.0** el 2027-01-02, por la regla del dueño de publicar al cerrar cada fase en verde.
