@@ -3,6 +3,7 @@ import { signAt } from './view/places';
 import { cutOpen, OFFER, REGIONS, cacheOf, known, matOf, newTrip, pack, regionRules, type SpotId, type Trip, type WayId } from './core/region';
 import { TALES, guideTalk } from './core/tales';
 import { backdrop, shoot } from './ui/ventana';
+import { bagPanel } from './ui/equipo';
 import { soundPanel } from './ui/sonido';
 import { optionsPanel, pausePanel, sure } from './ui/pausa';
 import { canShare, goBack as backKey, home, isApp, share as shareOut } from './ui/device';
@@ -37,7 +38,7 @@ import { resume } from './cloud/account';
 import { frameTime, note, saveFlow, summary, wipeDiary } from './ui/diary';
 import { bindInput, byKeys, readInput } from './ui/input';
 import { KEYS } from './ui/teclas'; import { applyControls, buzz, keepSafe, loadProfile, lost, reopen, saveFlags, saveProfile, saveSettings, settings, state, testing, tx, voice, wipe } from './ui/store';
-import { telling, carePanel, cost, shopPanel, $, Hud, menu, menuOpen, L, banner, choose, converse, createPanel, diary, faces, gearPanel, heroPanel, itemIcon, number, paused, pickBoon, questPanel, outcome, report, setFaces, setIcons, setPortrait, graphicsPanel, signsPanel, survey, title, toast, coach, film, leaf, shout, type Body, type Press } from './ui/ui';
+import { telling, carePanel, cost, shopPanel, $, Hud, menu, menuOpen, L, banner, choose, converse, createPanel, diary, faces, forgePanel, heroPanel, itemIcon, number, paused, pickBoon, questPanel, outcome, report, setFaces, setIcons, setModel, setPortrait, graphicsPanel, signsPanel, survey, title, toast, coach, film, leaf, shout, type Body, type Press } from './ui/ui';
 import { mapPanel } from './ui/map';
 import { adPanel, offered, reviveOffer, simulated } from './ui/ads';
 import { showAd, useProvider } from './ads/provider';
@@ -95,7 +96,7 @@ class Game {
     voice.f = this.p.hero?.sex === 'f'; voice.name = this.p.hero?.name ?? ''; await need('core', bar(0, fresh ? 1 : 0.5)); if (!fresh) await need('village', bar(0.5, 1));
     void need(fresh ? 'film' : 'heroes').then(() => need('village')).then(() => need('foes')).catch(() => {});
     this.stage = new Stage($<HTMLCanvasElement>('#c')); applyControls(); Room.physics = layer('physics'); this.stage.shaking = settings.shake; stripes(settings.marks); this.stage.onsplash = () => play('splash', this.room.burden / 2); let bare = 0;
-    this.stage.onstep = (on, load, foot) => { how.foot = foot; how.floor = on; play(on, this.room.burden / 2); if (load > 0.3 && ++bare > 2 + (foot > 0 ? 1 : 0)) { bare = 0; play('jingle', load * 0.5); } }; this.stage.onland = on => { how.floor = on; play('land', this.room.burden / 2); }; this.stage.onstomp = stomp; this.stage.start(this.p.hero); setPortrait(p => this.stage.shot(p).body); setIcons((b, p, paint) => this.stage.icon(b, p, paint)); this.draw();
+    this.stage.onstep = (on, load, foot) => { how.foot = foot; how.floor = on; play(on, this.room.burden / 2); if (load > 0.3 && ++bare > 2 + (foot > 0 ? 1 : 0)) { bare = 0; play('jingle', load * 0.5); } }; this.stage.onland = on => { how.floor = on; play('land', this.room.burden / 2); }; this.stage.onstomp = stomp; this.stage.start(this.p.hero); setPortrait(p => this.stage.shot(p).body); setModel((c, p, still) => this.stage.model(c, p, still)); setIcons((b, p, paint) => this.stage.icon(b, p, paint)); this.draw();
     bindInput($('#c'), unlock); for (const e of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) addEventListener(e, unlock, { capture: true, passive: true }); addEventListener('keydown', e => this.key(e));
     if (isApp) await import('./ui/native').then(n => n.start(leave => backKey(() => !this.busy, () => void this.press('pause'), leave), off => this.away(off)));
     document.addEventListener('visibilitychange', () => this.away(document.hidden));
@@ -313,7 +314,7 @@ class Game {
     if (u.kind === 'npc' && room.region) { await converse(guideTalk(p, room.region), () => {}); return; }
     if (u.kind === 'npc') {
       if (u.ref!.startsWith('lost:')) { const l = LOST.find(l => l.id === u.ref!.slice(5))!; toast(`<b>${l.name}</b><br>${tx(l.memory)}`); return; }
-      const fresh = !!pending(p, u.ref as Who); await this.speak(u.ref as Who); this.relabel(); if (u.ref === 'brasa' && (!fresh || p.runs > 0)) { await gearPanel(p, true, () => this.changed()); }
+      const fresh = !!pending(p, u.ref as Who); await this.speak(u.ref as Who); this.relabel(); if (u.ref === 'brasa' && (!fresh || p.runs > 0)) { await forgePanel(p, () => this.changed()); }
       if (fresh || !p.runs) return; if (u.ref === 'agata') await carePanel(p, () => this.changed()); if (u.ref === 'tomo') board(p, Date.now()); if (u.ref === 'tomo') await questPanel(p, k => this.stage.mug(k), () => this.retrack(), 'q'); if (u.ref === 'iria' && p.build.tower) await this.press('map');
     }
   }
@@ -381,10 +382,10 @@ class Game {
   }
   async press(k: Press, from = ''): Promise<void> {
     if (k === 'mute') { settings.mute = !settings.mute; saveSettings(); mix(); return; }
-    if (this.busy || paused() || k === 'map' && this.room.run) return; menu(false); if (k === 'know') return this.know(); if (k === 'gear' || k === 'hero' || k === 'quests') { seen(this.p, k); this.hud.look(); if (!this.room.run) saveProfile(this.p); } if (!this.room.run) board(this.p, Date.now());
+    if (this.busy || paused() || k === 'map' && this.room.run) return; menu(false); if (k === 'know') return this.know(); const since = this.p.flags.newGear ?? 0; if (k === 'gear' || k === 'hero' || k === 'quests') { seen(this.p, k); this.hud.look(); if (!this.room.run) saveProfile(this.p); } if (!this.room.run) board(this.p, Date.now());
     if (k === 'ads') { if (offered()) await this.support(); return; }
     if (k === 'dodge' || k === 'skill' || k === 'skill2' || k === 'skill3' || k === 'ult' || k === 'drop' || k === 'use' || k === 'potion') { if (k === 'drop' && this.room.canDrop && !this.p.flags.ya_soltar) { this.p.flags.ya_soltar = 1; this.keep(); } this.hud.tap(k); this.want[k] = true; return; }
-    if (k === 'gear') { this.wore = Object.values(this.p.gear).map(i => i?.uid).join(); await gearPanel(this.p, false, () => this.changed(), this.room.run?.items, this.room.run?.boons); return; } if (k === 'hero') { if (await heroPanel(this.p, () => { this.changed(); this.hud.build(!this.room.run, this.p); }, !this.room.run, t => note('talento', { id: t }), this.room.run?.boons) === 'edit') { await this.create(); this.showVillage(); this.hud.build(true, this.p); this.busy = false; } return; } if (k === 'quests') return questPanel(this.p, k => this.stage.mug(k), () => this.retrack(), 'd', () => void this.replay(), { icon: b => this.stage.icon(b, this.p, true), wear: k => { this.p.hero!.cloth = k; this.stage.dress(this.p.hero!); this.changed(); }, card: () => void cardPanel(this.p, this.stage.shot(this.p).body) }); if (k === 'map') { const z = await mapPanel(this.p); if (z.startsWith('👝')) await this.rescue(+z.slice(2)); else if (z.startsWith('👣')) await this.walk(z.slice(2) as ZoneId); else if (z === '🌙') await this.dream(); else if (z === '📅') await this.week(); else if (z.startsWith('🌱')) await this.sow(z.slice(2)); else if (z) await (known(this.p, z as ZoneId) ? this.descend(z as ZoneId) : this.walk(z as ZoneId)); return; }
+    if (k === 'gear') { this.wore = Object.values(this.p.gear).map(i => i?.uid).join(); const r = this.room; await bagPanel(this.p, { found: r.run?.items, boons: r.run?.boons, coins: r.run ? r.coins : undefined, home: r.type === 'village' && !r.region, since }, () => this.changed()); return; } if (k === 'hero') { if (await heroPanel(this.p, () => { this.changed(); this.hud.build(!this.room.run, this.p); }, !this.room.run, t => note('talento', { id: t }), this.room.run?.boons) === 'edit') { await this.create(); this.showVillage(); this.hud.build(true, this.p); this.busy = false; } return; } if (k === 'quests') return questPanel(this.p, k => this.stage.mug(k), () => this.retrack(), 'd', () => void this.replay(), { icon: b => this.stage.icon(b, this.p, true), wear: k => { this.p.hero!.cloth = k; this.stage.dress(this.p.hero!); this.changed(); }, card: () => void cardPanel(this.p, this.stage.shot(this.p).body) }); if (k === 'map') { const z = await mapPanel(this.p); if (z.startsWith('👝')) await this.rescue(+z.slice(2)); else if (z.startsWith('👣')) await this.walk(z.slice(2) as ZoneId); else if (z === '🌙') await this.dream(); else if (z === '📅') await this.week(); else if (z.startsWith('🌱')) await this.sow(z.slice(2)); else if (z) await (known(this.p, z as ZoneId) ? this.descend(z as ZoneId) : this.walk(z as ZoneId)); return; }
     await this.pause(from);
   }
 

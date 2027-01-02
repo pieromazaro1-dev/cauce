@@ -1,0 +1,81 @@
+/* Ventana de Equipo: héroe con sus seis huecos, mochila y ficha. Cada pantalla coloca las cinco partes a su manera. */
+.card.win.equipo{max-width:1120px;height:100%;max-height:760px}
+.equipo .v-body{flex:1;overflow:hidden;gap:var(--v-2) var(--v-5);grid-template:"doll top" auto "doll tools" auto "doll list" minmax(0,1fr) "doll ficha" auto / minmax(0,8fr) minmax(0,12fr)}
+.e-top{grid-area:top;display:flex;flex-wrap:wrap;gap:var(--v-2) var(--v-3);align-items:center;justify-content:space-between}.e-doll{grid-area:doll}.e-tools{grid-area:tools}.e-list{grid-area:list}.e-ficha{grid-area:ficha}
+.equipo :is(.res,.lore){font-size:16px}.equipo .res>span{background:var(--v-well);border:1px solid var(--v-faint);border-radius:var(--v-1)}
+.e-load{flex:1 1 180px;display:grid;grid-template-columns:auto 1fr;gap:2px var(--v-3);align-items:baseline}.e-load span{font:500 20px/1.2 var(--v-serif)}.e-load b{text-align:right;color:var(--v-on)}.e-load b span{font:inherit}.e-short{display:none;white-space:nowrap}.e-load i{grid-column:1/-1;height:6px;border-radius:3px;box-shadow:0 0 0 1px var(--v-faint);background:linear-gradient(90deg,var(--v-bar) calc(var(--at)*100%),var(--v-well-2) 0)}
+/* ---------- Héroe y huecos ---------- */
+.e-doll{position:relative;display:grid;grid-template:"hero" minmax(0,1fr) "lvl" auto / minmax(0,1fr);min-height:0;gap:var(--v-2)}
+.e-hero{grid-area:hero;position:relative;min-height:0;overflow:hidden;border:1px solid var(--v-faint);border-radius:var(--v-1);background:#35517c}.e-hero :is(.fig,canvas){position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:0;object-fit:contain;touch-action:pan-y;cursor:grab}.e-hero canvas:not([data-on]){opacity:0}.e-hero canvas:active{cursor:grabbing}
+.e-hero::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(62% 58% at 50% 52%,#0000 30%,#10131ad9),linear-gradient(#0000 65%,#10131a99)}
+.e-try{position:absolute;z-index:1;left:50%;bottom:var(--v-2);transform:translateX(-50%);padding:2px var(--v-3);white-space:nowrap;color:var(--v-on);background:#10131ad0;border:1px solid var(--v-faint);border-radius:var(--v-1);font-size:var(--v-t-small)}.e-hero:not(.trying) .e-try{display:none}
+.e-slots{grid-area:hero;position:relative;z-index:1;display:grid;grid-template:repeat(3,auto) / auto auto;grid-auto-flow:column;justify-content:space-between;align-content:space-evenly;padding:var(--v-2);pointer-events:none}
+.win .e-slot{flex-direction:column;gap:2px;padding:0;min-height:0;pointer-events:auto;border:0;transition:none}.win .e-slot:hover{background:none!important}.win .e-slot .e-n{flex:none;font:500 var(--v-t-small)/1.2 var(--v-serif);text-shadow:0 1px 3px #000}.win .e-slot .e-pic{flex:none}
+.e-lvl{grid-area:lvl;text-align:center;color:var(--v-soft)!important}.e-lvl b{color:var(--v-title)}
+/* ---------- Pieza: la rareza se lee por borde, fondo y símbolo ---------- */
+.e-pic,.win .e-it{--c:var(--v-edge);position:relative;display:grid;place-items:center;overflow:hidden;border:2px solid var(--c);border-radius:var(--v-1);background:radial-gradient(circle,color-mix(in srgb,var(--c) 34%,#0000),#0000 78%),var(--v-well-2)}
+.e-slot .e-pic{width:72px;height:72px}.e-slot[style] .e-pic,.e-ficha .e-pic,.e-versus .e-pic{--c:inherit}
+.e-slot.none .e-pic{border-style:dashed;color:var(--v-edge)}
+:is(.e-pic,.e-it) img{width:100%;height:100%;object-fit:cover}:is(.e-pic,.e-it) img:not([src]){visibility:hidden}
+.win .e-r{position:absolute;left:0;bottom:0;min-width:20px;height:20px;padding:0 2px;font:700 16px/20px var(--v-sans);text-align:center;color:var(--c);background:#0c0e14d9;border-radius:0 4px 0 0}
+.win :is(.e-pic,.e-it) small{position:absolute;right:0;bottom:0;margin:0;padding:0 3px;font:700 16px/20px var(--v-sans);color:var(--v-title);background:#0c0e14d9;border-radius:4px 0 0}
+:is(.e-pic,.e-it).r0,.r0>.e-pic{border-width:1px}:is(.e-pic,.e-it).r2,.r2>.e-pic{box-shadow:inset 0 0 0 2px #0c0e14,inset 0 0 0 3px var(--c)}:is(.e-pic,.e-it).r3,.r3>.e-pic{border-width:3px;box-shadow:inset 0 0 0 2px #0c0e14,inset 0 0 0 4px var(--c)}
+/* ---------- Mochila ---------- */
+.e-tools{display:flex;gap:var(--v-2) var(--v-3);align-items:center;min-height:48px}.e-count{flex:none;color:var(--v-soft)!important}.e-count b{color:var(--v-title)}.e-tools .v-tabs{flex:1;border:0;gap:0}.win .e-tools .v-tabs button{font-size:18px}.win .e-sort{margin-left:auto;border-color:var(--v-faint);padding-inline:var(--v-3);gap:var(--v-2)}.win .e-only{border-color:var(--v-gold-2);color:var(--v-on)}.win .e-only svg{width:18px;height:18px}
+.e-list{min-height:0;overflow:auto;padding:6px;margin:-2px 0;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:var(--v-edge) #0000}
+.e-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:10px}
+.win .e-it{padding:0;aspect-ratio:1;width:100%;min-height:0;transition:none}.win .e-it:hover{background:radial-gradient(circle,color-mix(in srgb,var(--c) 52%,#0000),#0000 84%),var(--v-well-2)!important}
+/* Elegida: dos marcos dorados, separados de la pieza, para no confundirla con una legendaria. */
+.win :is(.e-it.on,.e-slot.on .e-pic){outline:2px solid var(--v-on);outline-offset:1px;box-shadow:0 0 0 1px #0c0e14,0 0 0 5px var(--v-gold-2)}
+.win .e-it>em{position:absolute;left:0;top:0;width:22px;height:20px;font:700 16px/20px var(--v-sans);text-align:center;color:#0c0e14;background:#74e08a;border-radius:0 0 4px 0}.e-it>u{position:absolute;right:0;top:0;width:22px;height:22px;display:grid;place-items:center;text-decoration:none;color:var(--v-on);background:#0c0e14d9;border-radius:0 0 0 4px}.win .e-it>u svg{width:16px;height:16px;stroke-width:2.4}
+.e-new{position:absolute;right:4px;top:4px;width:12px;height:12px;border-radius:50%;background:var(--red);border:2px solid #0c0e14}.e-it>u~.e-new{top:26px}
+.win .e-it.pulse,.win .v-main.pulse{animation:pulse .8s ease-in-out infinite alternate}
+.e-tip{margin-top:var(--v-3);font-size:var(--v-t-small);color:var(--v-soft)!important}
+.e-list .v-empty{padding:var(--v-3)}
+/* ---------- Ficha ---------- */
+.e-ficha{display:grid;gap:var(--v-2);align-content:end;min-height:0;padding:var(--v-3);border:1px solid var(--v-edge);border-radius:var(--v-1);background:var(--v-well)}
+.e-head{display:grid;grid-template-columns:64px minmax(0,1fr) 48px;gap:var(--v-3);align-items:center}.e-head .e-pic{width:64px;height:64px}.e-head h3{overflow-wrap:anywhere}.win .e-kind{font-size:var(--v-t-small);color:var(--c)}.win .e-lock{justify-content:center;padding:0;color:var(--v-soft);border-color:var(--v-faint)}.win .e-lock[aria-pressed=true]{color:var(--v-ink);background:var(--v-gold-2);border-color:var(--v-shine)}
+.e-more{display:grid;gap:var(--v-2);min-height:64px;max-height:132px;overflow:auto;align-content:start;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:var(--v-edge) #0000}
+.e-facts{display:flex;flex-wrap:wrap;gap:2px var(--v-4)}.e-facts b{color:var(--v-title)}.equipo em{font-style:normal;font-weight:700;white-space:nowrap}.equipo .up{color:#8be79d}.equipo .dn{color:#ff8f82}
+.equipo .leg{color:#ffc65c}.equipo .lore{font-style:italic;color:var(--v-soft)}
+.win .e-why{font-size:var(--v-t-small);color:var(--v-soft)}.win .e-why.ask{font-size:var(--v-t);color:var(--v-title)}
+.e-acts{display:flex;gap:var(--v-2)}.win .e-acts button{flex:1 1 0;justify-content:center;min-width:0;padding:var(--v-1) var(--v-2);text-align:center}.win .e-acts .v-main{font-size:20px}.win .e-acts .v-danger{flex-direction:column;gap:0}.win .e-acts small{margin:0;color:inherit;font-weight:600}
+/* ---------- Comparar ---------- */
+.e-versus :is(td,th):first-child{width:30%}.e-versus{width:100%;border-collapse:collapse;table-layout:fixed}.e-versus :is(th,td){padding:var(--v-2) var(--v-1);border-bottom:1px solid var(--v-faint);text-align:left;vertical-align:top;font-weight:500;overflow-wrap:anywhere}.e-versus tbody th{color:var(--v-soft)}.e-versus tbody td:last-child{color:var(--v-title);font-weight:600}.e-versus thead th{font:600 18px/1.2 var(--v-serif);color:var(--v-title)}.e-versus thead .e-pic{width:56px;height:56px;margin-bottom:var(--v-1)}.e-versus small{display:block;font:500 var(--v-t-small)/1.3 var(--v-sans);color:var(--v-soft)}.e-versus em{display:inline-block}
+/* Al comparar, la tabla ocupa el sitio de la mochila y de la ficha; quedan los botones. */
+.equipo.vs :is(.e-tools,.e-head,.e-more){display:none}.equipo.vs .e-ficha{border:0;padding:0;background:none}
+/* ---------- De pie ---------- */
+@media(orientation:portrait) and (max-width:700px){
+  .card.win.equipo{max-height:none;padding:var(--v-3);gap:var(--v-1)}.equipo .v-orn,.equipo .v-rule{display:none}.equipo header{min-height:48px}.win.equipo h2{font-size:28px}
+  .equipo .v-body{gap:var(--v-2);grid-template:"top" auto "doll" clamp(168px,24vh,250px) "tools" auto "list" minmax(0,1fr) "ficha" auto / minmax(0,1fr)}
+  .e-doll{grid-template:"hero" minmax(0,1fr) / minmax(0,1fr)}.e-lvl{display:none}.e-slot .e-pic{width:56px;height:56px}.win .e-slot{min-height:48px;min-width:48px}.win .e-slot .e-n{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.e-slots{padding:var(--v-1) var(--v-2)}
+  .e-top{gap:var(--v-1) var(--v-3)}.e-load{flex-basis:100%;grid-template-columns:auto 1fr auto;align-items:center}.e-load i{grid-column:2;grid-row:1}.e-load b{font-size:16px}
+  .e-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.e-tools{gap:var(--v-2)}.e-tools:has(.v-tabs,.e-only) .e-count{display:none}.win .e-tools .v-tabs{justify-content:space-between;min-width:0;overflow:auto hidden;scrollbar-width:none;touch-action:pan-x}.win .e-tools .v-tabs button{flex:1 0 auto;min-width:48px;font-size:17px;padding-inline:2px}.win .e-sort span,.e-s{display:none}.win .e-sort{min-width:48px;justify-content:center}
+  .equipo .res{flex-wrap:nowrap;gap:4px;max-width:100%;overflow:auto hidden;touch-action:pan-x;scrollbar-width:none}.equipo .res>span{padding:4px 5px;border:0}.equipo.vs .v-body{grid-template:"top" auto "list" minmax(0,1fr) "ficha" auto / minmax(0,1fr)}.equipo.vs .e-doll{display:none}
+  .e-ficha{padding:var(--v-2) var(--v-3)}.e-more{min-height:0;max-height:92px}
+}
+/* De pie con la barra del navegador a la vista: la ficha se encoge para dejar dos filas de mochila. */
+@media(orientation:portrait) and (max-width:700px) and (max-height:780px){.equipo .v-body{gap:var(--v-1)}.e-head{grid-template-columns:48px minmax(0,1fr) 48px;gap:var(--v-2)}.e-head .e-pic{width:48px;height:48px}.e-head h3{font-size:20px}.e-more{max-height:56px}.e-ficha{gap:var(--v-1)}}
+/* De pie y bajo: los huecos, en una fila con el héroe al lado. */
+@media(orientation:portrait) and (max-width:700px) and (max-height:680px){
+  .equipo .v-body{gap:var(--v-1);grid-template-rows:auto 50px auto minmax(0,1fr) auto}.equipo.vs .v-body{grid-template-rows:auto minmax(0,1fr) auto}.e-hero{display:none}.e-slots{grid-template:auto / repeat(6,minmax(48px,1fr));grid-auto-flow:row;padding:6px 4px;margin:-6px 0;gap:var(--v-2);justify-content:stretch;pointer-events:auto;overflow:auto hidden;touch-action:pan-x;scrollbar-width:none}.win .e-slot{width:100%}.e-slot .e-pic{width:48px;height:48px}.e-head{grid-template-columns:48px minmax(0,1fr) 48px;gap:var(--v-2)}.e-head .e-pic{width:48px;height:48px}.e-head h3{font-size:20px}.e-more{max-height:72px}
+}
+/* A 320 no caben seis huecos de 48 en fila: van en dos filas, con los recursos y el peso al lado. */
+@media(orientation:portrait) and (max-width:340px){.equipo:not(.vs) .v-body{grid-template:"top doll" auto "tools tools" auto "list list" minmax(0,1fr) "ficha ficha" auto / minmax(0,1fr) 160px}.e-slots{grid-template:auto auto / repeat(3,48px);padding:0;margin:0;overflow:visible}.equipo:not(.vs) .e-top{align-content:start}.equipo:not(.vs) .res{flex-wrap:wrap}.equipo:not(.vs) .e-load i,.equipo:not(.vs) .e-long{display:none}.equipo:not(.vs) .e-load{grid-template-columns:auto 1fr;gap:4px}.equipo:not(.vs) .e-load>span{font-size:17px}.e-versus :is(td,th):first-child{width:36%}.equipo:not(.vs) .e-short{display:inline}.card.win.equipo{padding:var(--v-2)}.e-more{max-height:50px}.e-ficha:has(.e-why) .e-more{max-height:26px}.e-ficha{gap:var(--v-1)}.equipo .res{gap:0}.equipo .res>span{padding:4px 3px}.win .e-tools .v-tabs button{font-size:16px;padding-inline:0}.win .e-sort{padding:0}.win .e-sort span{display:none}.e-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.win .e-sort span{display:none}.win .e-acts button{flex:1 1 auto;font-size:16px;padding-inline:4px}.win .e-acts .v-main{font-size:18px}.e-versus thead th{font-size:16px}}
+/* ---------- Tumbado ---------- */
+@media(orientation:landscape) and (max-height:680px){
+  .card.win.equipo{max-width:960px;max-height:560px;padding:var(--v-2) var(--v-4)}.equipo :is(.v-orn,.v-rule,footer){display:none}.equipo h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.equipo header{position:absolute;right:var(--v-2);top:var(--v-2);z-index:2;display:block;min-height:0}
+  .equipo .v-body{gap:var(--v-1) var(--v-3);grid-template:"top top top" auto "doll tools ficha" 48px "doll list ficha" minmax(0,1fr) / minmax(0,6fr) minmax(0,9fr) minmax(0,8fr)}
+  .e-top{padding-right:52px;flex-wrap:nowrap;min-height:48px}.equipo .res{flex-wrap:nowrap}.e-load{flex:0 1 220px;min-width:0}.e-load span{font-size:18px}
+  .e-doll{grid-template:"hero" minmax(0,1fr) / minmax(0,1fr)}.e-lvl{display:none}.e-slots{padding:var(--v-1)}.e-slot .e-pic{width:56px;height:56px}.win .e-slot{min-width:48px;min-height:48px}.win .e-slot .e-n{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .e-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.e-tools{gap:var(--v-1)}.e-tools:has(.v-tabs,.e-only) .e-count,.win .e-sort span{display:none}.win .e-tools .v-tabs{justify-content:space-between;min-width:0;overflow:auto hidden;scrollbar-width:none;touch-action:pan-x}.win .e-tools .v-tabs button{flex:1 0 auto;min-width:48px;font-size:16px;padding-inline:1px}.win .e-sort{min-width:48px;padding:0;justify-content:center}.e-s{display:none}
+  .equipo.vs .v-body{grid-template:"top top" auto "doll list" minmax(0,1fr) "doll ficha" auto / minmax(0,7fr) minmax(0,16fr)}.equipo.vs .e-ficha{display:block}
+  .e-ficha{grid-template-rows:auto minmax(0,1fr) auto;align-content:stretch;padding:var(--v-2)}.e-ficha:has(.e-why){grid-template-rows:auto minmax(0,1fr) auto auto}.e-more{max-height:none;min-height:0}.e-head{grid-template-columns:48px minmax(0,1fr) 48px;gap:var(--v-2)}.e-head .e-pic{width:48px;height:48px}.e-head h3{font-size:19px}.win .e-acts button{flex:1 1 auto;font-size:16px;padding-inline:4px}.win .e-acts .v-main{font-size:17px}
+}
+@media(orientation:landscape) and (max-height:340px){.card.win.equipo{padding:var(--v-1) var(--v-3)}.e-slot .e-pic{width:48px;height:48px}.e-slots{padding:0 2px}.win .e-try{display:none}}
+@media(orientation:landscape) and (max-height:520px) and (max-width:720px){.card.win.equipo{padding:var(--v-1) var(--v-2)}.equipo .v-body{column-gap:var(--v-2);grid-template-columns:116px minmax(0,1fr) 236px}.win .e-tools .v-tabs button{min-width:48px}.win .e-try{display:none}}
+@media(orientation:portrait) and (min-width:701px) and (max-width:1000px){.e-tools:has(.v-tabs) .e-count,.win .e-sort span{display:none}.win .e-tools .v-tabs button{flex:1 1 auto;padding-inline:4px}.win .e-acts button{flex:1 1 auto}}
+/* Texto grande: crece lo que se lee, no los marcos ni los iconos; así la mochila conserva su sitio. */
+.text .card.win.equipo{zoom:1;--v-t:20px;--v-t-small:18px}.text .equipo :is(.e-facts,.leg,.lore,.e-versus td,.e-versus tbody th){font-size:20px}.text .win .e-ficha h3{font-size:24px}.text .equipo .e-load b{font-size:18px}
+@media(max-width:700px),(max-height:520px){.text .card.win.equipo{--v-t:18px;--v-t-small:17px}.text .equipo :is(.e-facts,.leg,.lore,.e-versus td,.e-versus tbody th){font-size:18px}.text .win .e-ficha h3{font-size:20px}}
+@media(min-width:1400px) and (min-height:860px){.card.win.equipo{max-width:1320px;max-height:860px}.e-slot .e-pic{width:88px;height:88px}.e-grid{grid-template-columns:repeat(auto-fill,minmax(80px,1fr))}.e-more{max-height:180px}}

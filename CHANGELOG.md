@@ -1,5 +1,15 @@
 # Cambios
 
+## 0.30.0 — 2027-01-02 · Equipo nuevo
+- **Tu héroe en 3D,** con sus seis huecos alrededor. Gira con el dedo, y al elegir una pieza ves cómo te queda antes de ponértela.
+- **Equipar en dos toques:** elige y equipa. En PC, doble clic o la tecla E.
+- **La diferencia, siempre a la vista:** flecha, signo y color en cada número que cambia.
+- **Comparar** pone las dos piezas lado a lado, dato a dato.
+- **Vender desde Equipo** en toda la aldea, al mismo precio que en el puesto. Lo épico y lo legendario pregunta antes.
+- **Si algo no se puede, dice por qué:** nivel, clase, bloqueado o estar de expedición.
+- **Filtros y orden:** toca un hueco para ver solo lo que va ahí; ordena por mejor, rareza, tipo o nivel.
+- **La rareza se distingue sin color,** por su símbolo y su marco.
+
 ## 0.29.0 — 2027-01-02 · Menú de Pausa nuevo
 - **Pausa, de un vistazo:** tu héroe, su nivel y sus monedas; un solo botón dorado, «Seguir jugando», y cinco caminos más. Cabe entera en cualquier pantalla, sin desplazarse.
 - **Cambia tu nombre** ahí mismo, con el lápiz.

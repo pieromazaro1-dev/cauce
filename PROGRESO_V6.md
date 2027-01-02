@@ -422,3 +422,83 @@ Menú de Pausa nuevo y Ajustes. Fuera: rediseñar por dentro Diario, Gráficos o
 **Sin probar:** iPhone real, una llamada de verdad con la Pausa abierta y un mando.
 
 **Decisiones:** la experiencia se oculta donde no cabe (320 × 568, letra grande con poco alto, o nombre largo con el móvil tumbado). Mientras se escribe el nombre, el botón dorado es «Guardar». Diario, Gráficos y Mis partidas conservan su aspecto antiguo por dentro: les toca en su fase.
+
+## Fase 5
+Ventana de Equipo nueva. Ni objetos, ni números, ni precios. La Forja de Brasa y el puesto de Olmo conservan su ventana.
+
+| Punto | Archivos | Prueba | Estado |
+|---|---|---|---|
+| 5.1 y 5.2 Distribución, PC y móvil | `src/ui/equipo.ts`, `src/ui/equipo.css` (nuevos) | `e2e/equipo.spec.ts`: cabe en los 12 tamaños y en los modos | Hecho |
+| 5.3 Héroe que gira y seis huecos | `src/view/stage.ts` (`model`), `src/ui/equipo.ts` | Gira al arrastrar; en modo rendimiento, retrato quieto; viste lo equipado | Hecho |
+| 5.4 Cuadrícula, filtros y orden | `src/core/pack.ts` (nuevo) | `tests/mochila.test.ts` y mochila vacía, con 1, llena y en expedición | Hecho |
+| 5.5 Ficha y comparación | `src/core/pack.ts` | Los números salen del núcleo, no de la ventana | Hecho |
+| 5.6 Equipar, vender y bloquear | `src/ui/equipo.ts`, `src/main.ts` | Mismo precio que el puesto; doble pulsación; nada se duplica ni se pierde | Hecho |
+
+**Pruebas que cambian a propósito:** en Equipo, las piezas son `.e-it` y la ficha `.e-ficha`; lo puesto se toca en su hueco. Cambian cuatro líneas en `inicio`, `juego` y `objetivo`, con las mismas exigencias.
+
+## Informe de la Fase 5
+**Fase 5: VERDE.** Sin esperar en el PARA, como pidió el dueño.
+
+**Resumen:** Equipo es nuevo. El héroe en 3D con sus seis huecos, la mochila en cuadrícula y una ficha con la diferencia siempre a la vista. Se equipa, se compara y se vende ahí mismo. Ni objetos, ni números, ni precios han cambiado.
+
+**Cambios**
+| Archivo | Qué |
+|---|---|
+| `src/ui/equipo.ts`, `src/ui/equipo.css` | La ventana |
+| `src/core/pack.ts` | Filtros, orden, diferencias y por qué no se puede vender |
+| `src/view/stage.ts` | `model`: el héroe de verdad en la ventana, con la misma gráfica del juego, que mientras tanto descansa |
+| `src/ui/ui.ts`, `src/main.ts` | La ventana antigua queda solo para la Forja (`forgePanel`) |
+| `src/view/wild.ts` | Nombre para el marco de aviso de los pinchos, sin cambio visible |
+
+**Skills:** en esta fase no se volvió a cargar ninguna; se aplicaron las normas de dos ya cargadas.
+| Skill | Decisión que cambió |
+|---|---|
+| `gamedev:game-ui-ux` (diseño) | El foco vuelve a la pieza o al botón tras cada cambio; la rareza lleva símbolo y marco, no solo color |
+| `kete-loom-coding:change-impact-analysis` (desarrollo) | Buscar antes quién usaba las marcas de la ventana: cinco archivos de prueba y una herramienta |
+
+**De las referencias:** de `06_inventario_elegante`, el héroe al centro con tres huecos por lado, la cuadrícula, el doble marco dorado, los tres botones y las pistas de teclado. De Guardian Tales no se ha tomado nada en esta fase.
+
+**Errores corregidos**
+- E17: una prueba de oscuridad medía demasiado pronto.
+- En el teléfono real, con la barra del navegador, el héroe desaparecía. Ningún tamaño de laboratorio lo enseñaba: 384 × 710 se añade a la lista.
+- La protección contra el doble toque frenaba también a quien elegía otra pieza muy rápido.
+- Con texto grande se ampliaba la ventana entera y la mochila quedaba en 29 px. Ahora crece solo lo que se lee.
+- A 320 px un hueco quedaba escondido: van en dos filas.
+
+**Medidas**
+| Qué | Antes (0.29.0) | Ahora |
+|---|---|---|
+| Lo que hay que desplazar la ventana, 1280 × 720 | 403 px | 0 |
+| 390 × 844 | 269 px | 0 |
+| 844 × 390 | 733 px | 0 |
+| POCO M7 Pro, abrir Equipo | sin medir | primera vez 228 ms; mediana 78; peor de 8: 258 |
+| POCO M7 Pro, girar al héroe | no había | 17 ms por cuadro (60 por segundo) |
+| POCO M7 Pro, elegir una pieza | sin medir | de 73 a 99 ms |
+| `npm run equilibrio` | referencia | idéntico |
+
+La mochila y la ficha larga sí se desplazan por dentro.
+
+**Pruebas**
+- Reglas: 508 de 508, 6 nuevas (`tests/mochila.test.ts`).
+- Navegador: 288 de 288, por tramos; 14 nuevas. En la primera vuelta falló una, E17; corregida, se repitió su tramo entero.
+- Fluidez en verde. Partidas 0.25.0 y 0.26.0 (avanzada y nueva) abren sin perder nada.
+
+**Lista de cierre**
+- [x] Equipar en dos toques (`e2e/equipo.spec.ts`)
+- [x] Comparación clara, con filas alineadas (`comparar.webp`)
+- [x] Rareza legible en gris: cuatro símbolos y cuatro marcos distintos
+- [x] Peso visible; en la aldea, la capacidad
+- [x] Vender da lo mismo que en el puesto; en expedición, apagado con motivo
+- [x] Cabe con botones de 48 px en los 12 tamaños, en español, inglés, texto grande y modo rendimiento
+- [x] Nada duplicado ni perdido tras equipar, vender y recargar; fundir sigue en la Forja, con sus pruebas de siempre
+- [x] Lo equipado se ve en la ventana y en el mundo
+
+**Sin probar:** un iPhone de verdad y la cuadrícula con lector de pantalla.
+
+**Decisiones**
+- Peso: son las monedas de la expedición. No se inventa un peso por pieza.
+- Los filtros salen desde 12 objetos.
+- Por debajo de 680 px de alto, de pie, el héroe deja su sitio a la mochila.
+- Con texto grande, los rótulos de las pestañas y los botones conservan su tamaño.
+
+**Evidencias:** `evidencias/v6-fase-5/`.

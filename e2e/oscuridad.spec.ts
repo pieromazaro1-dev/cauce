@@ -8,7 +8,7 @@ async function start(p: Page) {
 }
 async function dark(p: Page, zone: string, o: object = {}) {
   await p.evaluate(s => { const g = (window as any).__vh; g.__old = g.room; void g.go(s); }, { seed: 11, gen: 1, depth: 2, type: 'dark', hp: 100, coins: 12, iron: 0, items: [], boons: [], keys: 0, names: [], secretAt: 9, secretDone: true, spared: false, kills: 0, next: ['elite', 'shrine'], danger: 0, foes: 3, zone, ...o });
-  await p.waitForFunction(() => { const g = (window as any).__vh; return !g.busy && g.room !== g.__old && g.room.type === 'dark'; }); await p.evaluate(() => { const g = (window as any).__vh; clearInterval(g.__safe); g.__safe = setInterval(() => { g.room.hero.hp = 1e4; g.room.hero.inv = 9; }, 50); }); await p.waitForTimeout(900);
+  await p.waitForFunction(() => { const g = (window as any).__vh; return !g.busy && g.room !== g.__old && g.room.type === 'dark'; }); await p.evaluate(() => { const g = (window as any).__vh; clearInterval(g.__safe); g.__safe = setInterval(() => { g.room.hero.hp = 1e4; g.room.hero.inv = 9; }, 50); }); /* El círculo se cierra en 0,6 s de juego: con el equipo cargado, 900 ms de reloj pueden no bastar. */ await p.waitForTimeout(900); await p.waitForFunction(() => (window as any).__vh.room.time > 0.9);
 }
 /** Parte de la imagen por debajo del 3 % de luz, y lo más claro que hay fuera de los círculos de `keep` (x, z, radio). */
 const gloom = (p: Page, keep: [number, number, number][] = []) => p.evaluate(keep => {
@@ -16,13 +16,18 @@ const gloom = (p: Page, keep: [number, number, number][] = []) => p.evaluate(kee
   const spot = (x: number, z: number, rad: number, tall: number) => { s.project(x - rad, 0, z, P); const l = P.x; s.project(x + rad, 0, z, P); const q = P.x; s.project(x, tall, z - rad, P); const t = P.y; s.project(x, 0, z + rad, P); no.push([l * k, H - P.y * k, q * k, H - t * k]); };
   spot(r.hero.x, r.hero.z, 1.75, 2.8); for (const [x, z, q] of keep) spot(x, z, q, 1.6); for (const l of r.lamps) if (!l.lit) spot(l.x, l.z, 0.3, 2.1);
   s.night.group.children[1].visible = false; s.bits.points.visible = false; s.arcs.group.visible = false; for (const z of s.zones.values()) z.mesh.visible = false; for (const o of s.flying.values()) o.visible = false;
+  // El marco rojo de los pinchos es un aviso, como los demás: se aparta solo mientras avisa. En reposo tiene que ser invisible.
+  const rim = s.scene.getObjectByName('aviso'), warns = rim && r.spikes?.phase !== 'rest'; if (warns) rim.visible = false;
   s.render(0); gl.readPixels(0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, a);
-  s.night.group.children[1].visible = s.bits.points.visible = s.arcs.group.visible = true; for (const z of s.zones.values()) z.mesh.visible = true; for (const o of s.flying.values()) o.visible = true;
+  if (warns) rim.visible = true; s.night.group.children[1].visible = s.bits.points.visible = s.arcs.group.visible = true; for (const z of s.zones.values()) z.mesh.visible = true; for (const o of s.flying.values()) o.visible = true;
   let low = 0, n = 0, top = 0; for (let y = 0; y < H; y += 2) for (let x = 0; x < W; x += 2) { if (no.some(b => x >= b[0] && x <= b[2] && y >= b[1] && y <= b[3])) continue; const i = (y * W + x) * 4, v = (a[i] * 0.2126 + a[i + 1] * 0.7152 + a[i + 2] * 0.0722) / 255; n++; if (v < 0.03) low++; if (v > top) top = v; } return { black: low / n, top, n };
 }, keep);
 
 test('sin antorchas, negro en las cinco zonas: cofre, puertas, trampas y cuerpos no se adivinan ni aclarando la imagen', async ({ page }) => {
   test.setTimeout(120000); await start(page); for (const z of ZONES) { await dark(page, z); const g = await gloom(page); expect(g.n, z).toBeGreaterThan(5000); expect(g.black, z).toBeGreaterThanOrEqual(0.98); expect(g.top, z).toBeLessThan(0.012); expect(await page.evaluate(() => [...document.querySelectorAll('#labels > *')].filter(e => e.getBoundingClientRect().width && +getComputedStyle(e).opacity > 0.01).length), z).toBe(0); }
+});
+test('sigue negro con el paso del tiempo: la trampa solo se ve cuando avisa', async ({ page }) => {
+  await start(page); await dark(page, 'crypt'); const phases = new Set<string>(); for (let k = 0; k < 30; k++) { const g = await gloom(page); phases.add(await page.evaluate(() => (window as any).__vh.room.spikes.phase)); expect(g.black, String(k)).toBeGreaterThanOrEqual(0.98); expect(g.top, String(k)).toBeLessThan(0.012); await page.waitForTimeout(110); } expect(phases.has('rest') && phases.size > 1).toBe(true);
 });
 test('igual de oscuro con cada calidad, cada capa apagada y modo rendimiento', async ({ page }) => {
   test.setTimeout(150000); await start(page); await dark(page, 'mines');

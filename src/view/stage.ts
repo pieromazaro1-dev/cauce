@@ -139,6 +139,21 @@ export class Stage {
     const take = (w: number, hh: number, fov: number, y: number, dx = 0) => { const cam = new T.PerspectiveCamera(fov, w / hh, 0.1, 30); cam.position.set(dx, y + 0.15, 5.2); cam.lookAt(dx, y, 0); c.width = w; c.height = hh; this.renderer.setSize(w, hh, false); this.renderer.render(s, cam); x.drawImage(this.renderer.domElement, 0, 0, w, hh); return c.toDataURL('image/webp', 0.88); };
     const out = { face: take(144, 144, 26, 1.75), body: take(264, 336, 34, 1.2, -0.16) }; a.dispose(); this.resize(); if (this.shots.size > 30) this.shots.clear(); this.shots.set(key, out); return out;
   }
+  /** El héroe de verdad, en reposo, pintado en el lienzo de una ventana. Usa la misma gráfica que el juego, que mientras tanto descansa. */
+  model(out: HTMLCanvasElement, p: Profile, still: boolean): Model {
+    const s = new T.Scene(), x = out.getContext('2d')!, r = this.renderer, sun = new T.DirectionalLight(0xfff0dd, 2.6), rim = new T.DirectionalLight(0xffc98a, 1.4), cam = new T.PerspectiveCamera(34, 1, 0.1, 30); sun.position.set(2, 3, 4); rim.position.set(-3, 2, -3); s.add(new T.HemisphereLight(0xffffff, 0x665577, 2), sun, rim); s.background = new T.Color(0x35517c);
+    const base = new T.Mesh(new T.CylinderGeometry(0.95, 1.05, 0.12, 40), new T.MeshStandardMaterial({ color: 0x2c3040, roughness: 0.9 })), ring = new T.Mesh(new T.TorusGeometry(0.97, 0.025, 8, 48), new T.MeshStandardMaterial({ color: 0xd9a550, emissive: 0x7a5420, roughness: 0.5 })); base.position.y = -0.07; ring.position.y = -0.01; ring.rotation.x = Math.PI / 2; s.add(base, ring);
+    let a: Actor | undefined, spin = 0.35, was = 0, over = false, dirty = true, seen = '';
+    const wear = (q: Profile) => { const key = JSON.stringify([q.hero ?? look, wearOf(q), q.gear.weapon, q.gear.armor.base]); if (key === seen) return; seen = key; if (a) { s.remove(a.root); a.dispose(); } a = new Actor(q.hero ?? look, { wear: wearOf(q) }); this.wear(a, q); a.stand(twoHanded(baseOf(q.gear.weapon.base).weapon!.model)); a.root.scale.setScalar(1); a.update(0.4); s.add(plain(a.root)); dirty = true; };
+    const stop = () => { if (over) return; over = true; removeEventListener('resize', wait); a?.dispose(); for (const m of [base, ring]) { m.geometry.dispose(); m.material.dispose(); } this.resize(); };
+    const draw = (t: number) => {
+      if (over) return; if (!out.isConnected) return stop(); requestAnimationFrame(draw); if (t - was < 30 || still && !dirty) return; const dt = Math.min(0.1, (t - was) / 1000); was = t;
+      const d = Math.min(2, devicePixelRatio), w = Math.round(out.clientWidth * d), h = Math.round(out.clientHeight * d); if (!w || !h) return; if (out.width !== w || out.height !== h) { out.width = w; out.height = h; }
+      if (r.domElement.width !== w || r.domElement.height !== h) { r.setPixelRatio(1); r.setSize(w, h, false); } dirty = false; if (!still) a!.update(dt); a!.root.rotation.y = spin; const far = 5.2 * Math.max(1, 0.74 / (w / h)); cam.aspect = w / h; cam.position.set(0, 1.35, far); cam.lookAt(0, 1.16, 0); cam.updateProjectionMatrix(); r.render(s, cam); x.drawImage(r.domElement, 0, 0, w, h); out.dataset.on = '1';
+    };
+    /** Al girar la pantalla, primero se rehace la foto del fondo. */ const wait = () => { was = performance.now() + 300; dirty = true; }; addEventListener('resize', wait);
+    wear(p); requestAnimationFrame(draw); return { wear, turn: n => { spin += n; dirty = true; }, stop, get angle() { return spin; } };
+  }
   /** Retratos sacados de las propias figuras 3D: siempre coinciden con el juego. */
   portraits(have: Record<string, string>, guide?: Who): Record<string, string> {
     const all = [...(guide ? [[guide as string, { petra: 0x4a3f6a, fresno: 0x3f6a35, salina: 0x1f5f6a, cosme: 0x8a6a2a, nevia: 0x4a5f8a }[guide as 'petra'], ({ petra: 'Mage', fresno: 'Barbarian', salina: 'Rogue', cosme: 'Mage', nevia: 'Rogue_Hooded' } as const)[guide as 'petra']] as const] : []), ['brasa', 0x8a3f26, 'Rogue'], ['tomo', 0x8a6420, 'Barbarian'], ['agata', 0x2f6b45, 'Mage'], ['debt', 0x3c2a63, 'Rogue_Hooded'], ['ferran', 0x4a4a58, 'Skeleton_Minion'], ['boss', 0x7a4412, 'Skeleton_Warrior'], ['bell', 0x1f5a58, 'Skeleton_Mage'], ['foreman', 0x5a3a20, 'Skeleton_Warrior'], ['lope', 0x5a4a30, 'Barbarian'], ['brother', 0x6a5a30, 'Barbarian'], ['king', 0x4a2a5a, 'Skeleton_Warrior'], ['iria', 0x3f6a30, 'Mage'], ['teo', 0x7a6236, 'Barbarian'], ['matron', 0x4a2a3a, 'Knight'], ['archivist', 0x6a4a28, 'Knight']] as const, todo = all.filter(([w, , c]) => !have[w] && loaded(c)); if (!todo.length) return have;
@@ -479,6 +494,7 @@ export class Stage {
   }
 }
 /** Qué se ve puesto. La capucha y las botas de inicio no se dibujan: dejan ver el peinado y el gorro elegidos. */
+export interface Model { wear(p: Profile): void; turn(a: number): void; stop(): void; readonly angle: number }
 export const wearOf = (p: Profile): Wear => { const id = (s: 'helm' | 'boots') => p.gear[s].base, h = id('helm'), b = id('boots'); return { armor: p.gear.armor.base, ...(h === 'hood' || p.flags.hideHelm ? {} : { helm: h }), ...(b === 'wraps' ? {} : { boots: b }) }; };
 const drops = new Map<string, T.Mesh>();
 const drop = (id: string) => { let m = drops.get(id); if (!m) drops.set(id, m = gearFigure(HELMS[id] || BOOTS[id] ? id : 'cask')); const o = m.clone(); o.scale.setScalar(HELMS[id] ? 0.5 : 0.9); if (HELMS[id]) o.position.y = -0.4; return o; };
