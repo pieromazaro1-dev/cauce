@@ -14,6 +14,9 @@
 - **Salas oscuras de verdad:** solo ves tu halo, las brasas de las antorchas, los ojos y los avisos de golpe. Quédate medio segundo junto a cada antorcha para prenderla; si te golpean, se interrumpe.
 - **Cofre de la Penumbra:** el premio de la sala oscura, épico como mínimo.
 - **Pasos y esquiva grabados:** suenan cuando el pie toca el suelo, distintos en losa, mármol, tierra, hierba, arena y tabla, y según tu clase y tu peso. Los enemigos grandes también pisan.
+- **Sonido** tiene ventana propia, la primera con el aspecto nuevo: panel oscuro con borde dorado, letra Alegreya y el juego desenfocado detrás. Se llega desde Pausa.
+- Las ventanas nuevas se recorren enteras con flechas, Tab y Enter. Se cierran con Esc, con la X o tocando fuera.
+- «Datos de prueba» ya no sale en Pausa, salvo al abrir el juego con `?prueba`.
 - **Arreglo:** con el móvil tumbado y la barra del navegador, «Soltar» ya no tapa Pausa ni la definitiva pisa el menú.
 - **Arreglo:** menos tirones en los primeros segundos de cada partida.
 - **Arreglo:** en equipos justos, la calidad gráfica ya baja cuando hace falta y no se queda al máximo por error.

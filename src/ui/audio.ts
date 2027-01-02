@@ -18,7 +18,9 @@ export class Desk {
     this.synth = new Synth(ctx, this.g.fx, rnd); this.band = new Band(this.synth, this.g.music); this.around = new Ambience(this.synth, this.g.amb); this.mix(true);
   }
   /** El volumen va al cuadrado: así cada paso del control se nota igual. */
-  mix(now = false) { const t = this.ctx.currentTime, set = (n: GainNode, v: number) => now ? n.gain.setValueAtTime(v, t) : n.gain.setTargetAtTime(v, t, 0.03), v = settings.vol, k = (x: number) => (x / 10) ** 2; set(this.g.music, k(v.music) * 0.8); set(this.g.fx, k(v.fx) * 2.7); set(this.g.amb, k(v.amb) * 1.9); set(this.master, settings.mute ? 0 : 1.2); }
+  /** Con una ventana abierta la música queda por debajo, sin cortarse. */
+  low = false;
+  mix(now = false) { const t = this.ctx.currentTime, set = (n: GainNode, v: number, soft = 0.03) => now ? n.gain.setValueAtTime(v, t) : n.gain.setTargetAtTime(v, t, soft), v = settings.vol, k = (x: number) => (x / 10) ** 2; set(this.g.music, k(v.music) * (this.low ? 0.4 : 0.8), 0.12); set(this.g.fx, k(v.fx) * 2.7); set(this.g.amb, k(v.amb) * 1.9); set(this.master, settings.mute ? 0 : 1.2); }
   play(s: Sound, v = 0) { SFX[s](this.synth, v); const loud = LOUD[s]; if (loud) { const d = loud * (1 - this.band.level * 0.45); const t = this.ctx.currentTime, g = this.duck.gain; g.cancelScheduledValues(t); g.setTargetAtTime(d, t, 0.03); g.setTargetAtTime(1, t + (d < 0.5 ? 0.9 : 0.25), 0.35); } }
 }
 let desk: Desk | undefined, live: AudioContext | undefined;
@@ -36,7 +38,10 @@ export function unlock() {
   } catch { /* sin audio */ }
 }
 export function hush(on: boolean) { if (live) (on ? live.suspend() : live.resume()).catch(() => {}); }
-/** Aplica los volúmenes elegidos en Pausa. */
+/** Para las pruebas: si la música está ahora por debajo. */
+export const softened = () => !!desk?.low;
+export function soften(on: boolean) { if (desk && desk.low !== on) { desk.low = on; desk.mix(); } }
+/** Aplica los volúmenes elegidos en Sonido. */
 export const mix = () => { session(); desk?.mix(); };
 const last: Partial<Record<Sound, number>> = {};
 export function play(s: Sound, v = 0) { if (!desk || settings.mute || !settings.vol.fx || live!.state !== 'running') return; const n = performance.now(); if (n - (last[s] ?? 0) < 35) return; last[s] = n; desk.play(s, v); }

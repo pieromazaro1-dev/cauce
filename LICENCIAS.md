@@ -10,6 +10,7 @@
 | Capacitor (core, android, app, filesystem, share) | 9.2.1 / 9.0.x | https://github.com/ionic-team/capacitor | MIT | Sí, conservando su aviso. Solo va en la app |
 | Firebase JS SDK (con idb, ISC) | 13.5.1 | https://github.com/firebase/firebase-js-sdk | Apache-2.0 | Sí, conservando su aviso |
 | Iconos del juego (`src/ui/fuente/iconos.woff`) | — | Hechos para este juego con `herramientas/iconos.py` | Propios | Sí |
+| Letra de los títulos (`src/ui/fuente/alegreya.woff`), recortada con `herramientas/letras.py` | La de Google Fonts a 2027-01-01 | https://github.com/google/fonts/tree/main/ofl/alegreya | SIL Open Font License 1.1 | Sí, con su licencia dentro |
 | KayKit Adventurers | 1.0 (672074b) | https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0 | CC0 1.0 | Sí |
 | KayKit Skeletons | 1.0 (15b62b9) | https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Skeletons-1.0 | CC0 1.0 | Sí |
 | KayKit Dungeon Remastered | 1.0 (b0ca9bd) | https://github.com/KayKit-Game-Assets/KayKit-Dungeon-Remastered-1.0 | CC0 1.0 | Sí |

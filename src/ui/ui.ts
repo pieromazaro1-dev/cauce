@@ -14,7 +14,7 @@ import { QUESTS, bounty, openQuests, questDone, tracked, type Quest } from '../c
 import type { Room } from '../core/room';
 import { WHO, type Line } from '../core/story';
 import { CHAPTERS, CLUES, FILM, MYSTERIES, chapter, known, loreOf, noteOf, NOTES } from '../core/lore';
-import { play } from './audio';
+import { play, soften } from './audio';
 import { BEHIND, RISK, LOADS, wanted, type Goal } from '../core/goal';
 import { EMBLEMS, SIGNS, emblemSvg } from '../core/emblems';
 import { GOODS, type Good } from '../core/goods';
@@ -22,6 +22,7 @@ import { news } from '../core/news';
 import type { Loot, Outcome } from '../core/outcome';
 import { learning, shown as taught } from '../core/tutor';
 import { byKeys, releaseInput } from './input';
+import { enter, leave, roam } from './ventana';
 import { LAYERS, ALL_ON, type Layer } from '../view/capas';
 import { TRIAL, applyControls, saveSettings, settings, tx, saveName, voice } from './store';
 
@@ -49,7 +50,7 @@ let open = 0; export const paused = () => open > 0;
 /** Muestra una ventana y espera su respuesta; el juego se detiene mientras tanto. Si ya hay otra, espera su turno: pisarla dejaba el juego bloqueado. */
 const turns: (() => void)[] = [];
 export function dialog<R>(cls: string, make: (done: (r: R) => void) => HTMLElement): Promise<R> {
-  return new Promise(res => { const show = () => { open++; shown = performance.now(); releaseInput(); modal.className = 'on ' + cls; const box = make(r => { box.remove(); open--; if (!modal.children.length) modal.className = ''; res(r); turns.shift()?.(); }); modal.replaceChildren(box); if (keyboard) (box.querySelector('.go, button') as HTMLElement | null)?.focus({ preventScroll: true }); }; if (modal.children.length) turns.push(show); else show(); });
+  return new Promise(res => { const sys = /\bvh\b/.test(cls), show = () => { open++; if (sys) { enter(); soften(true); play('winOpen'); } shown = performance.now(); releaseInput(); modal.className = 'on ' + cls; let over = false; const box = make(r => { if (over) return; over = true; if (sys) { leave(box, cls); soften(false); play('winShut'); } else box.remove(); open--; if (!modal.children.length) modal.className = ''; res(r); turns.shift()?.(); }); modal.replaceChildren(box); if (sys) roam(box, keyboard); else if (keyboard) (box.querySelector<HTMLElement>('[data-first]') ?? box.querySelector<HTMLElement>('.go, button'))?.focus({ preventScroll: true }); }; if (modal.children.length) turns.push(show); else show(); });
 }
 export const on = (root: HTMLElement, s: string, fn: (b: HTMLElement) => void) => root.querySelectorAll<HTMLElement>(s).forEach(b => b.addEventListener('click', e => { e.stopPropagation(); play('ui'); fn(b); }));
 
@@ -257,17 +258,18 @@ export const questPanel = (p: Profile, mug: (k: EnemyKind) => string, moved: () 
 });
 /** Qué significa cada señal, con sus llamas: la lista completa de las puertas. */
 export const signsPanel = () => dialog<void>('', done => { const b = el(`<div class="card signs"><h2>${L('Señales de las puertas', 'Door signs')}</h2><p>${L('La señal dice qué hay detrás. Las llamas, cuánto peligro: ninguna es una sala tranquila y tres, mucho.', 'The sign tells what lies behind. The flames tell the danger: none is a quiet room, three is a lot.')}</p><ul>${SIGNS.map(s => `<li>${emblemSvg(s, s in BEHIND ? BEHIND[s as RoomType][0] : 0)}<span><b>${tx(EMBLEMS[s].name)}</b><small>${s === 'home' ? L('Vuelves con lo que llevas', 'You leave with what you carry') : s === 'deep' ? L('Otro piso, más difícil', 'Another floor, harder') : `${tx(RISK[BEHIND[s as RoomType][0]])} · ${tx(BEHIND[s as RoomType][1])}`}</small></span></li>`).join('')}</ul><button class="go" data-x>${L('Cerrar', 'Close')}</button></div>`); on(b, '[data-x]', () => done()); return b; });
-export function settingsPanel(extra: () => { label: string; id: string }[], changed: () => void): Promise<string> {
+/** `quiet`: opciones de prueba, aparte y al final, lejos de las del jugador. `from`: ventana de la que se vuelve. */
+export function settingsPanel(extra: () => { label: string; id: string; quiet?: boolean }[], changed: () => void, from = ''): Promise<string> {
   return dialog('', done => {
-    const box = el('<div class="card"></div>'); let graphics = false; const draw = () => {
+    const box = el('<div class="card"></div>'); let graphics = false; const more = (quiet: boolean) => extra().filter(e => !!e.quiet === quiet).map(e => `<button data-e="${e.id}">${e.label}</button>`).join(''), draw = () => {
       if (graphics) {
         const all = { ...ALL_ON, ...settings.layers }, yes = (b: boolean) => b ? L('sí', 'on') : 'no';
         box.innerHTML = `<h2>${L('Gráficos', 'Graphics')}</h2><button data-lite aria-pressed="${settings.lite}">${L('Modo rendimiento', 'Performance mode')}: ${yes(settings.lite)}</button><p>${L('Para móviles justos: quita lo más caro. Lo demás se elige capa a capa.', 'For modest phones: drops the costliest parts. The rest is layer by layer.')}</p>${LAYERS.map(([k, n, d]) => `<button data-layer="${k}" aria-pressed="${all[k]}"><b>${tx(n)}: ${yes(all[k])}</b><br><small>${tx(d)}</small></button>`).join('')}<button class="go" data-back>${L('Volver', 'Back')}</button>`;
         const save = () => { applyControls(); saveSettings(); changed(); draw(); }; on(box, '[data-lite]', () => { settings.lite = !settings.lite; save(); }); on(box, '[data-layer]', b => { const k = b.dataset.layer as Layer; settings.layers = { ...settings.layers, [k]: !all[k] }; save(); }); on(box, '[data-back]', () => { graphics = false; draw(); }); return;
       }
-      const v = (k: 'music' | 'fx' | 'amb', n: string) => `<label class="vol"><span>${n}</span><input type="range" min="0" max="10" step="1" data-vol="${k}" value="${settings.vol[k]}"><b>${settings.vol[k]}</b></label>`, t = (k: 'shake' | 'lefty' | 'big' | 'text' | 'marks' | 'ads', n: string) => `<button data-s="${k}" aria-pressed="${settings[k]}">${n}: ${settings[k] ? L('sí', 'on') : 'no'}</button>`;
-      box.innerHTML = `<h2>${L('Pausa', 'Paused')}</h2><button class="go" data-e="">${L('Seguir jugando', 'Resume')}</button>${extra().map(e => `<button data-e="${e.id}">${e.label}</button>`).join('')}<div class="vols"><button data-gfx>${L('Gráficos', 'Graphics')}</button><button data-mute aria-pressed="${settings.mute}">${settings.mute ? L('🔇 Silenciado: tocar para oír', '🔇 Muted: tap to hear') : L('🔊 Silenciar todo', '🔊 Mute everything')}</button>${v('music', L('Música', 'Music'))}${v('fx', L('Efectos', 'Effects'))}${v('amb', L('Ambiente', 'Ambience'))}</div><div class="row">${t('shake', L('Temblor', 'Shake'))}<button data-g>Español / English</button></div><div class="row">${t('lefty', L('Zurdo', 'Left-handed'))}${t('big', L('Botones grandes', 'Big buttons'))}</div><div class="row">${t('text', L('Texto grande', 'Large text'))}${t('marks', L('Avisos con rayas', 'Striped warnings'))}</div>${hasAds() ? `<div class="row">${t('ads', L('Ofrecer anuncios opcionales', 'Offer optional ads'))}</div>` : ''}<a class="lic" href="${paper('LICENCIAS-TERCEROS.txt')}" target="_blank" rel="noopener">${L('Licencias', 'Licences')}</a>`;
-      on(box, '[data-gfx]', () => { graphics = true; draw(); }); on(box, '[data-e]', b => done(b.dataset.e!)); on(box, '[data-s]', b => { const k = b.dataset.s as 'shake'; settings[k] = !settings[k]; applyControls(); saveSettings(); changed(); draw(); }); on(box, '[data-mute]', () => { settings.mute = !settings.mute; saveSettings(); changed(); draw(); }); box.querySelectorAll<HTMLInputElement>('[data-vol]').forEach(i => i.addEventListener('input', () => { settings.vol[i.dataset.vol as 'fx'] = +i.value; i.nextElementSibling!.textContent = i.value; saveSettings(); changed(); })); on(box, '[data-g]', () => { settings.lang = settings.lang ? 0 : 1; document.documentElement.lang = settings.lang ? 'en' : 'es'; saveSettings(); changed(); draw(); });
+      const t = (k: 'shake' | 'lefty' | 'big' | 'text' | 'marks' | 'ads', n: string) => `<button data-s="${k}" aria-pressed="${settings[k]}">${n}: ${settings[k] ? L('sí', 'on') : 'no'}</button>`;
+      box.innerHTML = `<h2>${L('Pausa', 'Paused')}</h2><button class="go" data-e="">${L('Seguir jugando', 'Resume')}</button>${more(false)}<div class="vols"><button data-gfx>${L('Gráficos', 'Graphics')}</button><button data-e="sound" ${from === 'sound' ? 'data-first' : ''}>${L('Sonido', 'Sound')}</button></div><div class="row">${t('shake', L('Temblor', 'Shake'))}<button data-g>Español / English</button></div><div class="row">${t('lefty', L('Zurdo', 'Left-handed'))}${t('big', L('Botones grandes', 'Big buttons'))}</div><div class="row">${t('text', L('Texto grande', 'Large text'))}${t('marks', L('Avisos con rayas', 'Striped warnings'))}</div>${hasAds() ? `<div class="row">${t('ads', L('Ofrecer anuncios opcionales', 'Offer optional ads'))}</div>` : ''}<a class="lic" href="${paper('LICENCIAS-TERCEROS.txt')}" target="_blank" rel="noopener">${L('Licencias', 'Licences')}</a>${more(true) ? `<div class="quiet"><small>${L('Pruebas del juego', 'Game testing')}</small>${more(true)}</div>` : ''}`;
+      on(box, '[data-gfx]', () => { graphics = true; draw(); }); on(box, '[data-e]', b => done(b.dataset.e!)); on(box, '[data-s]', b => { const k = b.dataset.s as 'shake'; settings[k] = !settings[k]; applyControls(); saveSettings(); changed(); draw(); }); on(box, '[data-g]', () => { settings.lang = settings.lang ? 0 : 1; document.documentElement.lang = settings.lang ? 'en' : 'es'; saveSettings(); changed(); draw(); });
     }; draw(); return box;
   });
 }

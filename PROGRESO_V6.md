@@ -195,3 +195,68 @@ La 0.26.0 da lo mismo: la 1B no lo empeora (E12, abierto). También van bien and
 **Sin probar:** iPhone real, una llamada de verdad, un dedo de verdad, el retraso entre ver y oír el paso en el altavoz, y cómo suena: eso solo puede decirlo una persona. Cazadora y maga no se midieron en el equilibrio.
 
 **Visto y no tocado:** de lejos y en vertical, el botón del menú roza la señal de la derecha. Al acercarse se separan.
+
+## Fase 2
+Fuera: rediseñar Pausa, Equipo u otra ventana que no sea la de prueba.
+
+| Punto | Archivos | Prueba que lo cierra | Estado |
+|---|---|---|---|
+| 2.1 a 2.3 Panel, letra y piezas | `src/ui/ui.css` (variables), `src/ui/piezas.css` y `piezas.ts` (nuevos), `src/ui/fuente/alegreya.woff`, `herramientas/letras.py` | `tests/piezas.test.ts`: contraste de cada pareja y letras españolas; `e2e/ventanas.spec.ts` | Hecho |
+| 2.4 y 2.5 Fondo, apertura, cierre y foco | `src/ui/ventana.ts` (nuevo), `dialog()` en `src/ui/ui.ts`, `src/ui/audio.ts`, `src/audio/sfx.ts`, `src/main.ts` | `e2e/ventanas.spec.ts`: un solo desenfoque, nada en modo rendimiento, teclado, toque fuera, Atrás, música baja | Hecho |
+| 2.6 Opciones de prueba aparte | `src/main.ts`, `settingsPanel()` | `e2e/ventanas.spec.ts`: «Datos de prueba» solo con `?prueba` | Hecho |
+| 2.7 Ventana Sonido y página de muestra | `src/ui/sonido.ts`, `piezas.html`, `src/ui/muestra.ts` | `e2e/ventanas.spec.ts`; la muestra no está en `dist/` | Hecho |
+
+**Pruebas que cambian a propósito:** los volúmenes pasan de Pausa a su ventana, así que `audio.spec.ts` entra antes en Sonido y `app.spec.ts` reconoce la Pausa por ese botón. «Datos de prueba» pide `?prueba` en `juego.spec.ts`.
+
+## Informe de la Fase 2
+**Fase 2: VERDE, falta el visto bueno del dueño.**
+
+**Resumen:** hay un sistema visual único con 15 piezas y todos sus estados. La ventana Sonido ya lo usa y se abre desde Pausa. Con ella abierta, el 3D descansa.
+
+**Cambios**
+| Archivo | Qué |
+|---|---|
+| `src/ui/ui.css` | Variables `--v-*`: colores, espacios de 4 en 4, tamaños de letra y tiempos |
+| `src/ui/piezas.css`, `src/ui/piezas.ts` | Las piezas y sus estados. Lo apagado dice por qué |
+| `src/ui/ventana.ts` | Foto de fondo desenfocada una vez, despedida, foco y flechas |
+| `src/ui/sonido.ts` | Ventana Sonido |
+| `src/ui/ui.ts` | `dialog()` reconoce las ventanas nuevas; conserva la cola y la protección contra toques heredados |
+| `src/main.ts`, `src/ui/audio.ts`, `src/audio/sfx.ts` | El 3D para con la ventana abierta; la música baja a la mitad; dos sonidos discretos |
+| `piezas.html`, `src/ui/muestra.ts` | Página interna de muestra: `npm run dev` y abrir `/piezas.html` |
+| `src/ui/fuente/alegreya.woff`, `herramientas/letras.py` | Letra de títulos, 29 KB, licencia OFL incluida |
+
+**Errores corregidos:** E13 y E14, en `ERRORES_V6.md`. Los dos venían de antes.
+
+**Skills**
+| Skill | Decisión que cambió |
+|---|---|
+| `gamedev:game-ui-ux` (diseño) | El foco no sale de la ventana y vuelve al botón de origen; flechas por cercanía, que servirán en el inventario |
+| `kete-loom-coding:css-architecture` (desarrollo) | Variables por significado, y estados leídos de `aria-*` en vez de clases sueltas |
+
+**Letra:** Alegreya para títulos y opciones, y la del sistema para el cuerpo. Cinzel lo pone todo en mayúsculas, Cormorant queda fina en un móvil y Spectral es tan ancha que parte líneas. Comparación en `letras.webp`.
+
+**Referencias:** de la imagen 05, el panel, la línea con rombo y un solo botón dorado; de la 06, huecos, ficha y cápsulas. No hay imagen pública del menú de pausa de Guardian Tales: se buscó el 2027-01-01 y no se describe de memoria. La R5 no se volvió a abrir en esta fase.
+
+**Pruebas**
+- Reglas: 497 de 497. Las 5 nuevas miden contraste, espacios, peso y licencia de la letra.
+- Navegador: 248 de 248, en once tandas. En la primera vuelta cayó una en `salir.spec.ts` por un defecto de la propia prueba (E14); corregida, pasa el archivo entero
+- **Pruebas cambiadas a propósito:** los volúmenes se mudaron de Pausa a Sonido. `audio.spec.ts` entra antes ahí y `app.spec.ts` reconoce la Pausa por ese botón. `juego.spec.ts` abre con `?prueba` para ver los datos de prueba.
+
+**En el teléfono real** (POCO M7 Pro 5G, tumbado, 767 × 288): la ventana se ve entre 25 y 53 ms después del toque. Al abrir hay un fotograma largo, de 66 a 91 ms. Abrir, deslizar, silenciar y tocar fuera, bien. Los toques los pone Chrome.
+
+**Visto al mirar las fotos, y corregido:** título más pequeño de lo definido, cifras de alturas distintas, «pulsado» igual que «encima», fondo demasiado borroso y una barra de desplazamiento con 288 px de alto.
+
+**Checklist**
+- [x] Sistema definido: `ui.css`, `piezas.css`
+- [x] Aplicado a un menú de prueba: `sonido-*.webp`
+- [x] Sin bajar la fluidez: el 3D no se dibuja con la ventana abierta (`e2e/ventanas.spec.ts`)
+- [ ] Se ve premium: lo decide el dueño
+- [x] Todos los estados en la página de muestra: `piezas-pc.webp`, `piezas-movil.webp`
+- [x] Contraste, tildes, inglés y teclado
+- [x] Responde en menos de 100 ms, en el PC y en el teléfono
+
+**Pedidos:** 29, cumplido en la Fase 1. 30, a medias: falta la Pausa, que es la Fase 4. 31, pendiente (Fases 9 a 13). 32 y 33, cumplidos en esta fase.
+
+**Por recolocar en la Fase 4:** el botón «Sonido» de Pausa, y «Dar mi opinión», que irá en Ajustes → Ayuda.
+
+**Sin probar:** iPhone real, dedo real, y cómo suenan la apertura, el cierre y la bajada de la música.
