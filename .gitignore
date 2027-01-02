@@ -9,3 +9,6 @@ test-results/
 playwright-report/
 /capturas/
 modelos-originales/
+
+# Tráiler: proyecto aparte, con sus dependencias y vídeos
+video/
