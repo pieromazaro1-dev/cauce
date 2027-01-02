@@ -1,0 +1,5 @@
+// Pico y fuerza de cada sonido del juego, para ver quién tapa a quién. node volumen.mjs <dirección> <sonido[:peso],…>
+import { chromium } from '@playwright/test';
+const [url, list] = process.argv.slice(2), b = await chromium.launch({ channel: 'chrome' }), p = await b.newPage(); await p.goto(url); await p.waitForFunction(() => window.__vhSound && window.__vh);
+for (const n of list.split(',')) { const [s, v = '0'] = n.split(':'); const r = await p.evaluate(async ({ s, v }) => { const out = []; for (let k = 0; k < 6; k++) { let hit = false; const d = await window.__vhSound.record(1, q => { if (!hit) { hit = true; Object.defineProperty(q.synth, 'now', { get: () => 0.3, configurable: true }); q.play(s, v); delete q.synth.now; } }); let top = 0, e = 0; for (let i = 13230; i < 26460; i++) { top = Math.max(top, Math.abs(d[i])); e += d[i] * d[i]; } out.push([top, Math.sqrt(e / 13230)]); } return [0, 1].map(i => out.reduce((a, o) => a + o[i], 0) / 6); }, { s, v: +v }); console.log(n.padEnd(12), 'pico', r[0].toFixed(2), 'fuerza', r[1].toFixed(3)); }
+await b.close();

@@ -6,7 +6,7 @@ import { canShare, goBack as backKey, home, isApp, share as shareOut } from './u
 import { danger, raise, LAST, RULES, WAY, advance, logRun, pages, prologue, startRun, wayOpen, ZONES, newSeed, roomSeed, shareOf, type BossKind, type RoomType, type ZoneId, type RunState } from './core/run';
 import { ATTRS, BOONS, ENEMIES, LOST, NAMES, TIPS, baseOf, isBoss, type EnemyKind, type Tx } from './core/data';
 import { CLASSES, SKILLS, THIRD_SKILL, type Hero } from './core/hero';
-import { BUILD, canBuild, construct, gainXp, makeItem, maxPotions, played, setHero, stats, store, swapCommon, type Building } from './core/profile';
+import { BUILD, canBuild, construct, gainXp, makeItem, maxPotions, played, setHero, stats, store, swapCommon, type Building, classOf } from './core/profile';
 import { ULTS } from './core/talents';
 import { claim, claimBounty } from './core/quests';
 import { seen } from './core/news';
@@ -27,7 +27,7 @@ import { GOODS, type Good } from './core/goods';
 import { BEHIND, beaten, goal, leaveGear, loadNote, LOADS, warning, type Goal } from './core/goal';
 import { affordable, growth, lootOf, melt, opened, startOf, type Outcome } from './core/outcome';
 import { Tutor, again, knowAll, knows, learning, lessons } from './core/tutor';
-import { around, hitOf, hush, mix, nowPlaying, play, record, bossPhase, setMood, setNight, threat, unlock } from './ui/audio';
+import { around, how, stomp, hitOf, hush, mix, nowPlaying, play, record, bossPhase, setMood, setNight, threat, unlock } from './ui/audio';
 import { offerFound, savesPanel } from './ui/saves';
 import { askClash } from './ui/account';
 import { resume } from './cloud/account';
@@ -91,7 +91,8 @@ class Game {
     const fresh = !this.p.flags.intro && !this.p.run, bar = (a: number, b: number) => (k: number) => { $('#boot i').style.transform = `scaleX(${a + (b - a) * k})`; };
     voice.f = this.p.hero?.sex === 'f'; voice.name = this.p.hero?.name ?? ''; await need('core', bar(0, fresh ? 1 : 0.5)); if (!fresh) await need('village', bar(0.5, 1));
     void need(fresh ? 'film' : 'heroes').then(() => need('village')).then(() => need('foes')).catch(() => {});
-    this.stage = new Stage($<HTMLCanvasElement>('#c')); applyControls(); Room.physics = layer('physics'); this.stage.shaking = settings.shake; stripes(settings.marks); this.stage.onsplash = () => play('splash', this.room.burden / 2); this.stage.onstep = (on, load) => { play(on, this.room.burden / 2); if (load > 0.3) play('jingle', load); }; this.stage.start(this.p.hero); setPortrait(p => this.stage.shot(p).body); setIcons((b, p, paint) => this.stage.icon(b, p, paint)); this.draw();
+    this.stage = new Stage($<HTMLCanvasElement>('#c')); applyControls(); Room.physics = layer('physics'); this.stage.shaking = settings.shake; stripes(settings.marks); this.stage.onsplash = () => play('splash', this.room.burden / 2); let bare = 0;
+    this.stage.onstep = (on, load, foot) => { how.foot = foot; how.floor = on; play(on, this.room.burden / 2); if (load > 0.3 && ++bare > 2 + (foot > 0 ? 1 : 0)) { bare = 0; play('jingle', load * 0.5); } }; this.stage.onland = on => { how.floor = on; play('land', this.room.burden / 2); }; this.stage.onstomp = stomp; this.stage.start(this.p.hero); setPortrait(p => this.stage.shot(p).body); setIcons((b, p, paint) => this.stage.icon(b, p, paint)); this.draw();
     bindInput($('#c'), unlock); for (const e of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) addEventListener(e, unlock, { capture: true, passive: true }); addEventListener('keydown', e => this.key(e));
     if (isApp) await import('./ui/native').then(n => n.start(leave => backKey(() => !this.busy, () => void this.press('pause'), leave), off => this.away(off)));
     document.addEventListener('visibilitychange', () => this.away(document.hidden));
@@ -153,7 +154,7 @@ class Game {
   private keep = () => saveFlags(lessons(this.p), k => k === 'learn' || /^(ya|ver)_/.test(k));
   /** «Ya sé jugar»: se acaba la lección y se ve todo. */
   private know() { knowAll(this.p); this.keep(); note('yase', { en: this.lesson ? 'prologo' : 'pausa' }); if (this.lesson) { this.lesson = undefined; this.room.hold = false; coach(); } this.hud.build(!this.room.run, this.p); }
-  private enter() { this.late = []; this.tutor = this.room.run ? new Tutor(this.room, this.p, this.keep) : undefined; this.stage.weapon = this.p.gear.weapon.base; this.stage.enter(this.room, this.p); this.relabel(); }
+  private enter() { const r = this.room; how.hall = !!r.run && (r.place === 'crypt' || r.place === 'mines' || r.place === 'palace'); how.wear = ({ warrior: 'mail', mage: 'cloth', hunter: 'leather' } as const)[classOf(this.p)]; this.late = []; this.tutor = this.room.run ? new Tutor(this.room, this.p, this.keep) : undefined; this.stage.weapon = this.p.gear.weapon.base; this.stage.enter(this.room, this.p); this.relabel(); }
   private async veil(fn: () => void | Promise<void>) { this.busy = true; const v = $('#veil'); v.classList.add('on'); await wait(290); try { await fn(); } catch { toast(L('Falta conexión. Reintentando…', 'No connection. Retrying…')); await wait(2500); location.reload(); return; } await wait(60); v.classList.remove('on'); this.busy = false; }
   private relabel() { $('#labels').replaceChildren(); this.labels.clear(); this.tag = undefined; }
   /** Cobra las misiones y encargos cumplidos. */
@@ -555,7 +556,7 @@ class Game {
       case 'bag': play('name'); toast(L(`👝 Recuperas la bolsa: 🪙 ${e.coins}`, `👝 You get your bag back: 🪙 ${e.coins}`)); break;
       case 'lured': toast(L('Tu carga atrae a una élite: más peligro, mejor botín.', 'Your load draws an elite: more danger, better loot.')); play('debt'); break;
       case 'swing': { const s = baseOf(this.p.gear.weapon.base).weapon!.shot; const heavy = Math.min(1, Math.max(0, (baseOf(this.p.gear.weapon.base).weapon!.dur - 0.45) / 0.45)); play(!s ? 'swing' : s.look === 'bolt' ? 'shoot' : s.look === 'knife' ? 'knife' : 'cast', heavy); break; }
-      case 'cast': play(e.id); break; case 'skill': if (e.id === 'meteor') play('boom'); break; case 'burst': play(e.look === 'trap' ? 'boom' : 'bone'); break; case 'ward': play('block'); break; case 'dodge': play('dodge', this.room.burden / 2); break; case 'boom': play('boom'); break; case 'potion': play('potion'); break; case 'land': if (e.r > 1.5) play('boom'); break;
+      case 'cast': play(e.id); break; case 'skill': if (e.id === 'meteor') play('boom'); break; case 'burst': play(e.look === 'trap' ? 'boom' : 'bone'); break; case 'ward': play('block'); break; case 'dodge': { const h = this.room.hero; how.side = h.dx * 0.6; how.floor = this.stage.floor(this.room, h.x, h.z); play('dodge', this.room.burden / 2); break; } case 'boom': play('boom'); break; case 'potion': play('potion'); break; case 'land': if (e.r > 1.5) play('boom'); break;
       case 'die': play('die'); this.freeze = Math.max(this.freeze, 0.035); if (isBoss(e.kind)) { this.freeze = 0.5; this.ending = this.bossDown(e.kind); } break;
       case 'pick': if (e.kind === 'coin') { play('coin', Math.min(1, this.room.load)); } else if (e.kind === 'iron' || e.kind === 'cloth' || e.kind === 'essence' || e.kind === 'silver' || e.kind === 'key') { play('item'); this.gain(e.kind); } else if (e.kind === 'item') { play(e.item!.rarity === 3 ? 'legend' : 'item', e.item!.rarity / 3); toast(`${itemIcon(e.item!)}<br>${byKeys() ? L('Pulsa I para verlo', 'Press I to see it') : L('Está en Menú › Equipo', 'It is in Menu › Gear')}`); } else if (e.kind === 'name') { play('name'); banner(e.name ? `«${e.name}»` : '✨', L('Un nombre perdido. Llévalo a casa.', 'A lost name. Bring it home.')); } else if (e.kind === 'page') { play('name'); saveProfile(this.p); banner(L('Página arrancada', 'Torn page'), `${pages(this.p)}/3`); } else play(e.kind === 'heart' ? 'potion' : 'item'); break;
       case 'level': play('level'); if (this.p.level >= THIRD_SKILL && this.p.level - e.ups < THIRD_SKILL) toast(`${L('Tercera habilidad', 'Third skill')}: <b>${tx(SKILLS[CLASSES[this.p.hero?.cls ?? 'warrior'].skills[2]].name)}</b>`); banner(L('¡Subes de nivel!', 'Level up!'), byKeys() ? L('Pulsa C para mejorar', 'Press C to improve') : L('Toca tu retrato para mejorar', 'Tap your portrait to improve')); break;
@@ -606,5 +607,5 @@ class Game {
 }
 // Sin anuncios hasta tener un proveedor real. Las pruebas encienden el simulado para que el enchufe no se estropee.
 if ((window as { __anuncios?: boolean }).__anuncios) useProvider(simulated);
-const game = new Game(); Object.assign(window, { __vh: game, __vhSound: { nowPlaying, record } });
+const game = new Game(); Object.assign(window, { __vh: game, __vhSound: { nowPlaying, record, how } });
 game.boot().catch(e => { console.error(e); $('#boot').innerHTML = `<h1>Valdehondo</h1><p>${L('No se pudo cargar. Revisa la conexión y recarga la página.', 'Could not load. Check your connection and reload.')}</p>`; });

@@ -23,8 +23,15 @@ export class Synth {
     const t = this.now + (o.at ?? 0), c = this.ctx, s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); s.buffer = this.noise; s.loop = true; f.type = o.type ?? 'bandpass'; f.Q.value = o.q ?? 1; f.frequency.setValueAtTime(from, t); f.frequency.exponentialRampToValueAtTime(to, t + len);
     if (o.rise) { g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + o.rise); } else g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + len); s.connect(f).connect(g).connect(o.out ?? this.out); s.start(t, this.rnd() * 0.5); s.stop(t + len + 0.02);
   }
-  /** Un sonido grabado, más lento y grave si `rate` baja de 1. */
-  sample(b: AudioBuffer, rate: number, vol: number) { const t = this.now, s = this.ctx.createBufferSource(), g = this.ctx.createGain(); s.buffer = b; s.playbackRate.value = rate; g.gain.value = vol; s.connect(g).connect(this.out); s.start(t); }
+  /** Propuesta de paso y esquiva que suena: en el juego, la C. Las otras solo las usa la página para comparar. */
+  take: 'a' | 'b' | 'c' = 'c';
+  /** Un sonido grabado, más lento y grave si `rate` baja de 1. `len` lo apaga antes de que acabe; `send` lleva una copia al eco. */
+  sample(b: AudioBuffer, rate: number, vol: number, o: { at?: number; lp?: number; hp?: number; len?: number; side?: number; send?: AudioNode } = {}) {
+    const c = this.ctx, t = this.now + (o.at ?? 0), s = c.createBufferSource(), g = c.createGain(); s.buffer = b; s.playbackRate.value = rate; let n: AudioNode = s;
+    for (const [type, f] of [['lowpass', o.lp], ['highpass', o.hp]] as const) if (f) { const q = c.createBiquadFilter(); q.type = type; q.frequency.value = f; q.Q.value = 0.6; n.connect(q); n = q; }
+    g.gain.setValueAtTime(vol, t); if (o.len) { g.gain.setValueAtTime(vol, t + o.len * 0.45); g.gain.linearRampToValueAtTime(0, t + o.len); } n.connect(g); if (o.send) g.connect(o.send);
+    const p = o.side ? c.createStereoPanner?.() : undefined; if (p) { p.pan.value = Math.max(-1, Math.min(1, o.side!)); g.connect(p).connect(this.out); } else g.connect(this.out); s.start(t); if (o.len) s.stop(t + o.len + 0.02);
+  }
   /** Una nota de la partitura en el segundo `t`, con `len` segundos de duración. */
   note(inst: Inst, midi: number, t: number, len: number, vel: number, out: AudioNode) {
     const at = t - this.now, hz = 440 * 2 ** ((midi - 69) / 12), c = this.ctx;

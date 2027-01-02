@@ -40,9 +40,9 @@ Rama `mundo-y-menus`, creada desde `fase-rpg-9` (`6029496`, versión 0.26.0). Pl
 ## Fase 1B
 | Punto | Archivos | Prueba que lo cierra | Estado |
 |---|---|---|---|
-| 1B.1 Puertas sin ruido visual | `src/core/focus.ts`, `src/core/room.ts`, `src/main.ts`, `src/view/emblems.ts` (nuevo), `src/view/places.ts`, `src/view/stage.ts`, `src/ui/ui.css` | `tests/emblemas.test.ts`, `e2e/puertas.spec.ts`: cero rótulos de lejos, uno de cerca, 0,6 s antes de cruzar, nada a menos de 24 px del héroe, silueta tras un pilar | En curso |
-| 1B.2 Salas oscuras | Por fijar al empezarlo | Las del archivo de la fase | Pendiente |
-| 1B.3 Pasos y esquiva | Por fijar al empezarlo | Las del archivo de la fase | Pendiente |
+| 1B.1 Puertas sin ruido visual | `src/core/focus.ts`, `src/core/room.ts`, `src/main.ts`, `src/view/emblems.ts` (nuevo), `src/view/places.ts`, `src/view/stage.ts`, `src/ui/ui.css` | `tests/emblemas.test.ts`, `e2e/puertas.spec.ts`: cero rótulos de lejos, uno de cerca, 0,6 s antes de cruzar, nada a menos de 24 px del héroe, silueta tras un pilar | Hecho |
+| 1B.2 Salas oscuras | `src/core/room.ts`, `src/core/goal.ts`, `src/view/dark.ts` (nuevo), `stage.ts`, `wild.ts`, `places.ts`, `src/audio/ambience.ts`, `src/main.ts` | `tests/oscuridad.test.ts`, `tests/penumbra.ts`, `e2e/oscuridad.spec.ts` | Hecho |
+| 1B.3 Pasos y esquiva | `src/audio/pasos.ts` y `pasos.mp3` (nuevos), `synth.ts`, `sfx.ts`, `src/ui/audio.ts`, `src/view/assets.ts` (el pie que toca suelo), `beast.ts`, `stage.ts`, `main.ts`, `herramientas/v6/{pasos.py,escucha.mjs,volumen.mjs}` | `tests/pasos.test.ts`, `e2e/pasos.spec.ts` y las de sonido que ya había | En curso: falta que Piero elija el sonido |
 
 ## Informe de la Fase 0
 
@@ -109,3 +109,89 @@ Rama `mundo-y-menus`, creada desde `fase-rpg-9` (`6029496`, versión 0.26.0). Pl
 | 2 | ¿Das por buena la investigación con esos cuatro temas incompletos? | Sí. El sonido lo elegirás tú de oído en la 1B |
 | 3 | ¿E2 y E3 en la Fase 1, y E4 en la 2? | Sí |
 | 4 | La gráfica varía más de 0,5 ms entre vueltas iguales. ¿Comparo antes y después en la misma sesión, alternando? | Sí. Una cifra suelta no distingue medio milisegundo |
+
+## Informe de la Fase 1B
+**Fase 1B: VERDE, menos la fluidez, que está aplazada.** Falta el visto bueno del sonido, que es de Piero.
+
+Las puertas se explican con una señal y solo se nombra lo que se tiene delante. Las salas oscuras son negras de verdad y dan un premio propio. Pasos y esquiva son grabaciones y van con el pie.
+
+**Qué patrón sigue cada bloque** (de `INVESTIGACION_MENUS_TOP100.md`)
+| Bloque | Patrón | Juegos | Qué decidió |
+|---|---|---|---|
+| 1B.1 | Un símbolo por salida; el peligro, con otra marca; los detalles, solo de cerca | Hades, Hades II, Honkai: Star Rail | Señal con dibujo, llamas contadas de 1 a 3 y una sola etiqueta |
+| 1B.2 | Círculo propio; fuentes que se adivinan de lejos; el enemigo se ve aunque la trampa no; lo encendido sigue encendido; más oscuro, más premio | Dead Cells, Curse of the Dead Gods, Zelda: Tears of the Kingdom, Darkest Dungeon | Halo, brasas, ojos rojos, antorchas fijas y Cofre de la Penumbra |
+| 1B.3 | Capas de tacón, suela y roce; muchas tomas por suelo; ropa aparte | Ghost of Yōtei, Assassin's Creed (2007) | Tres capas, seis tomas, y metal, tela o cuero según la clase |
+
+**Errores corregidos:** E9, E10 y E11, en `ERRORES_V6.md`. **Abierto:** E12.
+
+**Skills**
+| Skill | Decisión que cambió |
+|---|---|
+| `gamedev:game-visuals` | La oscuridad es una capa por encima del mundo, no luces más bajas: así queda igual de negra en todas las calidades |
+| `gamedev:audio-design` | El volumen se fijó midiendo cada sonido contra los golpes; nunca dos tomas iguales seguidas |
+
+**Referencias del anexo:** de R6, antorchas como guía, centro despejado y círculo rojo muy visible sobre negro. De R3, un borde luminoso en color contrario para lo que se puede usar.
+
+**Pruebas**
+| Qué | Resultado |
+|---|---|
+| `npm run build` | Bien |
+| `npm test` | 492 de 492 |
+| Navegador, móvil y Safari | 233 de 233. En tandas, porque el PC se quedó sin memoria a mitad; las 27 primeras, antes del último cambio de estilos, que solo actúa por debajo de 340 px de alto |
+| Fluidez (`rendimiento.perf.ts`) | **Sin pasar**, aplazada por Piero hasta tener la gráfica libre |
+
+**Medidas**
+| Qué | Antes | Después |
+|---|---|---|
+| Paso en losa, duración audible | 20 ms | 109 ms |
+| Esquiva con su apoyo | 71 ms | 372 ms, 410 como mucho |
+| Fuerza frente a un golpe (0,103) | — | Paso 0,022, esquiva 0,028, apoyo 0,041 |
+| Sonido grabado, agua incluida | 37 KB | 111 KB de 120 |
+| 10 s corriendo con música | −23,5 LUFS | −22,9 LUFS |
+| Imágenes por segundo en la Cripta a 1920×1080, con WoW abierto, tres vueltas alternadas | 11, 7 y 9 | 9, 9 y 9 |
+| Guerrero, victorias en la expedición 1 (novato, normal, experto) | 25, 65 y 93 % | 25, 65 y 93 % |
+
+**Premio de la sala oscura** (media de 1.000 salas)
+| | Sala oscura | Sala de élite |
+|---|---|---|
+| Monedas | 41,0 | 28,1 |
+| Valor de venta | 25,2 | 17,2 |
+| Esencia | 2,20 | 0,70 |
+| Material de la zona | 3,96 | 4,00 |
+| Llaves | 0,48 | 0,69 |
+| Objetos épicos | 0,92 | 0,17 |
+| Objetos legendarios | 0,21 | 0,19 |
+
+Solo el cofre: el de la Penumbra da 0,17 legendarios y 15 monedas; el dorado, 0,09 y 12. Los dos dan épico como mínimo, así que no hizo falta una garantía aparte para la primera vez.
+
+**En un teléfono de verdad** (POCO M7 Pro 5G, Android 16, Chrome 159, por cable)
+| Sitio | Imágenes por segundo | Mediana | 5 % peor |
+|---|---|---|---|
+| Aldea al atardecer con lluvia | 30 | 33,2 ms | 49,9 ms |
+| Cripta, 12 enemigos | 44 | 16,7 ms | 49,8 ms |
+| **Sala oscura** | **60** | 16,6 ms | 16,7 ms |
+| Minas inundadas, 12 enemigos | 37 | 33,2 ms | 49,9 ms |
+| Palacio, 12 enemigos | 36 | 33,2 ms | 49,9 ms |
+| Bosque, 12 enemigos | 45 | 16,7 ms | 33,3 ms |
+| Ruinas, 12 enemigos | 52 | 16,6 ms | 33,3 ms |
+
+La 0.26.0 da lo mismo: la 1B no lo empeora (E12, abierto). También van bien andar, esquivar y pausar con toques puestos por Chrome, las grabaciones, que arrancan en 7 a 10 ms, y volver de segundo plano: queda en Pausa y el sonido sigue.
+
+**Checklist**
+- [x] 1B.1: nada escrito de lejos, una etiqueta de cerca, silueta tras un pilar, primera vez y lista en Ayuda (`e2e/puertas.spec.ts`)
+- [x] 1B.2: 98 % en negro en cinco zonas, siete calidades, cada capa apagada y modo rendimiento; aviso normal y con rayas a la vista (`e2e/oscuridad.spec.ts`)
+- [x] Novato: supera 33 de 33 salas oscuras. El jugador artificial «ve» a oscuras: es un cálculo optimista
+- [x] 1B.3: pie, seis suelos, tres pesos y tres clases; 200 pasos sin repetir; esquiva en tres momentos (`e2e/pasos.spec.ts`, `tests/pasos.test.ts`)
+- [x] Cero restos del paso hecho por código. El aire de la esquiva sí sigue siendo un barrido por código, bajo la tela grabada
+- [x] Licencias en `LICENCIAS.md`
+- [x] Tres propuestas: `evidencias/v6-fase-1b/escuchar.html`
+- [ ] **Escuchar cinco juegos: no hecho.** No puedo oír vídeos. Solo leí sobre ellos: [Zelda](https://www.asoundeffect.com/zelda-game-sound-design/) saca el eco de las paredes, y de ahí el eco solo en salas de piedra
+- [ ] **El sonido lo aprueba Piero**
+
+**Pedidos 29 a 33:** 29, hecho en la 1.9. 30 y 31, pendientes de sus fases. 32, capturas en vertical, apaisado y PC. 33, arriba.
+
+**Una prueba cambió de sitio:** «en las salas las dos puertas siguen con su rótulo» pedía justo lo contrario que el 1B.1. La sustituyen las de `e2e/puertas.spec.ts`.
+
+**Sin probar:** iPhone real, una llamada de verdad, un dedo de verdad, el retraso entre ver y oír el paso en el altavoz, y cómo suena: eso solo puede decirlo una persona. Cazadora y maga no se midieron en el equilibrio.
+
+**Visto y no tocado:** de lejos y en vertical, el botón del menú roza la señal de la derecha. Al acercarse se separan.

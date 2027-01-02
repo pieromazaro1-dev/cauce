@@ -1,11 +1,12 @@
 import { loadWater } from '../audio/agua';
+import { how, loadSteps, tread, type Floor } from '../audio/pasos';
 import { Ambience, type Around } from '../audio/ambience';
 import { Band } from '../audio/band';
 import type { TrackId } from '../audio/score';
 import { LOUD, SFX, hitOf, type Sound } from '../audio/sfx';
 import { Synth } from '../audio/synth';
 import { settings } from './store';
-export { hitOf, type Sound };
+export { hitOf, how, type Sound };
 
 /** Mesa de mezclas: tres grupos con su volumen, un canal que aparta la música en los golpes fuertes y un limitador al final. */
 export class Desk {
@@ -29,7 +30,7 @@ const session = () => { const s = (navigator as { audioSession?: { type: string 
  */
 export function unlock() {
   try {
-    if (!live) { session(); live = new AudioContext(); void loadWater(); desk = new Desk(live); score(); setInterval(() => { if (live!.state === 'running' && !settings.mute) { if (settings.vol.music) desk!.band.run(); if (settings.vol.amb) desk!.around.run(); } }, 110); }
+    if (!live) { session(); live = new AudioContext(); void loadWater(); void loadSteps(); desk = new Desk(live); score(); setInterval(() => { if (live!.state === 'running' && !settings.mute) { if (settings.vol.music) desk!.band.run(); if (settings.vol.amb) desk!.around.run(); } }, 110); }
     // iPhone usa además «interrupted», tras una llamada o al bloquear la pantalla.
     if (live.state !== 'running' && !document.hidden) live.resume().catch(() => {});
   } catch { /* sin audio */ }
@@ -39,6 +40,9 @@ export function hush(on: boolean) { if (live) (on ? live.suspend() : live.resume
 export const mix = () => { session(); desk?.mix(); };
 const last: Partial<Record<Sound, number>> = {};
 export function play(s: Sound, v = 0) { if (!desk || settings.mute || !settings.vol.fx || live!.state !== 'running') return; const n = performance.now(); if (n - (last[s] ?? 0) < 35) return; last[s] = n; desk.play(s, v); }
+let heavy: number[] = [];
+/** Pisada de alguien grande, por el lado en que está. Tres a la vez como mucho. */
+export function stomp(on: Floor, big: number, side: number, near: number) { if (!desk || settings.mute || !settings.vol.fx || live!.state !== 'running') return; const n = performance.now(); heavy = heavy.filter(t => n - t < 170); if (heavy.length >= 3) return; heavy.push(n); tread(desk.synth, on, 0, big, side, near); }
 export function around(a: Around) { if (desk && live!.state === 'running') desk.around.set(a); }
 
 export type Mood = 'none' | 'village' | 'calm' | 'fight' | 'boss' | 'victory' | 'title';
@@ -55,4 +59,4 @@ export function bossPhase(n: number) { if (mood === 'boss') desk?.band.phase(n);
 /** Lo que suena ahora, para las pruebas. */
 export const nowPlaying = () => ({ track: desk?.band.playing, danger: desk?.band.level ?? 0, phase: desk?.band.air.phase ?? 0, state: live?.state, mood });
 /** Graba sin altavoz: para medir el volumen y escuchar cada pieza fuera del juego. */
-export async function record(seconds: number, act: (d: Desk, at: number) => void, rate = 44100): Promise<Float32Array> { await loadWater(); let n = 7; const rnd = () => { n = (n * 16807) % 2147483647; return n / 2147483647; }, off = new OfflineAudioContext(1, Math.ceil(seconds * rate), rate), d = new Desk(off, rnd); act(d, 0); for (let t = 0.128 * 2; t < seconds; t += 0.128 * 2) void off.suspend(t).then(() => { act(d, off.currentTime); return off.resume(); }); return (await off.startRendering()).getChannelData(0); }
+export async function record(seconds: number, act: (d: Desk, at: number) => void, rate = 44100): Promise<Float32Array> { await Promise.all([loadWater(), loadSteps()]); let n = 7; const rnd = () => { n = (n * 16807) % 2147483647; return n / 2147483647; }, off = new OfflineAudioContext(1, Math.ceil(seconds * rate), rate), d = new Desk(off, rnd); act(d, 0); for (let t = 0.128 * 2; t < seconds; t += 0.128 * 2) void off.suspend(t).then(() => { act(d, off.currentTime); return off.resume(); }); return (await off.startRendering()).getChannelData(0); }

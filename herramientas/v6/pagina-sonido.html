@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pasos y esquiva</title>
+<meta name="claude:search" content="Página para escuchar y comparar el sonido de los pasos y de la esquiva de un juego: el actual y tres propuestas, sueltos, con carga y corriendo con música. Se pulsa cada grabación, se elige una letra para el paso y otra para la esquiva y se copia la elección. Fondo oscuro violeta con ondas doradas.">
+<style>
+body{color-scheme:dark;margin:0;background:#17131f;color:#f5ecd9;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+*{box-sizing:border-box;min-width:0}
+main{max-width:1080px;margin:auto;padding:28px 16px 48px}
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif;line-height:1.1;margin:0}
+h1{font-size:clamp(32px,6vw,48px)}h2{font-size:28px;margin:44px 0 6px}h3{font-size:22px}
+p{margin:8px 0;max-width:68ch}
+.row{display:grid;grid-template-columns:minmax(0,230px) minmax(0,1fr);gap:8px 24px;padding:20px 0;border-top:1px solid #4b3f62}
+.row p{color:#cfc4da;margin:4px 0 0}
+.list{display:grid;gap:8px}
+.play{display:grid;grid-template-columns:44px minmax(0,1fr);grid-template-rows:auto 36px;column-gap:12px;align-items:center;width:100%;text-align:left;font:inherit;color:inherit;background:#241d31;border:2px solid #4b3f62;border-radius:12px;padding:8px 12px;cursor:pointer}
+.play i{grid-row:1/3;width:44px;height:44px;border-radius:50%;background:#ffc94d;display:grid;place-items:center}
+.play i::before{content:"";border:solid transparent;border-width:9px 0 9px 15px;border-left-color:#17131f;margin-left:4px}
+.play[aria-pressed=true]{border-color:#ffc94d}.play[aria-pressed=true] i::before{border:0;width:14px;height:14px;background:#17131f;margin:0}
+.play span{display:flex;justify-content:space-between;gap:12px;font-weight:600}.play small{font-weight:400;font-size:14px;color:#cfc4da}
+canvas{width:100%;height:36px;display:block}
+button:focus-visible,input:focus-visible+span{outline:3px solid #7cc4ff;outline-offset:2px}
+fieldset{border:0;padding:0;margin:16px 0}legend{font-weight:600;padding:0 0 8px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}.opts input{position:absolute;opacity:0}
+.opts span{display:grid;place-items:center;min-width:72px;height:48px;padding:0 16px;border:2px solid #5d4d7c;border-radius:12px;cursor:pointer}
+.opts input:checked+span{background:#ffc94d;color:#17131f;border-color:#ffc94d;font-weight:700}
+#copy{font:inherit;font-weight:700;min-height:48px;padding:0 20px;border:0;border-radius:12px;background:#ffc94d;color:#17131f;cursor:pointer}
+#said{font-size:20px;font-family:Georgia,serif}
+@media(max-width:640px){.row{grid-template-columns:minmax(0,1fr)}}
+</style></head><body><main>
+<h1>Pasos y esquiva</h1>
+<p>Todo está grabado del propio juego, al volumen real. Escucha con auriculares o con el altavoz del teléfono, que es donde más se juega. Empieza por «Corriendo»: lo que cansa se nota ahí.</p>
+<h2>El paso en la piedra</h2><div id="steps"></div>
+<h2>La esquiva</h2><div id="rolls"></div>
+<h2>Con la C, además</h2><div id="more"></div>
+<h2>Tu elección</h2>
+<form id="pick"></form>
+<p id="said" aria-live="polite"></p><button id="copy" type="button">Copiar mi elección</button>
+</main>
+<script>
+{
+const C=/*CLIPS*/{};
+const who={actual:['El de ahora','Hecho con código, sin grabación. Un clic de 20 milésimas, sin suela ni sala.'],a:['A · Bota seca','Golpe corto y marcado, casi sin roce. El que más se oye.'],b:['B · Suela que raspa','Piedra con arenilla y un fondo grave. El más suave y el más largo.'],c:['C · Tres capas','Tacón, cuerpo grave y un roce breve al final. Es el que está puesto en el juego.']};
+const roll={actual:'Un soplido de ruido, sin apoyo al final.',a:'Manda la bota: rasca al salir y cae con fuerza.',b:'Manda la tela y el aire; el apoyo es discreto.',c:'Impulso, tela y apoyo firme, equilibrados. Es la que está puesta en el juego.'};
+const btn=(k,t)=>`<button class="play" type="button" data-k="${k}" aria-pressed="false"><i></i><span>${t}<small>${String(C[k].s).replace('.',',')} s</small></span><canvas></canvas></button>`;
+const row=(h,p,l)=>`<section class="row"><div><h3>${h}</h3><p>${p}</p></div><div class="list">${l.map(x=>btn(...x)).join('')}</div></section>`;
+const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)],ids=['actual','a','b','c'];
+$('#steps').innerHTML=ids.map(k=>row(who[k][0],who[k][1],[[k+'-corriendo','Corriendo 10 s con música'],[k+'-paso','Ocho pasos, ligero'],[k+'-pesado','Ocho pasos, muy cargado']])).join('');
+$('#rolls').innerHTML=ids.map(k=>row(who[k][0].split(' · ')[0],roll[k],[[k+'-esquiva','Cuatro esquivas, ligero'],[k+'-esquiva-pesada','Cuatro esquivas, muy cargado']])).join('');
+$('#more').innerHTML=row('Los seis suelos','Losa, mármol, tierra, hierba, arena y tabla, cuatro pasos de cada uno.',[['c-suelos','Seis suelos']])+row('Las tres clases','Guerrero con metal, maga con tela y cazadora con cuero, dos esquivas cada uno.',[['c-clases','Metal, tela y cuero']]);
+let au=null,now=null;
+const draw=(b,at=-1)=>{const c=b.querySelector('canvas'),w=c.clientWidth,h=36,r=devicePixelRatio||1;if(!w)return;c.width=w*r;c.height=h*r;const x=c.getContext('2d'),p=C[b.dataset.k].p,s=w/p.length;x.scale(r,r);p.forEach((v,i)=>{const y=Math.max(1.5,v*h);x.fillStyle=i/p.length<=at?'#ffc94d':'#9a8ab0';x.fillRect(i*s,(h-y)/2,Math.max(1,s-1),y)})};
+const ro=new ResizeObserver(()=>all('.play').forEach(b=>draw(b)));ro.observe($('main'));
+const stop=()=>{if(au)au.pause();if(now){now.setAttribute('aria-pressed','false');draw(now)}au=now=null};
+document.addEventListener('click',e=>{const b=e.target.closest('.play');if(!b)return;const same=b===now;stop();if(same)return;const a=au=new Audio('data:audio/mpeg;base64,'+C[b.dataset.k].d);now=b;b.setAttribute('aria-pressed','true');a.onended=stop;a.play().catch(stop);const t=()=>{if(au!==a)return;draw(b,a.duration?a.currentTime/a.duration:0);requestAnimationFrame(t)};t()});
+const opts=(n,t)=>`<fieldset><legend>${t}</legend><div class="opts">${['A','B','C','Ninguna'].map(o=>`<label><input type="radio" name="${n}" id="${n}-${o}" value="${o}"${o==='C'?' checked':''}><span>${o}</span></label>`).join('')}</div></fieldset>`;
+$('#pick').innerHTML=opts('paso','Paso')+opts('esquiva','Esquiva');
+const say=()=>{const v=n=>$(`[name=${n}]:checked`).value;return `Paso: ${v('paso')}. Esquiva: ${v('esquiva')}.`},show=()=>$('#said').textContent=say();
+$('#pick').addEventListener('change',show);show();
+$('#copy').addEventListener('click',async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText(say());b.textContent='Copiado'}catch{b.textContent='Escríbelo en el chat'}setTimeout(()=>b.textContent='Copiar mi elección',2000)});
+}
+</script></body></html>

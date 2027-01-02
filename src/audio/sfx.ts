@@ -1,4 +1,5 @@
 import { nextStep, waterSteps } from './agua';
+import { land, roll, tread } from './pasos';
 import type { Synth } from './synth';
 
 const up = (f: number, n: number) => f * 2 ** (n / 12);
@@ -19,7 +20,7 @@ export const SFX = {
   block: (s: Synth) => { const k = s.vary(0.05); s.tone(1400 * k, 1100, 0.18, 0.14, { type: 'square' }); s.tone(2100 * k, 1900, 0.12, 0.09, { type: 'square' }); s.tone(300, 160, 0.09, 0.2, { type: 'triangle' }); },
   hurt: (s: Synth) => { s.tone(240 * s.vary(0.06), 70, 0.26, 0.32, { type: 'sawtooth' }); s.hiss(600, 150, 0.2, 0.42); },
   die: (s: Synth) => { const k = s.vary(0.1); for (let i = 0; i < 4; i++) s.hiss((1600 - i * 250) * k, 500, 0.06, 0.3, { q: 4, at: i * 0.05 }); s.tone(300 * k, 90, 0.22, 0.14, { type: 'triangle' }); },
-  dodge: (s, v) => { s.hiss(500 - v * 200, 1800 - v * 900, 0.18 + v * 0.06, 0.34, { q: 0.8, rise: 0.03 }); if (v > 0.3) for (let i = 0; i < 2 + v * 3; i++) clink(s, 0.05 + i * 0.045, 0.05 + v * 0.03); },
+  dodge: roll, land: (s, v) => { land(s, v); if (v > 0.3) for (let i = 0; i < 2 + Math.round(v); i++) clink(s, 0.02 + i * 0.04, 0.035 + v * 0.02); },
   // Habilidades: cada una con su gesto.
   spin: (s: Synth) => { for (const a of [0, 0.1, 0.2]) s.hiss(700, 2800, 0.14, 0.3, { q: 1.3, at: a }); s.tone(180, 320, 0.3, 0.16, { type: 'triangle' }); },
   charge: (s: Synth) => { s.hiss(260, 1500, 0.36, 0.42, { q: 0.7, rise: 0.2 }); s.tone(110, 240, 0.3, 0.16, { type: 'sawtooth' }); for (const a of [0, 0.09, 0.18]) s.tone(120, 60, 0.07, 0.26, { at: a }); },
@@ -38,9 +39,8 @@ export const SFX = {
   boom: (s: Synth) => { s.tone(150, 44, 0.45, 0.36); s.hiss(700, 90, 0.4, 0.5, { q: 0.7 }); s.tone(300, 90, 0.12, 0.2, { type: 'triangle' }); },
   quake: (s: Synth) => { s.tone(110, 36, 0.42, 0.5); s.hiss(460, 100, 0.38, 0.5, { q: 0.7 }); for (const a of [0.08, 0.17, 0.27]) s.hiss(1500, 500, 0.05, 0.18, { q: 2, at: a }); },
   // Pasos por suelo: `v` es el peso.
-  earth: (s, v) => step(s, v, 520, 200, 0.75, 0.2), grass: (s, v) => { step(s, v, 380, 200, 0.6, 0.1); s.hiss(3800 * s.vary(0.15), 2400, 0.09, 0.07, { q: 0.8, rise: 0.02 }); }, sand: (s, v) => { step(s, v, 300, 160, 0.5, 0.07); s.hiss(2700 * s.vary(0.12), 1500, 0.13, 0.1, { q: 0.6, rise: 0.03 }); },
-  slab: (s, v) => { step(s, v, 900, 380, 1.2, 0.18); s.tone(330 * s.vary(0.1), 190, 0.035, 0.08, { type: 'triangle' }); }, plank: (s, v) => { step(s, v, 420, 210, 1.6, 0.16); s.tone(190 * s.vary(0.08) - v * 40, 120, 0.09, 0.16, { type: 'triangle' }); }, marble: (s, v) => { step(s, v, 1500, 700, 1.6, 0.12); s.tone(620 * s.vary(0.05), 420, 0.04, 0.07, { type: 'triangle' }); },
-  // Único efecto grabado: ningún ruido filtrado sonaba a agua.
+  slab: (s, v) => tread(s, 'slab', v), marble: (s, v) => tread(s, 'marble', v), earth: (s, v) => tread(s, 'earth', v), grass: (s, v) => tread(s, 'grass', v), sand: (s, v) => tread(s, 'sand', v), plank: (s, v) => tread(s, 'plank', v),
+  // También grabado: ningún ruido filtrado sonaba a agua.
   splash: (s, v) => { const all = waterSteps(); if (!all.length) return; const n = nextStep(all.length, v, k => s.vary(k), k => s.pick(k)); s.sample(all[n.i], n.rate, n.vol); },
   // Dinero y botín. La moneda sube de tono al encadenar y baja con la bolsa llena.
   coin: (s, v) => { const n = s.now; run = n - when < 0.35 ? Math.min(12, run + 1) : 0; when = n; const f = up(880, [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24, 26, 28][run] - v * 7); s.tone(f, f, 0.12, 0.09, { type: 'triangle' }); s.tone(f * 1.5, f * 1.5, 0.16, 0.07, { type: 'triangle', at: 0.04 }); if (v > 0.6) s.tone(f / 3, f / 3.4, 0.07, 0.12, { type: 'triangle' }); },
@@ -62,8 +62,6 @@ export type Sound = keyof typeof SFX;
 export const LOUD: Partial<Record<Sound, number>> = { ultWarrior: 0.45, ultMage: 0.45, ultHunter: 0.45, boom: 0.7, quake: 0.7, legend: 0.25, level: 0.45, hurt: 0.75, debt: 0.5, win: 0.4, name: 0.5 };
 function crit(s: Synth) { s.tone(1320, 2640, 0.09, 0.1, { type: 'triangle' }); s.tone(150, 52, 0.18, 0.36); s.hiss(4200, 900, 0.13, 0.3); }
 function clink(s: Synth, at: number, vol: number) { const f = 2300 * s.vary(0.22); s.tone(f, f * 0.98, 0.08, vol, { type: 'triangle', at }); s.tone(f * 1.52, f * 1.5, 0.05, vol * 0.6, { at }); }
-/** Pisada: cuanto más peso, más grave, larga y fuerte. */
-function step(s: Synth, v: number, from: number, to: number, q: number, vol: number) { const k = s.vary(0.14) * (1 - v * 0.28); s.hiss(from * k, to * k, 0.055 + v * 0.045, vol * (1 + v * 0.9), { q }); if (v > 0.3) s.tone(150 * k, 70, 0.07, 0.07 + v * 0.12); }
 /** De qué está hecho cada enemigo, para su golpe. */
 const STUFF: Record<string, Sound> = { guard: 'metal', colossus: 'stone', halberdier: 'metal', herald: 'metal', king: 'metal', statue: 'stone', discus: 'stone', archivist: 'stone', seer: 'stone', scarab: 'metal', wolf: 'wet', stag: 'plant', sprout: 'plant', spitter: 'plant', matron: 'plant', drowned: 'wet', mimic: 'plant', debt: 'metal', thief: 'wet', foreman: 'metal', bell: 'metal' };
 export const hitOf = (kind?: string): Sound => STUFF[kind ?? ''] ?? 'bone';

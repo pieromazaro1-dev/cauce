@@ -9,6 +9,12 @@
 - **Recursos:** tócalos para ver su nombre y para qué sirven.
 - **Pausa y Silencio** más discretos. En móviles con muesca a los lados, el marcador ya no queda debajo.
 - **Salir a la pantalla principal** desde la aldea, los caminos, las salas y el prólogo. Antes dice qué se pierde, y avisa si no se pudo guardar.
+- **Puertas sin letras:** cada salida lleva su señal y el peligro se cuenta en llamas. El nombre y el premio, solo al acercarte. La lista completa, en Ayuda.
+- **Si un pilar tapa al héroe**, se ve su silueta.
+- **Salas oscuras de verdad:** solo ves tu halo, las brasas de las antorchas, los ojos y los avisos de golpe. Quédate medio segundo junto a cada antorcha para prenderla; si te golpean, se interrumpe.
+- **Cofre de la Penumbra:** el premio de la sala oscura, épico como mínimo.
+- **Pasos y esquiva grabados:** suenan cuando el pie toca el suelo, distintos en losa, mármol, tierra, hierba, arena y tabla, y según tu clase y tu peso. Los enemigos grandes también pisan.
+- **Arreglo:** con el móvil tumbado y la barra del navegador, «Soltar» ya no tapa Pausa ni la definitiva pisa el menú.
 - **Arreglo:** menos tirones en los primeros segundos de cada partida.
 - **Arreglo:** en equipos justos, la calidad gráfica ya baja cuando hace falta y no se queda al máximo por error.
 - **Arreglo:** los enemigos ya no se quedan atascados contra las columnas.

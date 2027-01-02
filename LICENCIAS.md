@@ -17,6 +17,8 @@
 | Fuentes | Las del dispositivo (Georgia, system-ui) | — | No se distribuye ninguna | Sí |
 | Emojis | Los del dispositivo | — | No se distribuye ninguno | Sí en el juego; ver dudas |
 | Pasos en el agua (`src/audio/agua.mp3`), recortados | «Wading in Shallow Water», de ryansitz | https://freesound.org/people/ryansitz/sounds/342932/ | CC0 1.0, leída en su página el 2027-01-01 | Sí |
+| Pisadas de piedra y de arena (`src/audio/pasos.mp3`), recortadas e igualadas de volumen | «Fantozzi's Footsteps (Grass/Sand & Stone)», de Fantozzi | https://opengameart.org/content/fantozzis-footsteps-grasssand-stone | CC0 1.0, leída en su página el 2027-01-01 | Sí |
+| Golpe de la bota, tela, cuero y metal (`src/audio/pasos.mp3`), recortados e igualados de volumen | «50 RPG sound effects», de Kenney | https://opengameart.org/content/50-rpg-sound-effects | CC0 1.0, leída en su página y en su `license.txt` el 2027-01-01 | Sí |
 | Resto del sonido y la música | Propios, por código | `src/audio/` | Del proyecto | Sí |
 | Icono y portada | Propios | `tienda/`, `public/icono.svg` | Del proyecto | Sí |
 | Capturas de tienda | Del propio juego; enseñan figuras de KayKit y emojis del sistema | `tienda/capturas/` | Del proyecto; figuras CC0 | Sí; para los emojis, ver dudas |

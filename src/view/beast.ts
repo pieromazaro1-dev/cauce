@@ -8,7 +8,7 @@ import { surface } from './surface';
 import { join, type Bit } from './tools';
 
 /** Lo que el escenario necesita de cualquier figura, sea un personaje con esqueleto o una criatura hecha por código. */
-export type Figure = Pick<Actor, 'root' | 'mat' | 'glow' | 'flash' | 'play' | 'stand' | 'update' | 'dispose' | 'busy' | 'playing' | 'bones' | 'hold'>;
+export type Figure = Pick<Actor, 'root' | 'mat' | 'glow' | 'flash' | 'play' | 'stand' | 'update' | 'dispose' | 'busy' | 'playing' | 'bones' | 'hold' | 'trod'>;
 
 // ---------- Formas ----------
 const HALF = Math.PI / 2;
@@ -82,7 +82,7 @@ const NOTHING = new Map<string, T.Bone>();
 export class Beast implements Figure {
   readonly root = new T.Group(); readonly mat = surface({ flat: true, both: true, body: true }); readonly bones = NOTHING;
   glow = new T.Color(0); flash = 0; readonly tall: number; readonly busy = false; readonly playing = 'Idle';
-  private inner = new T.Group(); private parts: Record<string, T.Mesh> = {}; private home: Record<string, T.Vector3> = {}; private eyes: T.Sprite[] = []; private time = Math.random() * 9; private step = 0; private speed = 0; private e?: Enemy; private wind = 1; private down = 0;
+  private swing = 0; private inner = new T.Group(); private parts: Record<string, T.Mesh> = {}; private home: Record<string, T.Vector3> = {}; private eyes: T.Sprite[] = []; private time = Math.random() * 9; private step = 0; private speed = 0; private e?: Enemy; private wind = 1; private down = 0;
   constructor(readonly kind: EnemyKind, elite?: Trait, small = false, gaze?: number) {
     const s = SHAPES[kind]!; this.tall = s.tall;
     for (const [n, p] of Object.entries(s.parts)) { const key = kind + n; let g = made.get(key); if (!g) made.set(key, g = join(p.bits(), 'rock')); const m = new T.Mesh(g, this.mat); m.castShadow = true; m.position.set(...p.at); this.home[n] = m.position.clone(); this.parts[n] = m; this.inner.add(m); }
@@ -97,12 +97,14 @@ export class Beast implements Figure {
   /** Para los retratos: todas ocupan el mismo alto. */
   portrait() { this.root.scale.setScalar(2.65 / this.tall); this.time = 0; }
   /** Lee el estado del enemigo; la postura sale de él en cada fotograma. */
+  /** Una zancada acaba de caer: el cuerpo pasa por su punto más bajo. */
+  trod = 0;
   follow(e: Enemy, speed: number) { this.e = e; this.speed += (Math.min(6, speed) - this.speed) * 0.25; this.wind = ENEMIES[e.kind].wind; }
   update(dt: number) {
     const e = this.e, { body, head, a, b, l, r, tail } = this.parts, I = this.inner, k = this.kind, t = this.time += dt, wind = e?.state === 'wind', w = wind ? clamp(e!.t / this.wind) : 0, gone = wind && e!.t > this.wind, stun = e?.state === 'stagger', boss = isBoss(k);
     for (const n in this.parts) { this.parts[n].position.copy(this.home[n]); this.parts[n].rotation.set(0, 0, 0); }
     I.position.set(0, 0, 0); I.rotation.set(0, 0, 0); I.scale.setScalar(1); I.visible = !e?.hide;
-    const stone = !!e?.stone, run = Math.min(1, this.speed / 2.5); if (!stone) this.step += dt * (3 + this.speed * 2.4) * (run > 0.05 ? 1 : 0); const s = Math.sin(this.step), breath = stone ? 0 : Math.sin(t * 2.2);
+    const stone = !!e?.stone, run = Math.min(1, this.speed / 2.5); if (!stone) this.step += dt * (3 + this.speed * 2.4) * (run > 0.05 ? 1 : 0); const s = Math.sin(this.step); this.trod = a && b && run > 0.2 && Math.sign(s) !== this.swing ? this.swing = Math.sign(s) : 0; const breath = stone ? 0 : Math.sin(t * 2.2);
     if (a && b) { a.rotation.x = s * 0.6 * run; b.rotation.x = -s * 0.6 * run; }
     body.position.y += breath * 0.02 * this.tall + Math.abs(s) * 0.05 * run; if (head) { head.position.y += breath * 0.03 * this.tall; head.rotation.z = Math.sin(t * 1.3) * (stone ? 0 : 0.06); }
     if (e?.asleep) { I.scale.set(1.06, 0.74 + breath * 0.035, 1.06); if (head) { head.rotation.x = 0.55; head.position.y -= 0.12 * this.tall; } }

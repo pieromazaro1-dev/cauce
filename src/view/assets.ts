@@ -306,6 +306,8 @@ const GAIT: Record<Hero['cls'], Gait> = {
 const LIMB = { m: { sway: [0.02, 0.03], twist: [0.03, 0.13], arms: 0.05, tilt: 0 }, f: { sway: [0.05, 0.13], twist: [0.015, 0.05], arms: -0.07, tilt: 0.09 } } as const;
 const AXES = [new T.Vector3(1, 0, 0), new T.Vector3(0, 1, 0), new T.Vector3(0, 0, 1)], Q = new T.Quaternion(), V = new T.Vector3();
 
+/** En qué momento del ciclo apoya cada pie, izquierdo y derecho. Medido en el esqueleto: el talón o la punta a ras de suelo. */
+const CONTACT: Record<string, [number, number]> = { Running_A: [0.175, 0.675], Running_B: [0.14, 0.64], Walking_A: [0, 0.5], Walking_C: [0.985, 0.485] };
 export const GHOSTLY = 3;
 /** Solo se pinta detrás de algo que esté al menos a un paso por delante: ni el propio cuerpo ni la hierba la encienden. */
 const GHOST = new T.ShaderMaterial({ depthFunc: T.GreaterDepth, depthWrite: false, vertexShader: `varying float rim;
@@ -411,10 +413,16 @@ export class Actor {
   }
   /** Cuánto le llega el viento: nada bajo techo. */
   windy = 0.3;
+  /** El pie que acaba de tocar el suelo en este fotograma: 1 el izquierdo, −1 el derecho, 0 ninguno. */
+  trod = 0; private phase = 0; private phased = '';
+  private footfall() {
+    const c = CONTACT[this.name], a = this.action; this.trod = 0; if (!c || !a) { this.phased = ''; return; } const now = a.time / a.getClip().duration, was = this.phased === this.name ? this.phase : now; this.phase = now; this.phased = this.name;
+    const hit = (p: number) => now >= was ? p > was && p <= now : p > was || p <= now; if (now !== was) this.trod = hit(c[0]) ? 1 : hit(c[1]) ? -1 : 0;
+  }
   update(dt: number) {
     if (this.doll) { this.doll.step(dt); this.drape(dt); this.flash = Math.max(0, this.flash - dt * 7); this.shine(); return; }
     // La mezcla solo escribe lo que cambia: antes hay que quitar la postura del fotograma anterior.
-    for (const r of this.rest.values()) r.bone.quaternion.copy(r.saved); this.mixer.update(dt); for (const r of this.rest.values()) r.saved.copy(r.bone.quaternion); if (this.who) this.pose(dt); this.breathe(dt); this.recoil(dt); this.trail(dt); this.drape(dt);
+    for (const r of this.rest.values()) r.bone.quaternion.copy(r.saved); this.mixer.update(dt); this.footfall(); for (const r of this.rest.values()) r.saved.copy(r.bone.quaternion); if (this.who) this.pose(dt); this.breathe(dt); this.recoil(dt); this.trail(dt); this.drape(dt);
     this.flash = Math.max(0, this.flash - dt * 7); this.shine(); }
   /** Ojos que alumbran de verdad: por encima del blanco, y así el resplandor los recoge. */
   embers(k: number) { this.eyes?.color.multiplyScalar(k); }
