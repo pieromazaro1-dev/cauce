@@ -46,6 +46,6 @@ describe('prólogo', () => {
 });
 describe('hojas sueltas', () => {
   it('aparece como mucho una por expedición, alcanzable, y nunca la misma dos veces', () => {
-    for (const zone of ['crypt', 'forest', 'mines', 'ruins', 'palace'] as ZoneId[]) { const p = newProfile(); p.runs = 4; let got = 0; for (let seed = 1; seed < 24; seed++) { const s = startRun(p, seed, 100, 0, zone); for (const d of [1, 2, 4]) { s.depth = d; s.type = 'treasure'; const r = new Room(p, s, 'treasure'), n = r.uses.filter(u => u.kind === 'note'); expect(n.length).toBeLessThan(2); if (n[0]) { expect(r.blocked(n[0].x, n[0].z, 0.5)).toBe(false); expect(p.seen).not.toContain('note:' + n[0].ref); p.seen.push('note:' + n[0].ref); got++; } } } expect(got).toBe(3); }
+    for (const zone of ['crypt', 'forest', 'mines', 'ruins', 'palace'] as ZoneId[]) { const p = newProfile(); p.runs = 4; let got = 0; for (let seed = 1; seed < 24; seed++) { const s = startRun(p, seed, 100, 0, zone); for (const d of [1, 2, 4]) { s.depth = d; s.type = 'treasure'; const r = new Room(p, s, 'treasure'), n = r.uses.filter(u => u.kind === 'note'); expect(n.length).toBeLessThan(2); if (n[0]) { expect(r.blocked(n[0].x, n[0].z, 0.5)).toBe(false); expect(p.seen).not.toContain('note:' + n[0].ref); p.seen.push('note:' + n[0].ref); got++; } } } expect(got).toBe(NOTES[zone].length); }
   });
 });

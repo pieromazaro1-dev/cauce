@@ -6,6 +6,9 @@ import { RARITY, SLOTS, SLOT_NAME, baseOf, type BoonId, type Slot } from '../cor
 import { wanted } from '../core/goal';
 import { loreOf } from '../core/lore';
 import { GROUPS, MANY, ORDERS, arrange, facts, gains, manner, precious, unsold, type Group, type Order } from '../core/pack';
+import { teaches } from '../core/memorias';
+import { SKILLS } from '../core/hero';
+import { SKILL as SK } from './iconos';
 import { BAG, canWear, equip, itemName, needs, sell, sellPrice, stats, type Item, type Profile } from '../core/profile';
 import { better, withItem } from '../core/sheet';
 import './equipo.css';
@@ -56,11 +59,11 @@ export function bagPanel(p: Profile, at: Where, changed: () => void): Promise<vo
       box.scrollTop = keep; box.querySelectorAll<HTMLElement>('[data-i]').forEach(x => x.addEventListener('click', e => { const uid = +x.dataset.i!, twice = e.detail > 1 && (e as PointerEvent).pointerType === 'mouse' && sel === uid; if (twice) act('equip'); else pickOne(uid); }));
     };
     const ficha = () => {
-      const i = it(), base = baseOf(i.base), on_ = worn(i), can = canWear(p, i), no = unsold(p, i, at.home), box = $('.e-ficha', b), best = at.found ? undefined : wanted(p)?.uid; box.style.setProperty('--c', RARITY[i.rarity].color);
+      const i = it(), base = baseOf(i.base), on_ = worn(i), can = canWear(p, i), no = unsold(p, i, at.home), box = $('.e-ficha', b), mem = teaches(p, base), best = at.found ? undefined : wanted(p)?.uid; box.style.setProperty('--c', RARITY[i.rarity].color);
       const g = on_ || !can && !gains(p, i, boons).length ? facts(i).map(f => `<span data-stat="${f.id}">${tx(f.name)} <b>${same(f.value)}${f.unit}</b></span>`) : gains(p, i, boons).map(f => `<span data-stat="${f.id}">${tx(f.name)} <b>${same(f.value)}${f.unit}</b> ${change(f.d, f.unit)}</span>`);
       const why = [on_ || can ? '' : sad(p, i), no && !on_ ? tx(no) : ''].filter(Boolean).join(' · ');
       box.innerHTML = `<div class="e-head"><span class="e-pic r${i.rarity}">${pic(p, i.base)}${mark(i)}${plus(i)}</span><div><h3>${itemName(i, settings.lang)}</h3><p class="e-kind">${RARITY[i.rarity].mark} ${tx(RARITY[i.rarity].name)}${i.deep ? ` · 🌙 ${i.deep}` : ''} <span class="e-s">· ${tx(SLOT_NAME[base.slot])}</span> · <span class="${needs(i) > p.level ? 'dn' : ''}">${L('Nivel', 'Level')} ${needs(i)}</span></p></div><button class="e-lock" data-a="lock" aria-pressed="${!!i.lock}" aria-label="${i.lock ? L('Desbloquear', 'Unlock') : L('Bloquear', 'Lock')}">${ICON.lock}</button></div>
-        <div class="e-more"><p class="e-facts">${g.join('') || `<span>${L('Sin cambios en tus números', 'No change to your numbers')}</span>`}</p>${base.legend ? `<p class="leg">✦ ${tx(base.legend)}</p>` : ''}${setInfo(p, base)}${loreOf(base.id) ? `<p class="lore">${tx(loreOf(base.id)!)}</p>` : ''}</div>
+        <div class="e-more">${mem ? `<p class="e-mem">${mem.id ? SK[mem.id] : '<i>✦</i>'}<b>${tx(mem.text)}</b></p>` : ''}<p class="e-facts">${g.join('') || `<span>${L('Sin cambios en tus números', 'No change to your numbers')}</span>`}</p>${mem?.id ? `<p>${tx(SKILLS[mem.id].desc)}</p>` : ''}${base.legend ? `<p class="leg">✦ ${tx(base.legend)}</p>` : ''}${setInfo(p, base)}${loreOf(base.id) ? `<p class="lore">${tx(loreOf(base.id)!)}</p>` : ''}</div>
         ${asking ? `<p class="e-why ask">${L(`¿Vender ${itemName(i, 0)} por ${sellPrice(i, p)} monedas?`, `Sell ${itemName(i, 1)} for ${sellPrice(i, p)} coins?`)}</p><div class="e-acts"><button class="v-second" data-cancel>${L('Me la quedo', 'Keep it')}</button><button class="v-danger" data-a="sold">${L('Vender', 'Sell')}</button></div>`
         : `${why ? `<p class="e-why">${why}</p>` : ''}<div class="e-acts">${on_ ? `<button class="v-second" aria-disabled="true">✔ ${L('Puesto', 'Worn')}</button>${base.slot === 'helm' && base.id !== 'hood' ? `<button class="v-second" data-a="hide" aria-pressed="${!p.flags.hideHelm}">${p.flags.hideHelm ? L('Enseñar casco', 'Show helmet') : L('Ocultar casco', 'Hide helmet')}</button>` : ''}` : `<button class="v-main go ${i.uid === best ? 'pulse' : ''}" data-a="equip" ${can ? '' : 'aria-disabled="true"'}>${L('Equipar', 'Equip')}</button><button class="v-second ${versus ? 'on' : ''}" ${versus ? 'data-cancel' : 'data-a="versus"'}>${versus ? L('Volver', 'Back') : L('Comparar', 'Compare')}</button><button class="v-danger" data-a="sell" ${no ? 'aria-disabled="true"' : ''}>${L('Vender', 'Sell')}<small>🪙 ${sellPrice(i, p)}</small></button>`}</div>`}`;
       on(box, '[data-a]', x => act(x.dataset.a!, x)); on(box, '[data-cancel]', () => { const q = asking; versus = asking = false; hold = 0; draw(q ? '[data-a=sell]' : '[data-a=versus]'); });

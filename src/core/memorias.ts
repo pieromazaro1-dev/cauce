@@ -1,8 +1,8 @@
 /** Memorias: habilidades que viven dentro de un objeto y se acaban aprendiendo.
  *  `p.skills` guarda solo las tres de clase; las Memorias van encima, en `flags`. Así, al quitarse el objeto asoma sola la de debajo, cambiar de clase no toca nada y una versión anterior del juego conserva lo que no conoce. */
-import { SLOTS, baseOf, type Base, type Tx } from './data';
+import { BASES, SLOTS, baseOf, type Base, type Tx } from './data';
 import { SKILLS, type ClassId, type MemId, type SkillId } from './hero';
-import { classOf, skillOpen, type Item, type Profile } from './profile';
+import { classOf, setSkill, skillOpen, type Item, type Profile } from './profile';
 
 export interface Memory { cls: ClassId; /** Nivel que pide para aprenderla. */ level: number; /** Nada la delata hasta que se descubre: se consigue con una hazaña, no al ponerse el objeto. */ hidden?: boolean }
 export const MEMORIES: Record<MemId, Memory> = {
@@ -87,5 +87,14 @@ export function teaches(p: Profile, b: Base): { id?: MemId; text: Tx } | undefin
   const id = b.memory; if (!id || MEMORIES[id].cls !== classOf(p)) return; if (known(p, id) === 'hidden') return MEMORIES[id].hidden ? undefined : { text: ['Guarda una memoria', 'Holds a memory'] };
   const n = SKILLS[id].name, own = known(p, id) === 'learned'; return { id, text: own ? [`${n[0]}: ya es tuya`, `${n[1]}: already yours`] : [`Enseña: ${n[0]}`, `Teaches: ${n[1]}`] };
 }
+/** El objeto corriente que la guarda; las legendarias hechas con él también la enseñan. */
+export const holder = (id: MemId) => BASES.find(b => b.memory === id)!;
+const LA: readonly MemId[] = ['hook', 'howl', 'chime', 'roots', 'embers', 'fade', 'flock'];
+/** «el Pico de veta», «la Vara viva»: para meterlo en una frase. */
+export const theItem = (id: MemId): Tx => { const n = holder(id).name; return [`${id === 'disc' ? 'los' : LA.includes(id) ? 'la' : 'el'} ${n[0]}`, `the ${n[1]}`]; };
 /** Por qué no se puede poner en un botón, o nada si se puede. */
-export function barred(p: Profile, id: MemId, item: (base: string) => Tx): Tx | undefined { if (usable(p, id)) return; const n = item(id); return [`Ponte ${n[0]} o termina de aprenderla`, `Wear ${n[1]} or finish learning it`]; }
+export function barred(p: Profile, id: MemId): Tx | undefined { if (usable(p, id)) return; const n = theItem(id); return [`Ponte ${n[0]} o termina de aprenderla`, `Wear ${n[1]} or finish learning it`]; }
+/** ¿Queda algo por recordar en esta clase? Ni cuántas ni cuáles. */
+export const strays = (p: Profile) => MEMS.some(id => MEMORIES[id].cls === classOf(p) && known(p, id) === 'hidden');
+/** Elige una habilidad de clase para un botón; si lo tapaba una Memoria, se aparta. */
+export function choose(p: Profile, slot: 0 | 1 | 2, s: SkillId) { setSkill(p, slot, s); uncover(p, slot); }

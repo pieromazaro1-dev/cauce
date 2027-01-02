@@ -5,9 +5,10 @@ import { Room } from '../src/core/room';
 import { REACH } from '../src/core/tutor';
 import { fresh } from './bot';
 import { BASES, LEGENDS, baseOf } from '../src/core/data';
-import { ASK, MEMORIES, MEMS, anyRecalled, awaken, known, kit, needsOf, place, progress, recalled, remember, teaches, uncover, usable } from '../src/core/memorias';
+import { ASK, MEMORIES, MEMS, anyRecalled, awaken, barred, choose, known, kit, strays, theItem, unplaced, asked, needsOf, place, progress, recalled, remember, teaches, uncover, usable } from '../src/core/memorias';
 import { defaultHero, type MemId } from '../src/core/hero';
 import { canRead, equip, openProfile, scrap, sell, setHero, setSkill, type Profile } from '../src/core/profile';
+import { NOTES } from '../src/core/lore';
 import { pack, unpack } from '../src/core/transfer';
 import { startRun } from '../src/core/run';
 import { stats } from '../src/core/profile';
@@ -45,6 +46,12 @@ describe('Memorias: prestada', () => {
   it('el tercer hueco sigue pidiendo su nivel', () => { const p = wearing('howl', 3); expect(place(p, 'howl', 2)).toBe(false); expect(kit(p)[2]).toBe('ward'); expect(place(p, 'howl', 0)).toBe(true); });
   it('un hueco lleva una, y una ocupa un hueco', () => { const p = wearing('rift'); p.flags.mem_howl = 2; place(p, 'rift', 0); place(p, 'howl', 0); expect(kit(p)).toEqual(['howl', 'charge', 'ward']); place(p, 'howl', 2); expect(kit(p)).toEqual(['spin', 'charge', 'howl']); place(p, 'rift', 0); expect(kit(p)).toEqual(['rift', 'charge', 'howl']); uncover(p, 0); expect(kit(p)).toEqual(['spin', 'charge', 'howl']); });
   it('mover las de clase por debajo no rompe nada', () => { const p = wearing('rift'); place(p, 'rift', 1); setSkill(p, 0, 'charge'); expect(kit(p)).toEqual(['charge', 'rift', 'ward']); expect([...p.skills].sort()).toEqual(['charge', 'spin', 'ward']); });
+});
+describe('Memorias: Códice', () => {
+  it('elegir una de clase destapa el botón que cubría una Memoria', () => { const p = wearing('rift'); place(p, 'rift', 0); choose(p, 1, 'spin'); expect(kit(p)).toEqual(['rift', 'spin', 'ward']); choose(p, 0, 'charge'); expect(kit(p)).toEqual(['charge', 'spin', 'ward']); });
+  it('sin su objeto dice el motivo, con su artículo', () => { const p = wearing('rift'); expect(barred(p, 'rift')).toBeUndefined(); p.gear.weapon = { uid: 99, base: 'sword', rarity: 0, plus: 0, affixes: [] }; expect(barred(p, 'rift')).toEqual(['Ponte el Pico de veta o termina de aprenderla', 'Wear the Vein pick or finish learning it']); expect(MEMS.map(m => theItem(m)[0])).toEqual(['el Pico de veta', 'la Alabarda de corte', 'la Piel de lobo', 'la Campanilla muda', 'el Farol de mina', 'la Vara viva', 'la Túnica de brasas', 'el Gnomon', 'el Arpón de pozo', 'los Discos de bronce', 'la Capa de sombra', 'la Garra de cuervo']); });
+  it('se pregunta el botón una vez por cada una; y mientras falte algo queda la frase', () => { const p = wearing('rift'); expect(unplaced(p)).toEqual(['rift']); asked(p, 'rift'); expect(unplaced(p)).toEqual([]); expect(strays(p)).toBe(true); for (const m of MEMS) if (MEMORIES[m].cls === 'warrior') p.flags['mem_' + m] = 2; expect(strays(p)).toBe(false); });
+  it('cada escondida tiene su pista en una hoja suelta, sin nombrarla', () => { const all = Object.values(NOTES).flat(), hint = { mines4: 'chime', ruins4: 'stillhour', forest4: 'flock' } as const; for (const [id, m] of Object.entries(hint)) { const n = all.find(o => o.id === id)!; expect(n).toBeTruthy(); for (const l of [0, 1] as const) { expect(n.t[l]).not.toContain(SKILLS[m].name[l]); expect(n.t[l].toLowerCase()).not.toMatch(/memoria|habilidad|memory|skill/); } } });
 });
 describe('Memorias: aprendida', () => {
   const all = (p: Profile, id: MemId) => { place(p, id, 0); for (let k = 0; k < ASK.hits; k++) progress(p, 'hits', id); for (let k = 0; k < ASK.elites; k++) progress(p, 'elites'); };

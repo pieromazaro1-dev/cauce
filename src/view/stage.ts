@@ -181,6 +181,8 @@ export class Stage {
   relayer(p: Profile) { if (!this.room || this.studio) return; this.dress(look, wearOf(p)); this.heroState = ''; this.enter(this.room, p); }
   climate: Climate = { hour: 'day', weather: 'clear' }; forced?: Climate; private tone?: Grade; private critters?: (t: number, dt: number) => void;
   private now(room: Room): Climate { if (this.forced) return this.forced; if (room.run?.prologue) return { hour: 'day', weather: 'clear' }; const place = room.type === 'village' ? 'village' : room.place === 'forest' || room.place === 'ruins' ? room.place : undefined; return { hour: hourOf(new Date().getHours()), weather: place ? weatherOf(place, place === 'village' ? villageSlot(Date.now()) : room.run!.seed) : 'clear' }; }
+  /** Destello del héroe al recordar algo. */
+  recall() { const h = this.room?.hero; if (h) this.mems.recall(h.x, h.z, false); }
   enter(room: Room, p: Profile) {
     this.mems.clear();
     this.leave(); this.room = room; this.calm = 2; this.slowT = this.slowN = this.first = 0; this.resize(); const pl = this.place = room.region ? trail(room, p) : room.type === 'village' ? village(room, p) : dungeon(room); this.scene.add(pl.group);

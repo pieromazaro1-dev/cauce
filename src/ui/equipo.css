@@ -37,6 +37,7 @@
 .e-head{display:grid;grid-template-columns:64px minmax(0,1fr) 48px;gap:var(--v-3);align-items:center}.e-head .e-pic{width:64px;height:64px}.e-head h3{overflow-wrap:anywhere}.win .e-kind{font-size:var(--v-t-small);color:var(--c)}.win .e-lock{justify-content:center;padding:0;color:var(--v-soft);border-color:var(--v-faint)}.win .e-lock[aria-pressed=true]{color:var(--v-ink);background:var(--v-gold-2);border-color:var(--v-shine)}
 .e-more{display:grid;gap:var(--v-2);min-height:64px;max-height:132px;overflow:auto;align-content:start;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:var(--v-edge) #0000}
 .e-facts{display:flex;flex-wrap:wrap;gap:2px var(--v-4)}.e-facts b{color:var(--v-title)}.equipo em{font-style:normal;font-weight:700;white-space:nowrap}.equipo .up{color:#8be79d}.equipo .dn{color:#ff8f82}
+.win .e-mem{display:flex;gap:var(--v-2);align-items:center;color:#d9c8ff}.win .e-mem svg{width:24px;height:24px;fill:currentColor;stroke:none}.e-mem i{font-style:normal}
 .equipo .leg{color:#ffc65c}.equipo .lore{font-style:italic;color:var(--v-soft)}
 .win .e-why{font-size:var(--v-t-small);color:var(--v-soft)}.win .e-why.ask{font-size:var(--v-t);color:var(--v-title)}
 .e-acts{display:flex;gap:var(--v-2)}.win .e-acts button{flex:1 1 0;justify-content:center;min-width:0;padding:var(--v-1) var(--v-2);text-align:center}.win .e-acts .v-main{font-size:20px}.win .e-acts .v-danger{flex-direction:column;gap:0}.win .e-acts small{margin:0;color:inherit;font-weight:600}

@@ -1,0 +1,25 @@
+/* Códice de Memorias: los tres botones y, debajo o al lado, lo que se recuerda. */
+.card.win.codice{max-width:620px;max-height:100%}.codice .v-body{gap:var(--v-3)}
+.c-side,.c-list{display:grid;gap:var(--v-2);align-content:start;min-width:0}.c-list{gap:var(--v-3)}
+.c-slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--v-2)}
+.win .c-slot{flex-direction:column;justify-content:flex-start;gap:var(--v-1);min-height:96px;padding:var(--v-2) var(--v-1);text-align:center;border-color:var(--v-edge);background:var(--v-well)}.win .c-slot>span:last-child{flex:none;width:100%;overflow-wrap:anywhere}.win .c-slot small{margin:0;font-size:16px}.win .c-slot>span:last-child{font:600 18px/1.15 var(--v-serif)}
+.win .c-slot.on{color:var(--v-on);border-color:var(--v-gold-2);box-shadow:inset 0 0 0 1px var(--v-gold-2)}
+.win .c-ic{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;color:#fff;background:radial-gradient(circle at 50% 35%,#6f5aa8,#2a2145 85%);box-shadow:0 0 0 2px var(--v-edge)}.win .c-ic.big{width:64px;height:64px}
+.win .c-ic svg{width:62%;height:62%;fill:currentColor;stroke:none}.win .c-slot[aria-disabled=true] .c-ic{opacity:.45}
+.win .c-how,.win .c-more{color:var(--v-soft);text-align:center}.win .c-more{font:italic 500 18px/1.4 var(--v-serif);padding:var(--v-2)}
+.c-mem{display:grid;gap:var(--v-2);padding:var(--v-3);border:1px solid var(--v-edge);border-radius:var(--v-1);background:var(--v-well)}.c-mem.own{border-color:var(--v-gold-2)}
+.c-top{display:flex;gap:var(--v-3);align-items:center}.c-top>div{min-width:0}.win .c-st{color:var(--v-soft)}.c-st b{color:var(--v-title)}.own .c-st b{color:var(--v-on)}
+.c-from{display:flex;gap:var(--v-3);align-items:center}.win .c-from .e-pic{flex:none;width:44px;height:44px}
+@media(orientation:landscape) and (min-width:640px){.card.win.codice:not(.nueva){max-width:900px}.codice:not(.nueva) .v-body{grid-template-columns:minmax(0,5fr) minmax(0,8fr);overflow:hidden;flex:1}.codice:not(.nueva) .c-slots{grid-template-columns:minmax(0,1fr)}.codice:not(.nueva) .c-slot{flex-direction:row;min-height:56px;text-align:left;padding-inline:var(--v-2)}.codice:not(.nueva) :is(.c-side,.c-list){min-height:0;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;padding:var(--v-1);scrollbar-width:thin;scrollbar-color:var(--v-edge) #0000}}
+@media(orientation:landscape) and (max-height:520px){.codice .v-orn,.codice .v-rule{display:none}.card.win.codice{padding:var(--v-2) var(--v-4)}.win.codice h2{font-size:26px}.win.nueva .c-slot{flex-direction:row;min-height:56px;text-align:left}.nueva header{min-height:0}}
+/* En fila, el nombre ocupa lo que deja el icono. */
+@media(orientation:landscape) and (min-width:640px){.win.codice:not(.nueva) .c-slot>span:last-child{flex:1;width:auto}}@media(orientation:landscape) and (max-height:520px){.win.nueva .c-slot>span:last-child{flex:1;width:auto}}
+/* De pie: títulos en su sitio, sin partir palabras, y el recuerdo entero a la vista. */
+.win.nueva header{display:block}.win.codice :is(h2,.c-slot){hyphens:auto}.win.codice h2{overflow-wrap:normal}
+@media(orientation:portrait) and (max-width:600px){.win.codice h2{font-size:27px}.card.win.codice{padding:var(--v-4) var(--v-3);gap:var(--v-2)}.codice .v-body{gap:var(--v-2)}.win.codice .c-slots{grid-template-columns:minmax(0,1fr);gap:var(--v-1)}.win.codice .c-slot{flex-direction:row;min-height:50px;padding:3px var(--v-2);gap:var(--v-3);text-align:left}.win.codice .c-slot .c-ic{width:38px;height:38px}.win.codice .c-slot>span:last-child{flex:1;width:auto;display:flex;align-items:baseline;gap:var(--v-3)}}
+@media(orientation:portrait) and (max-width:380px){.codice :is(.v-orn,.v-rule){display:none}.win.codice h2{font-size:24px}.win.nueva .c-ic.big{width:44px;height:44px}.nueva .c-top{align-items:start}}
+/* Tumbado y muy bajo: la pregunta y «Ahora no» comparten línea. */
+@media(orientation:landscape) and (max-height:340px){.win.nueva .v-body{grid-template:"a a" auto "b b" auto "c d" auto / minmax(0,1fr) minmax(0,1fr);gap:var(--v-1) var(--v-3);align-items:center}.nueva .c-top{grid-area:a}.nueva .c-slots{grid-area:b}.nueva .c-how{grid-area:c}.nueva [data-later]{grid-area:d}.card.win.nueva{padding-block:var(--v-1)}}
+/* Momento de recordar: arriba, lejos de los mandos y sin tocar nada. */
+#hud .recall{position:absolute;left:50%;top:max(24%,calc(var(--bars,0px) + 64px));translate:-50% 0;width:max-content;max-width:calc(100vw - 32px);padding:6px 18px;text-align:center;font:600 24px/1.2 var(--v-serif);color:#fff;text-shadow:0 2px 6px #000,0 0 3px #000;background:radial-gradient(closest-side,#3a2a66d0,#3a2a6600);pointer-events:none;animation:recall 1.2s both}
+@keyframes recall{0%{opacity:0;transform:scale(.8)}18%,75%{opacity:1;transform:none}100%{opacity:0}}@media(prefers-reduced-motion:reduce){#hud .recall{animation:recall 1.2s steps(1) both}}

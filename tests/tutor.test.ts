@@ -25,6 +25,10 @@ describe('aprender jugando', () => {
     const p = fresh(), go = () => { const r = room(p), t = new Tutor(r, p); foes(r, 3, 2); return [r, t] as const; }; p.flags.ya_skill = 2; let [r, t] = go(); r.hero.ult = 100; expect(tip(t)).toBe('¡Lanza Terremoto!'); t.saw({ t: 'ult', id: 'quake' });
     [r, t] = go(); expect(tip(t)).toBe('Prueba Embestida'); t.saw({ t: 'cast', id: 'charge' }); t.saw({ t: 'cast', id: 'charge' }); [r, t] = go(); expect(tip(t)).toBeUndefined(); p.level = 4; [r, t] = go(); expect(tip(t)).toBe('Prueba Muro');
   });
+  it('el botón nace cuando hace falta, aunque la frase de la sala ya se haya gastado; con un golpe encima, espera', () => {
+    const p = fresh(), r = room(p), t = new Tutor(r, p); foes(r, 3, 2); tip(t); expect(t.born).toEqual(['skill']); t.born = []; r.hero.ult = 100; r.zone(r.hero.x, r.hero.z, 2, 2, 5, -1); for (let k = 0; k < 20; k++) t.update(0.1); expect(shown(p, 'ult')).toBe(false); r.zones = []; t.update(0.1); expect(t.born).toEqual(['ult']); expect(t.say?.text[0]).toBe('Usa Giro');
+  });
+  it('dos no nacen a la vez', () => { const p = fresh(), r = room(p), t = new Tutor(r, p); foes(r, 3, 2); r.hero.ult = 100; r.hero.hp = 20; t.update(0.1); expect(t.born).toHaveLength(1); t.update(0.5); expect(t.born).toHaveLength(1); t.update(0.8); t.update(0.1); expect(t.born).toHaveLength(2); });
   it('si no se le hace caso, la frase se va y el botón se queda', () => { const p = fresh(), r = room(p), t = new Tutor(r, p); foes(r, 3, 2); tip(t); for (let k = 0; k < 130; k++) t.update(0.1); expect(t.say).toBeUndefined(); expect(shown(p, 'skill')).toBe(true); });
   it('espera su turno si hay otro aviso en pantalla', () => { const p = fresh(), r = room(p), t = new Tutor(r, p); foes(r, 3, 2); t.wait = 1; expect(tip(t)).toBeUndefined(); t.update(0.95); expect(tip(t)).toBe('Usa Giro'); });
   it('ante el jefe se ve todo lo disponible, sin lecciones', () => { const p = fresh(), r = room(p, 'boss', 5), t = new Tutor(r, p); foes(r, 4, 2); expect(tip(t)).toBeUndefined(); for (const k of ['skill', 'skill2', 'potion', 'drop', 'ult'] as Tip[]) expect(shown(p, k)).toBe(true); expect(shown(p, 'skill3')).toBe(false); });

@@ -12,7 +12,9 @@ const NEED: Record<Tip | 'equip', number> = { skill: 2, skill2: 2, skill3: 2, po
 /** `learn`: 1, aprendiendo; 2, ya sabe. Las partidas con expediciones hechas empiezan sabiendo. */
 export const learning = (p: Profile) => (p.flags.learn ??= p.runs > 0 || p.flags.bossKills ? 2 : 1) === 1;
 export const knows = (p: Profile, k: Tip | 'equip') => !learning(p) || (p.flags['ya_' + k] ?? 0) >= NEED[k];
-/** Un botón no enseñado no se ve. Su tecla sí funciona. Soltar monedas ya lo enseña el prólogo. */
+/** Lo que dura el momento de recordar algo, en segundos. */
+export const MOMENT = 1.2;
+/** Un botón no enseñado no se ve, y su tecla tampoco hace nada: llegan juntos. Soltar monedas ya lo enseña el prólogo. */
 export const shown = (p: Profile, k: Tip) => !learning(p) || !!p.flags['ver_' + k] || knows(p, k) || k === 'drop' && !!p.flags.intro;
 /** Lo que se guarda aunque se recargue a mitad de sala. */
 export const lessons = (p: Profile) => Object.fromEntries(Object.entries(p.flags).filter(([k]) => k === 'learn' || /^(ya|ver)_/.test(k)));
@@ -22,10 +24,10 @@ export function again(p: Profile) { for (const k of Object.keys(lessons(p))) del
 /** A qué distancia viene a cuento cada habilidad. Una nueva sin su número no compila. */
 export const REACH: Record<SkillId, number> = { spin: 2.8, charge: 5, ward: 4, meteor: 8, nova: 3.2, blink: 3, volley: 7, trap: 4, leap: 7, rift: 6, hook: 7, howl: 5, chime: 9, wisp: 4, roots: 8, embers: 3.5, stillhour: 6, tether: 8, disc: 6, fade: 6, flock: 6 };
 export class Tutor {
-  tip?: Tip; /** Segundos que otra ayuda sigue en pantalla: una cada vez. */ wait = 0; private used = false; private t = 0; private on = false;
+  tip?: Tip; /** Recién recordado: espera a que se diga. */ born: Tip[] = []; private rest = 0; /** Segundos que otra ayuda sigue en pantalla: una cada vez. */ wait = 0; private used = false; private t = 0; private on = false;
   constructor(readonly room: Room, readonly p: Profile, private readonly keep: () => void = () => {}) { if (room.type === 'boss' && learning(p)) this.show(...TIPS_ALL.filter(k => k !== 'skill3' || this.open(2))); }
   private open(k: number) { return slotOpen(this.p, k); }
-  private show(...all: Tip[]) { let some = false; for (const k of all) if (!this.p.flags['ver_' + k]) { this.p.flags['ver_' + k] = 1; some = true; } if (some) this.keep(); }
+  private show(...all: Tip[]) { let some = false; for (const k of all) if (!this.p.flags['ver_' + k]) { if (!shown(this.p, k)) this.born.push(k); this.p.flags['ver_' + k] = 1; some = true; } if (some) this.keep(); }
   /** Quien lo usa, lo aprende: también con la tecla, antes de que se le enseñe. */
   saw(e: Ev) {
     const p = this.p; if (!learning(p) || this.room.run?.prologue) return; let k: Tip | undefined;
@@ -44,10 +46,15 @@ export class Tutor {
     if (k === 'drop') return r.burden === 2 && this.near(first ? 3.5 : 1.5) === 0;
     const n = SLOT[k]; return this.open(n) && h.skillCd[n] <= 0 && this.near(first ? this.far(n) : 9) >= (first && k === 'skill' ? 3 : first ? 2 : 1);
   }
+  private next(k: Tip) { return k === 'skill2' ? knows(this.p, 'skill') : k === 'skill3' ? knows(this.p, 'skill2') : true; }
+  /** Cuándo se recuerda. La definitiva, nada más llenarse; soltar, con la primera carga que pesa. */
+  private due(k: Tip) { const r = this.room; return k === 'ult' ? r.hero.ult >= 100 && r.hero.state !== 'dead' : k === 'drop' ? r.burden > 0 : this.fits(k, true); }
   update(dt: number) {
     const p = this.p, r = this.room; if (!learning(p) || !r.run || r.run.prologue || r.type === 'boss') { this.tip = undefined; return; }
     if (this.tip && knows(p, this.tip)) this.tip = undefined;
-    this.wait = Math.max(0, this.wait - dt); if (!this.tip && !this.used && !this.wait) { const k = TIPS_ALL.find(k => !knows(p, k) && (k === 'skill2' ? knows(p, 'skill') : k === 'skill3' ? knows(p, 'skill2') : true) && this.fits(k, true)); if (k) { this.tip = k; this.used = true; this.t = 0; this.show(k); } }
+    // El botón nace en cuanto hace falta, de uno en uno y nunca con un golpe encima; la frase que lo explica sí es una por sala.
+    this.rest = Math.max(0, this.rest - dt); if (!this.rest && !r.threat) { const k = TIPS_ALL.find(k => !shown(p, k) && this.next(k) && this.due(k)); if (k) { this.show(k); this.rest = MOMENT; } }
+    this.wait = Math.max(0, this.wait - dt); if (!this.tip && !this.used && !this.wait) { const k = TIPS_ALL.find(k => shown(p, k) && !knows(p, k) && this.next(k) && this.fits(k, true)); if (k) { this.tip = k; this.used = true; this.t = 0; this.show(k); } }
     // Si no se le hace caso, la frase se retira y el botón se queda.
     this.on = !!this.tip && this.t < BORED && this.fits(this.tip, false); if (this.on) this.t += dt;
   }
