@@ -512,8 +512,108 @@ Memorias y menú de combate que se descubre. Fuera: talentos, maestría, definit
 |---|---|---|---|
 | 6.1 Trampas 2, 3 y 4 | `src/core/profile.ts`, `room.ts`, `tutor.ts` | `tests/memorias.test.ts`: fallaban las tres antes del arreglo | Hecho |
 | 6.1 Trampas 1, 5 y 6 | `src/core/memorias.ts` (nuevo) | Recargar, cambiar de clase y volver, código, versión anterior | Hecho, probado junto con 6.3 |
-| 6.2 El menú se descubre | `src/core/tutor.ts`, `src/main.ts`, `src/ui/ui.ts` | Partida nueva, botón a botón; tecla y botón juntos | Pendiente |
-| 6.3 Prestada y aprendida | `src/core/memorias.ts` | Requisitos uno a uno, quitar, vender y fundir | Hecho en las reglas; falta la ventana (6.5) |
-| 6.4 Las doce | `src/core/room.ts`, `data.ts` | `tests/memorias.test.ts`: una por Memoria, más jefes, hazañas y pistas | Hecho en las reglas y el dibujo; faltan fotos |
-| 6.5 Códice | `src/ui/codice.ts` (nuevo) | Cabe en los 12 tamaños; las ocultas no se delatan | Pendiente |
-| 6.6 Equilibrio | `tests/bot.ts` | No más de 5 puntos sobre la combinación normal | Pendiente |
+| 6.2 El menú se descubre | `src/core/tutor.ts`, `src/main.ts`, `src/ui/ui.ts` | Partida nueva, botón a botón; tecla y botón juntos | Hecho |
+| 6.3 Prestada y aprendida | `src/core/memorias.ts` | Requisitos uno a uno, quitar, vender y fundir | Hecho |
+| 6.4 Las doce | `src/core/room.ts`, `data.ts` | `tests/memorias.test.ts`: una por Memoria, más jefes, hazañas y pistas | Hecho |
+| 6.5 Códice | `src/ui/codice.ts` (nuevo) | Cabe en los 12 tamaños; las ocultas no se delatan | Hecho |
+| 6.6 Equilibrio | `tests/bot.ts` | No más de 5 puntos sobre la combinación normal | Hecho |
+
+## Informe de la Fase 6
+**Fase 6: VERDE.** Sin esperar en el PARA, como pidió el dueño.
+
+**Resumen:** los objetos guardan habilidades. Te los pones, las recuerdas, eliges su botón y, con uso, se vuelven tuyas. El Códice lo enseña todo, y en una partida nueva el menú de combate aparece botón a botón.
+
+**Cambios**
+| Archivo | Qué |
+|---|---|
+| `src/core/memorias.ts` (nuevo) | Qué objeto guarda cada una, prestada, aprendida, requisitos y huecos |
+| `src/core/hero.ts`, `room.ts`, `data.ts` | Las doce: sus números y lo que hacen |
+| `src/core/tutor.ts` | Cuándo nace cada botón |
+| `src/ui/codice.ts`, `codice.css` (nuevos) | El Códice, la elección de botón y el rótulo «Recuerdas» |
+| `src/view/memorias.ts` (nuevo), `stage.ts`, `dark.ts` | Gestos, luces y efectos; el farol alumbra de verdad en las salas oscuras |
+| `src/core/lore.ts` | Tres hojas sueltas con las pistas |
+| `src/main.ts`, `src/ui/ui.ts`, `equipo.ts`, `teclas.ts` | Menú, tecla B, ficha del objeto, avisos |
+
+**Las doce, en una frase** (vídeo de cada una en `evidencias/v6-fase-6/`)
+| Memoria | Objeto | Cómo cambia el juego | Vídeo |
+|---|---|---|---|
+| Quiebratierra | Pico de veta | Abres la guardia del que se cubre sin rodearlo | `rift.webm` |
+| Gancho | Alabarda de corte | Juntas a tres lejanos para pegarles a la vez | `hook.webm` |
+| Aullido | Piel de lobo | Te quitas a todos de encima dos segundos | `howl.webm` |
+| Campanada (escondida) | Campanilla muda | Cortas el golpe de toda la sala | `chime.webm` |
+| Farol errante | Farol de mina | Peleas de cerca y enciendes antorchas sin parar | `wisp.webm` |
+| Raíces | Vara viva | Clavas a un grupo y te colocas | `roots.webm` |
+| Rastro de brasas | Túnica de brasas | Correr en círculos hace daño | `embers.webm` |
+| Hora quieta (escondida) | Gnomon | Sales de un golpe que ya venía | `stillhour.webm` |
+| Cabo tenso | Arpón de pozo | Entras o escapas de un tirón | `tether.webm` |
+| Disco de ida y vuelta | Discos de bronce | Te mueves para recogerlo y recargar antes | `disc.webm` |
+| Desvanecerse | Capa de sombra | Eliges cuándo empieza la pelea | `fade.webm` |
+| Bandada (escondida) | Garra de cuervo | Los cuervos se llevan los golpes | `flock.webm` |
+
+**Skills:** en esta fase no se volvió a cargar ninguna; se aplicaron las normas de tres ya cargadas.
+| Skill | Decisión que cambió |
+|---|---|
+| `gamedev:game-visuals` (arte) | Comparar las doce a tamaño de juego: cuervos y raíces se aclararon y agrandaron, y los anillos dejaron de salirse de la sala |
+| `gamedev:game-ui-ux` (diseño) | El foco vuelve al botón tocado en el Códice; lo prestado, lo propio y lo apagado se dicen con palabras, no solo con color |
+| `kete-loom-coding:change-impact-analysis` (desarrollo) | Buscar quién suponía tres habilidades por clase: el tutorial, el orden de las teclas, el jugador simulado y la ventana de Héroe |
+
+**De las referencias:** de Guardian Tales, solo la idea de que el arma trae su habilidad. Aquí, además, se aprende y se queda. Ningún nombre, dibujo ni número viene de allí.
+
+**Errores corregidos**
+- E18: el menú se salía por arriba en pantallas bajas; en parte venía de la 0.30.0.
+- El rótulo «Recuerdas» pisaba los botones o el objetivo en tres tamaños.
+- El recuerdo se abría encima de un aviso a medio irse. Lo enseñó el teléfono real.
+- Nombres largos partidos en los botones del Códice, de pie.
+- Con la hora quieta, los enemigos congelados seguían respirando.
+- Las partidas simuladas tardaban el doble: el reparto de botones se recalculaba en cada cuadro.
+
+**Equilibrio** (300 partidas por combinación, mismo jugador simulado, nivel 5; límite: 5 puntos)
+| Clase | Combinación normal | La mejor con Memorias | Diferencia |
+|---|---|---|---|
+| Guerrero | 89,0 % | 92,0 % (Gancho) | +3,0 |
+| Mago | 80,7 % | 79,0 % (Farol errante) | −1,7 |
+| Cazador | 90,0 % | 92,7 % (Disco) | +2,7 |
+
+Con 300 partidas el margen de azar es de unos 3 a 4 puntos: dicen que no hay ninguna rota, no cuál es mejor. `npm run equilibrio` y `npm run equilibrio:armas` salen idénticos a los de antes.
+
+**Medidas en el POCO M7 Pro** (media por cuadro, habilidad de clase y Memoria, dos veces cada una)
+| Memoria | De clase | Memoria |
+|---|---|---|
+| Quiebratierra | 40,5 y 21,1 ms | 30,0 y 21,9 ms |
+| Rastro de brasas | 20,8 y 20,8 ms | 20,9 y 20,6 ms |
+| Hora quieta | 16,6 y 16,6 ms | 16,6 y 16,6 ms |
+| Bandada | 16,6 y 16,6 ms | 16,6 y 16,7 ms |
+
+La primera cifra de Quiebratierra incluye la carga de la primera sala. Las otras ocho no se han medido en el teléfono.
+
+**Pruebas**
+- Reglas: 552 de 552, 44 nuevas.
+- Navegador: 300 de 300, por tramos; 12 nuevas. En la vuelta final falló una que mide la respuesta de un botón (155 ms; límite 100), con el PC sin memoria porque había otro juego abierto. Repetida cinco veces con el PC libre, bien las cinco.
+- Una vuelta anterior, con ese mismo juego abierto, dio varios fallos por carga. Cada prueba se repitió sola y pasó; la del objetivo se comparó además con la versión publicada.
+- Fluidez en verde. Con el PC libre, 16,7 ms por cuadro a 390 × 844 y a 1280 × 720, igual que la 0.30.0.
+- Partidas 0.25.0 y 0.26.0 (avanzada y nueva) abren sin perder nada, en móvil y PC.
+
+**Lista de cierre**
+- [x] Las seis trampas, con prueba (`tests/memorias.test.ts`)
+- [x] Sin el objeto y sin aprenderla no se usa: ni botón, ni tecla, ni recargando
+- [x] Aprendida, funciona sin el objeto tras recargar, por código y por la cuenta. Lo de la cuenta se prueba en las reglas, no con dos aparatos
+- [x] Quitar, vender o fundir el objeto a mitad no rompe el hueco
+- [x] Cambiar de clase y volver conserva todo
+- [x] Las tres escondidas: nada las nombra antes de tiempo y cada una tiene su pista
+- [x] Una frase y un vídeo de cada una de las doce
+- [x] Partida vieja: nada desaparece
+- [x] Partida nueva: cada botón en su momento y en su sitio (`e2e/tutor.spec.ts`, `e2e/codice.spec.ts`)
+- [x] Equilibrio dentro del límite
+
+**Pedidos del dueño:** 15, 16, 17 y 26, hechos.
+
+**Pruebas que cambian a propósito:** la tecla y el botón llegan ahora a la vez (`tutor`); dominada la primera habilidad nace la segunda (`tutor`); el diario cuenta 18 hojas y no 15 (`historia`).
+
+**Sin probar:** iPhone de verdad, lector de pantalla en el Códice y la cuenta con dos aparatos.
+
+**Decisiones**
+- **Bandada aún no se puede conseguir:** la despertará el cuervo del camino, que aún no ha vuelto al juego. Está hecha, probada y con su pista; el Códice no la cuenta ni la promete.
+- Los caminos no tienen enemigos, así que las habilidades se recuerdan solo en las salas.
+- El Códice está en el menú solo cuando hay algo que recordar.
+
+**Evidencias:** `evidencias/v6-fase-6/`.

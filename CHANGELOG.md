@@ -1,5 +1,13 @@
 # Cambios
 
+## 0.31.0 — 2027-01-02 · Habilidades por descubrir
+- **Doce Memorias,** cuatro por clase: habilidades guardadas en armas, armaduras y amuletos. Ponte el objeto, recuérdala y elige en qué botón va.
+- **Prestada o tuya:** sin el objeto no se puede usar. Úsala con acierto, llévala contra élites o un jefe y mejora el objeto a +3, y ya no lo necesitarás.
+- **Códice de Memorias:** lo que recuerdas, lo que te falta para aprenderlo y qué lleva cada botón. En el menú, en Héroe o con la tecla B.
+- **Algunas no se anuncian.** Las hojas sueltas dan pistas; hay tres nuevas.
+- **El menú de combate se descubre:** en una partida nueva, cada botón aparece cuando hace falta, con su «Recuerdas». Las partidas empezadas conservan todos.
+- **Arreglado:** con el móvil tumbado en pantallas muy bajas, las primeras entradas del menú quedaban fuera.
+
 ## 0.30.0 — 2027-01-02 · Equipo nuevo
 - **Tu héroe en 3D,** con sus seis huecos alrededor. Gira con el dedo, y al elegir una pieza ves cómo te queda antes de ponértela.
 - **Equipar en dos toques:** elige y equipa. En PC, doble clic o la tecla E.
