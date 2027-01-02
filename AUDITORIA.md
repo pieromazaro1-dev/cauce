@@ -1,6 +1,6 @@
 # Auditoría · `fase-rpg-9`
 
-Fecha: 2027-01-02, versión 0.29.0. `fase-rpg-9` es la rama oficial y de ella sale la web; el resto, en [`RAMAS.md`](RAMAS.md). Es el juego principal: https://pieromazaro1-dev.github.io/valdehondo/.
+Fecha: 2027-01-02, versión 0.30.0. `fase-rpg-9` es la rama oficial y de ella sale la web; el resto, en [`RAMAS.md`](RAMAS.md). Es el juego principal: https://pieromazaro1-dev.github.io/valdehondo/.
 
 ## Cola de 8 mejoras
 | Mejora | Versión | Rama | Estado |
@@ -1085,3 +1085,12 @@ Menú de Pausa nuevo y Ajustes en cinco secciones. Ninguna opción se ha perdido
 **Sin probar:** iPhone real, app de Android con esta versión y personas. **Privacidad:** sin cambios. Sin recursos de terceros nuevos.
 
 **Publicada en la 0.29.0** el 2027-01-02, por la regla del dueño de publicar al cerrar cada fase en verde.
+
+## Encargo v6, fase 5 (0.30.0)
+Commit del juego: [`468438a`](https://github.com/pieromazaro1-dev/valdehondo/commit/468438a). Informe completo en `PROGRESO_V6.md`; capturas en `evidencias/v6-fase-5/`.
+
+- Equipo nuevo: héroe en 3D que gira, seis huecos, mochila con filtros y orden, comparación lado a lado y venta en toda la aldea al precio del puesto.
+- Reglas 508 de 508; navegador 288 de 288; fluidez en verde; equilibrio idéntico; las partidas 0.25.0 y 0.26.0 abren sin perder nada.
+- En un POCO M7 Pro: Equipo abre en 78 ms de mediana y el héroe gira a 60 imágenes por segundo.
+
+**Publicada en la 0.30.0** el 2027-01-02, por la regla del dueño de publicar al cerrar cada fase en verde.

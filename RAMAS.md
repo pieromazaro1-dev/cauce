@@ -2,12 +2,12 @@
 
 Revisado el 2027-01-02 en GitHub, no en una copia local. Todas las ramas locales están subidas.
 
-**Rama oficial de trabajo: [`fase-rpg-9`](https://github.com/pieromazaro1-dev/valdehondo/tree/fase-rpg-9)**, versión 0.29.0. Tiene el juego más avanzado y de ella sale la web: **https://pieromazaro1-dev.github.io/valdehondo/**
+**Rama oficial de trabajo: [`fase-rpg-9`](https://github.com/pieromazaro1-dev/valdehondo/tree/fase-rpg-9)**, versión 0.30.0. Tiene el juego más avanzado y de ella sale la web: **https://pieromazaro1-dev.github.io/valdehondo/**
 
 | Rama | Último commit | Fecha | Versión | Qué contiene |
 |---|---|---|---|---|
-| [`fase-rpg-9`](https://github.com/pieromazaro1-dev/valdehondo/tree/fase-rpg-9) | [el último](https://github.com/pieromazaro1-dev/valdehondo/commits/fase-rpg-9) | 2027-01-02 | 0.29.0 | **El juego más avanzado:** todo lo anterior, cierre y auditoría. **Rama oficial** |
-| [`mundo-y-menus`](https://github.com/pieromazaro1-dev/valdehondo/tree/mundo-y-menus) | [el último](https://github.com/pieromazaro1-dev/valdehondo/commits/mundo-y-menus) | 2027-01-02 | 0.29.0 | Encargo v6, **en curso**. Publicado hasta la Fase 4. Fase 0: investigación y auditoría. Fase 1: lo que quedó a medias y menú lejos de los mandos |
+| [`fase-rpg-9`](https://github.com/pieromazaro1-dev/valdehondo/tree/fase-rpg-9) | [el último](https://github.com/pieromazaro1-dev/valdehondo/commits/fase-rpg-9) | 2027-01-02 | 0.30.0 | **El juego más avanzado:** todo lo anterior, cierre y auditoría. **Rama oficial** |
+| [`mundo-y-menus`](https://github.com/pieromazaro1-dev/valdehondo/tree/mundo-y-menus) | [el último](https://github.com/pieromazaro1-dev/valdehondo/commits/mundo-y-menus) | 2027-01-02 | 0.30.0 | Encargo v6, **en curso**. Publicado hasta la Fase 5. Fase 0: investigación y auditoría. Fase 1: lo que quedó a medias y menú lejos de los mandos |
 | [`inicio-guiado`](https://github.com/pieromazaro1-dev/valdehondo/tree/inicio-guiado) | [el último](https://github.com/pieromazaro1-dev/valdehondo/commits/inicio-guiado) | 2027-01-01 | 0.26.0 | Inicio guiado, menú recogido y cinco regiones a pie. Sale de `fase-rpg-9`. Ya está en la oficial |
 | [`capas-3d`](https://github.com/pieromazaro1-dev/valdehondo/tree/capas-3d) | [el último](https://github.com/pieromazaro1-dev/valdehondo/commits/capas-3d) | 2026-12-31 | 0.25.0 | Doce capas gráficas. Ya está en la oficial |
 | [`capas-3d-copia-p4`](https://github.com/pieromazaro1-dev/valdehondo/tree/capas-3d-copia-p4) | [el último](https://github.com/pieromazaro1-dev/valdehondo/commits/capas-3d-copia-p4) | 2026-12-31 | 0.23.0 | Copia intermedia del Prompt 4. Ya no hace falta |
@@ -26,7 +26,7 @@ Revisado el 2027-01-02 en GitHub, no en una copia local. Todas las ramas locales
 | [`mejora-3-progresion`](https://github.com/pieromazaro1-dev/valdehondo/tree/mejora-3-progresion) | [el último](https://github.com/pieromazaro1-dev/valdehondo/commits/mejora-3-progresion) | 2026-12-30 | 0.13.0 | Mejora 3 de 8: progresión sin techo, atributos por clase, maestría, Pesadilla y contratos |
 | [`mejora-2-procedural`](https://github.com/pieromazaro1-dev/valdehondo/tree/mejora-2-procedural) | [el último](https://github.com/pieromazaro1-dev/valdehondo/commits/mejora-2-procedural) | 2026-12-30 | 0.12.0 | Mejora 2 de 8: mazmorras por semilla, sucesos y agua. Ya está en la oficial |
 | [`mejora-1-historia`](https://github.com/pieromazaro1-dev/valdehondo/tree/mejora-1-historia) | [el último](https://github.com/pieromazaro1-dev/valdehondo/commits/mejora-1-historia) | 2026-12-30 | 0.11.0 | Mejora 1 de 8: historia, intro, prólogo y diario. Ya está en la oficial |
-| [`main`](https://github.com/pieromazaro1-dev/valdehondo/tree/main) | [el último](https://github.com/pieromazaro1-dev/valdehondo/commits/main) | 2027-01-02 | 0.29.0 | El mismo juego que la oficial, desde el merge aprobado por el dueño. Antes solo tenía la investigación inicial (`5e426ef`) |
+| [`main`](https://github.com/pieromazaro1-dev/valdehondo/tree/main) | [el último](https://github.com/pieromazaro1-dev/valdehondo/commits/main) | 2027-01-02 | 0.30.0 | El mismo juego que la oficial, desde el merge aprobado por el dueño. Antes solo tenía la investigación inicial (`5e426ef`) |
 | [`fase-4-definitiva`](https://github.com/pieromazaro1-dev/valdehondo/tree/fase-4-definitiva) | [`ba3bb93`](https://github.com/pieromazaro1-dev/valdehondo/commit/ba3bb93) | 2026-12-29 23:27 | 0.2.0 (código) | Fuente de código 0.2.0 y, encima, el juego compilado de cada versión. Sirvió la web hasta el 2026-12-29 |
 | [`fase-rpg-8`](https://github.com/pieromazaro1-dev/valdehondo/tree/fase-rpg-8) | [`3a8d81f`](https://github.com/pieromazaro1-dev/valdehondo/commit/3a8d81f) | 2026-12-29 21:42 | 0.10.0 | Seis capas visuales |
 | [`fase-rpg-7`](https://github.com/pieromazaro1-dev/valdehondo/tree/fase-rpg-7) | [`b6a892a`](https://github.com/pieromazaro1-dev/valdehondo/commit/b6a892a) | 2026-12-29 19:16 | 0.9.0 | Cinco zonas: se añaden Bosque y Ruinas; misiones |
