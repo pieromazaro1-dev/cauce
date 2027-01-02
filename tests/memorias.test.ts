@@ -10,6 +10,7 @@ import { defaultHero, type MemId } from '../src/core/hero';
 import { canRead, equip, openProfile, scrap, sell, setHero, setSkill, type Profile } from '../src/core/profile';
 import { NOTES } from '../src/core/lore';
 import { pack, unpack } from '../src/core/transfer';
+import { decide, sum } from '../src/core/sync';
 import { startRun } from '../src/core/run';
 import { stats } from '../src/core/profile';
 import type { Enemy } from '../src/core/room';
@@ -71,6 +72,10 @@ describe('Memorias: aprendida', () => {
     const p = wearing('rift', 12, 3); all(p, 'rift'); remember(p); place(p, 'rift', 1); p.gear.weapon = { uid: 99, base: 'greataxe', rarity: 0, plus: 0, affixes: [] }; const want = ['spin', 'rift', 'ward']; expect(kit(p)).toEqual(want); expect(kit(reload(p))).toEqual(want);
     const raw = await unpack(await pack(JSON.stringify(p))); expect(kit(openProfile(raw)!)).toEqual(want);
     setHero(p, defaultHero('mage')); expect(kit(p)).toEqual(CLASSES.mage.skills); expect(recalled(p)).toEqual([]); expect(usable(p, 'rift')).toBe(false); setHero(p, defaultHero('warrior')); expect(kit(p)).toEqual(want);
+  });
+  it('trampa 6: aprender aquí sube a la cuenta; en otro aparato baja con ella en su botón, y si los dos cambiaron se pregunta', () => {
+    const p = wearing('rift', 12, 3), before = JSON.stringify(p), base = { uid: 'yo', rev: 3, sum: sum(before) }, cloud = (rev: number, raw: string) => ({ rev, id: 'x', raw, level: 12 }); all(p, 'rift'); remember(p); place(p, 'rift', 1); p.gear.weapon = { uid: 99, base: 'greataxe', rarity: 0, plus: 0, affixes: [] }; const now = JSON.stringify(p);
+    expect(decide(now, cloud(3, before), base, 'yo', 12)).toBe('up'); expect(decide(before, cloud(4, now), base, 'yo', 12)).toBe('down'); expect(kit(openProfile(cloud(4, now).raw)!)).toEqual(['spin', 'rift', 'ward']); const other = JSON.parse(before); other.bank += 5; expect(decide(JSON.stringify(other), cloud(4, now), base, 'yo', 12)).toBe('ask');
   });
   it('trampa 6: una versión anterior abre la partida, conserva lo aprendido y no ve habilidades que no conoce', () => { const p = wearing('wisp', 12, 3); all(p, 'wisp'); remember(p); const raw = JSON.stringify(p); expect(canRead(raw)).toBe(true); expect(p.skills.every(s => CLASSES.mage.skills.includes(s))).toBe(true); const old = JSON.parse(raw), q = { ...old, flags: { ...old.flags } }; expect(known(openProfile(JSON.stringify(q))!, 'wisp')).toBe('learned'); });
   it('una partida de antes que ya lleva el pico puesto lo descubre sola, y nada cambia de botón sin permiso', () => { const p = fresh('warrior'); p.level = 9; p.gear.weapon = { uid: 50, base: 'pick', rarity: 1, plus: 0, affixes: [] }; const q = reload(p); expect(remember(q).found).toEqual(['rift']); expect(kit(q)).toEqual(['spin', 'charge', 'ward']); });
