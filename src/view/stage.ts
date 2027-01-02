@@ -368,7 +368,8 @@ export class Stage {
       if (f.kick && moved * dt < 1.6) { f.ox = (f.ox ?? 0) + was.x - e.x; f.oz = (f.oz ?? 0) + was.z - e.z; } if (f.ox || f.oz) { const k = Math.exp(-dt * 13); f.ox! *= k; f.oz! *= k; if (Math.abs(f.ox!) + Math.abs(f.oz!) < 0.004) f.ox = f.oz = 0; }
       f.a.root.position.set(e.x + (f.ox ?? 0), rise + f.y, e.z + (f.oz ?? 0)); f.a.root.rotation.y = e.face;
       if (e.move === 'leap' && e.state === 'wind') f.a.root.position.y = Math.max(0, Math.sin(Math.min(1, Math.max(0, (e.t - 0.25) / 0.45)) * Math.PI) * 1.8); if (e.air) f.a.root.position.y += Math.sin(Math.min(1, e.air * 2) * Math.PI) * 1.1;
-      if (e.state === 'dead' && f.state !== 'dead' && layer('physics')) this.topple(e, f, this.ground(room, up)); this.animate(e, f, moved, d.wind); f.a.update(dt); if (e.state !== 'dead') f.kick = undefined;
+      if (e.state === 'dead' && f.state !== 'dead' && layer('physics')) this.topple(e, f, this.ground(room, up)); this.animate(e, f, moved, d.wind); f.a.update(room.halt > 0 && e.state !== 'dead' ? 0 : dt); // Con la hora quieta, ni respiran.
+      if (e.state !== 'dead') f.kick = undefined;
       // Solo pisan con ruido los grandes, las élites y los jefes.
       if (f.a.trod && e.state === 'move' && (e.elite || isBoss(e.kind) || e.kind === 'colossus' || e.kind === 'debt') && !wet(e.x, e.z)) { const far = Math.hypot(e.x - h.x, e.z - h.z); if (far < 13) this.onstomp(this.floor(room, e.x, e.z), isBoss(e.kind) ? 1 : e.kind === 'colossus' || e.kind === 'debt' ? 0.75 : 0.4, Math.max(-0.9, Math.min(0.9, (e.x - h.x) / 7)), 1 - far / 15); }
       if (e.state !== 'dead') {

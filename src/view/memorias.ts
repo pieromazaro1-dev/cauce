@@ -20,9 +20,11 @@ function crack(len: number, w: number) {
   for (let k = 0; k < n; k++) { const [x, z, a] = at(k), [u, v, b] = at(k + 1); p.push(x - a, 0, z, x + a, 0, z, u + b, 0, v, x - a, 0, z, u + b, 0, v, u - b, 0, v); }
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); return g;
 }
-const ROOT = new T.ConeGeometry(0.13, 1, 5).translate(0, 0.5, 0), BARK = new T.MeshLambertMaterial({ color: 0x6b4a2c, flatShading: true }), LEAF = new T.MeshLambertMaterial({ color: 0x7fc24e, flatShading: true }), ROPE = new T.BoxGeometry(0.07, 0.07, 1).translate(0, 0, 0.5), WING = new T.BufferGeometry(), BODY = new T.ConeGeometry(0.13, 0.55, 5).rotateX(Math.PI / 2), FEATHER = new T.MeshBasicMaterial({ color: 0x1a1626, side: T.DoubleSide }), ORB = new T.IcosahedronGeometry(1, 1);
+const ROOT = new T.ConeGeometry(0.13, 1, 5).translate(0, 0.5, 0), BARK = new T.MeshLambertMaterial({ color: 0xa87a48, flatShading: true }), LEAF = new T.MeshLambertMaterial({ color: 0x9be060, flatShading: true }), ROPE = new T.BoxGeometry(0.07, 0.07, 1).translate(0, 0, 0.5), WING = new T.BufferGeometry(), BODY = new T.ConeGeometry(0.13, 0.55, 5).rotateX(Math.PI / 2), FEATHER = new T.MeshBasicMaterial({ color: 0x54488c, side: T.DoubleSide }), ORB = new T.IcosahedronGeometry(1, 1);
 WING.setAttribute('position', new T.Float32BufferAttribute([0, 0, 0.2, 0, 0, -0.16, 0.62, 0, -0.1], 3));
 
+/** Los anillos que alcanzan a toda la sala se dibujan sin salirse de ella. */
+const INSIDE = 5.6;
 interface Mark { o: T.Object3D; t: number; d: number; step?: (o: T.Object3D, k: number, t: number) => void }
 export class MemoryView {
   readonly group = new T.Group(); private marks: Mark[] = [];
@@ -42,14 +44,14 @@ export class MemoryView {
       const m = new T.Mesh(ROPE, flat(c, 0.95)); m.userData.mat = true; m.position.set(x, 1, z); m.rotation.y = e.id === 'hook' ? a + Math.PI : a; m.scale.z = Math.max(0.3, l + (e.id === 'hook' ? 1.5 : 0.8)); const d = e.id === 'hook' ? 0.3 : 0.38; this.put(m, d, (o, k) => { if (e.id === 'tether') return; o.scale.z = Math.max(0.3, (l + 1.5) * (1 - k * 0.7)); });
       b.burst(x, 1, z, c, 8, 2.6); if (e.id === 'tether') b.burst(x + s * l, 1, z + q * l, c, 12, 3);
     } else if (e.id === 'howl') { for (const k of [0.45, 0.75, 1]) this.arcs.add(x, z, 0, e.r * k, 6.283, c, 0.3 + k * 0.3, 0.35, 0.9); b.burst(x, 1.4, z, c, 26, 7, { up: 2 }); }
-    else if (e.id === 'chime') { for (const k of [0.3, 0.6, 1]) this.arcs.add(x, z, 0, e.r * k, 6.283, c, 0.45 + k * 0.5, 0.2, 1.2); b.burst(x, 2, z, c, 40, 8, { up: 4, life: 0.9 }); }
+    else if (e.id === 'chime') { for (const k of [0.3, 0.6, 1]) this.arcs.add(x, z, 0, INSIDE * k, 6.283, c, 0.45 + k * 0.5, 0.2, 1.2); b.burst(x, 2, z, c, 40, 8, { up: 4, life: 0.9 }); }
     else if (e.id === 'roots') {
-      const g = new T.Group(); for (let k = 0; k < 11; k++) { const r = k < 3 ? 0.55 : 0.5 + (k * 29 % 10) / 10 * (e.r - 0.9), w = k * 2.4, m = new T.Mesh(ROOT, k % 4 === 3 ? LEAF : BARK); m.position.set(Math.sin(w) * r, 0, Math.cos(w) * r); m.rotation.set(Math.cos(w) * -0.5, w, Math.sin(w) * 0.45); m.scale.setScalar(0.7 + (k * 17 % 10) / 12); g.add(m); }
+      const g = new T.Group(); for (let k = 0; k < 11; k++) { const r = k < 3 ? 0.55 : 0.5 + (k * 29 % 10) / 10 * (e.r - 0.9), w = k * 2.4, m = new T.Mesh(ROOT, k % 4 === 3 ? LEAF : BARK); m.position.set(Math.sin(w) * r, 0, Math.cos(w) * r); m.rotation.set(Math.cos(w) * -0.5, w, Math.sin(w) * 0.45); m.scale.setScalar(1.1 + (k * 17 % 10) / 9); g.add(m); }
       g.position.set(x, 0, z); this.put(g, 2.5, (o, _k, t) => { o.scale.y = Math.min(1, t * 9) * Math.min(1, (2.5 - t) * 5); }); this.arcs.add(x, z, 0, e.r, 6.283, c, 0.5, 0.05, 0.25); b.burst(x, 0.3, z, c, 26, 4, { up: 5 });
     } else if (e.id === 'stillhour') {
       // Una esfera de reloj en el suelo: la aguja da la vuelta en lo que dura.
       const g = new T.Group(); for (let k = 0; k < 12; k++) { const m = new T.Mesh(new T.PlaneGeometry(k % 3 ? 0.14 : 0.24, k % 3 ? 0.4 : 0.7).rotateX(-Math.PI / 2), flat(c, 0.8)); m.userData.own = true; const w = k * Math.PI / 6; m.position.set(Math.sin(w) * 3.2, 0.17, Math.cos(w) * 3.2); m.rotation.y = w; g.add(m); } const hand = new T.Mesh(new T.PlaneGeometry(0.16, 2.7).rotateX(-Math.PI / 2).translate(0, 0, 1.35), flat(0xffffff, 0.85)); hand.userData.own = true; hand.position.y = 0.18; g.add(hand); g.position.set(x, 0, z);
-      this.put(g, 1.5, (o, k) => { o.children[12].rotation.y = -k * Math.PI * 2; for (const m of o.children) ((m as T.Mesh).material as T.MeshBasicMaterial).opacity = 0.85 * Math.min(1, (1 - k) * 5); }); this.arcs.add(x, z, 0, e.r, 6.283, c, 1.2, 0.02, 0.4);
+      this.put(g, 1.5, (o, k) => { o.children[12].rotation.y = -k * Math.PI * 2; for (const m of o.children) ((m as T.Mesh).material as T.MeshBasicMaterial).opacity = 0.85 * Math.min(1, (1 - k) * 5); }); this.arcs.add(x, z, 0, 3.9, 6.283, c, 1.2, 0.02, 0.4);
     } else if (e.id === 'fade') { b.burst(x, 1, z, 0x6a5a9a, 26, 2.2, { size: 2.2, swell: 1.2, grav: -0.5, up: 1.4, life: 0.8 }); }
     else if (e.id === 'flock') b.burst(x, 1.4, z, c, 20, 3.4, { up: 3 });
     else { b.burst(x, 0.8, z, c, 22, 3, { up: 5 }); this.arcs.add(x, z, 0, 1.4, 6.283, c, 0.35, 0.5, 0.4); }
