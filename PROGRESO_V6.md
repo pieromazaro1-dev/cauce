@@ -260,3 +260,84 @@ Fuera: rediseñar Pausa, Equipo u otra ventana que no sea la de prueba.
 **Por recolocar en la Fase 4:** el botón «Sonido» de Pausa, y «Dar mi opinión», que irá en Ajustes → Ayuda.
 
 **Sin probar:** iPhone real, dedo real, y cómo suenan la apertura, el cierre y la bajada de la música.
+
+## Fase 3
+Solo los mandos de pelea. Ni daño, ni esperas, ni teclas.
+
+| Punto | Archivos | Prueba | Estado |
+|---|---|---|---|
+| 3.1 Colocación | `src/ui/mandos.css` | `e2e/botones.spec.ts`: huecos fijos, zona táctil mayor sin pisarse; las de `mandos` y `juego` | Hecho |
+| 3.2 Aspecto e iconos | `src/ui/iconos.ts`, `src/ui/mandos.css` | `tests/botones.test.ts` y lámina a 48 px y en gris | Hecho |
+| 3.3 Estados | `src/ui/ui.ts` (`Hud`), `src/audio/sfx.ts` | `e2e/botones.spec.ts`: los nueve estados | Hecho |
+| 3.4 PC | `src/ui/teclas.ts`, `src/main.ts` | La tecla sale del mapa real y el botón responde a ella | Hecho |
+| 3.5 Rendimiento y accesibilidad | `src/ui/store.ts`, ajustes | Solo se anima transformación, opacidad y trazo; vibración con interruptor | Hecho |
+| 3.6 Comparación | `evidencias/v6-fase-3/` | Notas de 4 o más | Hecho |
+
+## Informe de la Fase 3
+**Fase 3: VERDE.** El dueño pidió seguir sin preguntar: se publica, se enseñan el antes y el después, y se pasa a la siguiente.
+
+**Resumen:** los mandos de pelea son nuevos: forma, iconos, estados y material propio de cada clase. Cada uno tiene su hueco fijo y el pulgar descansa en la esquina, sobre Esquivar. Ni daño, ni esperas, ni teclas cambian.
+
+**Cambios**
+| Archivo | Qué |
+|---|---|
+| `src/ui/iconos.ts` | 15 iconos propios, rellenos y de una sola familia. Salen también en el panel del héroe |
+| `src/ui/mandos.css` | Colocación, materiales, estados, PC y pantalla baja. Salió de `ui.css` |
+| `src/ui/teclas.ts` | Un solo mapa de teclas: lo usan el teclado y el rótulo del botón |
+| `src/ui/ui.ts` | Recarga circular, destello al volver, sacudida si aún espera y explicación al mantener pulsado |
+| `src/ui/store.ts`, `src/audio/sfx.ts`, `src/main.ts` | Ajustes «Vibración» y «Botones tenues»; sonidos «listo» y «aún no» |
+
+**Propuestas** (`propuestas.webp`). Elegida la A, «Arco y corona»: Esquivar en la esquina, habilidades en arco a la misma distancia del pulgar, y la definitiva fuera del arco para no gastarla sin querer.
+
+**Skills**
+| Skill | Decisión que cambió |
+|---|---|
+| `gamedev:create-game-assets` (arte) | Iconos rellenos con un segundo tono, revisados a 48 px y en gris antes de colocarlos |
+| `web-animation-skills:micro-interaction` (desarrollo) | Respuesta inmediata al pulsar, regreso más lento, y un solo movimiento sin fin: el halo de la definitiva llena |
+| `gamedev:performance-optimization` (desarrollo) | Medir en el teléfono quitando una cosa cada vez; así salió E15 |
+
+**Comparación.** Cinco juegos de la Fase 0, con sus fotos de tienda a 844 × 390. La lámina queda fuera del repositorio porque lleva capturas ajenas: [Diablo Immortal](https://apps.apple.com/us/app/id1492005122), [Wild Rift](https://apps.apple.com/us/app/id1480616990), [Where Winds Meet](https://apps.apple.com/us/app/id6472396866), [Wuthering Waves](https://apps.apple.com/us/app/id6475033368) y [Zenless Zone Zero](https://apps.apple.com/us/app/id1606356401).
+
+| Criterio | Nota propia | Por qué |
+|---|---|---|
+| Se entiende de un vistazo | 5 | Un color por función, e iconos grandes y rellenos |
+| Profundidad y acabado | 4 | Aro, fondo y luz. Diablo Immortal y Wild Rift pintan cada icono con más detalle |
+| Listo o en espera | 5 | Color pleno frente a oscuro con segundos grandes |
+| Personalidad propia | 4 | Acero, cristal y cuero según la clase |
+| Comodidad del pulgar | 4 | Arco desde la esquina. Falta que lo diga una mano de verdad |
+
+Las notas son de quien lo ha hecho: sirven para decidir, no como opinión de jugadores.
+
+**De las referencias:** de Diablo Immortal, el arco y el botón grande en la esquina; de Wild Rift, el aro que se recarga; de Zenless Zone Zero, un color fuerte solo para lo importante. Ningún icono ni trazo viene de ellos.
+
+**Error corregido:** E15. En el teléfono, los mandos nuevos bajaban la pelea de unas 30 a unas 20 imágenes por segundo. No se veía en el PC.
+
+**Medidas**
+| Qué | Antes (0.27.0) | Ahora |
+|---|---|---|
+| POCO M7 Pro, pelea, imágenes por segundo | 27, 26 y 29 | 28 y 29 (una vuelta no llegó a cargar) |
+| PC, 12 enemigos, mediana y 95 % | 16,7 ms y hasta 33,5 ms | 16,7 ms y hasta 33,5 ms |
+| PC, del toque al cambio en el botón | sin medir | de 30 a 37 ms; con tecla, de 0 a 2 ms |
+| `npm run equilibrio` | referencia | idéntico, byte a byte |
+
+**Pruebas**
+- Reglas: 502 de 502. En una vuelta con la batería en marcha, una simulación se pasó medio segundo de su límite de 30; repetida con el PC libre, pasa.
+- Navegador: 259 de 259 a la primera, 11 de ellas nuevas (`e2e/botones.spec.ts`). Las que miden milisegundos van solas; el resto, en dos carriles.
+- Fluidez: pasa en las seis escenas.
+- En esta fase se machacó por error una prueba antigua, `tests/iconos.test.ts` (ningún emoji del sistema). Se vio al revisar los cambios, se restauró entera y pasa. Las nuevas están en `tests/botones.test.ts`.
+
+**Checklist**
+- [x] Lámina de comparación con 4 o más en todo (nota propia)
+- [x] Tres propuestas y elección razonada: `propuestas.webp`
+- [x] Estados, tres clases, PC y móvil: `estados-tres-clases.webp`, `pulsada-y-leccion.webp`. «No descubierta» no se ve: es la Fase 6
+- [x] Ningún solape: `e2e/botones.spec.ts` y `e2e/mandos.spec.ts`, con zurdo, botones grandes, muesca y pantalla baja
+- [x] 50 toques alternos: cero fallos y cero menús abiertos, en el PC y en el teléfono
+- [x] Fluidez igual con 12 enemigos en el PC; en el teléfono, igual que la publicada en una pelea normal
+- [x] `npm run equilibrio`, idéntico
+- [ ] Menos de 100 ms **en el teléfono**: no se cumple. Con toques puestos por Chrome, la mediana es de 105 ms y el 95 %, de 234. La 0.27.0 tarda lo mismo o más en la medida comparable; viene de las 30 imágenes por segundo (E12)
+
+**Pedidos:** 7, cumplido. 32 y 33, cumplidos en esta fase.
+
+**Sin probar:** iPhone real, un dedo de verdad, cómo se siente la vibración y cómo suenan «listo» y «aún no».
+
+**Decisiones:** tamaño y opacidad van en dos ajustes, «Botones grandes» y «Botones tenues», en vez de barras. La primera pulsación después de usar el teclado puede tardar hasta 207 ms, porque la barra cambia de forma; las siguientes, no.

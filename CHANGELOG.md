@@ -1,5 +1,15 @@
 # Cambios
 
+## 0.28.0 — 2027-01-02 · Botones de combate nuevos
+- **Mandos de pelea rediseñados:** aro de metal, fondo con profundidad e iconos grandes y rellenos. El Guerrero los lleva de acero, el Mago de cristal y el Cazador de cuero.
+- **Esquivar, en la esquina:** es el mayor, y las habilidades lo rodean en arco. Cada botón tiene su hueco fijo desde el primer día.
+- **La recarga es circular,** con los segundos en grande. Cuando algo vuelve a estar listo, destella y suena una vez.
+- **La definitiva** se llena alrededor del botón y solo late cuando está lista.
+- **Mantén pulsado un botón** sin enemigos cerca y te dice qué hace.
+- Si pulsas algo que aún espera, el botón se sacude y suena sordo.
+- **En PC,** los mismos botones en fila, cada uno con su tecla.
+- **Ajustes nuevos:** «Vibración» y «Botones tenues».
+
 ## 0.27.0 — 2027-01-02 · Menú lejos de los mandos, oscuridad de verdad y pasos grabados
 - **El menú, lejos de los mandos:** en salas y caminos está arriba a la derecha, junto a Pausa. Silencio, allí, dentro de Pausa o con la tecla N.
 - **«Sala 2 de 6» siempre a la vista.** «¡Esquiva!» sale aparte y no tapa al héroe ni a quien ataca.

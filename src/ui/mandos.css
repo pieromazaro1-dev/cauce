@@ -1,0 +1,42 @@
+/* Mandos de pelea. Capas de cada botón, de abajo arriba: sombra de apoyo, aro de metal con bisel (el botón), cara con profundidad (.fc), adorno de la clase (.dc), recarga (.rg), icono y destello (.fl).
+   Cada botón y su recarga van en capa propia, y sin `filter`: si no, el teléfono repinta metal y sombras en cada paso de la recarga (de 30 a 20 imágenes por segundo en un POCO M7 Pro).
+   Solo se animan transformación, opacidad y el trazo de la recarga. Los huecos son fijos: una habilidad nueva aparece en su sitio de siempre. */
+.act{--rim:conic-gradient(from 215deg,#f6f9fc,#97a3b1 14%,#465059 32%,#aab4bf 46%,#dfe6ec 54%,#5c6671 72%,#8b96a3 88%,#f6f9fc);--hi:#e5604e;--lo:#4a0f16;--lit:#ffb08f;
+  position:absolute;right:calc(14px + var(--sr));bottom:calc(20px + var(--sb));width:204px;height:223px;transform-origin:100% 100%;transition:opacity .2s}
+.act[data-cls=mage]{--rim:conic-gradient(from 215deg,#f4f8ff,#a7b4f5 14%,#40418f 32%,#8fa6f0 46%,#d6e6ff 54%,#4b4aa3 72%,#8a8fe0 88%,#f4f8ff);--hi:#7d8dff;--lo:#1d1a5c;--lit:#c3d0ff}
+.act[data-cls=hunter]{--rim:conic-gradient(from 215deg,#e2b98a,#a4713f 14%,#4a2d19 32%,#8d5f36 46%,#c79a66 54%,#573620 72%,#8a5d35 88%,#e2b98a);--hi:#9fc455;--lo:#24380f;--lit:#dcf39b}
+.lefty .act{right:auto;left:calc(14px + var(--sl));direction:rtl;transform-origin:0 100%}.big .act{transform:scale(1.14)}.soft .act{opacity:.62}
+.act button{--d:62px;position:absolute;width:var(--d);height:var(--d);min-height:0;padding:0;border:0;border-radius:50%;display:grid;place-items:center;pointer-events:auto;color:#fff;background:var(--rim);box-shadow:0 3px 7px #000b,inset 0 0 0 1px #0007;-webkit-touch-callout:none;will-change:transform}
+.act button:active{transform:scale(.93)}
+/* La zona táctil pasa del dibujo sin pisar la de al lado: entre dibujos hay 8 px o más. */
+.act button::after{content:"";position:absolute;inset:-4px;border-radius:50%}.act .b-dodge::after{inset:-8px}
+.act .fc{position:absolute;inset:6%;border-radius:50%;box-shadow:inset 0 2px 5px #0009,inset 0 -2px 4px #0006;background:radial-gradient(75% 42% at 50% 12%,#ffffff4d,#fff0),radial-gradient(circle at 50% 54%,#0000 30%,#0003 44%,#0000 60%),radial-gradient(circle at 50% 42%,var(--hi),var(--lo) 80%)}.act .fc::after{content:"";position:absolute;inset:0;border-radius:50%;background:#0a0912;opacity:0}
+.act .dc,.act .rg{position:absolute;inset:0;width:100%;height:100%;fill:none;pointer-events:none}.act .rg{transform:rotate(-90deg);will-change:transform}
+.act .ico{position:relative;width:54%;height:54%;color:#fff;transition:opacity .12s}.act .ico g[opacity]{color:var(--lit);opacity:.85}
+.rg .pie{stroke:#07060d9c;stroke-width:41;stroke-dasharray:var(--p,0) 1}.rg .tr{stroke:#0009;stroke-width:4.5}.rg .go{stroke:var(--lit);stroke-width:4.5;stroke-dasharray:var(--q,1) 1}
+.act b{position:absolute;inset:0;display:grid;place-items:center;font:900 27px/1 Iconos,system-ui;text-shadow:0 0 4px #000,0 0 4px #000,0 2px 2px #000;pointer-events:none}
+.act small{position:absolute;inset-inline-end:-3px;bottom:-3px;min-width:24px;padding:0 5px;border-radius:12px;background:#14101c;box-shadow:0 0 0 1.5px var(--lit);font:900 16px/23px Iconos,system-ui;text-align:center;pointer-events:none}
+.act .fl{position:absolute;inset:-5%;border-radius:50%;background:radial-gradient(circle,#fff0 52%,#fff 68%,#fff0 74%);opacity:0;pointer-events:none}
+/* Función de cada uno. Las habilidades llevan el color de la clase. */
+.act .b-dodge{--d:88px;--hi:#57b4f2;--lo:#0d2f57;--lit:#aee0ff;inset-inline-end:0;bottom:0}.act .b-dodge .ico{width:58%;height:58%}
+.act .b-skill{inset-inline-end:101px;bottom:10px}.act .b-skill2{inset-inline-end:75px;bottom:75px}.act .b-skill3{inset-inline-end:10px;bottom:101px}
+.act .b-ult{--d:70px;--hi:#ffb732;--lo:#7a2a04;--lit:#ffe08a;inset-inline-end:129px;bottom:129px}
+.act .b-pot{--d:52px;--hi:#52c27a;--lo:#0b3b24;--lit:#a8f0bf;inset-inline-end:4px;bottom:171px}.act .b-drop{--d:48px;--hi:#bda978;--lo:#3a2f1c;--lit:#f0dfae;inset-inline-end:66px;bottom:173px}
+/* Estados. */
+.act [data-s=wait] .ico,.act [data-s=low] .ico{opacity:.5}.act [data-s=wait] .fc::after{opacity:.5}.act [data-s=low] .fc::after{opacity:.6}
+.act [data-s=shut] .ico,.act [data-s=none] .ico{opacity:.32}.act [data-s=shut] .fc,.act [data-s=none] .fc{--hi:#55555c;--lo:#18181d}.act [data-s=shut] .go,.act [data-s=none] .go{opacity:0}.act [data-s=none] small{--lit:#8b8794;color:#ffb4a8}
+.act .halo{position:absolute;inset:-26%;border-radius:50%;background:radial-gradient(circle,#ffb52e 48%,#ff9d2e77 58%,#ff9d2e00 70%);opacity:0;pointer-events:none}.act .b-ult.full .halo{animation:halo 1.5s ease-in-out infinite alternate}.act .b-ult.run .halo{opacity:.7}
+@keyframes halo{from{opacity:.35;transform:scale(.9)}to{opacity:.95;transform:scale(1.04)}}
+/* Una lección: aro dorado que se abre hacia fuera; no usa sombras animadas. */
+.act .pulse{animation:none;box-shadow:0 0 0 4px #ffc94d,0 3px 7px #000b}.act .pulse::before{content:"";position:absolute;inset:-5px;border-radius:50%;border:4px solid #ffc94d;pointer-events:none;animation:abre 1s ease-out infinite}@keyframes abre{from{transform:scale(1);opacity:1}to{transform:scale(1.34);opacity:0}}
+.drop-tag{position:absolute;inset-inline-end:118px;bottom:202px;min-width:62px;padding:1px 6px;border-radius:8px;background:#17131fe0;font:800 16px/1.3 Iconos,system-ui;text-align:center}
+.act kbd{display:none}
+/* Qué hace un mando, al mantenerlo pulsado sin enemigos. */
+.explain{position:fixed;left:0;top:0;width:max-content;max-width:min(250px,calc(100vw - 24px));padding:10px 14px;border:1px solid var(--v-edge);border-radius:8px;background:var(--v-panel);color:var(--v-text);font-size:16px;line-height:1.35;pointer-events:none;z-index:5;transition:opacity .15s}.explain h3{margin:0 0 2px;font:700 20px/1.2 var(--v-serif);color:var(--v-title)}@starting-style{.explain{opacity:0}}
+/* Teclado: los mismos botones en fila, con su tecla colgando. */
+.pc .act,.pc .lefty .act{left:50%;right:auto;bottom:calc(26px + var(--sb));translate:-50% 0;width:max-content;max-width:calc(100vw - 168px);height:auto;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:20px 10px;direction:ltr;transform-origin:50% 100%}
+.pc .act button{--d:56px;position:relative;inset:auto}.pc .act .b-dodge{--d:72px;order:5}.pc .act .b-skill{order:1}.pc .act .b-skill2{order:2}.pc .act .b-skill3{order:3}.pc .act .b-ult{--d:64px;order:4}.pc .act .b-pot{order:6}.pc .act .b-drop{order:7}.pc .drop-tag{position:static;order:9}
+.pc .act kbd{display:block;position:absolute;left:50%;bottom:-14px;translate:-50% 0;min-width:26px;margin:0;padding:0 7px;border-radius:7px;background:#14101c;box-shadow:0 0 0 1.5px var(--lit);color:#fff;font:800 16px/22px system-ui,sans-serif;text-align:center}.pc .act small{bottom:auto;top:-5px;inset-inline-end:-7px}
+/* Teléfono tumbado con la barra del navegador: la corona baja al lado del arco. */
+@media(orientation:landscape) and (max-height:340px){html:not(.pc) .act{bottom:calc(10px + var(--sb))}html:not(.pc) .big .act{transform:scale(1.03)}html:not(.pc) .act .b-ult{inset-inline-end:147px;bottom:77px}html:not(.pc) .act .b-pot{inset-inline-end:179px;bottom:4px}html:not(.pc) .act .b-drop{inset-inline-end:221px;bottom:53px}html:not(.pc) .drop-tag{inset-inline-end:221px;bottom:104px}}
+@media(prefers-reduced-motion:reduce){.act .b-ult.full .halo{animation:none;opacity:.8}.act .pulse::before{animation:none}}

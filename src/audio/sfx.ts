@@ -57,6 +57,8 @@ export const SFX = {
   level: (s: Synth) => [392, 523, 659, 784, 1047].forEach((f, k) => s.tone(f, f, 0.45, 0.16, { type: 'triangle', at: k * 0.09 })), clear: (s: Synth) => [523, 784].forEach((f, k) => s.tone(f, f, 0.5, 0.15, { type: 'triangle', at: k * 0.14 })), dead: (s: Synth) => [330, 262, 196, 131].forEach((f, k) => s.tone(f, f, 0.8, 0.2, { type: 'triangle', at: k * 0.24 })), win: (s: Synth) => [523, 659, 784, 1047, 1319].forEach((f, k) => s.tone(f, f, 0.9, 0.15, { type: 'triangle', at: k * 0.14 })),
   // Abrir y cerrar una ventana: un soplo corto, hacia arriba o hacia abajo.
   winOpen: (s: Synth) => { s.hiss(500, 1500, 0.14, 0.1, { q: 0.8, rise: 0.05 }); s.tone(392, 523, 0.14, 0.035, { type: 'triangle' }); }, winShut: (s: Synth) => { s.hiss(1300, 450, 0.1, 0.08, { q: 0.8 }); s.tone(494, 370, 0.1, 0.03, { type: 'triangle' }); },
+  // Un mando vuelve a estar listo; o todavía no: un toque sordo.
+  back: (s: Synth) => s.tone(880, 1180, 0.11, 0.05, { type: 'triangle' }), deny: (s: Synth) => { s.tone(150, 95, 0.09, 0.1, { type: 'triangle' }); s.hiss(420, 260, 0.05, 0.05, { q: 0.8 }); },
   ui: (s: Synth) => s.tone(620, 760, 0.07, 0.07, { type: 'triangle' }), forge: (s: Synth) => { for (const k of [0, 0.22, 0.44]) { s.tone(1700, 1500, 0.25, 0.16, { type: 'square', at: k }); s.hiss(4000, 2000, 0.08, 0.28, { at: k }); } }, name: (s: Synth) => [659, 988, 1319, 1568].forEach((f, k) => s.tone(f, f, 1.2, 0.12, { at: k * 0.18 })), talk: (s: Synth) => s.tone(300 * s.vary(0.15), 260, 0.045, 0.05, { type: 'triangle' }), potion: (s: Synth) => [300, 380, 480, 640].forEach((f, k) => s.tone(f, f * 1.2, 0.12, 0.15, { at: k * 0.06 })),
 } satisfies Record<string, (s: Synth, v: number) => void>;
 export type Sound = keyof typeof SFX;
