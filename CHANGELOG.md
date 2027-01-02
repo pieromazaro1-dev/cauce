@@ -1,6 +1,6 @@
 # Cambios
 
-## Sin publicar · rama `mundo-y-menus`
+## 0.27.0 — 2027-01-02 · Menú lejos de los mandos, oscuridad de verdad y pasos grabados
 - **El menú, lejos de los mandos:** en salas y caminos está arriba a la derecha, junto a Pausa. Silencio, allí, dentro de Pausa o con la tecla N.
 - **«Sala 2 de 6» siempre a la vista.** «¡Esquiva!» sale aparte y no tapa al héroe ni a quien ataca.
 - **«Equipa lo que trajiste»** te lleva hasta la pieza, y no se va hasta que te la pones.

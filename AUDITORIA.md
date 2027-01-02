@@ -1,6 +1,6 @@
 # Auditoría · `fase-rpg-9`
 
-Fecha: 2027-01-01, versión 0.26.0. `fase-rpg-9` es la rama oficial y de ella sale la web; el resto, en [`RAMAS.md`](RAMAS.md). Es el juego principal: https://pieromazaro1-dev.github.io/valdehondo/.
+Fecha: 2027-01-02, versión 0.27.0. `fase-rpg-9` es la rama oficial y de ella sale la web; el resto, en [`RAMAS.md`](RAMAS.md). Es el juego principal: https://pieromazaro1-dev.github.io/valdehondo/.
 
 ## Cola de 8 mejoras
 | Mejora | Versión | Rama | Estado |
@@ -1049,3 +1049,15 @@ Rama `inicio-guiado`, fases 0 a 13. Detalle, medidas y fallos en [PROGRESO_INICI
 **Sin probar:** teléfonos reales y personas. **Privacidad:** sin cambios; ningún servicio ni dependencia nueva.
 
 **Publicada en la 0.26.0** el 2027-01-01, con la aprobación del dueño. La prueba con 5 personas sigue pendiente.
+
+## Encargo v6, fases 0 a 2 (0.27.0)
+
+Rama `mundo-y-menus`. Detalle, medidas y fallos en [PROGRESO_V6.md](PROGRESO_V6.md) y [ERRORES_V6.md](ERRORES_V6.md).
+
+**Pruebas:** 497 reglas. Navegador en Chrome y en el motor de Safari: 248 de 248; una falló en la vuelta completa por un defecto de la propia prueba (E14) y pasó al corregirla y repetir su archivo. Fluidez con el procesador 4 veces más lento y la gráfica libre: 60 imágenes por segundo de mediana en seis escenarios, y el 95 % de los cuadros en menos de 34 ms. Partidas de la 0.25.0 y la 0.26.0 abiertas sin perder nada.
+
+**Teléfono real:** un POCO M7 Pro 5G, con Chrome. Sigue abierto E12: va por debajo de 60 imágenes por segundo, igual que con la 0.26.0.
+
+**Sin probar:** iPhone real, app de Android con esta versión y personas. **Privacidad:** sin cambios. Recursos nuevos: sonidos CC0 y la letra Alegreya (OFL), con su licencia.
+
+**Publicada en la 0.27.0** el 2027-01-02, por la regla del dueño de publicar al cerrar cada fase en verde.

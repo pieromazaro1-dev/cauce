@@ -3,7 +3,7 @@
 Rama `mundo-y-menus`, creada desde `fase-rpg-9` (`6029496`, versión 0.26.0). Plan: [`prompts-v6/00_MAESTRO.md`](prompts-v6/00_MAESTRO.md).
 **Se publica al cerrar cada fase en verde** (regla del dueño, 2027-01-01; detalle en el maestro, «Publicación»). En línea sigue la 0.26.0.
 
-**Fase actual: 2**. La 1B está cerrada: el dueño eligió el paso A y la esquiva A el 2027-01-01. La 1 está hecha, pero sin publicar: falta la prueba de fluidez con la gráfica libre, que el dueño dejó pendiente el 2027-01-01. Fase 0 entregada. El dueño aprobó el 2027-01-01 las cuatro recomendaciones de la Fase 0.
+**Fase actual: 3**. Las fases 0, 1, 1B y 2 están publicadas en la 0.27.0 (2027-01-02). El 2027-01-02 el dueño respondió «no preguntar, sigue» al PARA de la Fase 2: se sigue sin esperar y se cuenta lo decidido.
 
 ## Arranque (apartado 11 del maestro)
 - Rama, commit y versión: confirmados.
@@ -34,7 +34,7 @@ Rama `mundo-y-menus`, creada desde `fase-rpg-9` (`6029496`, versión 0.26.0). Pl
 | 1.5 Indicador de peso | `src/ui/ui.ts`, `src/ui/ui.css`, `src/main.ts`, `src/core/room.ts` | `e2e/peso.spec.ts`: tres estados con icono, palabra y color, sin cortes a 360 px; aviso al cambiar | Hecho. Las cifras del aviso salen de las mismas reglas que frenan al héroe |
 | 1.6 Recursos con nombre | `src/core/goods.ts` (nuevo), `src/ui/ui.ts`, `src/ui/ui.css`, `src/main.ts` | `tests/recursos.test.ts`, `e2e/recursos.spec.ts`: tocar dice nombre y uso 2 s, en marcador y ventanas; primera vez con nombre, después icono; una sola lista | Hecho. El nombre se ve también con el teclado en las ventanas. Las monedas no dan aviso de «primera vez»: las enseña el prólogo. Repaso posterior: el mapa y la tienda del Cobrador aún tenían nombres propios; ya usan la lista |
 | 1.7 Pausa y silencio, discretos | `src/ui/ui.css`, `src/ui/ui.ts` | `e2e/mandos.spec.ts`: dibujo de 32 a 36 px, opacidad de 0,6 a 0,7 en reposo, 48 px al tacto, dentro de la zona segura; silencio distinto encendido y apagado | Hecho. De paso, con muesca a los lados el marcador ya no queda debajo ni los avisos pisan las habilidades (simulado, no en teléfono) |
-| 1.8 Partidas antiguas y partida nueva | `e2e/partidas.spec.ts` y arreglos de la batería | Partidas de la 0.25.0 y 0.26.0 sin pérdidas; partida nueva hasta el final de la Cripta | Hecho. Batería completa del 2027-01-01: 187 pruebas pasan y falla la de fluidez (E6). Segunda, con WoW abierto: 205 pasan y falla la de fluidez en el Palacio (E8, arreglado). Falta repetirla con la gráfica libre |
+| 1.8 Partidas antiguas y partida nueva | `e2e/partidas.spec.ts` y arreglos de la batería | Partidas de la 0.25.0 y 0.26.0 sin pérdidas; partida nueva hasta el final de la Cripta | Hecho. Batería completa del 2027-01-01: 187 pruebas pasan y falla la de fluidez (E6). Segunda, con WoW abierto: 205 pasan y falla la de fluidez en el Palacio (E8, arreglado). Repetida el 2027-01-02 con la gráfica libre: pasa |
 | 1.9 Salir a la pantalla principal (anexo) | `src/main.ts`, `src/ui/store.ts`, `e2e/salir.spec.ts` (nuevo) | Una prueba de navegador por fila del anexo, con dedo, ratón y teclado, también recargando; salir y continuar 5 veces sin duplicar nada; sin sitio para guardar y con otra pestaña | Hecho, 16 pruebas. Con la sala llena de botín sin guardar se vuelve a como se entró. Con otra pestaña por delante solo se ofrece abrir lo último, como ya pasaba jugando |
 
 ## Fase 1B
@@ -111,7 +111,7 @@ Rama `mundo-y-menus`, creada desde `fase-rpg-9` (`6029496`, versión 0.26.0). Pl
 | 4 | La gráfica varía más de 0,5 ms entre vueltas iguales. ¿Comparo antes y después en la misma sesión, alternando? | Sí. Una cifra suelta no distingue medio milisegundo |
 
 ## Informe de la Fase 1B
-**Fase 1B: VERDE, menos la fluidez, que está aplazada.** Sonido elegido por el dueño: paso A y esquiva A. Las otras dos propuestas salieron del juego; siguen en `escuchar.html`.
+**Fase 1B: VERDE.** Sonido elegido por el dueño: paso A y esquiva A. Las otras dos propuestas salieron del juego; siguen en `escuchar.html`.
 
 Las puertas se explican con una señal y solo se nombra lo que se tiene delante. Las salas oscuras son negras de verdad y dan un premio propio. Pasos y esquiva son grabaciones y van con el pie.
 
@@ -138,7 +138,7 @@ Las puertas se explican con una señal y solo se nombra lo que se tiene delante.
 | `npm run build` | Bien |
 | `npm test` | 492 de 492 |
 | Navegador, móvil y Safari | 233 de 233. En tandas, porque el PC se quedó sin memoria a mitad; las 27 primeras, antes del último cambio de estilos, que solo actúa por debajo de 340 px de alto |
-| Fluidez (`rendimiento.perf.ts`) | **Sin pasar**, aplazada por Piero hasta tener la gráfica libre |
+| Fluidez (`rendimiento.perf.ts`) | Pasa el 2027-01-02, con la gráfica libre: 16,7 ms de mediana y 33,5 ms o menos en el 95 % de los cuadros, en seis escenarios |
 
 **Medidas**
 | Qué | Antes | Después |
