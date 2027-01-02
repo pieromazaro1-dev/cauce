@@ -321,6 +321,7 @@ void main() {
 #include <skinning_vertex>
 vec4 at = modelViewMatrix * vec4(transformed, 1.); vec3 n = normalize(normalMatrix * objectNormal); rim = 1. - abs(dot(n, normalize(-at.xyz))); gl_Position = projectionMatrix * at; vec4 q = projectionMatrix * (at + vec4(0., 0., 1.1, 0.)); gl_Position.z = q.z / q.w * gl_Position.w; }`,
   fragmentShader: `varying float rim; void main() { gl_FragColor = vec4(mix(vec3(.1, .14, .3), vec3(.62, .86, 1.), smoothstep(.35, .85, rim)), 1.); }` });
+const DUSK = new T.Color(0x3c2f78);
 export class Actor {
   readonly root = new T.Group();
   readonly mat: T.MeshStandardMaterial;
@@ -349,6 +350,8 @@ export class Actor {
   ghost() {
     // Primero la sala, luego la silueta y al final el cuerpo: así no se tapa a sí mismo. Cada grupo lleva su propio orden.
     const l: T.SkinnedMesh[] = []; this.root.traverse(o => { if ((o as T.Group).isGroup) o.renderOrder = 1; const s = o as T.SkinnedMesh; if (s.isSkinnedMesh && s.material !== this.eyes) l.push(s); }); for (const s of l) { const g = new T.SkinnedMesh(s.geometry, GHOST); g.name = 'silueta'; g.bind(s.skeleton, s.bindMatrix); g.frustumCulled = false; g.layers.set(GHOSTLY); g.renderOrder = -1; s.parent!.add(g); } }
+  /** Desvanecido: todo el cuerpo en sombra. Solo cambia el color, para no preparar otro material en plena pelea. */
+  shade(on: boolean) { for (const m of [this.mat, ...Object.values(this.skins)]) { const was = (m.userData.lit ??= m.color.clone()) as T.Color; if (on) m.color.copy(was).multiply(DUSK); else m.color.copy(was); } }
   /** Guarda hacia dónde apuntan los ejes del cuerpo vistos desde el hueso padre. */
   private learn(t: Template, name: string) {
     const bone = this.bones.get(name); if (!bone) return; const k = t.names.indexOf(bone.parent?.name ?? ''); const inv = k < 0 ? new T.Quaternion() : new T.Quaternion().setFromRotationMatrix(new T.Matrix4().extractRotation(t.inverses[k]));

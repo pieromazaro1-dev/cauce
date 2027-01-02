@@ -1,4 +1,4 @@
-import type { ClassId } from './hero';
+import type { ClassId, MemId } from './hero';
 /** Texto en [español, inglés]. Ningún texto va dentro de imágenes. */
 export type Tx = readonly [string, string];
 export type Slot = 'weapon' | 'helm' | 'armor' | 'boots' | 'amulet' | 'pack';
@@ -15,6 +15,8 @@ export interface Base { id: string; slot: Slot; name: Tx; stat?: Partial<Record<
   set?: SetId;
   /** Objeto normal del que toma la figura. */
   from?: string;
+  /** Habilidad que enseña a quien la lleva. Va aquí y no en lo guardado: así la enseñan también las piezas que la gente ya tiene. */
+  memory?: MemId;
   /** Solo se encuentra en esta zona. */
   zone?: 'forest' | 'mines' | 'ruins' | 'palace' }
 export const BASES: Base[] = [
@@ -25,7 +27,7 @@ export const BASES: Base[] = [
   { id: 'plate', slot: 'armor', icon: '⛨', name: ['Coraza de guardia', 'Guard plate'], stat: { armor: 16, speed: -4 } },
   { id: 'leather', slot: 'armor', icon: '⛨', name: ['Cuero de viajero', 'Traveller leather'], stat: { armor: 4, speed: 6, dodge: 8 } },
   { id: 'tooth', slot: 'amulet', icon: '◈', name: ['Diente de plata', 'Silver tooth'], stat: { crit: 6 } },
-  { id: 'bell', slot: 'amulet', icon: '◈', name: ['Campanilla muda', 'Mute bell'], stat: { skill: 12 } },
+  { id: 'bell', memory: 'chime', slot: 'amulet', icon: '◈', name: ['Campanilla muda', 'Mute bell'], stat: { skill: 12 } },
   { id: 'ring', slot: 'amulet', icon: '◈', name: ['Anillo prestado', 'Borrowed ring'], stat: { hp: 18 } },
   { id: 'sack', slot: 'pack', icon: '▣', name: ['Saco de grano', 'Grain sack'], stat: { carry: 6 } },
   { id: 'frame', slot: 'pack', icon: '▣', name: ['Armazón de buhonero', 'Pedlar frame'], stat: { carry: 14, speed: -3 } },
@@ -41,32 +43,32 @@ export const BASES: Base[] = [
   { id: 'bonestaff', cls: 'mage', slot: 'weapon', icon: '⚚', name: ['Báculo de hueso', 'Bone staff'], weapon: { dmg: 13.6, range: 7.4, arc: 0, dur: 0.6, hitAt: 0.26, cd: 0.12, stagger: false, model: 'Skeleton_Staff', shot: { look: 'spark', speed: 13, n: 1, spread: 0, pierce: 2, splash: 0 } } },
   { id: 'twins', cls: 'hunter', slot: 'weapon', icon: '➶', name: ['Ballestas gemelas', 'Twin crossbows'], weapon: { dmg: 5.4, range: 5.2, arc: 0, dur: 0.46, hitAt: 0.16, cd: 0.1, stagger: false, model: 'crossbow_1handed', shield: 'crossbow_1handed', shot: { look: 'bolt', speed: 17, n: 2, spread: 0.22, pierce: 0, splash: 0 } } },
   { id: 'siege', set: 'siege', cls: 'warrior', slot: 'armor', icon: '⛨', name: ['Coraza de asedio', 'Siege plate'], stat: { armor: 20, hp: 8, speed: -7 } },
-  { id: 'wolf', set: 'wolves', cls: 'warrior', slot: 'armor', icon: '⛨', name: ['Piel de lobo', 'Wolf pelt'], stat: { armor: 7, dmg: 8, hp: 6 } },
+  { id: 'wolf', memory: 'howl', set: 'wolves', cls: 'warrior', slot: 'armor', icon: '⛨', name: ['Piel de lobo', 'Wolf pelt'], stat: { armor: 7, dmg: 8, hp: 6 } },
   { id: 'gilded', cls: 'warrior', slot: 'armor', icon: '⛨', name: ['Arnés dorado', 'Gilded harness'], stat: { armor: 10, skill: 10, crit: 3 } },
   { id: 'stargown', set: 'stars', cls: 'mage', slot: 'armor', icon: '⛨', name: ['Toga estelar', 'Star gown'], stat: { armor: 3, skill: 14, hp: 6 } },
   { id: 'frostmantle', set: 'frost', cls: 'mage', slot: 'armor', icon: '⛨', name: ['Manto de escarcha', 'Frost mantle'], stat: { armor: 13, hp: 8 } },
-  { id: 'emberrobe', cls: 'mage', slot: 'armor', icon: '⛨', name: ['Túnica de brasas', 'Ember robe'], stat: { armor: 4, dmg: 10 } },
-  { id: 'shade', set: 'dusk', cls: 'hunter', slot: 'armor', icon: '⛨', name: ['Capa de sombra', 'Shade cloak'], stat: { armor: 5, dodge: 14, speed: 4 } },
+  { id: 'emberrobe', memory: 'embers', cls: 'mage', slot: 'armor', icon: '⛨', name: ['Túnica de brasas', 'Ember robe'], stat: { armor: 4, dmg: 10 } },
+  { id: 'shade', memory: 'fade', set: 'dusk', cls: 'hunter', slot: 'armor', icon: '⛨', name: ['Capa de sombra', 'Shade cloak'], stat: { armor: 5, dodge: 14, speed: 4 } },
   { id: 'scales', cls: 'hunter', slot: 'armor', icon: '⛨', name: ['Coselete de escamas', 'Scale vest'], stat: { armor: 13, hp: 8 } },
   { id: 'scout', set: 'hunt', cls: 'hunter', slot: 'armor', icon: '⛨', name: ['Arreos de batidor', 'Scout rig'], stat: { armor: 5, crit: 8, carry: 4 } },
   { id: 'pierced', slot: 'amulet', icon: '◈', name: ['Moneda agujereada', 'Pierced coin'], stat: { coins: 18 } },
-  { id: 'claw', slot: 'amulet', icon: '◈', name: ['Garra de cuervo', 'Raven claw'], stat: { leech: 2 } },
+  { id: 'claw', memory: 'flock', slot: 'amulet', icon: '◈', name: ['Garra de cuervo', 'Raven claw'], stat: { leech: 2 } },
   { id: 'feather', slot: 'amulet', icon: '◈', name: ['Pluma de lechuza', 'Owl feather'], stat: { dodge: 10, speed: 3 } },
   // Fase 4: solo salen en las Minas Ahogadas.
-  { id: 'pick', zone: 'mines', cls: 'warrior', slot: 'weapon', icon: '⛏', name: ['Pico de veta', 'Vein pick'], weapon: { dmg: 18, range: 2.2, arc: 1.5, dur: 0.6, hitAt: 0.27, cd: 0.1, stagger: false, breaks: true, model: '~pick' }, stat: { hp: 10 } },
-  { id: 'lantern', zone: 'mines', cls: 'mage', slot: 'weapon', icon: '⚚', name: ['Farol de mina', 'Mine lantern'], weapon: { dmg: 12.4, range: 6, arc: 0, dur: 0.5, hitAt: 0.2, cd: 0.1, stagger: false, model: '~lantern', shot: { look: 'orb', speed: 12, n: 1, spread: 0, pierce: 0, splash: 1.3 } }, stat: { skill: 6 } },
-  { id: 'harpoon', zone: 'mines', cls: 'hunter', slot: 'weapon', icon: '➶', name: ['Arpón de pozo', 'Pit harpoon'], weapon: { dmg: 12.4, range: 6.2, arc: 0, dur: 0.76, hitAt: 0.27, cd: 0.14, stagger: true, model: '~harpoon', shot: { look: 'bolt', speed: 18, n: 1, spread: 0, pierce: 1, splash: 0 } }, stat: { hp: 8 } },
+  { id: 'pick', memory: 'rift', zone: 'mines', cls: 'warrior', slot: 'weapon', icon: '⛏', name: ['Pico de veta', 'Vein pick'], weapon: { dmg: 18, range: 2.2, arc: 1.5, dur: 0.6, hitAt: 0.27, cd: 0.1, stagger: false, breaks: true, model: '~pick' }, stat: { hp: 10 } },
+  { id: 'lantern', memory: 'wisp', zone: 'mines', cls: 'mage', slot: 'weapon', icon: '⚚', name: ['Farol de mina', 'Mine lantern'], weapon: { dmg: 12.4, range: 6, arc: 0, dur: 0.5, hitAt: 0.2, cd: 0.1, stagger: false, model: '~lantern', shot: { look: 'orb', speed: 12, n: 1, spread: 0, pierce: 0, splash: 1.3 } }, stat: { skill: 6 } },
+  { id: 'harpoon', memory: 'tether', zone: 'mines', cls: 'hunter', slot: 'weapon', icon: '➶', name: ['Arpón de pozo', 'Pit harpoon'], weapon: { dmg: 12.4, range: 6.2, arc: 0, dur: 0.76, hitAt: 0.27, cd: 0.14, stagger: true, model: '~harpoon', shot: { look: 'bolt', speed: 18, n: 1, spread: 0, pierce: 1, splash: 0 } }, stat: { hp: 8 } },
   // Fase 5: solo salen en el Palacio.
-  { id: 'halberd', zone: 'palace', cls: 'warrior', slot: 'weapon', icon: '⚔', name: ['Alabarda de corte', 'Court halberd'], weapon: { dmg: 21, range: 3.1, arc: 2.2, dur: 0.76, hitAt: 0.34, cd: 0.14, stagger: true, model: '~halberd' } },
+  { id: 'halberd', memory: 'hook', zone: 'palace', cls: 'warrior', slot: 'weapon', icon: '⚔', name: ['Alabarda de corte', 'Court halberd'], weapon: { dmg: 21, range: 3.1, arc: 2.2, dur: 0.76, hitAt: 0.34, cd: 0.14, stagger: true, model: '~halberd' } },
   { id: 'scepter', zone: 'palace', cls: 'mage', slot: 'weapon', icon: '⚚', name: ['Cetro sin dueño', 'Unowned scepter'], weapon: { dmg: 6.7, range: 6.8, arc: 0, dur: 0.54, hitAt: 0.22, cd: 0.1, stagger: false, model: '~scepter', shot: { look: 'spark', speed: 14, n: 2, spread: 0.24, pierce: 1, splash: 0 } }, stat: { crit: 6 } },
   { id: 'fangs', zone: 'palace', cls: 'hunter', slot: 'weapon', icon: '†', name: ['Colmillos de corte', 'Court fangs'], weapon: { dmg: 5.9, range: 5.6, arc: 0, dur: 0.48, hitAt: 0.18, cd: 0.1, stagger: false, model: '~fang', shield: '~fang', shot: { look: 'knife', speed: 16, n: 2, spread: 0.16, pierce: 1, splash: 0 } }, stat: { speed: 4 } },
   // Fase 7: solo salen en el Bosque o en las Ruinas.
   { id: 'thornblade', zone: 'forest', cls: 'warrior', slot: 'weapon', icon: '⚔', name: ['Podadera', 'Billhook'], weapon: { dmg: 15.5, range: 2.4, arc: 2.6, dur: 0.54, hitAt: 0.24, cd: 0.1, stagger: false, model: '~billhook' }, stat: { leech: 1 } },
-  { id: 'rootstaff', zone: 'forest', cls: 'mage', slot: 'weapon', icon: '⚚', name: ['Vara viva', 'Living rod'], weapon: { dmg: 10.2, range: 6.6, arc: 0, dur: 0.56, hitAt: 0.24, cd: 0.1, stagger: false, model: '~rod', shot: { look: 'spark', speed: 13, n: 2, spread: 0.16, pierce: 0, splash: 0 } }, stat: { hp: 10 } },
+  { id: 'rootstaff', memory: 'roots', zone: 'forest', cls: 'mage', slot: 'weapon', icon: '⚚', name: ['Vara viva', 'Living rod'], weapon: { dmg: 10.2, range: 6.6, arc: 0, dur: 0.56, hitAt: 0.24, cd: 0.1, stagger: false, model: '~rod', shot: { look: 'spark', speed: 13, n: 2, spread: 0.16, pierce: 0, splash: 0 } }, stat: { hp: 10 } },
   { id: 'thornbow', zone: 'forest', cls: 'hunter', slot: 'weapon', icon: '†', name: ['Púas de zarza', 'Bramble quills'], weapon: { dmg: 6.6, range: 5.4, arc: 0, dur: 0.46, hitAt: 0.18, cd: 0.1, stagger: false, model: '~quill', shield: '~quill', shot: { look: 'knife', speed: 16, n: 2, spread: 0.2, pierce: 1, splash: 0 } }, stat: { leech: 1 } },
   { id: 'chisel', zone: 'ruins', cls: 'warrior', slot: 'weapon', icon: '⚒', name: ['Mazo de cantero', 'Mason maul'], weapon: { dmg: 25, range: 2.4, arc: 2, dur: 0.86, hitAt: 0.4, cd: 0.16, stagger: true, breaks: true, model: '~maul' }, stat: { armor: 4 } },
-  { id: 'sundial', zone: 'ruins', cls: 'mage', slot: 'weapon', icon: '⚚', name: ['Gnomon', 'Gnomon'], weapon: { dmg: 13, range: 7.8, arc: 0, dur: 0.62, hitAt: 0.28, cd: 0.12, stagger: false, model: '~gnomon', shot: { look: 'spark', speed: 18, n: 1, spread: 0, pierce: 4, splash: 0 } }, stat: { crit: 5 } },
-  { id: 'chakram', zone: 'ruins', cls: 'hunter', slot: 'weapon', icon: '†', name: ['Discos de bronce', 'Bronze discs'], weapon: { dmg: 10.6, range: 6, arc: 0, dur: 0.6, hitAt: 0.22, cd: 0.12, stagger: false, model: '~disc', shield: '~disc', shot: { look: 'knife', speed: 15, n: 1, spread: 0, pierce: 3, splash: 0 } }, stat: { speed: 3 } },
+  { id: 'sundial', memory: 'stillhour', zone: 'ruins', cls: 'mage', slot: 'weapon', icon: '⚚', name: ['Gnomon', 'Gnomon'], weapon: { dmg: 13, range: 7.8, arc: 0, dur: 0.62, hitAt: 0.28, cd: 0.12, stagger: false, model: '~gnomon', shot: { look: 'spark', speed: 18, n: 1, spread: 0, pierce: 4, splash: 0 } }, stat: { crit: 5 } },
+  { id: 'chakram', memory: 'disc', zone: 'ruins', cls: 'hunter', slot: 'weapon', icon: '†', name: ['Discos de bronce', 'Bronze discs'], weapon: { dmg: 10.6, range: 6, arc: 0, dur: 0.6, hitAt: 0.22, cd: 0.12, stagger: false, model: '~disc', shield: '~disc', shot: { look: 'knife', speed: 15, n: 1, spread: 0, pierce: 3, splash: 0 } }, stat: { speed: 3 } },
   // Fase 6: cascos, botas y piezas de conjunto.
   { id: 'hood', slot: 'helm', icon: '♛', name: ['Capucha de lana', 'Wool hood'], stat: { armor: 2 } },
   { id: 'cask', slot: 'helm', icon: '♛', name: ['Casco de guardia', 'Guard helmet'], stat: { armor: 7, speed: -1 } },

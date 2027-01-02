@@ -511,9 +511,9 @@ Memorias y menú de combate que se descubre. Fuera: talentos, maestría, definit
 | Punto | Archivos | Prueba | Estado |
 |---|---|---|---|
 | 6.1 Trampas 2, 3 y 4 | `src/core/profile.ts`, `room.ts`, `tutor.ts` | `tests/memorias.test.ts`: fallaban las tres antes del arreglo | Hecho |
-| 6.1 Trampas 1, 5 y 6 | `src/core/memorias.ts` (nuevo) | Recargar, cambiar de clase y volver, código y nube | Pendiente, junto con 6.3 |
+| 6.1 Trampas 1, 5 y 6 | `src/core/memorias.ts` (nuevo) | Recargar, cambiar de clase y volver, código, versión anterior | Hecho, probado junto con 6.3 |
 | 6.2 El menú se descubre | `src/core/tutor.ts`, `src/main.ts`, `src/ui/ui.ts` | Partida nueva, botón a botón; tecla y botón juntos | Pendiente |
-| 6.3 Prestada y aprendida | `src/core/memorias.ts` | Requisitos, quitar y vender el objeto | Pendiente |
-| 6.4 Las doce | `src/core/room.ts`, `data.ts` | Una prueba de efecto por Memoria | Pendiente |
+| 6.3 Prestada y aprendida | `src/core/memorias.ts` | Requisitos uno a uno, quitar, vender y fundir | Hecho en las reglas; falta la ventana (6.5) |
+| 6.4 Las doce | `src/core/room.ts`, `data.ts` | `tests/memorias.test.ts`: una por Memoria, más jefes, hazañas y pistas | Hecho en las reglas y el dibujo; faltan fotos |
 | 6.5 Códice | `src/ui/codice.ts` (nuevo) | Cabe en los 12 tamaños; las ocultas no se delatan | Pendiente |
 | 6.6 Equilibrio | `tests/bot.ts` | No más de 5 puntos sobre la combinación normal | Pendiente |

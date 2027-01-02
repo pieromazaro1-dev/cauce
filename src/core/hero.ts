@@ -8,7 +8,9 @@ export const HAIRS = ['#2b2320', '#6b3f26', '#a8552c', '#e0b064', '#c9c4bd', '#8
 export const CLOTHS = ['#b4303c', '#3f66b0', '#2f8f5b', '#7a4fb0', '#d08a2c', '#4a4d5c', /* Los que se ganan: ver looks.ts */ '#ece6d6', '#23202f', '#e3b22e', '#6fd3e6', '#c2386f', '#d6b56a', '#6b1f93', '#35c98a', '#ff7a3c', '#9fe3ea', '#f6d9a8', '#fbf7ff'];
 export const STYLES: Record<Sex, Tx[]> = { m: [['Pelo corto', 'Short hair'], ['Barba', 'Beard']], f: [['Melena', 'Long hair'], ['Moño', 'Bun']] };
 
-export type SkillId = 'spin' | 'charge' | 'ward' | 'meteor' | 'nova' | 'blink' | 'volley' | 'trap' | 'leap';
+/** Habilidades que viven en un objeto y se aprenden: ver `memorias.ts`. */
+export type MemId = 'rift' | 'hook' | 'howl' | 'chime' | 'wisp' | 'roots' | 'embers' | 'stillhour' | 'tether' | 'disc' | 'fade' | 'flock';
+export type SkillId = 'spin' | 'charge' | 'ward' | 'meteor' | 'nova' | 'blink' | 'volley' | 'trap' | 'leap' | MemId;
 export const SKILLS: Record<SkillId, { name: Tx; desc: Tx; cd: number }> = {
   spin: { cd: 7, name: ['Giro', 'Spin'], desc: ['Golpea y aturde a todo lo que te rodea.', 'Hits and staggers everything around you.'] },
   charge: { cd: 9, name: ['Embestida', 'Charge'], desc: ['Cruzas la sala arrollando enemigos, sin recibir daño.', 'Rush across the room through enemies, taking no damage.'] },
@@ -19,6 +21,18 @@ export const SKILLS: Record<SkillId, { name: Tx; desc: Tx; cd: number }> = {
   volley: { cd: 8, name: ['Andanada', 'Volley'], desc: ['Siete saetas en abanico.', 'Seven bolts in a fan.'] },
   trap: { cd: 10, name: ['Trampa', 'Trap'], desc: ['El primero que la pisa la hace estallar y todos quedan aturdidos.', 'The first to step on it sets it off and staggers everyone near.'] },
   leap: { cd: 6, name: ['Salto atrás', 'Leap back'], desc: ['Te alejas de un salto disparando tres saetas.', 'Leap away while firing three bolts.'] },
+  rift: { cd: 9, name: ['Quiebratierra', 'Earthbreaker'], desc: ['Una grieta recta rompe escudos y levanta a quien la pisa.', 'A straight rift breaks shields and throws up whoever stands on it.'] },
+  hook: { cd: 10, name: ['Gancho', 'Grapple'], desc: ['Arrastras hasta ti a tres enemigos y reciben más daño un momento.', 'Drag three enemies to you; they take more damage for a moment.'] },
+  howl: { cd: 14, name: ['Aullido', 'Howl'], desc: ['Los cercanos huyen 2 segundos y tú corres más.', 'Nearby enemies flee for 2 seconds and you run faster.'] },
+  chime: { cd: 16, name: ['Campanada', 'Toll'], desc: ['Un tañido detiene a toda la sala 1,5 segundos y corta sus golpes.', 'One toll stops the whole room for 1.5 seconds and cuts their blows short.'] },
+  wisp: { cd: 12, name: ['Farol errante', 'Wandering light'], desc: ['Una luz te sigue 6 segundos: quema a quien se acerca y prende antorchas.', 'A light follows you for 6 seconds: it burns whoever comes close and lights torches.'] },
+  roots: { cd: 10, name: ['Raíces', 'Roots'], desc: ['Clava al suelo 2,5 segundos a los enemigos de una zona.', 'Pins the enemies in an area to the ground for 2.5 seconds.'] },
+  embers: { cd: 11, name: ['Rastro de brasas', 'Ember trail'], desc: ['Durante 3 segundos dejas fuego por donde pasas.', 'For 3 seconds you leave fire wherever you walk.'] },
+  stillhour: { cd: 18, name: ['Hora quieta', 'Still hour'], desc: ['Enemigos y golpes se quedan congelados 1,5 segundos. Tú no.', 'Enemies and their blows freeze for 1.5 seconds. You do not.'] },
+  tether: { cd: 8, name: ['Cabo tenso', 'Taut line'], desc: ['Te lanza hasta el enemigo o el muro al que apuntas; tu siguiente golpe pega más.', 'Hurls you to the enemy or wall you aim at; your next hits land harder.'] },
+  disc: { cd: 9, name: ['Disco de ida y vuelta', 'Returning disc'], desc: ['Golpea al ir y al volver. Si lo recoges, recarga antes.', 'Hits going out and coming back. Catch it to recharge sooner.'] },
+  fade: { cd: 13, name: ['Desvanecerse', 'Fade'], desc: ['2,5 segundos sin que te persigan, y más rápido. Muévete para no atacar: el golpe que lo termina es crítico.', '2.5 seconds unseen and faster. Keep moving to hold your fire: the hit that ends it is critical.'] },
+  flock: { cd: 15, name: ['Bandada', 'Flock'], desc: ['Unos cuervos distraen a los enemigos y los picotean 3 segundos.', 'Ravens distract enemies and peck at them for 3 seconds.'] },
 };
 /** La tercera habilidad se aprende a este nivel. Desde entonces se llevan las tres. */
 export const THIRD_SKILL = 4;

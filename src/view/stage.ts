@@ -12,6 +12,7 @@ import { Beast, type Figure } from './beast';
 import { foeActor } from './foes';
 import type { Floor } from '../audio/pasos';
 import { ABOVE, Dark } from './dark';
+import { GESTURE, HUE, MemoryView } from './memorias';
 import { Arcs, Particles, ZoneMark, beam, footprint, glow, glowTex } from './fx';
 import { DECK, FLOOD, SINK } from './mine';
 import { ripple } from './alive';
@@ -64,7 +65,7 @@ export class Stage {
   private place?: Place; private room?: Room;
   readonly night = new Dark(); private hemi = new T.HemisphereLight(); private sun = new T.DirectionalLight();
   private foes = new Map<number, Foe>(); private npcs = new Map<number, Figure>(); private zones = new Map<number, ZoneMark>(); private loot = new Map<number, T.Object3D>();
-  private flying = new Map<number, T.Object3D>(); private shell?: T.Mesh;
+  private flying = new Map<number, T.Object3D>(); private shell?: T.Mesh; private mems = new MemoryView(this.bits, this.arcs); private veiled = false;
   private coins: T.InstancedMesh; private bars: T.InstancedMesh; private blobs: T.InstancedMesh; /** Mancha bajo el héroe: más llena que las demás, porque su propio cuerpo tapa el centro. */ private foot = footprint();
   private pile = new T.Group(); private gearKey = ''; private pileKey = -1;
   private focus = new T.Vector3(); private shake = 0; private time = 0; private dist = 22; private heroState = '';
@@ -82,7 +83,7 @@ export class Stage {
     // Las señales aparecen al limpiar la sala: su material se prepara con ella, no en ese momento.
     const sign = emblem('home'); sign.visible = false; this.scene.add(sign);
     this.blobs = inst(new T.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ map: glowTex, color: 0, transparent: true, opacity: 0.8, depthWrite: false }), 30); this.blobs.renderOrder = 1;
-    this.scene.add(this.hemi, this.sun, this.sun.target, this.bits.points, this.arcs.group, this.night.group); for (const l of [this.hemi, this.sun]) l.layers.enable(SHINY); this.scene.fog = new T.Fog(0, 20, 50);
+    this.scene.add(this.mems.group, this.hemi, this.sun, this.sun.target, this.bits.points, this.arcs.group, this.night.group); for (const l of [this.hemi, this.sun]) l.layers.enable(SHINY); this.scene.fog = new T.Fog(0, 20, 50);
     addEventListener('resize', () => this.resize()); this.resize();
   }
   resize() {
@@ -181,6 +182,7 @@ export class Stage {
   climate: Climate = { hour: 'day', weather: 'clear' }; forced?: Climate; private tone?: Grade; private critters?: (t: number, dt: number) => void;
   private now(room: Room): Climate { if (this.forced) return this.forced; if (room.run?.prologue) return { hour: 'day', weather: 'clear' }; const place = room.type === 'village' ? 'village' : room.place === 'forest' || room.place === 'ruins' ? room.place : undefined; return { hour: hourOf(new Date().getHours()), weather: place ? weatherOf(place, place === 'village' ? villageSlot(Date.now()) : room.run!.seed) : 'clear' }; }
   enter(room: Room, p: Profile) {
+    this.mems.clear();
     this.leave(); this.room = room; this.calm = 2; this.slowT = this.slowN = this.first = 0; this.resize(); const pl = this.place = room.region ? trail(room, p) : room.type === 'village' ? village(room, p) : dungeon(room); this.scene.add(pl.group);
     const spot = room.region ?? (room.type === 'village' ? 'village' : room.place); this.climate = this.now(room); this.tone = dress(pl, this.climate, spot, layer('color') && room.type === 'boss' ? bossTone(DEEP[spot]) : layer('color') ? DEEP[spot] : GRADES[spot], [room.hw, room.hd]); { const f = fauna(room, room.run ? room.run.seed + room.run.depth : 3, (x, z) => room.region ? 0 : room.type === 'village' ? groundAt(x, z) : room.tide?.onDeck(x, z) ? DECK : 0); if (f) pl.group.add(f.mesh); this.critters = f?.tick; }
     this.scene.background = new T.Color(pl.bg); const f = this.scene.fog as T.Fog; f.color.set(pl.bg); f.near = pl.fog[0]; f.far = pl.fog[1];
@@ -217,8 +219,8 @@ export class Stage {
       case 'guarded': this.bits.burst(h.x, 1.2, h.z, 0x9fd8ff, 20, 5); break;
       case 'die': this.bits.burst(e.x, 1, e.z, isBoss(e.kind) ? 0xffc030 : 0xb8f0ff, isBoss(e.kind) ? 60 : 16, isBoss(e.kind) ? 8 : 3.5, { life: 0.8 }); if (isBoss(e.kind)) this.jolt(1); if (layer('sparks')) { this.bits.burst(e.x, 0.25, e.z, 0x5a5466, 7, 1.6, { size: 1.9, swell: 1.4, grav: 0, up: 0.5, life: 0.7 }); this.bits.burst(e.x, 0.7, e.z, 0x9fe0ff, 5, 0.35, { size: 0.55, grav: -1.6, up: 1.2, life: 1.1 }); } break;
       case 'swing': this.swing(); break;
-      case 'cast': { const [n, dur] = ({ spin: ['2H_Melee_Attack_Spin', 0.62], charge: ['1H_Melee_Attack_Stab', 0.5], ward: ['Block', 0.4], meteor: ['Spellcast_Raise', 0.7], nova: ['Spellcast_Raise', 0.6], blink: ['Dodge_Forward', 0.3], volley: ['2H_Ranged_Shoot', 0.5], trap: ['PickUp', 0.45], leap: ['Dodge_Backward', 0.4] } as const)[e.id]; this.hero.play(n, { once: true, dur, fade: 0.05, again: true }); if (e.id === 'charge') this.bits.burst(h.x, 0.4, h.z, 0xffd9a0, 16, 3); break; }
-      case 'skill': { const c = { spin: 0x9fd8ff, charge: 0xffd9a0, ward: 0xffd166, meteor: 0xff7a30, nova: 0x8fe4ff, blink: 0xc07aff, volley: 0xbfffa0, trap: 0xbfffa0, leap: 0xbfffa0 }[e.id]; if (e.r) this.arcs.add(e.x, e.z, 0, e.r, 6.283, c, e.id === 'nova' ? 0.55 : 0.35, 0.2); if (e.id === 'meteor' || e.id === 'nova' || e.id === 'blink') this.bits.burst(e.x, 0.8, e.z, c, 34, e.r * 2.2, { life: 0.6 }); if (e.id === 'blink') this.bits.burst(h.x, 1, h.z, c, 18, 3); if (e.r) this.jolt(e.id === 'meteor' ? 0.45 : 0.2); break; }
+      case 'cast': { const [n, dur] = GESTURE[e.id]; this.hero.play(n, { once: true, dur, fade: 0.05, again: true }); if (e.id === 'charge') this.bits.burst(h.x, 0.4, h.z, 0xffd9a0, 16, 3); break; }
+      case 'skill': { const c = HUE[e.id]; if (e.r) this.arcs.add(e.x, e.z, 0, e.r, 6.283, c, e.id === 'nova' ? 0.55 : 0.35, 0.2); if (e.id === 'meteor' || e.id === 'nova' || e.id === 'blink') this.bits.burst(e.x, 0.8, e.z, c, 34, e.r * 2.2, { life: 0.6 }); if (e.id === 'blink') this.bits.burst(h.x, 1, h.z, c, 18, 3); if (e.r) this.jolt(e.id === 'meteor' ? 0.45 : 0.2); break; }
       case 'burst': { const c = SHOT[e.look === 'trap' ? 'bolt' : e.look]; this.arcs.add(e.x, e.z, 0, e.r, 6.283, c, 0.26, 0.15); this.bits.burst(e.x, 0.9, e.z, c, e.look === 'trap' ? 30 : 12, e.r * 2); if (e.look === 'trap') this.jolt(0.35); break; }
       case 'fizzle': this.bits.burst(e.x, 1.1, e.z, SHOT[e.look], 4, 2, { life: 0.25 }); break;
       case 'ward': this.arcs.add(e.x, e.z, 0, 1.7, 6.283, 0xffd166, 0.25, 0.3); this.bits.burst(e.x, 1.2, e.z, 0xffd166, 14, 5); break;
@@ -268,6 +270,9 @@ export class Stage {
       case 'potion': this.sip = 0.7; this.bits.burst(h.x, 0.6, h.z, 0x70ff90, 26, 2, { up: 6, life: 0.8 }); break;
       case 'goldbreak': { const b = this.room!.boss; if (b) this.bits.burst(b.x, 2, b.z, 0xffc030, 60, 8, { up: 7, life: 1 }); this.jolt(0.8); break; }
       case 'open': { const m = this.place!.marks.get(e.u.id); if (m) m.traverse(o => { if ((o as T.Sprite).isSprite) o.visible = false; }); this.bits.burst(e.u.x, 1, e.u.z, 0xffd050, 30, 3.5, { up: 6 }); break; }
+      case 'mem': this.mems.event(e); if (['rift', 'chime', 'hook', 'howl'].includes(e.id)) this.jolt(e.id === 'rift' ? 0.45 : 0.25); break;
+      case 'memory': this.mems.recall(h.x, h.z, e.learned); break;
+      case 'caught': this.bits.burst(e.x, 1, e.z, 0xffc870, 18, 3, { up: 4 }); break;
       case 'saved': this.bits.burst(h.x, 1, h.z, 0xffffff, 50, 6); this.jolt(0.6); break;
       default: break;
     }
@@ -319,7 +324,7 @@ export class Stage {
   /** El hechizo más cercano ocupa el tercer foco mientras vuela: alumbra y da sombra. Entra y sale sin salto. */
   private cast(room: Room, dt: number) {
     const s = this.spell, l = LAMPS.lampAt.value[2]; let best: { x: number; z: number; y: number; c: number; id: number } | undefined, far = 13;
-    const h = room.hero, see = (x: number, z: number, y: number, c: number, id: number) => { const d = Math.hypot(x - h.x, z - h.z); if (d < far) { far = d; best = { x, z, y, c, id }; } }; if (layer('shadows')) { for (const q of room.shots) if (q.look === 'orb' || q.look === 'spark') see(q.x, q.z, 1.2, SHOT[q.look], q.id); for (const z of room.zones) if (z.friendly && !z.charge) see(z.x + (1 - z.t / z.dur) * 2.4, z.z, 0.5 + (1 - z.t / z.dur) * 9, z.r < 2.2 ? 0xc9a6ff : 0xff8a40, z.id); }
+    const h = room.hero, see = (x: number, z: number, y: number, c: number, id: number) => { const d = Math.hypot(x - h.x, z - h.z); if (d < far) { far = d; best = { x, z, y, c, id }; } }; if (layer('shadows')) { for (const q of room.shots) if (q.look === 'orb' || q.look === 'spark') see(q.x, q.z, 1.2, SHOT[q.look], q.id); for (const z of room.zones) if (z.friendly && !z.charge && !z.root) see(z.x + (1 - z.t / z.dur) * 2.4, z.z, 0.5 + (1 - z.t / z.dur) * 9, z.r < 2.2 ? 0xc9a6ff : 0xff8a40, z.id); }
     // Sin hechizo a la vista, el foco libre lo toma el botín bueno, la poción recién bebida o la salida abierta.
     if (layer('glow') && !best) { if (this.sip > 0) { this.sip -= dt; see(h.x, h.z + 0.7, 1, 0x70ff90, -2); } else { for (const q of room.picks) if (q.kind === 'item' && q.item!.rarity > 1) see(q.x, q.z, 1.1, hueOf(q.item!), q.id); if (!best) for (const u of room.uses) if (u.kind === 'exit') see(u.x, u.z, 1.4, 0x8fd8ff, -u.id - 10); } }
     s.k += ((best ? 1 : 0) - s.k) * (1 - Math.exp(-dt * 16)); if (!best || s.k < 0.03) { l.w *= 1 - s.k; return; } l.set(best.x, best.y, best.z, 20 * s.k); LAMPS.lampHue.value[2].set(best.c);
@@ -360,7 +365,7 @@ export class Stage {
       // El empujón ya está hecho en las reglas; aquí se ve recorrer.
       if (f.kick && moved * dt < 1.6) { f.ox = (f.ox ?? 0) + was.x - e.x; f.oz = (f.oz ?? 0) + was.z - e.z; } if (f.ox || f.oz) { const k = Math.exp(-dt * 13); f.ox! *= k; f.oz! *= k; if (Math.abs(f.ox!) + Math.abs(f.oz!) < 0.004) f.ox = f.oz = 0; }
       f.a.root.position.set(e.x + (f.ox ?? 0), rise + f.y, e.z + (f.oz ?? 0)); f.a.root.rotation.y = e.face;
-      if (e.move === 'leap' && e.state === 'wind') f.a.root.position.y = Math.max(0, Math.sin(Math.min(1, Math.max(0, (e.t - 0.25) / 0.45)) * Math.PI) * 1.8);
+      if (e.move === 'leap' && e.state === 'wind') f.a.root.position.y = Math.max(0, Math.sin(Math.min(1, Math.max(0, (e.t - 0.25) / 0.45)) * Math.PI) * 1.8); if (e.air) f.a.root.position.y += Math.sin(Math.min(1, e.air * 2) * Math.PI) * 1.1;
       if (e.state === 'dead' && f.state !== 'dead' && layer('physics')) this.topple(e, f, this.ground(room, up)); this.animate(e, f, moved, d.wind); f.a.update(dt); if (e.state !== 'dead') f.kick = undefined;
       // Solo pisan con ruido los grandes, las élites y los jefes.
       if (f.a.trod && e.state === 'move' && (e.elite || isBoss(e.kind) || e.kind === 'colossus' || e.kind === 'debt') && !wet(e.x, e.z)) { const far = Math.hypot(e.x - h.x, e.z - h.z); if (far < 13) this.onstomp(this.floor(room, e.x, e.z), isBoss(e.kind) ? 1 : e.kind === 'colossus' || e.kind === 'debt' ? 0.75 : 0.4, Math.max(-0.9, Math.min(0.9, (e.x - h.x) / 7)), 1 - far / 15); }
@@ -379,7 +384,7 @@ export class Stage {
     this.night.sync(room, dt, this.time, id => { const a = this.foes.get(id)?.a; return a instanceof Beast ? a.tall : 2.1 * (a?.root.scale.x ?? 1); }); this.bits.points.renderOrder = this.arcs.group.renderOrder = room.dark ? ABOVE : 0; for (const o of this.flying.values()) o.renderOrder = room.dark ? ABOVE : 0;
     for (const l of room.lamps) if (!l.lit && l.t > 0 && Math.random() < 0.5) this.bits.burst(l.x, 1.6, l.z, 0xffb050, 1, 1.2, { up: 2.4, life: 0.4 });
     for (const [id, k] of this.zones) if (!room.zones.some(z => z.id === id)) { if (k.disc) this.throwDisc(k.disc); k.dispose(); this.zones.delete(id); }
-    this.missiles(room);
+    this.missiles(room); this.mems.update(dt); this.mems.group.renderOrder = room.dark ? ABOVE : 0;
     this.carts = this.carts.filter(c => { c.t += dt / 0.55; const d = -1 + c.t * (c.len + 2); c.m.position.set(c.x + Math.sin(c.ang) * d, 0.1, c.z + Math.cos(c.ang) * d); c.m.rotation.y = c.ang - Math.PI / 2; if (c.t < 1) return true; c.m.removeFromParent(); return false; });
     let n = 0; const e = new T.Euler(); const live = new Set<number>();
     for (const p of room.picks) { if (p.kind === 'coin') { if (n < 160) this.coins.setMatrixAt(n++, m.compose(v.set(p.x, p.y + 0.18 + (tide?.wet(p.x, p.z) ? FLOOD - 0.1 : up(p.x, p.z)), p.z), new T.Quaternion().setFromEuler(e.set(1.1, this.time * 3 + p.id, 0)), sc.setScalar(1.35))); } else { live.add(p.id); let o = this.loot.get(p.id); if (!o) { o = this.addLoot(p); this.loot.set(p.id, o); this.scene.add(o); } o.position.set(p.x, p.y + Math.max(0, up(p.x, p.z)), p.z); o.children[0].rotation.y = this.time * 2; o.children[0].position.y = 0.5 + Math.sin(this.time * 3 + p.id) * 0.12; } }
@@ -423,10 +428,12 @@ export class Stage {
       o.position.set(s.x, 1.15, s.z); o.rotation.y = Math.atan2(s.vx, s.vz); if (s.look !== 'bolt' && s.look !== 'knife' && Math.random() < 0.5) this.bits.burst(s.x, 1.1, s.z, SHOT[s.look], 1, 0.6, TRAIL); else if (s.look === 'bolt' && layer('sparks')) this.bits.burst(s.x, 1.15, s.z, 0x9a9468, 1, 0.12, WAKE);
     }
     for (const z of room.zones) if (z.charge) { const o = put(z.id, () => { const g = new T.Group(), k = prop('armas', '~keg', 1.25), f = glow(0xffa040, 0.6, 0.9); k.position.y = 0.42; k.castShadow = true; f.position.y = 1.1; g.add(k, f); return g; }), k = z.t / z.dur; o.position.set(z.x, room.tide?.onDeck(z.x, z.z) ? DECK : 0.02, z.z); o.children[1].scale.setScalar(0.7 + Math.abs(Math.sin(k * k * 26)) * 1.3); o.scale.setScalar(Math.min(1, z.t * 6) * (1 + (k > 0.8 ? (k - 0.8) * 1.2 : 0))); }
-    for (const z of room.zones) if (z.friendly && !z.charge) { const k = z.t / z.dur, o = put(z.id, () => { const g = new T.Group(), c = z.r < 2.2 ? 0xc9a6ff : 0xff8a40; g.add(new T.Mesh(ORB, new T.MeshBasicMaterial({ color: 0xfff4dc, fog: false })), glow(c, 3.2, 0.9)); g.children[0].scale.setScalar(z.r < 2.2 ? 0.26 : 0.42); return g; }); o.position.set(z.x + (1 - k) * 2.4, 0.3 + (1 - k) * 9, z.z - (1 - k) * 1.5); if (Math.random() < 0.6) this.bits.burst(o.position.x, o.position.y, o.position.z, z.r < 2.2 ? 0xc9a6ff : 0xff8a40, 1, 0.5, { life: 0.35, grav: 0, up: 0.2 }); }
+    for (const z of room.zones) if (z.friendly && !z.charge && !z.root) { const k = z.t / z.dur, o = put(z.id, () => { const g = new T.Group(), c = z.r < 2.2 ? 0xc9a6ff : 0xff8a40; g.add(new T.Mesh(ORB, new T.MeshBasicMaterial({ color: 0xfff4dc, fog: false })), glow(c, 3.2, 0.9)); g.children[0].scale.setScalar(z.r < 2.2 ? 0.26 : 0.42); return g; }); o.position.set(z.x + (1 - k) * 2.4, 0.3 + (1 - k) * 9, z.z - (1 - k) * 1.5); if (Math.random() < 0.6) this.bits.burst(o.position.x, o.position.y, o.position.z, z.r < 2.2 ? 0xc9a6ff : 0xff8a40, 1, 0.5, { life: 0.35, grav: 0, up: 0.2 }); }
+    for (const a of room.allies) this.mems.pose(a, put(a.id, () => this.mems.make(a)), this.time);
     for (const t of room.traps) { const o = put(t.id, () => { const g = new T.Group(), m = new T.Mesh(new T.TorusGeometry(0.5, 0.07, 5, 10).rotateX(-Math.PI / 2), new T.MeshLambertMaterial({ color: 0x9aa4b0, flatShading: true })); g.add(m); for (let k = 0; k < 8; k++) { const s = new T.Mesh(new T.ConeGeometry(0.07, 0.3, 4), m.material); s.position.set(Math.sin(k * 0.785) * 0.42, 0.16, Math.cos(k * 0.785) * 0.42); g.add(s); } const l = glow(0xbfffa0, 1.8, 0.4); l.position.y = 0.2; g.add(l); return g; }); o.position.set(t.x, 0.06, t.z); }
     for (const [id, o] of this.flying) if (!live.has(id)) { o.removeFromParent(); this.flying.delete(id); }
     const h = room.hero; if (h.ward > 0 && !this.shell) { this.shell = new T.Mesh(new T.IcosahedronGeometry(1.45, 1), new T.MeshBasicMaterial({ color: 0xffd166, transparent: true, opacity: 0.22, blending: T.AdditiveBlending, depthWrite: false, fog: false, wireframe: true })); this.scene.add(this.shell); }
+    const veiled = h.veil > 0; if (veiled !== this.veiled) { this.veiled = veiled; this.hero.shade(veiled); } if (veiled && Math.random() < 0.3) this.bits.burst(h.x, 0.8, h.z, 0x6a5a9a, 1, 0.7, { size: 1.6, swell: 1, grav: -0.6, up: 0.8, life: 0.6 });
     if (this.shell) { this.shell.visible = h.ward > 0.6 || h.ward > 0 && Math.sin(this.time * 30) > 0; this.shell.position.set(h.x, 1.1, h.z); this.shell.rotation.y = this.time; }
   }
   private camera(room: Room, dt: number) {

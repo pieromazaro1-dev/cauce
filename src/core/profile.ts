@@ -1,6 +1,7 @@
 import { ATTRS, BASES, LEGENDS, LOST, SETS, SLOTS, STATS, baseOf, type AttrId, type Base, type BoonId, type SetId, type Slot, type StatId, type Tx, type EnemyKind } from './data';
 import { MASTERY, ROUTES, TALENTS, type TalentId } from './talents';
 import { CLASSES, THIRD_SKILL, readHero, type Hero, type SkillId } from './hero';
+import { isMem, usable } from './memorias';
 import { MAIN, PER_POINT, backfill, collect, collection, eff, knee, masteryNeed, masteryOpen, nightTrack, node, repTrack, soft, xpNeed, type Faction, type NodeId } from './growth';
 import type { Work } from './contracts';
 import type { Bag } from './bags';
@@ -110,8 +111,8 @@ export function setHero(p: Profile, hero: Hero) {
     if (old.rarity || old.plus || old.lock) store(p, [old]);
   }
 }
-/** Las dos primeras de su clase, siempre; la tercera, con nivel. Una ajena a la clase, nunca. */
-export const skillOpen = (p: Profile, s: SkillId) => { const at = CLASSES[classOf(p)].skills.indexOf(s); return at >= 0 && (at < 2 || p.level >= THIRD_SKILL); };
+/** Las dos primeras de su clase, siempre; la tercera, con nivel. Una Memoria, si se sabe o se lleva puesto lo que la guarda. Una ajena a la clase, nunca. */
+export const skillOpen = (p: Profile, s: SkillId) => { if (isMem(s)) return usable(p, s); const at = CLASSES[classOf(p)].skills.indexOf(s); return at >= 0 && (at < 2 || p.level >= THIRD_SKILL); };
 /** Cambia una habilidad de botón; la que estaba allí ocupa su sitio. */
 export function setSkill(p: Profile, slot: 0 | 1 | 2, s: SkillId) { const at = p.skills.indexOf(s); if (at < 0 || !skillOpen(p, s) || !skillOpen(p, p.skills[slot])) return; p.skills[at] = p.skills[slot]; p.skills[slot] = s; }
 

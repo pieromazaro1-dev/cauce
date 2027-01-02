@@ -6,6 +6,7 @@ import { classOf, newProfile, setHero, stats, store, type Profile } from '../src
 import { baseOf } from '../src/core/data';
 import { defaultHero, type ClassId, type SkillId } from '../src/core/hero';
 import { Rng } from '../src/core/rng';
+import { kit } from '../src/core/memorias';
 
 /** Jugador artificial: esquiva avisos con cierto acierto, se acerca o guarda distancia según su arma, y elige puertas. */
 /** Quien juega con soltura va antes a por quien protege o levanta a los demás. */
@@ -46,8 +47,8 @@ export function playRun(p: Profile, seed: number, skill: number, check?: (r: Roo
         if (!w.shot) { if (d > 1.8) { tx = foe.x; tz = foe.z; } }
         else if (d > w.range * 0.8 || h.atkCd < -0.35) { tx = foe.x; tz = foe.z; }
         else if (d < 3.2) { const a = Math.atan2(h.x - foe.x, h.z - foe.z) + (Math.abs(h.x) > r.hw - 1.5 || Math.abs(h.z) > r.hd - 1.5 ? 1.2 : 0); tx = h.x + Math.sin(a) * 2; tz = h.z + Math.cos(a) * 2; }
-        const good = (s: SkillId) => ({ spin: near(3) > 1, charge: d > 2 && d < 5, ward: near(2.5) > 1, meteor: d < 8, nova: near(3.4) > 0, blink: near(2) > 1, volley: d < 5, trap: d < 4, leap: d < 2 })[s];
-        i.skill = good(p.skills[0]); i.skill2 = good(p.skills[1]); i.skill3 = good(p.skills[2]); i.ult = near(6) > 2 || !!r.boss && d < 6 || h.hp < r.st.maxHp * 0.3; if (h.hp < r.st.maxHp * 0.35) i.potion = true;
+        const good = (s: SkillId) => (({ spin: () => near(3) > 1, charge: () => d > 2 && d < 5, ward: () => near(2.5) > 1, meteor: () => d < 8, nova: () => near(3.4) > 0, blink: () => near(2) > 1, volley: () => d < 5, trap: () => d < 4, leap: () => d < 2, rift: () => d < 5.5, hook: () => near(6.5) > 1 || d > 3 && d < 6.5, howl: () => near(3) > 2 || near(3) > 0 && h.hp < r.st.maxHp * 0.5, chime: () => near(7) > 2 || !!r.boss && d < 6, wisp: () => near(4) > 0, roots: () => d < 7, embers: () => near(3.5) > 0, stillhour: () => near(4) > 1 || !!threat && !!reacted.get(threat.id), tether: () => d > 2.5 && d < 7.5, disc: () => d < 5.5, fade: () => near(3) > 0 && h.hp < r.st.maxHp * 0.5, flock: () => near(5) > 1 || near(3) > 0 }) as Record<SkillId, () => boolean>)[s]();
+        const own = kit(p); i.skill = good(own[0]); i.skill2 = good(own[1]); i.skill3 = good(own[2]); i.ult = near(6) > 2 || !!r.boss && d < 6 || h.hp < r.st.maxHp * 0.3; if (h.hp < r.st.maxHp * 0.35) i.potion = true;
       }
       else if (r.cleared) {
         const loot = r.picks[0], u = r.uses.find(u => !u.used && (u.kind === 'chest' && (u.ref !== 'lamp' || !r.dark) || run.gen && (u.kind === 'hoard' || u.kind === 'altar' || u.kind === 'merchant') || u.kind === 'gold' && (run.keys > 0 || r.type === 'secret' || u.ref === 'free'))) ?? r.uses.filter(u => u.kind === 'door' && u.ref !== 'deep').sort((a, b) => run.gen ? calm(a.to!) - calm(b.to!) : 0)[0] ?? r.uses.find(u => u.kind === 'exit');
