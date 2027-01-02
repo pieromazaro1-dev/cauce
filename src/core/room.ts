@@ -100,7 +100,7 @@ export class Room {
   st: Stats;
   cleared = false;
   time = 0;
-  near: Usable | null = null; /** En la aldea: a quién se nombra, aunque aún no se llegue a tocar. */ facing: Usable | null = null;
+  near: Usable | null = null; /** Lo único que se nombra, aunque aún no se llegue a tocar. */ facing: Usable | null = null;
   /** Exterior de qué zona es. Se anda en paz, como la aldea, y sin expedición. */
   region?: ZoneId; /** Cuánto se sale de lo andable en los exteriores: positivo, en el monte. */ wall?: (x: number, z: number) => number;
   /** Solo en las salas de pelea de las Minas. */
@@ -358,6 +358,8 @@ export class Room {
     this.near = null; let best = 1e9;
     for (const u of this.uses) { if (u.used) continue; const d = Math.hypot(u.x - h.x, u.z - h.z); if (d < u.r + 0.35 && d < best) { best = d; this.near = u; } }
     if (this.type === 'village') { const f = this.facing = focus(this.uses, h.x, h.z, this.facing); this.near = f && within(f, h.x, h.z) ? f : null; }
+    // La grieta es un secreto: no se nombra hasta que se puede empujar.
+    else this.facing = this.cleared ? this.near ?? focus(this.uses.filter(u => u.kind !== 'crack'), h.x, h.z, this.facing) : null;
     const u = this.near as Usable | null;
     if (u && (this.cleared || this.type === 'village') && ((u.auto && best < 1.1) || (i.use && !u.auto))) this.activate(u);
   }

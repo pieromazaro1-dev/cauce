@@ -306,6 +306,19 @@ const GAIT: Record<Hero['cls'], Gait> = {
 const LIMB = { m: { sway: [0.02, 0.03], twist: [0.03, 0.13], arms: 0.05, tilt: 0 }, f: { sway: [0.05, 0.13], twist: [0.015, 0.05], arms: -0.07, tilt: 0.09 } } as const;
 const AXES = [new T.Vector3(1, 0, 0), new T.Vector3(0, 1, 0), new T.Vector3(0, 0, 1)], Q = new T.Quaternion(), V = new T.Vector3();
 
+export const GHOSTLY = 3;
+/** Solo se pinta detrás de algo que esté al menos a un paso por delante: ni el propio cuerpo ni la hierba la encienden. */
+const GHOST = new T.ShaderMaterial({ depthFunc: T.GreaterDepth, depthWrite: false, vertexShader: `varying float rim;
+#include <common>
+#include <skinning_pars_vertex>
+void main() {
+#include <beginnormal_vertex>
+#include <skinbase_vertex>
+#include <skinnormal_vertex>
+#include <begin_vertex>
+#include <skinning_vertex>
+vec4 at = modelViewMatrix * vec4(transformed, 1.); vec3 n = normalize(normalMatrix * objectNormal); rim = 1. - abs(dot(n, normalize(-at.xyz))); gl_Position = projectionMatrix * at; vec4 q = projectionMatrix * (at + vec4(0., 0., 1.1, 0.)); gl_Position.z = q.z / q.w * gl_Position.w; }`,
+  fragmentShader: `varying float rim; void main() { gl_FragColor = vec4(mix(vec3(.1, .14, .3), vec3(.62, .86, 1.), smoothstep(.35, .85, rim)), 1.); }` });
 export class Actor {
   readonly root = new T.Group();
   readonly mat: T.MeshStandardMaterial;
@@ -330,6 +343,10 @@ export class Actor {
     if (t.eyes) add(t.eyes, this.eyes = new T.MeshBasicMaterial({ color: o.eyes ?? 0x7ff0ff }));
     this.root.add(rig); this.root.scale.setScalar((o.scale ?? 1) * 0.92); this.mixer = new T.AnimationMixer(rig); if (typeof id !== 'string') { this.who = id; for (const n of ['hips', 'spine', 'chest', 'head', 'upperarml', 'upperarmr', 'upperlegl', 'upperlegr']) this.learn(t, n); } else for (const n of ['spine', 'chest', 'head']) this.learn(t, n); this.stand();
   }
+  /** Silueta del cuerpo allí donde algo lo tapa. Va en su propia capa: los reflejos y las fotos no la ven. */
+  ghost() {
+    // Primero la sala, luego la silueta y al final el cuerpo: así no se tapa a sí mismo. Cada grupo lleva su propio orden.
+    const l: T.SkinnedMesh[] = []; this.root.traverse(o => { if ((o as T.Group).isGroup) o.renderOrder = 1; const s = o as T.SkinnedMesh; if (s.isSkinnedMesh && s.material !== this.eyes) l.push(s); }); for (const s of l) { const g = new T.SkinnedMesh(s.geometry, GHOST); g.name = 'silueta'; g.bind(s.skeleton, s.bindMatrix); g.frustumCulled = false; g.layers.set(GHOSTLY); g.renderOrder = -1; s.parent!.add(g); } }
   /** Guarda hacia dónde apuntan los ejes del cuerpo vistos desde el hueso padre. */
   private learn(t: Template, name: string) {
     const bone = this.bones.get(name); if (!bone) return; const k = t.names.indexOf(bone.parent?.name ?? ''); const inv = k < 0 ? new T.Quaternion() : new T.Quaternion().setFromRotationMatrix(new T.Matrix4().extractRotation(t.inverses[k]));

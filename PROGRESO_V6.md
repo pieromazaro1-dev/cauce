@@ -3,7 +3,7 @@
 Rama `mundo-y-menus`, creada desde `fase-rpg-9` (`6029496`, versión 0.26.0). Plan: [`prompts-v6/00_MAESTRO.md`](prompts-v6/00_MAESTRO.md).
 **Se publica al cerrar cada fase en verde** (regla del dueño, 2027-01-01; detalle en el maestro, «Publicación»). En línea sigue la 0.26.0.
 
-**Fase actual: 1**, sin cerrar. Fase 0 entregada. El dueño aprobó el 2027-01-01 las cuatro recomendaciones de la Fase 0.
+**Fase actual: 1B**. La 1 está hecha, pero sin publicar: falta la prueba de fluidez con la gráfica libre, que el dueño dejó pendiente el 2027-01-01. Fase 0 entregada. El dueño aprobó el 2027-01-01 las cuatro recomendaciones de la Fase 0.
 
 ## Arranque (apartado 11 del maestro)
 - Rama, commit y versión: confirmados.
@@ -36,6 +36,13 @@ Rama `mundo-y-menus`, creada desde `fase-rpg-9` (`6029496`, versión 0.26.0). Pl
 | 1.7 Pausa y silencio, discretos | `src/ui/ui.css`, `src/ui/ui.ts` | `e2e/mandos.spec.ts`: dibujo de 32 a 36 px, opacidad de 0,6 a 0,7 en reposo, 48 px al tacto, dentro de la zona segura; silencio distinto encendido y apagado | Hecho. De paso, con muesca a los lados el marcador ya no queda debajo ni los avisos pisan las habilidades (simulado, no en teléfono) |
 | 1.8 Partidas antiguas y partida nueva | `e2e/partidas.spec.ts` y arreglos de la batería | Partidas de la 0.25.0 y 0.26.0 sin pérdidas; partida nueva hasta el final de la Cripta | Hecho. Batería completa del 2027-01-01: 187 pruebas pasan y falla la de fluidez (E6). Segunda, con WoW abierto: 205 pasan y falla la de fluidez en el Palacio (E8, arreglado). Falta repetirla con la gráfica libre |
 | 1.9 Salir a la pantalla principal (anexo) | `src/main.ts`, `src/ui/store.ts`, `e2e/salir.spec.ts` (nuevo) | Una prueba de navegador por fila del anexo, con dedo, ratón y teclado, también recargando; salir y continuar 5 veces sin duplicar nada; sin sitio para guardar y con otra pestaña | Hecho, 16 pruebas. Con la sala llena de botín sin guardar se vuelve a como se entró. Con otra pestaña por delante solo se ofrece abrir lo último, como ya pasaba jugando |
+
+## Fase 1B
+| Punto | Archivos | Prueba que lo cierra | Estado |
+|---|---|---|---|
+| 1B.1 Puertas sin ruido visual | `src/core/focus.ts`, `src/core/room.ts`, `src/main.ts`, `src/view/emblems.ts` (nuevo), `src/view/places.ts`, `src/view/stage.ts`, `src/ui/ui.css` | `tests/emblemas.test.ts`, `e2e/puertas.spec.ts`: cero rótulos de lejos, uno de cerca, 0,6 s antes de cruzar, nada a menos de 24 px del héroe, silueta tras un pilar | En curso |
+| 1B.2 Salas oscuras | Por fijar al empezarlo | Las del archivo de la fase | Pendiente |
+| 1B.3 Pasos y esquiva | Por fijar al empezarlo | Las del archivo de la fase | Pendiente |
 
 ## Informe de la Fase 0
 

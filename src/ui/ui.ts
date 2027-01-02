@@ -9,13 +9,14 @@ import { MASTERY, ROUTES, TALENTS, TIERS, ULTS, talentsOf, type TalentId, type U
 import { BASIC, CLASSES, CLOTHS, HAIRS, PASSIVES, SKILLS, SKINS, STYLES, THIRD_SKILL, NAME_MAX, checkName, cleanName, defaultHero, type ClassId, type Hero, type Sex, type SkillId } from '../core/hero';
 import { REMEDIES, brew, canBrew, maxPotions, refill, restock, BUILD, BAG, PRICE, bagFull, buy, buyGood, buyPrice, goodPrice, canPay, canWear, craft, craftCost, equip, fits, needs, recipes, scrapEssence, sell, sellPrice, setCount, stock, itemName, itemStat, learn, maxPlus, respec, classOf, scrap, scrapValue, setSkill, skillOpen, sortBag, spare, stats, talentOpen, upgrade, upgradeCost, weaponDamage, xpNeed, type Item, type Profile } from '../core/profile';
 import { SHEET, anatomy, better, confirm, promising, drafted, sheet, withItem, withPoints, type Draft, type Sheet, type SheetId } from '../core/sheet';
-import { COURT, DEEP, GROVE, LAST, NEWS, ORDER, STONE, ZONES, type RemedyId } from '../core/run';
+import { COURT, DEEP, GROVE, LAST, NEWS, ORDER, STONE, ZONES, type RemedyId, type RoomType } from '../core/run';
 import { QUESTS, bounty, openQuests, questDone, tracked, type Quest } from '../core/quests';
 import type { Room } from '../core/room';
 import { WHO, type Line } from '../core/story';
 import { CHAPTERS, CLUES, FILM, MYSTERIES, chapter, known, loreOf, noteOf, NOTES } from '../core/lore';
 import { play } from './audio';
-import { LOADS, wanted, type Goal } from '../core/goal';
+import { BEHIND, RISK, LOADS, wanted, type Goal } from '../core/goal';
+import { EMBLEMS, SIGNS, emblemSvg } from '../core/emblems';
 import { GOODS, type Good } from '../core/goods';
 import { news } from '../core/news';
 import type { Loot, Outcome } from '../core/outcome';
@@ -254,6 +255,8 @@ export const questPanel = (p: Profile, mug: (k: EnemyKind) => string, moved: () 
     on(b, '[data-x]', () => done()); on(b, '[data-t]', x => { tab = x.dataset.t as 'd' | 'q' | 'b' | 'r'; draw(); b.scrollTop = 0; }); on(b, '[data-film]', () => { done(); replay!(); }); on(b, '[data-f]', x => { p.track = x.dataset.f; moved(); draw(); });
   }; draw(); return b;
 });
+/** Qué significa cada señal, con sus llamas: la lista completa de las puertas. */
+export const signsPanel = () => dialog<void>('', done => { const b = el(`<div class="card signs"><h2>${L('Señales de las puertas', 'Door signs')}</h2><p>${L('La señal dice qué hay detrás. Las llamas, cuánto peligro: ninguna es una sala tranquila y tres, mucho.', 'The sign tells what lies behind. The flames tell the danger: none is a quiet room, three is a lot.')}</p><ul>${SIGNS.map(s => `<li>${emblemSvg(s, s in BEHIND ? BEHIND[s as RoomType][0] : 0)}<span><b>${tx(EMBLEMS[s].name)}</b><small>${s === 'home' ? L('Vuelves con lo que llevas', 'You leave with what you carry') : s === 'deep' ? L('Otro piso, más difícil', 'Another floor, harder') : `${tx(RISK[BEHIND[s as RoomType][0]])} · ${tx(BEHIND[s as RoomType][1])}`}</small></span></li>`).join('')}</ul><button class="go" data-x>${L('Cerrar', 'Close')}</button></div>`); on(b, '[data-x]', () => done()); return b; });
 export function settingsPanel(extra: () => { label: string; id: string }[], changed: () => void): Promise<string> {
   return dialog('', done => {
     const box = el('<div class="card"></div>'); let graphics = false; const draw = () => {

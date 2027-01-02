@@ -53,9 +53,6 @@ for (const [how, view, touch] of [['PC', { width: 1280, height: 720 }, false], [
   else { await expect.poll(async () => (await tags(p)).text).toBe('E Hablar con Tomo'); await expect(p.locator('#hud .use')).toBeHidden(); await p.keyboard.press('KeyE'); }
   await expect(p.locator('.say')).toBeVisible(); await c.close();
 });
-test('en las salas las dos puertas siguen con su rótulo, también en PC y desde lejos', async ({ browser, baseURL }) => {
-  for (const [view, touch] of [[{ width: 1280, height: 720 }, false], [{ width: 390, height: 844 }, true], [{ width: 844, height: 390 }, true]] as const) { const c = await browser.newContext({ baseURL, locale: 'es-ES', viewport: view, hasTouch: touch, isMobile: touch }), p = await c.newPage(); await start(p); await enter(p, sala); for (const z of [2, -2, -4]) { await stand(p, 0, z); await p.waitForTimeout(700); const d = await p.evaluate(() => { const g = (window as any).__vh; return g.room.uses.filter((u: any) => u.kind === 'door').map((u: any) => { const e = g.labels.get(u.id), b = e.getBoundingClientRect(); return getComputedStyle(e).visibility === 'visible' && b.top >= 0 && b.bottom <= innerHeight && b.left >= 0 && b.right <= innerWidth; }); }); expect(d, `${view.width} z ${z}`).toEqual([true, true]); } await c.close(); }
-});
 const pelea = { ...sala, type: 'combat', next: ['treasure', 'elite'], foes: 3 };
 const abierto = (p: Page) => p.locator('.menu').getAttribute('aria-expanded');
 test('menú: se abre, lleva a cada pantalla en dos toques y se cierra al elegir, al tocar fuera y con Atrás', async ({ page }) => {

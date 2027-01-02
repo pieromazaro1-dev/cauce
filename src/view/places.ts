@@ -1,3 +1,6 @@
+import { BEHIND } from '../core/goal';
+import { signOf } from '../core/emblems';
+import { emblem } from './emblems';
 import { bed, BRIDGE, FEAST, GATES, HOMES, SPOTS, STALL, river, hill, source } from '../core/village';
 import * as T from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -99,8 +102,12 @@ function hang(group: T.Group, name: string, x: number, y: number, z: number) {
   return (dt: number, room: Room) => { const h = room.hero; who[0][0].set(h.x, 0.5, h.z); who[1][0].set(h.x, 1.4, h.z); c.step(dt, at, home, who, 0, 0.7); };
 }
 
+/** Altura y fondo de la señal de una salida, desde su sitio en el suelo. */
+export const signAt = (u: Usable): [number, number] => u.auto ? [2.9, -0.25] : u.ref === 'way' ? [3.1, 0.1] : [2.3, -0.9];
+
 /** Señal visible de cada cosa con la que se puede interactuar. */
 export function mark(u: Usable, group: T.Group, marks: Map<number, T.Object3D>, b?: Batch) {
+  const sign = signOf(u);
   const g = new T.Group(); g.position.set(u.x, 0, u.z);
   const add = (o: T.Object3D, y = 0) => { o.position.y += y; g.add(o); return o; };
   /** Un cofre se ve desde la entrada: la niebla apenas lo cubre. El falso lleva el mismo material, para no delatarse. */
@@ -117,6 +124,8 @@ export function mark(u: Usable, group: T.Group, marks: Map<number, T.Object3D>, 
   if (u.kind === 'exit' && u.ref === 'way') add(waystone());
   if (u.kind === 'exit') { add(beam(0x8fd8ff, 2.6, 5.5, 0.75)); add(glow(0x8fd8ff, 4, 0.6), 0.6); }
   if (u.kind === 'door') { add(beam(0xffe2a0, 2.6, 4, 0.55)); add(glow(0xffd080, 3.6, 0.5), 1.4); }
+  // La señal: sobre el arco si lo hay; si no, en su propio poste. Inclinada hacia la cámara.
+  if (sign) { const e = emblem(sign, u.auto ? BEHIND[u.to!][0] : 0), [y, z] = signAt(u); e.position.set(0, y, z); e.rotation.x = -0.62; if (!u.auto) { e.scale.setScalar(0.8); const post = new T.Mesh(new T.CylinderGeometry(0.11, 0.16, y, 6), surface({ color: 0x6a6878, tint: false })); post.position.set(0, y / 2, z - 0.2); post.castShadow = true; if (u.ref !== 'way') g.add(post); } g.add(e); }
   if (u.kind === 'site') { add(prop('aldea', 'resource_lumber', 3)); add(beam(0xffd166, 1.8, 3.4, 0.4)); }
   if (u.kind === 'crypt') { const c = u.ref === 'forest' ? 0x9ae060 : u.ref === 'ruins' ? 0xffe090 : u.ref === 'mines' ? 0x4ad8e0 : u.ref === 'palace' ? 0xffc85a : 0xa070ff; add(beam(c, 2.6, 4, 0.22)); add(glow(c, 5, 0.3), 1.6); }
   if (g.children.length) { group.add(g); marks.set(u.id, g); }

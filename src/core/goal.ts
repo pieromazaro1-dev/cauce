@@ -65,7 +65,6 @@ export const BEHIND: Record<RoomType, [number, Tx]> = {
   combat: [2, ['Un favor', 'A favour']], elite: [3, ['Objeto y favor', 'Item and favour']], treasure: [1, ['Cofres', 'Chests']], shrine: [0, ['Vida o favor', 'Health or favour']], merchant: [0, ['Compras', 'Goods for coins']], story: [0, ['Un encuentro', 'A meeting']],
   dark: [3, ['Cofre y favor', 'Chest and favour']], flood: [2, ['Cofre y favor', 'Chest and favour']], sleeper: [2, ['Cofre y favor', 'Chest and favour']], hoard: [3, ['Muchas monedas', 'Lots of coins']], boss: [3, ['Gran botín', 'Great loot']], secret: [0, ['Tesoro', 'Treasure']], village: [0, ['', '']] };
 export const RISK: Tx[] = [['Sin peligro', 'No danger'], ['Peligro bajo', 'Low danger'], ['Peligro medio', 'Medium danger'], ['Peligro alto', 'High danger']];
-export const WEIGHS: Tx[] = [['Peso: ligero', 'Load: light'], ['Peso: medio', 'Load: medium'], ['Peso: alto', 'Load: heavy']];
 /** Estado de la carga, para la barra: icono y palabra; el color lo pone la barra. */
 export const LOADS: { icon: string; name: Tx }[] = [{ icon: '👣', name: ['ligero', 'light'] }, { icon: '⚖', name: ['cargado', 'loaded'] }, { icon: '🪨', name: ['pesado', 'heavy'] }];
 /** Lo que cambia de verdad al pasar de un estado a otro. Las cifras salen de las reglas. */

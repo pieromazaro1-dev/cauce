@@ -6,7 +6,8 @@ import type { Enemy, Ev, Pickup, Room, Usable } from '../core/room';
 import type { Who } from '../core/story';
 import { defaultHero, type Hero } from '../core/hero';
 import { drawIcon } from './relics';
-import { Actor, loaded, piece, prop, type CharId, type Wear } from './assets';
+import { Actor, GHOSTLY, loaded, piece, prop, type CharId, type Wear } from './assets';
+import { emblem } from './emblems';
 import { Beast, type Figure } from './beast';
 import { foeActor } from './foes';
 import { Arcs, Particles, ZoneMark, beam, footprint, glow, glowTex } from './fx';
@@ -75,7 +76,9 @@ export class Stage {
     prop('mazmorra', 'coin'); this.coins = inst(coin, surface({ map: piece('mazmorra', 'coin').mat.map, tint: false, body: true }), 160); // Material propio: si lo compartiera con las salas, se recalcularía en cada fotograma.
     this.coins.castShadow = false;
     this.bars = inst(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({ depthTest: false, transparent: true, fog: false }), 40); this.bars.renderOrder = 9;
-    this.scene.add(this.foot);
+    this.scene.add(this.foot); this.cam.layers.enable(GHOSTLY);
+    // Las señales aparecen al limpiar la sala: su material se prepara con ella, no en ese momento.
+    const sign = emblem('home'); sign.visible = false; this.scene.add(sign);
     this.blobs = inst(new T.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ map: glowTex, color: 0, transparent: true, opacity: 0.8, depthWrite: false }), 30); this.blobs.renderOrder = 1;
     this.scene.add(this.hemi, this.sun, this.sun.target, this.bits.points, this.arcs.group); for (const l of [this.hemi, this.sun]) l.layers.enable(SHINY); this.scene.fog = new T.Fog(0, 20, 50);
     addEventListener('resize', () => this.resize()); this.resize();
@@ -85,7 +88,7 @@ export class Stage {
   }
   start(h: Hero | null) { this.dress(h ?? look); }
   /** Cambia el personaje entero: clase, sexo, peinado y colores. */
-  dress(h: Hero, wear: Wear = {}) { look = { ...h }; this.dressed = JSON.stringify(wear); const old = this.hero; this.hero = new Actor(look, { wear }); if (old) { this.hero.root.position.copy(old.root.position); this.hero.root.rotation.copy(old.root.rotation); this.hero.root.visible = old.root.visible; old.dispose(); } (this.studio?.scene ?? this.scene).add(reflectable(this.hero.root)); this.hero.bones.get('chest')!.add(this.pile); this.gearKey = ''; }
+  dress(h: Hero, wear: Wear = {}) { look = { ...h }; this.dressed = JSON.stringify(wear); const old = this.hero; this.hero = new Actor(look, { wear }); if (old) { this.hero.root.position.copy(old.root.position); this.hero.root.rotation.copy(old.root.rotation); this.hero.root.visible = old.root.visible; old.dispose(); } this.hero.ghost(); (this.studio?.scene ?? this.scene).add(reflectable(this.hero.root)); this.pile.renderOrder = 1; this.hero.bones.get('chest')!.add(this.pile); this.gearKey = ''; }
   private dressed = '{}'; private icons = new Map<string, string>();
   /** Icono de un objeto. Se pinta una vez y se guarda. */
   icon(base: string, p: Profile, paint = true): string {
@@ -400,7 +403,8 @@ export class Stage {
     if (this.shell) { this.shell.visible = h.ward > 0.6 || h.ward > 0 && Math.sin(this.time * 30) > 0; this.shell.position.set(h.x, 1.1, h.z); this.shell.rotation.y = this.time; }
   }
   private camera(room: Room, dt: number) {
-    const h = room.hero, w = this.dist * Math.tan(this.cam.fov * Math.PI / 360) * this.cam.aspect, lim = Math.max(0, room.hw + 1.2 - w), k = 1 - Math.exp(-dt * 6); let tx = Math.max(-lim, Math.min(lim, h.x)), tz = Math.max(-room.hd + 5, Math.min(room.hd - 3.5, h.z - 0.6));
+    // Con la sala limpia se mira más hacia el fondo: las señales de las puertas salen de debajo del marcador.
+    const ahead = room.cleared && !!room.run && room.type !== 'boss', h = room.hero, w = this.dist * Math.tan(this.cam.fov * Math.PI / 360) * this.cam.aspect, lim = Math.max(0, room.hw + 1.2 - w), k = 1 - Math.exp(-dt * 6); let tx = Math.max(-lim, Math.min(lim, h.x)), tz = Math.max(-room.hd + (ahead ? 3.6 : 5), Math.min(room.hd - 3.5, h.z - (ahead ? 1.9 : 0.6)));
     if (room.boss && (this.cam.aspect < 1 || room.boss.kind === 'matron' || room.boss.kind === 'archivist')) { tx = tx * 0.75 + room.boss.x * 0.25; const q = this.cam.aspect < 1 ? 0.25 : 0.34; tz = tz * (1 - q) + room.boss.z * q; }
     this.focus.x += (tx - this.focus.x) * k; this.focus.z += (tz - this.focus.z) * k; this.shake = Math.max(0, this.shake - dt * 2.4); const s = this.shake * this.shake * 0.9;
     this.cam.position.set(this.focus.x + Math.sin(this.time * 61) * s, this.dist * 0.76, this.focus.z + this.dist * 0.65 + Math.cos(this.time * 53) * s); this.cam.lookAt(this.focus.x, 0.6, this.focus.z);
