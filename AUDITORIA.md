@@ -1,6 +1,6 @@
 # Auditoría · `fase-rpg-9`
 
-Fecha: 2027-01-02, versión 0.28.0. `fase-rpg-9` es la rama oficial y de ella sale la web; el resto, en [`RAMAS.md`](RAMAS.md). Es el juego principal: https://pieromazaro1-dev.github.io/valdehondo/.
+Fecha: 2027-01-02, versión 0.29.0. `fase-rpg-9` es la rama oficial y de ella sale la web; el resto, en [`RAMAS.md`](RAMAS.md). Es el juego principal: https://pieromazaro1-dev.github.io/valdehondo/.
 
 ## Cola de 8 mejoras
 | Mejora | Versión | Rama | Estado |
@@ -1073,3 +1073,15 @@ Botones de combate nuevos. Ni daño, ni esperas, ni teclas cambian: `npm run equ
 **Sin probar:** iPhone real, app de Android con esta versión y personas. **Privacidad:** sin cambios. Recursos nuevos: iconos propios.
 
 **Publicada en la 0.28.0** el 2027-01-02, por la regla del dueño de publicar al cerrar cada fase en verde.
+
+## Encargo v6, fase 4 (0.29.0)
+
+Menú de Pausa nuevo y Ajustes en cinco secciones. Ninguna opción se ha perdido. Las reglas del juego no cambian: `npm run equilibrio` da el mismo resultado.
+
+**Pruebas:** 502 reglas. Navegador en Chrome y en el motor de Safari: 274 de 274. Fluidez con el procesador 4 veces más lento: pasa en los seis escenarios. Las partidas guardadas de la 0.25.0 y la 0.26.0 abren sin perder nada.
+
+**Teléfono real:** un POCO M7 Pro 5G, con Chrome. La Pausa cabe entera, aparece en 47 ms de mediana y el teclado no tapa el nombre.
+
+**Sin probar:** iPhone real, app de Android con esta versión y personas. **Privacidad:** sin cambios. Sin recursos de terceros nuevos.
+
+**Publicada en la 0.29.0** el 2027-01-02, por la regla del dueño de publicar al cerrar cada fase en verde.
