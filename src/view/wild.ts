@@ -8,6 +8,7 @@ import type { RoomType } from '../core/run';
 import { MAX_PATCHES, PLATE, SPROUT } from '../core/wilds';
 import { Batch } from './assets';
 import { Shafts, Flames, Motes, turf } from './alive';
+import { ABOVE } from './dark';
 import { anchors, glow } from './fx';
 import { FLOOD, flood } from './mine';
 import { reflectable } from './mirror';
@@ -153,7 +154,7 @@ export function vault(room: Room, group: T.Group, tint: number): Tick {
   const spike = mergeGeometries(holes.map(([x, z]) => new T.ConeGeometry(0.1, 1, 5).translate(x, 0.5, z))), up = new T.InstancedMesh(spike, surface({ color: 0xd0d8e8, flat: true, tint: false, kind: KIND.metal, clear: true }), n), rim = new T.Shape([[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => new T.Vector2(a * PLATE, b * PLATE))); rim.holes.push(new T.Path([[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => new T.Vector2(a * (PLATE - 0.14), b * (PLATE - 0.14)))));
   const edge = new T.InstancedMesh(new T.ShapeGeometry(rim).rotateX(-HALF), new T.MeshBasicMaterial({ transparent: true, depthWrite: false, fog: false }), n); edge.renderOrder = 2; for (const m of [up, edge]) { m.frustumCulled = false; m.userData.own = true; } up.castShadow = true; plate.material = TRAP; group.add(plate, up, edge);
   const M = new T.Matrix4(), c = new T.Color(), rise = s.cells.map(() => -1);
-  return (t, dt) => { s.cells.forEach((q, k) => { const mine = q.g === s.turn, want = mine && s.phase === 'up' ? 0.05 : mine && s.phase === 'warn' ? -0.82 : -1.05; rise[k] += (want - rise[k]) * Math.min(1, dt * (want > 0 ? 30 : 8)); up.setMatrixAt(k, M.makeTranslation(q.x, rise[k], q.z)); edge.setMatrixAt(k, M.makeTranslation(q.x, 0.14, q.z)); edge.setColorAt(k, c.set(mine && s.phase !== 'rest' ? 0xff4a30 : 0x3a3448).multiplyScalar(mine && s.phase === 'warn' ? 0.6 + Math.abs(Math.sin(t * 10)) * 0.4 : 1)); }); up.instanceMatrix.needsUpdate = edge.instanceMatrix.needsUpdate = true; if (edge.instanceColor) edge.instanceColor.needsUpdate = true; };
+  return (t, dt) => { edge.renderOrder = room.dark ? ABOVE : 2; s.cells.forEach((q, k) => { const mine = q.g === s.turn, want = mine && s.phase === 'up' ? 0.05 : mine && s.phase === 'warn' ? -0.82 : -1.05; rise[k] += (want - rise[k]) * Math.min(1, dt * (want > 0 ? 30 : 8)); up.setMatrixAt(k, M.makeTranslation(q.x, rise[k], q.z)); const show = room.dark && !(mine && s.phase !== 'rest') ? 0 : 1; edge.setMatrixAt(k, M.makeScale(show, 1, show).setPosition(q.x, 0.14, q.z)); edge.setColorAt(k, c.set(mine && s.phase !== 'rest' ? 0xff4a30 : 0x3a3448).multiplyScalar(mine && s.phase === 'warn' ? 0.6 + Math.abs(Math.sin(t * 10)) * 0.4 : 1)); }); up.instanceMatrix.needsUpdate = edge.instanceMatrix.needsUpdate = true; if (edge.instanceColor) edge.instanceColor.needsUpdate = true; };
 }
 /** Piedra de camino: la misma en las cinco zonas. */
 export function waystone(): T.Object3D { const g = new T.Group(), m = mesh([[new T.CylinderGeometry(0.85, 0.95, 0.24, 8).translate(0, 0.12, 0), 0x6a6878], [new T.CylinderGeometry(0.28, 0.46, 2.3, 5).translate(0, 1.35, 0), 0x8f8ca0], [new T.DodecahedronGeometry(0.34, 0).translate(0, 2.55, 0), 0x8f8ca0], ...[0.8, 1.3, 1.8].map((y): Bit => [box(0.3, 0.1, 0.1, 0, y, 0.42 - y * 0.06), 0xc8ffa8])]), l = glow(0xb8ff90, 2.6, 0.6); l.position.set(0, 1.5, 0.4); g.add(m, l); return g; }

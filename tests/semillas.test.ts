@@ -55,9 +55,9 @@ describe('semilla compartible', () => {
 });
 
 describe('sucesos', () => {
-  it('sala oscura: a oscuras pegan más; acercarse a los faroles devuelve la luz, aturde y abre el cofre', () => {
+  it('sala oscura: a oscuras pegan más; quedarse junto a las antorchas devuelve la luz, aturde y abre el cofre', () => {
     const { r } = run('crypt', 'dark', 11); expect(r.lamps.length).toBe(3); expect(r.dark).toBe(true); wait(r, 1); const e = r.enemies[0], hard = r.blow(e);
-    for (const l of r.lamps) { r.hero.hp = 1e4; r.hero.x = l.x; r.hero.z = l.z + 0.8; r.step(1 / 60, { x: 0, z: 0 }); } expect(r.dark).toBe(false); expect(r.light).toBe(1); expect(hard / r.blow(e)).toBeCloseTo(1.25); slay(r); expect(r.cleared).toBe(true);
+    for (const l of r.lamps) { r.hero.hp = 1e4; r.hero.x = l.x; r.hero.z = l.z + 0.8; expect(l.lit).toBe(false); wait(r, 0.6); expect(l.lit).toBe(true); } expect(r.dark).toBe(false); expect(hard / r.blow(e)).toBeCloseTo(1.25); slay(r); expect(r.cleared).toBe(true);
     const c = r.uses.find(u => u.kind === 'chest')!; (r as any).activate(c); expect(c.used).toBe(true);
     const q = run('crypt', 'dark', 11).r; slay(q); const c2 = q.uses.find(u => u.kind === 'chest')!; q.events.length = 0; (q as any).activate(c2); expect(c2.used).toBe(false); expect(q.events.some(e => e.t === 'shut')).toBe(true);
   });

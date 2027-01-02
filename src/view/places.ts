@@ -112,7 +112,12 @@ export function mark(u: Usable, group: T.Group, marks: Map<number, T.Object3D>, 
   const add = (o: T.Object3D, y = 0) => { o.position.y += y; g.add(o); return o; };
   /** Un cofre se ve desde la entrada: la niebla apenas lo cubre. El falso lleva el mismo material, para no delatarse. */
   const seen = (n: string) => { const c = prop('mazmorra', n); c.material = surface({ map: (c.material as T.MeshStandardMaterial).map, clear: true }); return c; };
-  if (u.kind === 'chest') add(seen('chest')).userData.shy = u.ref === 'mimic';
+  // El de la Penumbra es de hierro negro, con brasas dentro y una tira encendida bajo la tapa.
+  if (u.kind === 'chest' && u.ref === 'lamp') {
+    const c = prop('mazmorra', 'chest_gold', 1.12); c.material = surface({ color: 0x3a3646, tint: false, kind: KIND.metal, clear: true }); add(c);
+    const ember = new T.MeshBasicMaterial({ color: 0xff7a28, fog: false }); for (const [w, h, d, y] of [[1.98, 0.08, 1.7, 0.8], [0.34, 0.3, 1.74, 0.72]]) { const m = new T.Mesh(new T.BoxGeometry(w, h, d), ember); m.userData.own = true; m.position.z = 0.03; add(m, y); } add(glow(0xff6a20, 3.2, 0.26), 0.9);
+  }
+  else if (u.kind === 'chest') add(seen('chest')).userData.shy = u.ref === 'mimic';
   if (u.kind === 'gold') { add(seen('chest_gold')); add(glow(0xffc83c, 4, 0.35), 1); }
   if (u.kind === 'cursed') { const c = prop('mazmorra', 'chest_gold'); c.material = surface({ map: (c.material as T.MeshStandardMaterial).map, color: 0xb070ff, clear: true }); add(c); add(glow(0xa040ff, 4.4, 0.6), 1); }
   if (u.kind === 'bag') { const c = prop('mazmorra', 'coin_stack_medium', 0.9); c.position.y = 0.18; g.add(c); const sack = new T.Mesh(new T.SphereGeometry(0.5, 10, 7, 0, 6.3, 0.75, 2.4).scale(1, 0.85, 1), surface({ color: 0x8a5a34 })); sack.position.y = 0.36; sack.castShadow = true; g.add(sack); add(beam(0xffd060, 1.1, 6, 0.55)); add(glow(0xffc83c, 3.4, 0.5), 0.8); }

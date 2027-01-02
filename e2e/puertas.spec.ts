@@ -23,6 +23,11 @@ for (const [w, h, touch] of SIZES) test(`de lejos nada escrito; de cerca un solo
   }
   await c.close();
 });
+test('todas las salidas tienen nombre: piedra de camino, a casa y más hondo (E9)', async ({ page }) => {
+  const errors: string[] = []; page.on('pageerror', e => errors.push(e.message)); await start(page); await go(page, { depth: 3 });
+  for (const [kind, ref, text] of [['exit', 'way', 'Piedra de camino'], ['exit', undefined, 'A casa'], ['door', 'deep', 'Más hondo']] as const) { await page.evaluate(([kind, ref]) => { const r = (window as any).__vh.room, u = r.uses.find((u: any) => u.kind === 'exit' || u.ref === 'deep'); u.kind = kind; u.ref = ref; u.auto = false; u.id = 9000 + Math.round(performance.now()); r.hero.x = u.x * 0.8; r.hero.z = u.z * 0.85; }, [kind, ref] as const); await expect(page.locator('#labels .lbl:not(.off)')).toContainText(text); }
+  expect(errors).toEqual([]);
+});
 test('si un pilar tapa al héroe se ve su silueta, y al descubierto no', async ({ page }) => {
   await start(page); const seen: string[] = [];
   for (const zone of ZONES) { await go(page, { zone, type: 'combat', seed: 11 });

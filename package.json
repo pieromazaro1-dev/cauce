@@ -13,6 +13,7 @@
     "e2e": "playwright test",
     "app": "npm run build && cap sync android",
     "equilibrio:armas": "vite build --ssr tests/armas.ts --outDir node_modules/.eqa --logLevel error && node node_modules/.eqa/armas.js",
+    "equilibrio:penumbra": "vite build --ssr tests/penumbra.ts --outDir node_modules/.eqp --logLevel error && node node_modules/.eqp/penumbra.js",
     "equilibrio": "vite build --ssr tests/equilibrio.ts --outDir node_modules/.eq --logLevel error && node node_modules/.eq/equilibrio.js"
   },
   "devDependencies": {

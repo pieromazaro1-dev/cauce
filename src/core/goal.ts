@@ -52,6 +52,7 @@ export function goal(p: Profile, r: Room, step?: Step, keys = false, tutor?: Tut
   const tip = tutor?.room === r ? tutor.say : undefined; if (tip) return { kind: 'lesson', ...tip };
   const boss = r.boss; if (boss && boss.gold > 0) return { kind: 'quest', text: ['Rompe su armadura de monedas', 'Break its coin armour'] };
   if (boss) { const n = ENEMIES[boss.kind].name; return { kind: 'quest', text: [`Vence a ${n[0]}`.replace('a El ', 'al ').replace('a La ', 'a la '), `Defeat ${n[1].replace(/^The /, 'the ')}`] }; }
+  const torches = r.lamps.filter(l => l.lit).length; if (torches < r.lamps.length) return { kind: 'quest', text: [`Enciende las antorchas · ${torches} de ${r.lamps.length}`, `Light the torches · ${torches} of ${r.lamps.length}`] };
   if (!r.cleared) { if (run.prologue) return { kind: 'quest', text: ['Sal de la Cripta', 'Get out of the Crypt'] }; const w = where(run); return { kind: 'quest', text: [`${w[0]} · Sobrevive`, `${w[1]} · Survive`] }; }
   const doors = r.uses.filter(is('door')).length, out = r.uses.some(is('exit'));
   if (r.uses.some(is('bag'))) return { kind: 'quest', text: ['Recoge tu bolsa', 'Pick up your bag'], to: is('bag') };
@@ -63,7 +64,7 @@ export function goal(p: Profile, r: Room, step?: Step, keys = false, tutor?: Tut
 /** Qué hay tras cada puerta: peligro de 0 a 3, y lo que se saca. */
 export const BEHIND: Record<RoomType, [number, Tx]> = {
   combat: [2, ['Un favor', 'A favour']], elite: [3, ['Objeto y favor', 'Item and favour']], treasure: [1, ['Cofres', 'Chests']], shrine: [0, ['Vida o favor', 'Health or favour']], merchant: [0, ['Compras', 'Goods for coins']], story: [0, ['Un encuentro', 'A meeting']],
-  dark: [3, ['Cofre y favor', 'Chest and favour']], flood: [2, ['Cofre y favor', 'Chest and favour']], sleeper: [2, ['Cofre y favor', 'Chest and favour']], hoard: [3, ['Muchas monedas', 'Lots of coins']], boss: [3, ['Gran botín', 'Great loot']], secret: [0, ['Tesoro', 'Treasure']], village: [0, ['', '']] };
+  dark: [3, ['Cofre de la Penumbra', 'Gloom Chest']], flood: [2, ['Cofre y favor', 'Chest and favour']], sleeper: [2, ['Cofre y favor', 'Chest and favour']], hoard: [3, ['Muchas monedas', 'Lots of coins']], boss: [3, ['Gran botín', 'Great loot']], secret: [0, ['Tesoro', 'Treasure']], village: [0, ['', '']] };
 export const RISK: Tx[] = [['Sin peligro', 'No danger'], ['Peligro bajo', 'Low danger'], ['Peligro medio', 'Medium danger'], ['Peligro alto', 'High danger']];
 /** Estado de la carga, para la barra: icono y palabra; el color lo pone la barra. */
 export const LOADS: { icon: string; name: Tx }[] = [{ icon: '👣', name: ['ligero', 'light'] }, { icon: '⚖', name: ['cargado', 'loaded'] }, { icon: '🪨', name: ['pesado', 'heavy'] }];

@@ -24,9 +24,9 @@ test('un código mal copiado o de una zona cerrada lo dice y no gasta nada', asy
   await partida(page, { gate: 0, gate2: 0, gateRuins: 0, gateForest: 0, bossKills: 0 }); const usar = async (c: string) => { await abre(page, 'map'); await page.fill('[data-code]', c); await page.locator('.seed button').click(); };
   await usar('AAA-AAA-AAA'); await expect(page.locator('#toasts')).toContainText('no vale'); expect(await val(page, 'g.room.run ?? null')).toBe(null);
 });
-test('sala oscura: los faroles se encienden al acercarse', async ({ page }) => {
+test('sala oscura: las antorchas se encienden quedándose al lado', async ({ page }) => {
   await partida(page); await ir(page, 'dark'); await expect(page.locator('#banner')).toContainText('Sala oscura'); expect(await val(page, 'g.room.dark')).toBe(true); for (let k = 0; k < 3; k++) { await page.evaluate(k => { const r = (window as any).__vh.room, l = r.lamps[k]; r.hero.inv = 99; r.hero.x = l.x; r.hero.z = l.z + 0.9; }, k); await expect.poll(() => val(page, `g.room.lamps[${k}].lit`)).toBe(true); }
-  await expect(page.locator('#toasts')).toContainText('Vuelve la luz'); expect(await val(page, 'g.room.light')).toBe(1);
+  await expect(page.locator('#toasts')).toContainText('Vuelve la luz'); expect(await val(page, 'g.room.dark')).toBe(false);
 });
 test('élite dormido: el cofre se abre sin ruido y el golpe a traición lo despierta', async ({ page }) => {
   await partida(page); await ir(page, 'sleeper'); expect(await val(page, 'g.room.enemies.filter(e => e.asleep).length')).toBe(1); await page.evaluate(() => { const r = (window as any).__vh.room, u = r.uses.find((u: any) => u.kind === 'stab'); r.hero.x = u.x; r.hero.z = u.z + 1.2; }); await expect(page.locator('.use')).toContainText('traición'); await page.locator('.use').tap(); await expect(page.locator('#banner')).toContainText('despertado'); expect(await val(page, 'g.room.cleared')).toBe(false);

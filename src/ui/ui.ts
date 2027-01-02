@@ -305,6 +305,8 @@ export const outcome = (p: Profile, o: Outcome, face?: string) => dialog<void>(`
 });
 
 // ---------- Avisos ----------
+/** ¿Hay algún aviso en pantalla? Los consejos esperan: dos juntos taparían «¡Esquiva!». */
+export const telling = () => toasts.childElementCount > 0;
 export function toast(html: string) { while (toasts.children.length > 1) toasts.firstChild!.remove(); const t = el(`<div class="toast">${html}</div>`); toasts.append(t); setTimeout(() => t.remove(), 2900); }
 export function banner(a: string, b = '') { $('#banner').replaceChildren(el(`<div><h2>${a}</h2><p>${b}</p></div>`)); }
 const pool = Array.from({ length: 18 }, () => nums.appendChild(el('<div class="num"><i></i></div>'))); let ni = 0;

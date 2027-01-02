@@ -20,6 +20,7 @@ import { villageSlot, weatherOf, type Climate } from '../core/sky';
 import { hourOf } from '../core/today';
 import { river } from '../core/village';
 import { trail } from './trail';
+import { ABOVE, Dark } from './dark';
 import { dungeon, footing, groundAt, mark, RIVER_Y, village, type Place } from './places';
 import { finished, hueOf } from './brillo';
 import { AIR, LAMPS, MIST, SKIN, enrich, plain, richer, samples, simpler, surface } from './surface';
@@ -60,7 +61,7 @@ export class Stage {
   readonly glass = new Mirror(); readonly lens = new Lens(); get calls() { return this.lens.calls; } get tris() { return this.lens.tris; } readonly bits = new Particles(); readonly arcs = new Arcs();
   hero!: Actor;
   private place?: Place; private room?: Room;
-  private hemi = new T.HemisphereLight(); private sun = new T.DirectionalLight();
+  readonly night = new Dark(); private hemi = new T.HemisphereLight(); private sun = new T.DirectionalLight();
   private foes = new Map<number, Foe>(); private npcs = new Map<number, Figure>(); private zones = new Map<number, ZoneMark>(); private loot = new Map<number, T.Object3D>();
   private flying = new Map<number, T.Object3D>(); private shell?: T.Mesh;
   private coins: T.InstancedMesh; private bars: T.InstancedMesh; private blobs: T.InstancedMesh; /** Mancha bajo el héroe: más llena que las demás, porque su propio cuerpo tapa el centro. */ private foot = footprint();
@@ -80,11 +81,11 @@ export class Stage {
     // Las señales aparecen al limpiar la sala: su material se prepara con ella, no en ese momento.
     const sign = emblem('home'); sign.visible = false; this.scene.add(sign);
     this.blobs = inst(new T.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ map: glowTex, color: 0, transparent: true, opacity: 0.8, depthWrite: false }), 30); this.blobs.renderOrder = 1;
-    this.scene.add(this.hemi, this.sun, this.sun.target, this.bits.points, this.arcs.group); for (const l of [this.hemi, this.sun]) l.layers.enable(SHINY); this.scene.fog = new T.Fog(0, 20, 50);
+    this.scene.add(this.hemi, this.sun, this.sun.target, this.bits.points, this.arcs.group, this.night.group); for (const l of [this.hemi, this.sun]) l.layers.enable(SHINY); this.scene.fog = new T.Fog(0, 20, 50);
     addEventListener('resize', () => this.resize()); this.resize();
   }
   resize() {
-    const w = innerWidth, h = innerHeight; this.renderer.setPixelRatio(this.ratio); this.renderer.setSize(w, h, false); AIR.px.value = h * this.ratio / 2; this.glass.resize(w * 0.42, h * 0.42); this.lens.resize(w * this.ratio, h * this.ratio, this.renderer); this.cam.aspect = w / h; this.dist = (w < h ? 25 : 19.5) * (this.room?.type === 'village' ? 1.1 : 1); this.cam.updateProjectionMatrix();
+    const w = innerWidth, h = innerHeight; this.renderer.setPixelRatio(this.ratio); this.renderer.setSize(w, h, false); AIR.px.value = h * this.ratio / 2; this.night.least.value = 7 * this.ratio; this.glass.resize(w * 0.42, h * 0.42); this.lens.resize(w * this.ratio, h * this.ratio, this.renderer); this.cam.aspect = w / h; this.dist = (w < h ? 25 : 19.5) * (this.room?.type === 'village' ? 1.1 : 1); this.cam.updateProjectionMatrix();
   }
   start(h: Hero | null) { this.dress(h ?? look); }
   /** Cambia el personaje entero: clase, sexo, peinado y colores. */
@@ -320,8 +321,8 @@ export class Stage {
   sync(room: Room, dt: number) {
     this.time += dt; AIR.time.value = this.time; const h = room.hero, H = this.hero, pl = this.place!;
     // En las Minas el suelo tiene dos alturas: sobre la tarima, o con los pies en el agua.
-    const tide = room.tide, home = room.type === 'village' && !room.region, wet = (x: number, z: number) => home ? groundAt(x, z) < RIVER_Y + 0.02 : !!tide?.wet(x, z), up = (x: number, z: number) => tide ? tide.onDeck(x, z) ? DECK : -SINK * tide.level : home ? groundAt(x, z) : 0, soft = Math.min(1, dt * 12), dark = room.light;
-    this.dim += (dark - this.dim) * Math.min(1, dt * 5); if (tide || room.lamps.length) { this.hemi.intensity = pl.hemi[2] * this.dim; this.sun.intensity = pl.sun[1] * this.dim; } this.lift += (up(h.x, h.z) - this.lift) * soft;
+    const tide = room.tide, home = room.type === 'village' && !room.region, wet = (x: number, z: number) => home ? groundAt(x, z) < RIVER_Y + 0.02 : !!tide?.wet(x, z), up = (x: number, z: number) => tide ? tide.onDeck(x, z) ? DECK : -SINK * tide.level : home ? groundAt(x, z) : 0, soft = Math.min(1, dt * 12), dark = room.dark ? 0.55 : 1;
+    this.dim += (dark - this.dim) * Math.min(1, dt * 5); if (tide || room.lamps.length || this.dim < 0.999) { this.hemi.intensity = pl.hemi[2] * this.dim; this.sun.intensity = pl.sun[1] * this.dim; } this.lift += (up(h.x, h.z) - this.lift) * soft;
     H.root.position.set(h.x, this.lift, h.z); H.root.rotation.y = h.face;
     if (h.state === 'dodge') { if (this.heroState !== 'dodge') H.play('Dodge_Forward', { once: true, dur: 0.42, fade: 0.04, again: true }); }
     else if (h.state === 'skill') { /* la animación la pone el aviso de cada habilidad */ }
@@ -355,7 +356,9 @@ export class Stage {
     for (const u of room.uses) { const n = this.npcs.get(u.id); if (n) { const d = Math.hypot(h.x - u.x, h.z - u.z), a = this.busy(u, n, d, dt) ?? Math.atan2(h.x - u.x, h.z - u.z); n.root.rotation.y += Math.atan2(Math.sin(a - n.root.rotation.y), Math.cos(a - n.root.rotation.y)) * Math.min(1, dt * 5); n.update(dt); shadow(u.x, u.z, 1.9); } if (!pl.marks.has(u.id) && ['door', 'exit', 'bag', 'chest', 'gold', 'note'].includes(u.kind)) mark(u, pl.group, pl.marks); }
     this.bars.count = bar; this.bars.instanceMatrix.needsUpdate = true; if (this.bars.instanceColor) this.bars.instanceColor.needsUpdate = true; this.blobs.count = blob; this.blobs.instanceMatrix.needsUpdate = true;
 
-    for (const z of room.zones) { let k = this.zones.get(z.id); if (!k) { k = new ZoneMark(z.shape, z.r, z.len, z.ang, z.x, z.z, z.friendly, z.inr, z.raise, z.half); if (tide) k.mesh.position.y = DECK + 0.05; if (z.shape === 'flood') k.mesh.visible = false; if (z.disc) k.disc = z; if (z.row) k.mesh.position.y = 0.17; this.zones.set(z.id, k); this.scene.add(k.mesh); } k.set(z.t / z.dur); }
+    for (const z of room.zones) { let k = this.zones.get(z.id); if (!k) { k = new ZoneMark(z.shape, z.r, z.len, z.ang, z.x, z.z, z.friendly, z.inr, z.raise, z.half); if (tide) k.mesh.position.y = DECK + 0.05; if (z.shape === 'flood') k.mesh.visible = false; if (z.disc) k.disc = z; if (z.row) k.mesh.position.y = 0.17; this.zones.set(z.id, k); this.scene.add(k.mesh); } k.set(z.t / z.dur); k.mesh.renderOrder = room.dark ? ABOVE : 2; }
+    this.night.sync(room, dt, this.time, id => { const a = this.foes.get(id)?.a; return a instanceof Beast ? a.tall : 2.1 * (a?.root.scale.x ?? 1); }); this.bits.points.renderOrder = this.arcs.group.renderOrder = room.dark ? ABOVE : 0; for (const o of this.flying.values()) o.renderOrder = room.dark ? ABOVE : 0;
+    for (const l of room.lamps) if (!l.lit && l.t > 0 && Math.random() < 0.5) this.bits.burst(l.x, 1.6, l.z, 0xffb050, 1, 1.2, { up: 2.4, life: 0.4 });
     for (const [id, k] of this.zones) if (!room.zones.some(z => z.id === id)) { if (k.disc) this.throwDisc(k.disc); k.dispose(); this.zones.delete(id); }
     this.missiles(room);
     this.carts = this.carts.filter(c => { c.t += dt / 0.55; const d = -1 + c.t * (c.len + 2); c.m.position.set(c.x + Math.sin(c.ang) * d, 0.1, c.z + Math.cos(c.ang) * d); c.m.rotation.y = c.ang - Math.PI / 2; if (c.t < 1) return true; c.m.removeFromParent(); return false; });
@@ -363,7 +366,7 @@ export class Stage {
     for (const p of room.picks) { if (p.kind === 'coin') { if (n < 160) this.coins.setMatrixAt(n++, m.compose(v.set(p.x, p.y + 0.18 + (tide?.wet(p.x, p.z) ? FLOOD - 0.1 : up(p.x, p.z)), p.z), new T.Quaternion().setFromEuler(e.set(1.1, this.time * 3 + p.id, 0)), sc.setScalar(1.35))); } else { live.add(p.id); let o = this.loot.get(p.id); if (!o) { o = this.addLoot(p); this.loot.set(p.id, o); this.scene.add(o); } o.position.set(p.x, p.y + Math.max(0, up(p.x, p.z)), p.z); o.children[0].rotation.y = this.time * 2; o.children[0].position.y = 0.5 + Math.sin(this.time * 3 + p.id) * 0.12; } }
     this.coins.count = n; this.coins.instanceMatrix.needsUpdate = true; for (const [id, o] of this.loot) if (!live.has(id)) { o.removeFromParent(); this.loot.delete(id); }
 
-    const near = [...pl.lights].sort((a, b) => Math.hypot(a[0] - h.x, a[2] - h.z) - Math.hypot(b[0] - h.x, b[2] - h.z)); [0, 1].forEach(k => { const s = near[k], l = LAMPS.lampAt.value[k + 1]; if (s) { l.set(s[0] * 0.88, s[1], s[2] * 0.94, (34 + Math.sin(this.time * 9 + k * 4) * 2 + Math.sin(this.time * 23 + k * 2) * 1.5) * (s[4] ? 1.25 : this.dim > 0.95 ? 1 : this.dim * 0.4)); LAMPS.lampHue.value[k + 1].set(s[3]); } else l.w = 0; }); this.cast(room, dt); this.occlude(room);
+    const near = [...pl.lights].sort((a, b) => (room.dark ? (b[4] ?? 0) - (a[4] ?? 0) : 0) || Math.hypot(a[0] - h.x, a[2] - h.z) - Math.hypot(b[0] - h.x, b[2] - h.z)); [0, 1].forEach(k => { const s = near[k], l = LAMPS.lampAt.value[k + 1]; if (s) { l.set(s[0] * 0.88, s[1], s[2] * 0.94, (34 + Math.sin(this.time * 9 + k * 4) * 2 + Math.sin(this.time * 23 + k * 2) * 1.5) * (s[4] ? 1.25 : this.dim > 0.95 ? 1 : this.dim * 0.4)); LAMPS.lampHue.value[k + 1].set(s[3]); } else l.w = 0; }); this.cast(room, dt); this.occlude(room);
     { const l = LAMPS.lampAt.value[0]; l.set(h.x, 3.4, h.z + 0.6, l.w); } AIR.gust.value = (this.place!.sky?.[1] ?? 1) * (1 + 0.35 * Math.sin(this.time * 0.29) + 0.2 * Math.sin(this.time * 0.71)); pl.tick?.(this.time, dt); this.critters?.(this.time, dt); this.bits.update(dt); this.arcs.update(dt); this.camera(room, dt); this.rush(room, dt); this.riverside(room, dt);
   }
   private steps = new Map<number, { x: number; z: number; t: number }>(); onsplash = () => {}; /** Cada zancada en seco: qué suelo pisa y cuánto lleva encima. */ onstep: (on: 'earth' | 'grass' | 'sand' | 'slab' | 'plank' | 'marble', load: number) => void = () => {};
@@ -376,6 +379,8 @@ export class Stage {
   }
   private tasks = new Map<number, { x: number; z: number; next: number; face: number }>();
   /** Lo que hace cada vecino cuando nadie le habla: andar, o su oficio a su ritmo. Devuelve hacia dónde mira. */
+  /** Las antorchas de la sala oscura crepitan flojo, encendidas o no, por el lado en que están. */
+  embers(r: Room): [number, number] { let d = 99, s = 0; for (const l of r.lamps) { const q = Math.hypot(l.x - r.hero.x, l.z - r.hero.z); if (q < d) { d = q; s = (l.x - r.hero.x) / 5; } } return [Math.max(0, 1 - d / 11) * 0.45, Math.max(-0.9, Math.min(0.9, s))]; }
   private busy(u: Usable, n: Figure, d: number, dt: number): number | undefined {
     let k = this.tasks.get(u.id); if (!k) this.tasks.set(u.id, k = { x: u.x, z: u.z, next: this.time + 1 + u.id % 5, face: 0 });
     const dx = u.x - k.x, dz = u.z - k.z, v = Math.hypot(dx, dz) / Math.max(dt, 0.001); k.x = u.x; k.z = u.z; n.root.position.set(u.x, 0, u.z);

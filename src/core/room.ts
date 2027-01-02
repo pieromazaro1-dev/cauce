@@ -70,6 +70,8 @@ export interface Missile { id: number; look: Shot['look']; x: number; z: number;
 export interface Trap { id: number; x: number; z: number; t: number }
 export type PickKind = 'coin' | 'iron' | 'silver' | 'cloth' | 'essence' | 'heart' | 'item' | 'key' | 'name' | 'page';
 export interface Pickup { id: number; kind: PickKind; x: number; z: number; y: number; vx: number; vz: number; vy: number; age: number; item?: Item; name?: string; lure?: number }
+/** Sala oscura: cuánto alumbra cada antorcha y el halo del héroe, y cuánto se tarda en prender. */
+export const TORCH = 5, HALO = 1.5, KINDLE = 0.5;
 export type UseKind = 'chest' | 'gold' | 'cursed' | 'altar' | 'merchant' | 'crack' | 'ferran' | 'exit' | 'door' | 'npc' | 'crypt' | 'closed' | 'site' | 'shop' | 'note' | 'hoard' | 'stab' | 'bag' | 'well' | 'road' | 'sign' | 'spot';
 export interface Usable { id: number; kind: UseKind; x: number; z: number; r: number; used: boolean; ref?: string; to?: RoomType; auto?: boolean }
 export type Ev =
@@ -107,8 +109,8 @@ export class Room {
   tide?: Tide;
   /** Solo en las salas de pelea del Palacio. */
   tax?: Toll; private tollT = 0; private tideCd = 6; private glints = 0;
-  /** Faroles de la sala oscura. */
-  lamps: { x: number; z: number; lit: boolean }[] = [];
+  /** Antorchas de la sala oscura. `t`: cuánto lleva el héroe prendiéndola. */
+  lamps: { x: number; z: number; lit: boolean; t: number }[] = [];
   /** Obstáculos de la propia sala, y los macizos que le dan forma: lo demás son cofres y gente. */
   solid = new Set<Obstacle>(); walls = new Set<Obstacle>(); private spots: P[] = [];
   /** Azar del botín, aparte del de la pelea: esquivar mejor o peor no cambia lo que cae. */
@@ -147,9 +149,11 @@ export class Room {
   /** El Palacio ya empieza alto: su peligro sube a la mitad de ritmo. */
   get weight() { return this.run?.night ? nightWeight(this.run.night) : steep(this.danger) * (this.place === 'palace' ? 0.55 : 1) + ZONES[this.place].base; }
   /** Alguien ha apagado la luz de la sala. */
-  /** Cuánta luz hay: 1 si no pasa nada. */
-  get light() { return this.enemies.some(e => e.kind === 'snuffer' && e.calls > 0 && e.state !== 'dead') ? 0.3 : this.lamps.some(l => !l.lit) ? 0.12 + 0.88 * this.lamps.filter(l => l.lit).length / this.lamps.length : 1; }
-  get dark() { return this.lamps.some(l => !l.lit) || this.enemies.some(e => e.kind === 'snuffer' && e.calls > 0 && e.state !== 'dead'); }
+  /** A oscuras solo se ve junto a una antorcha encendida o pegado al héroe. Las reglas preguntan aquí; el dibujo usa los mismos radios. */
+  seen(x: number, z: number) { return !this.dark || Math.hypot(x - this.hero.x, z - this.hero.z) < HALO || !this.snuffed && this.lamps.some(l => l.lit && Math.hypot(x - l.x, z - l.z) < TORCH); }
+  /** Un Farolero ha soplado: hasta vencerlo no alumbra ninguna luz. */
+  get snuffed() { return this.enemies.some(e => e.kind === 'snuffer' && e.calls > 0 && e.state !== 'dead'); }
+  get dark() { return this.lamps.some(l => !l.lit) || this.snuffed; }
   /** Defensa contra el suelo de la zona: el bálsamo de Ágata la da para una expedición. */
   private get soft() { return this.run?.remedy === 'balm' ? 0.5 : 1; }
   private wet(o: { x: number; z: number }) { return !!this.tide?.wet(o.x, o.z); }
@@ -203,7 +207,7 @@ export class Room {
     const crack = d === s.secretAt && !s.secretDone && this.type !== 'secret', at: P[] = [[0, -2], [2.2, -2], [0, -5]];
     if (made) {
       const m = plan(seed, this.place, this.type, s.next.length === 1 ? 1 : 2, crack ? swap : 0), hot = FIGHTS.includes(this.type); this.hw = m.hw; this.hd = m.hd; this.hero.z = m.hd - 1.6; this.spots = m.spots; at.splice(0, m.uses.length, ...m.uses);
-      this.obstacles = [...m.posts, ...m.tombs, ...m.walls]; this.walls = new Set(m.walls); this.lamps = m.lamps.map(([x, z]) => ({ x, z, lit: false }));
+      this.obstacles = [...m.posts, ...m.tombs, ...m.walls]; this.walls = new Set(m.walls); this.lamps = m.lamps.map(([x, z]) => ({ x, z, lit: false, t: 0 }));
       if (m.spikes.length && this.foes) this.spikes = new Spikes(m.spikes); if (m.slabs.length) this.tax = new Toll(m.slabs, true); if (m.decks.length) this.tide = this.type === 'flood' ? new Pool(m.decks, swap === 1 ? 1 : -1) : new Tide(m.decks, swap === 1 ? 1 : -1, true);
       if (this.place === 'forest' && hot) { this.thorns = new Thorns(true); for (const [x, z, q] of m.briars) this.thorns.grow(x, z, q, 60, 0.4); } if (this.place === 'ruins' && (this.type === 'combat' || this.type === 'elite')) this.sun = new Sun(true);
     }
@@ -245,13 +249,13 @@ export class Room {
 
   private wave() {
     // Ir cargado llama a una élite por sala: más peligro, mejor botín.
-    const lure = !this.lured && this.type === 'combat' && this.burden > 0 && !!this.run!.depth;
+    const clear = this.type === 'dark' ? 5 : 4.5, lure = !this.lured && this.type === 'combat' && this.burden > 0 && !!this.run!.depth;
     for (let [kind, elite] of this.waves[this.nextWave++] ?? []) {
       const call = lure && !this.lured; if (call) { this.lured = true; elite = (['swift', 'armored', 'explosive', 'frost', 'twin'] as const)[this.rng.int(this.foes ? 5 : 3)]; }
       let x = 0, z = -4;
       // Los sitios vienen con la sala; solo se salta el que quede encima del héroe.
-      const k = isBoss(kind) ? -1 : this.spots.findIndex(([x, z]) => Math.hypot(x - this.hero.x, z - this.hero.z) > 4.5); if (k >= 0) { const [q] = this.spots.splice(k, 1); [x, z] = q; this.spots.push(q); }
-      else for (let k = 0; k < 20 && !isBoss(kind); k++) { x = this.rng.range(-this.hw + 1.2, this.hw - 1.2); z = this.rng.range(-this.hd + 1.5, 3); if (Math.hypot(x - this.hero.x, z - this.hero.z) > 4.5 && !this.blocked(x, z, 0.7)) break; }
+      const k = isBoss(kind) ? -1 : this.spots.findIndex(([x, z]) => Math.hypot(x - this.hero.x, z - this.hero.z) > clear); if (k >= 0) { const [q] = this.spots.splice(k, 1); [x, z] = q; this.spots.push(q); }
+      else for (let k = 0; k < 20 && !isBoss(kind); k++) { x = this.rng.range(-this.hw + 1.2, this.hw - 1.2); z = this.rng.range(-this.hd + 1.5, 3); if (Math.hypot(x - this.hero.x, z - this.hero.z) > clear && !this.blocked(x, z, 0.7)) break; }
       const e = this.spawn(kind, x, z, elite); if (call) this.events.push({ t: 'lured', id: e.id });
     }
   }
@@ -296,7 +300,7 @@ export class Room {
     this.stepHero(dt, i);
     for (const e of [...this.enemies]) this.stepEnemy(e, dt);
     this.loud(this.hero.moving > 0.3 && this.hero.state !== 'dodge' ? WEIGHT.step[this.burden] * dt : this.hero.state === 'dodge' ? 0 : -WEIGHT.hush * dt); this.stepShots(dt); this.stepTraps(dt); this.stepTide(dt); this.stepToll(dt); this.stepGround(dt);
-    this.stepLamps();
+    this.stepLamps(dt);
     this.stepZones(dt);
     this.stepPicks(dt);
     this.enemies = this.enemies.filter(e => e.state !== 'dead' || e.t < 2.2);
@@ -359,9 +363,9 @@ export class Room {
     for (const u of this.uses) { if (u.used) continue; const d = Math.hypot(u.x - h.x, u.z - h.z); if (d < u.r + 0.35 && d < best) { best = d; this.near = u; } }
     if (this.type === 'village') { const f = this.facing = focus(this.uses, h.x, h.z, this.facing); this.near = f && within(f, h.x, h.z) ? f : null; }
     // La grieta es un secreto: no se nombra hasta que se puede empujar.
-    else this.facing = this.cleared ? this.near ?? focus(this.uses.filter(u => u.kind !== 'crack'), h.x, h.z, this.facing) : null;
+    else this.facing = this.cleared ? this.near ?? focus(this.uses.filter(u => u.kind !== 'crack' && this.seen(u.x, u.z)), h.x, h.z, this.facing) : null;
     const u = this.near as Usable | null;
-    if (u && (this.cleared || this.type === 'village') && ((u.auto && best < 1.1) || (i.use && !u.auto))) this.activate(u);
+    if (u && (this.cleared || this.type === 'village') && ((u.auto && best < 1.1 && !this.dark) || (i.use && !u.auto))) this.activate(u);
   }
   private tryAttack() {
     const h = this.hero, w = baseOf(this.p.gear.weapon.base).weapon!; if (h.atkCd > 0) return;
@@ -555,7 +559,7 @@ export class Room {
     if (this.vigil) { this.vigil = false; n *= 0.45; this.events.push({ t: 'guarded' }); }
     const warded = h.ward > 0; if (warded) { n *= 0.3; this.events.push({ t: 'ward', x: h.x, z: h.z }); if (from) this.land(from, this.power(1.2), true, true, Math.atan2(from.x - h.x, from.z - h.z)); }
     n = Math.max(1, Math.round(n * taken(this.st.armor) * (has(this.p, 'leadheart') && this.burden === 2 ? 0.65 : 1) * (has(this.p, 'stoneface') && this.still > 0.8 ? 0.6 : 1) * (this.boon('thorns') ? 0.88 : 1) * (classOf(this.p) === 'warrior' ? 1 - 0.05 * Math.min(4, this.targets().filter(e => this.gap(e) < 3).length) : 1) * (this.tal('lastbreath') && h.hp < this.st.maxHp * 0.3 ? 0.8 : 1))); this.lastHit = from ? from.kind + (from.elite ? '+' : '') : by;
-    h.hp -= n; h.inv = 0.7; this.charge(n / this.st.maxHp * 40); this.events.push({ t: 'hurt', n, ...(from ? { a: Math.atan2(h.x - from.x, h.z - from.z) } : {}) });
+    for (const l of this.lamps) l.t = 0; h.hp -= n; h.inv = 0.7; this.charge(n / this.st.maxHp * 40); this.events.push({ t: 'hurt', n, ...(from ? { a: Math.atan2(h.x - from.x, h.z - from.z) } : {}) });
     if (this.frostCd <= 0 && has(this.p, 'lastwinter')) { this.frostCd = 6; for (const e of this.targets()) if (!isBoss(e.kind) && this.gap(e) < 3) this.stagger(e, 1.5); this.events.push({ t: 'skill', id: 'nova', r: 3, x: h.x, z: h.z }); }
     if (from?.kind === 'thief' && !from.loot && from.state !== 'dead') this.steal(from);
     if (from?.elite === 'frost' || from?.kind === 'drowned') h.chill = 1.6;
@@ -823,16 +827,16 @@ export class Room {
     const r = this.run;
     if (u.kind === 'bag') { const b = bagAt(this.p, r!); u.used = true; if (b) { this.p.bags = this.p.bags.filter(o => o !== b); r!.coins += b.coins; this.events.push({ t: 'bag', coins: b.coins, x: u.x, z: u.z }); } return; }
     if (u.kind === 'stab') { const e = this.enemies.find(e => e.asleep); u.used = true; if (e) { this.hero.face = Math.atan2(e.x - this.hero.x, e.z - this.hero.z); this.events.push({ t: 'swing', combo: 2 }); this.damage(e, e.max * 0.14, true, true); } return; }
-    if (u.ref === 'lamp' && this.dark) { this.events.push({ t: 'shut' }); return; }
+    if (u.ref === 'lamp' && (this.dark || !this.cleared)) { this.events.push({ t: 'shut' }); return; }
     if (u.kind === 'gold' && this.type !== 'secret' && u.ref !== 'free') { if (!r!.keys) { this.events.push({ t: 'use', u }); return; } r!.keys--; }
     if (u.kind === 'chest' && u.ref === 'mimic') { u.used = true; this.obstacles = this.obstacles.filter(o => o.x !== u.x || o.z !== u.z); const e = this.spawn('mimic', u.x, u.z); this.cleared = false; this.ambush = true; this.events.push({ t: 'mimic', id: e.id }); return; }
     if (['chest', 'gold', 'cursed'].includes(u.kind)) {
       u.used = true; const luck = this.st.luck + this.danger * DANGER.luck + ZONES[this.place].luck;
-      const [coins, items, min] = u.kind === 'chest' ? [7, 1, 0] : u.kind === 'gold' ? [12, 1, 2] : [Math.max(14, Math.round(this.st.carry * 0.8)), 2, 1];
+      const gloom = u.ref === 'lamp', [coins, items, min] = gloom ? [15, 1, 2] : u.kind === 'chest' ? [7, 1, 0] : u.kind === 'gold' ? [12, 1, 2] : [Math.max(14, Math.round(this.st.carry * 0.8)), 2, 1];
       for (let k = 0; k < (this.run!.prologue ? Math.max(coins, Math.ceil(this.st.carry * 1.05) - this.coins) : coins); k++) this.drop('coin', u.x, u.z + 0.9);
       if (this.run!.prologue) { this.drop('item', u.x, u.z + 0.9, { uid: this.p.nextUid++, base: CLASSES[classOf(this.p)].gift, rarity: 1, plus: 0, affixes: [['crit', 5]], need: 1 }); this.events.push({ t: 'open', u }); return; }
-      for (let k = 0; k < items; k++) this.drop('item', u.x, u.z + 0.9, this.make(this.fate, luck + 0.05, min, this.place));
-      const find = ZONES[this.place].find; if (find && u.kind === 'gold') this.drop(find, u.x, u.z + 0.9);
+      for (let k = 0; k < items; k++) this.drop('item', u.x, u.z + 0.9, this.make(this.fate, luck + (gloom ? 0.12 : 0.05), min, this.place));
+      const find = ZONES[this.place].find; if (find && (gloom || u.kind === 'gold')) this.drop(find, u.x, u.z + 0.9); if (gloom) for (let k = 0; k < 2; k++) this.drop('essence', u.x, u.z + 0.9);
       if (u.kind === 'chest' && this.fate.next() < 0.5) this.drop('key', u.x, u.z + 0.9);
       this.events.push({ t: 'open', u }); return;
     }
@@ -846,8 +850,8 @@ export class Room {
     const u = this.uses.find(u => u.kind === 'hoard' && !u.used); if (!u) return; u.used = true; for (let k = Math.round(this.st.carry * (all ? 1.15 : 0.45)); k > 0; k--) this.drop('coin', u.x, u.z + 0.9); this.events.push({ t: 'open', u });
     if (all) { const luck = this.st.luck + this.danger * DANGER.luck + ZONES[this.place].luck; this.drop('item', u.x, u.z + 0.9, this.make(this.fate, luck + 0.05, 1, this.place)); this.cleared = false; this.ambush = true; this.wave(); }
   }
-  /** Los faroles se prenden al acercarse. El fogonazo aturde a quien esté al lado. */
-  private stepLamps() { for (const l of this.lamps) if (!l.lit && Math.hypot(l.x - this.hero.x, l.z - this.hero.z) < 1.3) { l.lit = true; this.events.push({ t: 'lamp', x: l.x, z: l.z, left: this.lamps.filter(o => !o.lit).length }); for (const e of this.targets()) if (!e.asleep && Math.hypot(e.x - l.x, e.z - l.z) < 4.5) this.stagger(e, 1.1); } }
+  /** Las antorchas prenden tras medio segundo a su lado; un golpe lo interrumpe. El fogonazo aturde a quien esté cerca. */
+  private stepLamps(dt: number) { for (const l of this.lamps) if (!l.lit) { const by = this.hero.state !== 'dead' && Math.hypot(l.x - this.hero.x, l.z - this.hero.z) < 1.5; l.t = by ? l.t + dt : Math.max(0, l.t - dt * 2); if (l.t < KINDLE) continue; l.lit = true; this.events.push({ t: 'lamp', x: l.x, z: l.z, left: this.lamps.filter(o => !o.lit).length }); for (const e of this.targets()) if (!e.asleep && Math.hypot(e.x - l.x, e.z - l.z) < 4.5) this.stagger(e, 1.1); } }
   /** Cargar demasiado tiempo demasiado peso atrae al Cobrador. */
   private stepDebt(dt: number) {
     const e = this.enemies.find(e => e.kind === 'debt'), h = this.hero;

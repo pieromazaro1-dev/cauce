@@ -51,7 +51,7 @@ export function playRun(p: Profile, seed: number, skill: number, check?: (r: Roo
       }
       else if (r.cleared) {
         const loot = r.picks[0], u = r.uses.find(u => !u.used && (u.kind === 'chest' && (u.ref !== 'lamp' || !r.dark) || run.gen && (u.kind === 'hoard' || u.kind === 'altar' || u.kind === 'merchant') || u.kind === 'gold' && (run.keys > 0 || r.type === 'secret' || u.ref === 'free'))) ?? r.uses.filter(u => u.kind === 'door' && u.ref !== 'deep').sort((a, b) => run.gen ? calm(a.to!) - calm(b.to!) : 0)[0] ?? r.uses.find(u => u.kind === 'exit');
-        // Los faroles: en cuanto queda tranquilo, o de paso en plena pelea si juega bien.
+        // Las antorchas: en cuanto queda tranquilo, o de paso en plena pelea si juega bien.
         const lamp = r.lamps.find(l => !l.lit); if (lamp) { tx = lamp.x; tz = lamp.z; } else if (loot && k % 600 < 300) { tx = loot.x; tz = loot.z; } else if (u) { tx = u.x; tz = u.z; i.use = true; }
       }
       const d = Math.hypot(tx - h.x, tz - h.z); if (d > 0.05) { i.x = (tx - h.x) / d; i.z = (tz - h.z) / d; }

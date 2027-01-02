@@ -1,7 +1,7 @@
 import type { Synth } from './synth';
 
 /** Lo que rodea al héroe, de 0 a 1. `side` dice por qué lado llega el agua. */
-export interface Around { river: number; side: number; fire: number; wind: number; rain: number; /** Quién canta: aves de día, grillos de noche, gotas bajo tierra. */ life: 'birds' | 'night' | 'drips' | 'crypt' | 'none' }
+export interface Around { river: number; side: number; fire: number; /** Por qué lado cruje el fuego. */ hearth?: number; wind: number; rain: number; /** Quién canta: aves de día, grillos de noche, gotas bajo tierra. */ life: 'birds' | 'night' | 'drips' | 'crypt' | 'none' }
 type Bed = { g: GainNode; pan?: StereoPannerNode; at: number };
 /** Ruidos largos de duración distinta que nunca coinciden igual: no se oye la vuelta. */
 const BEDS: Record<'river' | 'wind' | 'rain' | 'fire', { max: number; parts: [len: number, freq: number, q: number, vol: number, wobble: number, rate: number][] }> = {
@@ -23,11 +23,12 @@ export class Ambience {
   }
   set(a: Around) {
     const t = this.s.now; for (const k of ['river', 'wind', 'rain', 'fire'] as const) { let b = this.beds.get(k); if (!b) { if (a[k] < 0.01) continue; b = this.bed(k); } if (Math.abs(a[k] - b.at) > 0.01 || !a[k] && b.at) { b.at = a[k]; b.g.gain.setTargetAtTime(a[k] * BEDS[k].max, t, 0.25); } }
+    const f = this.beds.get('fire'); if (f?.pan && Math.abs((a.hearth ?? 0) - (this.now.hearth ?? 0)) > 0.02) f.pan.pan.setTargetAtTime(a.hearth ?? 0, t, 0.12);
     const r = this.beds.get('river'); if (r?.pan && Math.abs(a.side - this.now.side) > 0.02) r.pan.pan.setTargetAtTime(a.side, t, 0.18); this.now = { ...a };
   }
   /** Sonidos sueltos: un ave, un grillo, una gota, el chasquido de un leño. */
   run() {
-    const s = this.s, t = s.now, a = this.now, out = this.out; if (a.fire > 0.08 && t > this.crackle) { this.crackle = t + 0.08 + Math.abs(s.vary(1) - 0.3) * 0.5; const f = 1800 * s.vary(0.5); s.hiss(f, f * 0.6, 0.018, a.fire * 0.3, { q: 2, out }); }
+    const s = this.s, t = s.now, a = this.now, out = this.out; if (a.fire > 0.08 && t > this.crackle) { this.crackle = t + 0.08 + Math.abs(s.vary(1) - 0.3) * 0.5; const f = 1800 * s.vary(0.5); s.hiss(f, f * 0.6, 0.018, a.fire * 0.3, { q: 2, out: this.beds.get('fire')?.pan ?? out }); }
     if (t < this.next) return; const k = s.pick(4), wait = (n: number) => { this.next = t + n * (0.6 + s.vary(0.5) * 0.5); };
     if (a.life === 'birds') { wait(2.6); if (a.rain > 0.3) return; const f = 2300 + k * 420, n = 2 + s.pick(4), v = 0.028 + s.pick(3) * 0.009; for (let i = 0; i < n; i++) s.tone(f * (k % 2 ? 1 : 1.25 - i * 0.05), f * (k % 2 ? 1.3 : 0.95), 0.07 + k * 0.012, v, { at: i * (0.1 + k * 0.02), out }); }
     else if (a.life === 'night') { wait(1.5); if (k < 3) for (let i = 0; i < 3; i++) s.tone(4300 + k * 160, 4250 + k * 160, 0.045, 0.014, { at: i * 0.07, out }); else for (const [f, at] of [[392, 0], [349, 0.42]]) s.tone(f, f * 0.96, 0.34, 0.034, { type: 'triangle', at, out }); }
