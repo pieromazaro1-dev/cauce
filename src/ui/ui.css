@@ -135,3 +135,5 @@ button{font:inherit;font-weight:700;color:var(--text);background:#3a2f50;border:
 @media(orientation:landscape) and (max-height:340px) and (max-width:700px){html:not(.pc) body:not(:has(.home)) .use{left:calc((100vw - 300px)/2)}html:not(.pc) body.lefty:not(:has(.home)) .use{left:calc((100vw + 300px)/2)}}
 /* Un aviso también se lee con una ventana abierta. */
 body:has(#modal.on) #toasts{z-index:5}
+/* Tumbado y bajo: el menú va a dos columnas; en una, la primera entrada se salía por arriba (E18). */
+@media(orientation:landscape) and (max-height:430px){#menu{width:372px;grid-template-columns:1fr 1fr}}

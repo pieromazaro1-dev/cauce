@@ -21,5 +21,7 @@
 /* Tumbado y muy bajo: la pregunta y «Ahora no» comparten línea. */
 @media(orientation:landscape) and (max-height:340px){.win.nueva .v-body{grid-template:"a a" auto "b b" auto "c d" auto / minmax(0,1fr) minmax(0,1fr);gap:var(--v-1) var(--v-3);align-items:center}.nueva .c-top{grid-area:a}.nueva .c-slots{grid-area:b}.nueva .c-how{grid-area:c}.nueva [data-later]{grid-area:d}.card.win.nueva{padding-block:var(--v-1)}}
 /* Momento de recordar: arriba, lejos de los mandos y sin tocar nada. */
-#hud .recall{position:absolute;left:50%;top:max(24%,calc(var(--bars,0px) + 64px));translate:-50% 0;width:max-content;max-width:calc(100vw - 32px);padding:6px 18px;text-align:center;font:600 24px/1.2 var(--v-serif);color:#fff;text-shadow:0 2px 6px #000,0 0 3px #000;background:radial-gradient(closest-side,#3a2a66d0,#3a2a6600);pointer-events:none;animation:recall 1.2s both}
+#hud .recall{position:absolute;left:50%;top:max(24%,calc(var(--bars,0px) + 84px));translate:-50% 0;width:max-content;max-width:calc(100vw - 32px);padding:6px 18px;text-align:center;font:600 24px/1.2 var(--v-serif);color:#fff;text-shadow:0 2px 6px #000,0 0 3px #000;background:radial-gradient(closest-side,#3a2a66d0,#3a2a6600);pointer-events:none;animation:recall 1.2s both}
 @keyframes recall{0%{opacity:0;transform:scale(.8)}18%,75%{opacity:1;transform:none}100%{opacity:0}}@media(prefers-reduced-motion:reduce){#hud .recall{animation:recall 1.2s steps(1) both}}
+.text #hud .recall{top:max(26%,calc(var(--bars,0px) + 104px))}
+@media(orientation:landscape) and (max-height:340px){#hud .recall,.text #hud .recall{top:calc(var(--bars,0px) + 2px);left:calc(12px + var(--sl));translate:none;max-width:calc(100vw - 300px);padding:4px 12px;font-size:20px;text-align:left}}
