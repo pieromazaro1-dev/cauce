@@ -11,7 +11,7 @@ Rama `mundo-y-menus`, creada desde `fase-rpg-9` (`6029496`, versión 0.26.0). Pl
 - `npm test` antes de empezar: 471 de 471.
 
 ## Por recolocar
-- «Salir a la pantalla principal» (1.9): está en la Pausa actual. La Fase 4 le da su sitio y su aspecto.
+- Nada pendiente. «Salir», «Sonido» y «Dar mi opinión» se recolocaron en la Fase 4.
 
 ## Fase 0
 | Punto | Archivos | Qué lo cierra | Estado |
@@ -341,3 +341,84 @@ Las notas son de quien lo ha hecho: sirven para decidir, no como opinión de jug
 **Sin probar:** iPhone real, un dedo de verdad, cómo se siente la vibración y cómo suenan «listo» y «aún no».
 
 **Decisiones:** tamaño y opacidad van en dos ajustes, «Botones grandes» y «Botones tenues», en vez de barras. La primera pulsación después de usar el teclado puede tardar hasta 207 ms, porque la barra cambia de forma; las siguientes, no.
+
+## Fase 4
+Menú de Pausa nuevo y Ajustes. Fuera: rediseñar por dentro Diario, Gráficos o Mis partidas.
+
+| Punto | Archivos | Prueba | Estado |
+|---|---|---|---|
+| 4.1 y 4.2 Distribución, PC y móvil | `src/ui/pausa.ts`, `src/ui/pausa.css` (nuevos) | `e2e/pausa.spec.ts`: cabe sin desplazarse en todos los tamaños y modos | Hecho |
+| 4.3 Ajustes, con todo lo antiguo en su sitio nuevo | `src/ui/pausa.ts`, `src/ui/ui.ts` | Lista de opciones antiguas, una a una | Hecho |
+| 4.4 Nombre, volumen, silencio, salir y volver a Pausa | `src/main.ts`, `src/ui/sonido.ts`, `src/ui/ventana.ts` | `e2e/pausa.spec.ts` y `e2e/salir.spec.ts` | Hecho |
+
+**Pruebas que cambian a propósito:** las opciones se mudan de Pausa a Ajustes, así que las pruebas que las tocan entran antes ahí. Salir desde la aldea ahora también pide confirmación, como manda 4.4.
+
+## Informe de la Fase 4
+**Fase 4: VERDE.** El dueño pidió seguir sin preguntar: se publica, se enseñan el antes y el después, y se pasa a la siguiente.
+
+**Resumen:** la Pausa es nueva. Arriba o a la izquierda, el héroe; un solo botón dorado; cinco caminos más y el volumen a mano. Todo lo demás vive en Ajustes, en cinco secciones, y cabe sin desplazarse.
+
+**Cambios**
+| Archivo | Qué |
+|---|---|
+| `src/ui/pausa.ts`, `src/ui/pausa.css` | Pausa, Ajustes y la pregunta de salir |
+| `src/main.ts` | Cada ventana vuelve a Pausa, a la misma fila. Salir pregunta siempre y dice qué pasa en sala, camino o aldea |
+| `src/ui/sonido.ts` | El volumen de Pausa y el de Sonido son el mismo; moverlo quita el silencio |
+| `src/ui/piezas.ts`, `src/ui/ventana.ts` | Siete iconos, volumen de 0 a 100 y foco inicial |
+| `src/ui/ui.css` | Con una ventana abierta, los avisos salen por encima |
+
+**Los siete fallos**
+| Fallo | Ahora |
+|---|---|
+| a) Barra blanca del navegador | No se desplaza nada |
+| b) Siete botones iguales | Uno dorado, filas discretas y Salir aparte |
+| c) Salir junto a Seguir | A 48 px o más en los 11 tamaños probados |
+| d) «Silenciado» con la música en dorado | Al silenciar se apagan de color y guardan su número |
+| e) Efectos fuera de la pantalla | Los dos volúmenes siempre a la vista |
+| f) Herramientas internas | Datos de prueba, solo con `?prueba`, dentro de Ayuda |
+| g) Panel casi opaco | El juego se ve desenfocado detrás |
+
+**Skills**
+| Skill | Decisión que cambió |
+|---|---|
+| `gamedev:game-ui-ux` (diseño) | Foco inicial en Seguir jugando, y al volver, en la fila de la que se salió |
+| `kete-loom-coding:change-impact-analysis` (desarrollo) | Buscar cada opción por su marca en pruebas y herramientas antes de mudarla: 11 archivos de prueba y 3 herramientas puestos al día |
+
+**De las referencias:** de `05_pausa_elegante`, el retrato a la izquierda, el botón destacado, los volúmenes abajo y la pista de Esc. No se encontró ninguna captura pública fiable de la pausa de Guardian Tales: no se describe ni se copia nada de ella.
+
+**Errores corregidos**
+- E16: la fila del anuncio opcional no se iba al apagarlos. Lo cazó la batería.
+- Al subir los avisos por encima de las ventanas volvió E7 (tapaban el menú). Lo cazó su prueba; ahora solo suben con una ventana abierta.
+- La primera versión de la prueba de tamaños no activaba el tutorial ni usaba teclado. Al corregirla salieron varios desbordes, ya arreglados.
+
+**Medidas**
+| Qué | Antes (0.28.0) | Ahora |
+|---|---|---|
+| Lo que hay que desplazar, 1280 × 720 | 209 px | 0 |
+| 390 × 844 | 127 px | 0 |
+| 844 × 390 | 539 px | 0 |
+| POCO M7 Pro, abrir la Pausa | sin medir | mediana 47 ms, peor de 8: 120 ms |
+| `npm run equilibrio` | referencia | idéntico |
+
+**Pruebas**
+- Reglas: 502 de 502.
+- Navegador: 274 de 274, 15 de ellas nuevas (`e2e/pausa.spec.ts`). La primera vuelta se paró por falta de memoria del PC; se repitió entera, por tramos.
+- Fluidez: pasa en las seis escenas.
+- Partidas de la 0.25.0 y de la 0.26.0 (nueva y avanzada): abren sin perder nada, en PC y en móvil.
+
+**Checklist**
+- [x] Sin barra de desplazamiento: 11 tamaños en español, inglés, tutorial y letra grande, más 5 de PC con teclado. Excepción: con letra grande y el móvil tumbado a 288 px de alto puede desplazarse
+- [x] Jerarquía clara: `antes-y-ahora.webp`
+- [x] Nombre editable: `nombre-silencio-salir.webp`. En el teléfono, el teclado no tapa el campo
+- [x] Cabe en móvil sin texto menor de 16 px
+- [x] Los siete fallos, uno a uno
+- [x] Opciones antiguas en su sitio nuevo: `ajustes-cinco-secciones.webp`. «Ver controles», en la Fase 7
+- [x] El mundo se detiene, también con jefe
+- [x] Nombre y volumen se conservan; salir y continuar devuelve a la misma sala
+- [x] 14 letras anchas y 999.999 monedas
+
+**Pedidos:** 30, cumplido: ya tiene la Pausa.
+
+**Sin probar:** iPhone real, una llamada de verdad con la Pausa abierta y un mando.
+
+**Decisiones:** la experiencia se oculta donde no cabe (320 × 568, letra grande con poco alto, o nombre largo con el móvil tumbado). Mientras se escribe el nombre, el botón dorado es «Guardar». Diario, Gráficos y Mis partidas conservan su aspecto antiguo por dentro: les toca en su fase.

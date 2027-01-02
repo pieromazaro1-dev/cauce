@@ -1,3 +1,4 @@
+import { ajustes, seguir } from './ayuda';
 import { expect, test, type Page } from '@playwright/test';
 /** Fase 3: los mandos de pelea. */
 const errors: string[] = []; test.beforeEach(({ page }) => { errors.length = 0; page.on('pageerror', e => errors.push(e.message)); }); test.afterEach(() => expect(errors).toEqual([]));
@@ -59,7 +60,7 @@ test('50 toques alternando esquivar y habilidad: ninguno se pierde y no se abre 
   for (let n = 0; n < 50; n++) { const b = n % 2 ? k : d, a = n * 2.4, r = b.r * (0.2 + (n % 5) * 0.18); await page.touchscreen.tap(b.x + Math.cos(a) * r, b.y + Math.sin(a) * r); }
   expect(await page.evaluate(() => (window as any).n)).toEqual({ dodge: 25, skill: 25 }); await expect(page.locator('#modal > *')).toHaveCount(0); await expect(page.locator('#menu')).toBeHidden();
 });
-test('vibración y botones tenues se eligen en Pausa y se recuerdan', async ({ page }) => {
+test('vibración y botones tenues se eligen en Ajustes y se recuerdan', async ({ page }) => {
   await page.addInitScript(() => { (window as any).v = []; navigator.vibrate = (n: any) => { (window as any).v.push(n); return true; }; }); await sala(page); const full = async () => { await pon(page, { ult: 0 }); await expect.poll(async () => (await estado(page)).ult).toBe('low'); await pon(page, { ult: 100 }); await expect.poll(async () => (await estado(page)).ult).toBe('full'); return page.evaluate(() => (window as any).v.length); };
-  const a = await full(); expect(a).toBeGreaterThan(0); await page.click('[data-p=pause]'); await page.click('[data-s=buzz]'); await expect(page.locator('[data-s=buzz]')).toHaveAttribute('aria-pressed', 'false'); await page.click('[data-s=soft]'); await page.click('#modal [data-e=""]'); expect(await full()).toBe(a); await expect.poll(() => page.locator('.act').evaluate(e => +getComputedStyle(e).opacity)).toBeCloseTo(0.62, 2); expect(await page.evaluate(() => { const s = JSON.parse(localStorage.getItem('valdehondo.ajustes')!); return [s.buzz, s.soft]; })).toEqual([false, true]);
+  const a = await full(); expect(a).toBeGreaterThan(0); await page.click('[data-p=pause]'); await ajustes(page, 'hands'); await page.click('[data-s=buzz]'); await expect(page.locator('[data-s=buzz]')).toHaveAttribute('aria-checked', 'false'); await page.click('[data-s=soft]'); await seguir(page); expect(await full()).toBe(a); await expect.poll(() => page.locator('.act').evaluate(e => +getComputedStyle(e).opacity)).toBeCloseTo(0.62, 2); expect(await page.evaluate(() => { const s = JSON.parse(localStorage.getItem('valdehondo.ajustes')!); return [s.buzz, s.soft]; })).toEqual([false, true]);
 });

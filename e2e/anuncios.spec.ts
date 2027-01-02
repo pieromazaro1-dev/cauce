@@ -1,3 +1,4 @@
+import { ajustes, seguir } from './ayuda';
 import { expect, test, type Page } from '@playwright/test';
 const errors: string[] = [], outside: string[] = [];
 test.beforeEach(async ({ page }, t) => { if (!t.title.startsWith('de serie')) await page.addInitScript(() => { (window as any).__anuncios = true; }); errors.length = outside.length = 0; page.on('pageerror', e => errors.push(e.message)); page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); }); page.on('request', r => { if (/^https?:/.test(r.url()) && !/\/\/(localhost|127\.0\.0\.1)/.test(r.url())) outside.push(r.url()); }); });
@@ -29,10 +30,10 @@ test('levantarse una vez con media bolsa; la segunda caída es la de siempre', a
   await page.evaluate(() => { (window as any).__vh.p.ads.next = 0; }); await die(); await expect(page.locator('.card h2')).toHaveText(/Has caído|You have fallen/); await expect(page.locator('[data-r]')).toHaveCount(0);
 });
 test('se pueden quitar del todo, y sin ellos nada cambia', async ({ page }) => {
-  await partida(page); await page.locator('[data-p=pause]').tap(); await page.locator('[data-s=ads]').tap(); await expect(page.locator('[data-e=ads]')).toHaveCount(0); await page.locator('#modal .go').tap(); await expect(page.locator('.adb')).toHaveCount(0);
+  await partida(page); await page.locator('[data-p=pause]').tap(); await ajustes(page, 'game'); await page.locator('[data-s=ads]').tap(); await expect(page.locator('[data-e=ads]')).toHaveCount(0); await seguir(page); await expect(page.locator('.adb')).toHaveCount(0);
   await page.evaluate(o => void (window as any).__vh.go(o), sala()); await expect.poll(() => val(page, 'g.room.run && !g.busy')).toBe(true); await page.waitForTimeout(300); await skip(page); await page.evaluate(() => { const r = (window as any).__vh.room; r.hero.inv = 0; r.hurt(1e6); }); await expect(page.locator('.card h2')).toHaveText(/Has caído|You have fallen/); await expect(page.locator('[data-r]')).toHaveCount(0);
 });
 test('de serie no hay ningún anuncio: ni en la aldea, ni en Pausa, ni al caer', async ({ page }) => {
-  await partida(page); await expect(page.locator('.adb')).toHaveCount(0); await page.locator('[data-p=pause]').tap(); await expect(page.locator('[data-e=ads], [data-s=ads]')).toHaveCount(0); await expect(page.locator('#modal')).not.toContainText(/anuncio/i); await page.locator('#modal .go').tap();
+  await partida(page); await expect(page.locator('.adb')).toHaveCount(0); await page.locator('[data-p=pause]').tap(); const sin = async () => { await expect(page.locator('[data-e=ads], [data-s=ads]')).toHaveCount(0); await expect(page.locator('#modal')).not.toContainText(/anuncio/i); }; await sin(); for (const t of ['hands', 'eyes', 'lang', 'game', 'help'] as const) { await ajustes(page, t); await sin(); await page.click('#modal [data-x]'); } await page.locator('#modal .go').tap();
   await page.evaluate(o => void (window as any).__vh.go(o), sala()); await expect.poll(() => val(page, 'g.room.run && !g.busy')).toBe(true); await page.waitForTimeout(300); await skip(page); await page.evaluate(() => { const r = (window as any).__vh.room; r.hero.inv = 0; r.hurt(1e6); }); await expect(page.locator('.card h2')).toHaveText(/Has caído|You have fallen/); await expect(page.locator('[data-r]')).toHaveCount(0);
 });

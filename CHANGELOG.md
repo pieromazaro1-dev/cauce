@@ -1,5 +1,13 @@
 # Cambios
 
+## 0.29.0 — 2027-01-02 · Menú de Pausa nuevo
+- **Pausa, de un vistazo:** tu héroe, su nivel y sus monedas; un solo botón dorado, «Seguir jugando», y cinco caminos más. Cabe entera en cualquier pantalla, sin desplazarse.
+- **Cambia tu nombre** ahí mismo, con el lápiz.
+- **Música y efectos a mano,** de 0 a 100. Al silenciar se apagan de color y guardan su valor; mover uno quita el silencio.
+- **Ajustes:** todo lo demás, en cinco secciones: Controles, Accesibilidad, Idioma, Partida y Ayuda. No se ha quitado ninguna opción.
+- **Salir al título** pregunta siempre y dice qué pasa de verdad donde estás.
+- Al cerrar cualquier ventana abierta desde Pausa vuelves a Pausa, a la misma fila.
+
 ## 0.28.0 — 2027-01-02 · Botones de combate nuevos
 - **Mandos de pelea rediseñados:** aro de metal, fondo con profundidad e iconos grandes y rellenos. El Guerrero los lleva de acero, el Mago de cristal y el Cazador de cuero.
 - **Esquivar, en la esquina:** es el mayor, y las habilidades lo rodean en arco. Cada botón tiene su hueco fijo desde el primer día.

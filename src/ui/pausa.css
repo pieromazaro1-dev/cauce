@@ -1,0 +1,70 @@
+/* ---------- Pausa: retrato a un lado, lo que se hace al otro, el sonido abajo ---------- */
+.win.pausa{max-width:900px}
+.pausa .v-body{grid-template:"id list" auto "id out" 1fr "vol vol" auto / 232px minmax(0,1fr);gap:var(--v-2) var(--v-6)}
+.p-id{grid-area:id;display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;align-content:start;gap:var(--v-2);text-align:center}
+.p-pic{position:relative;width:168px;height:212px;border:1px solid var(--v-edge);border-radius:var(--v-1);outline:1px solid var(--v-faint);outline-offset:4px;margin-bottom:var(--v-1);overflow:hidden}.p-pic .fig{width:100%;height:100%;border:0;border-radius:0}.p-pic::after{content:"";position:absolute;inset:0;background:radial-gradient(70% 62% at 52% 46%,#0000 40%,#10131acc),linear-gradient(#0000 60%,#10131a99)}
+.p-name{display:flex;align-items:center;justify-content:center;gap:var(--v-1);width:100%}.p-name h3{min-width:0;overflow-wrap:anywhere;font-size:26px}
+.p-name [data-name]{flex:none;justify-content:center;width:48px;padding:0;color:var(--v-edge)}
+.win .p-sub{color:var(--v-soft)}.p-sub b{color:var(--v-on)}.p-id .v-bar{width:100%;text-align:left;font-size:var(--v-t-small)}.p-coins b{color:var(--v-title);font-variant-numeric:tabular-nums}
+.p-list{grid-area:list;display:grid;gap:var(--v-1)}.pausa .v-main{min-height:60px;margin-bottom:var(--v-1)}
+.p-out{grid-area:out;align-self:end;padding-top:var(--v-2)}.pausa .p-out .v-line{border:1px solid var(--v-faint);border-radius:var(--v-1)}
+.p-vol{grid-area:vol;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 48px;gap:var(--v-2) var(--v-5);align-items:center;padding-top:var(--v-2);border-top:1px solid var(--v-faint)}
+.win .v-mute{justify-content:center;width:48px;padding:0;color:var(--v-on);border-color:var(--v-edge)}.v-mute>svg:last-child,.v-mute[aria-checked=true]>svg:first-child{display:none}.v-mute[aria-checked=true]>svg:last-child{display:block}.win .v-mute[aria-checked=true]{color:var(--v-title);background:var(--v-bad);border-color:var(--v-bad-edge)}
+/* Escribir el nombre. */
+.win .naming{width:100%;text-align:left}.win .naming input{border:1px solid var(--v-edge);border-radius:var(--v-1);background:var(--v-well-2);color:var(--v-title);font:500 var(--v-t)/1.2 var(--v-sans)}.win .naming p span{color:var(--v-on)}.win .naming .row{gap:var(--v-2)}.win .naming .row button{justify-content:center;min-width:0;padding:var(--v-2);border-color:var(--v-edge)}.win .naming .go{color:var(--v-ink);background:linear-gradient(var(--v-gold-2),var(--v-gold));border-color:var(--v-shine)}
+.naming-on .v-main{color:var(--v-text);background:var(--v-well);border-color:var(--v-edge);box-shadow:none}
+/* ---------- Ajustes ---------- */
+.win.ajustes{max-width:680px}.ajustes .v-body{align-content:start;min-height:360px}.ajustes .v-tabs{flex-wrap:wrap;overflow:visible}.win.ajustes .v-tabs button{flex:1 1 auto}.a-list{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:var(--v-1)}
+.win a.v-line{display:flex;align-items:center;gap:var(--v-3);color:var(--v-text);text-align:left;text-decoration:none;border-bottom:1px solid var(--v-faint)}
+.win.duda footer>*{flex:1 1 0;justify-content:center}.win.duda p{text-align:center}
+@media(max-height:660px){.pausa .v-main{min-height:48px}.pausa .v-line{min-height:48px}.p-pic{width:128px;height:160px}}
+/* Teléfono de pie: pegada abajo, al alcance del pulgar. */
+@media(orientation:portrait) and (max-width:600px){
+  .ajustes .v-body{min-height:412px}
+  .pausa .v-main{min-height:52px}
+  .pausa .v-body{grid-template:"id" auto "list" auto "out" auto "vol" auto / minmax(0,1fr)}
+  .p-id{grid-template:"fig name" auto "fig sub" auto "fig bar" auto "fig coins" auto / auto minmax(0,1fr);justify-items:start;gap:0 var(--v-4);text-align:left}.p-pic{grid-row:1/-1;align-self:center;width:92px;height:118px;margin:var(--v-1)}.p-name{justify-content:flex-start}.p-sub,.p-coins{line-height:1.3}
+  .naming-on .p-id>:is(.p-pic,.p-sub,.v-bar,.p-coins){display:none}.naming-on .p-name{grid-column:1/-1}
+  .p-vol{grid-template-columns:minmax(0,1fr) 48px;gap:0 var(--v-3)}.p-vol .v-slide{grid-column:1;grid-template-columns:auto minmax(0,1fr) 3ch;gap:var(--v-2)}.p-vol .v-slide>svg{display:none}.p-vol .v-slide input{grid-column:2}.p-vol .v-slide b{grid-column:3}.p-vol .v-slide span{width:72px}.v-mute{grid-column:2;grid-row:1/3}
+}
+@media(orientation:portrait) and (max-width:340px){.pausa .v-line{font-size:20px;padding-inline:var(--v-1);gap:var(--v-2)}.pausa .p-out .v-line{padding-inline:var(--v-2)}.naming-on .p-out{display:none}}
+@media(orientation:portrait) and (max-width:600px) and (max-height:780px){
+  .card.win:is(.pausa,.ajustes){padding:var(--v-3) var(--v-4);gap:var(--v-1)}.pausa .p-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--v-1) var(--v-2)}.pausa :is(.v-main,[data-e=know]){grid-column:1/-1}.pausa .p-list .v-line>svg:last-child{display:none}.pausa .v-body{gap:var(--v-1)}.p-pic{width:72px;height:92px}.p-name h3{font-size:22px}.ajustes .v-body{min-height:0}.win.ajustes .v-tabs button{font-size:20px}
+}
+@media(orientation:portrait) and (max-width:600px) and (max-height:960px){
+  .text .card.win:is(.pausa,.ajustes){padding:var(--v-3) var(--v-4);gap:var(--v-1)}.text .pausa .p-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--v-1) var(--v-2)}.text .pausa :is(.v-main,[data-e=know]){grid-column:1/-1}.text .pausa .p-list .v-line>svg:last-child{display:none}.text .pausa .v-body{gap:var(--v-1)}.text .p-pic{width:72px;height:92px}.text .p-name h3{font-size:22px}.text .ajustes .v-body{min-height:0}.text .win.ajustes .v-tabs button{font-size:20px}
+}
+/* De pie y muy bajo: el título cede su fila al héroe. */
+@media(orientation:portrait) and (max-width:600px) and (max-height:660px){
+  .pausa header{position:absolute;right:var(--v-4);top:var(--v-2);z-index:1;display:block}.pausa :is(h2,.v-rule){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.p-id{padding-right:54px}.p-id .v-bar{display:none}.p-pic{width:56px;height:72px}.pausa .v-orn{display:none}.pausa :is(.p-out,.p-vol){padding-top:0}
+}
+@media(max-height:660px){.p-name h3.long{font-size:17px;line-height:1.1}.text .ajustes :is(.v-switch,.v-line){min-height:48px;padding-block:0}.text .ajustes .a-list{row-gap:0}}
+/* Con letra grande, lo que pasa al salir se lee en la pregunta. */
+@media(max-height:660px){.text .pausa .p-out small{display:none}.text .pausa footer{display:none}.text .pausa .v-body{row-gap:var(--v-1)}.text .pausa .p-list{gap:0}}
+@media(orientation:landscape) and (min-height:661px) and (max-height:780px){.text .p-pic{width:136px;height:172px}.text .win.pausa{padding-block:var(--v-3);gap:var(--v-1)}}
+@media(orientation:landscape) and (min-height:521px) and (max-height:660px){.text .p-pic{width:96px;height:120px}.text .win.pausa{padding-block:var(--v-3);gap:var(--v-1)}}
+/* Teléfono tumbado: el título cede su fila al héroe y la ventana se parte en dos columnas. */
+@media(orientation:landscape) and (max-height:520px){
+  .win.pausa{max-width:820px}.pausa .v-orn{display:none}.pausa header{position:absolute;right:var(--v-4);top:var(--v-2);z-index:1;display:block}.pausa h2,.pausa .v-rule,.pausa footer{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .pausa .v-body{grid-template:"id id" auto "list vol" auto "list out" 1fr / minmax(0,1.15fr) minmax(0,1fr);gap:var(--v-2) var(--v-5)}
+  .p-id{grid-template:"fig name sub coins" auto / auto auto auto 1fr;justify-items:start;align-items:center;gap:0 var(--v-4);padding-right:56px;text-align:left}.p-pic{width:48px;height:48px;margin:0;outline:none}.p-pic .fig{width:72px;max-width:none;height:auto;margin:-14px 0 0 -14px}.p-id .v-bar{display:none}.p-name{width:auto}.p-name h3{font-size:22px}
+  .naming-on .p-id>:is(.p-pic,.p-sub,.p-coins){display:none}.naming-on .p-id{grid-template:"name" auto / minmax(0,1fr)}.naming-on .p-name{width:100%}.naming-on .naming{grid-template-columns:minmax(0,1fr) auto;gap:0 var(--v-3)}.naming-on .naming p{grid-row:2;grid-column:1/-1}.naming-on .naming .row{grid-row:1;grid-column:2}
+  .pausa .p-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--v-2)}.pausa .v-main{grid-column:1/-1;margin:0}.pausa [data-e=know]{grid-column:1/-1}.pausa .p-list .v-line>svg:last-child{display:none}
+  .p-vol{grid-template-columns:minmax(0,1fr) 48px;gap:0 var(--v-3);padding-top:0;border:0}.p-vol .v-slide{grid-column:1}.p-vol .v-slide span{width:76px}.v-mute{grid-column:2;grid-row:1/3}.p-out{align-self:start;padding-top:0}
+  .win.ajustes{max-width:820px}.ajustes .v-body{min-height:0}.ajustes .v-rule,.ajustes footer{display:none}.a-list{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--v-5)}
+}
+@media(orientation:landscape) and (max-height:340px){.pausa .v-body{gap:var(--v-1) var(--v-4)}.pausa .p-list{gap:var(--v-1) var(--v-2)}.win.pausa .v-main:has(~[data-e=know]),.pausa .p-list [data-e=know]{grid-column:auto;grid-row:1}.win :is(.ajustes,.pausa) .v-line{min-height:48px}.win.ajustes h2{font-size:26px}.ajustes .v-body{gap:0}.a-list{gap:0 var(--v-4)}.win.ajustes :is(.v-line,.v-switch){min-height:48px;padding-block:0}}
+@media(orientation:landscape) and (max-height:520px) and (max-width:720px){.p-vol .v-slide{grid-template-columns:auto minmax(0,1fr) 3ch;gap:var(--v-2)}.p-vol .v-slide>svg{display:none}.p-vol .v-slide input{grid-column:2}.p-vol .v-slide b{grid-column:3}.pausa .v-line{font-size:20px;padding-inline:var(--v-2);gap:var(--v-2)}}
+/* Lo más pequeño con letra grande: el retrato cede su sitio a los botones. */
+@media(orientation:portrait) and (max-width:340px) and (max-height:600px){.text .pausa .p-pic{display:none}.text .pausa .p-id{display:block;padding-right:54px}.text .pausa .p-id :is(.p-sub,.p-coins){display:inline-block;margin:0 var(--v-2) 0 0;line-height:1.15}.text .pausa .v-body{gap:0}.text .card.win.pausa{padding-block:var(--v-2)}}
+@media(orientation:landscape) and (max-height:520px){.card.win.duda{padding:var(--v-4) var(--v-6);gap:var(--v-3)}}
+/* Durante el tutorial hay una fila más, «Ya sé jugar»: la lista va en dos columnas. */
+.p-list:has([data-e=know]){grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--v-3)}.p-list:has([data-e=know])>:is(.v-main,[data-e=know]){grid-column:1/-1}.p-list:has([data-e=know]) .v-line>svg:last-child{display:none}
+@media(max-height:600px) and (orientation:portrait),(max-height:340px){.card.win .p-list:has([data-e=know])>:is(.v-main,[data-e=know]){grid-column:auto;grid-row:1;padding-inline:var(--v-1);justify-content:center}.p-list:has([data-e=know])>:is(.v-main,[data-e=know])>svg{display:none}}
+@media(max-height:600px) and (orientation:portrait){.card.win.pausa{padding-block:var(--v-2)}.pausa .p-list:has([data-e=know]) .v-main{margin:0;min-height:48px}}
+@media(max-height:600px) and (orientation:portrait){.card.win .p-list:has([data-e=know])>:is(.v-main,[data-e=know]){font-size:18px;white-space:nowrap}}
+@media(max-height:660px) and (orientation:portrait){body:not(.text) .p-id{padding-right:0}body:not(.text) .p-name{padding-right:54px}}
+/* La experiencia, también en el móvil siempre que haya sitio. */
+@media(orientation:portrait) and (max-width:600px) and (min-height:601px) and (max-height:660px){body:not(.text) .pausa .p-id .v-bar{display:grid}}
+@media(orientation:landscape) and (max-height:520px) and (min-width:760px){body:not(.text) .p-id:not(:has(.long)){grid-template:"fig name sub coins xp" auto / auto auto auto auto minmax(0,1fr)}body:not(.text) :not(.naming-on)>.v-body>.p-id:not(:has(.long)) .v-bar{display:grid;width:min(100%,190px);justify-self:end}body:not(.text) .naming-on .p-id:not(:has(.long)){grid-template:"name" auto / minmax(0,1fr)}}
+.a-list [data-g]>svg:last-child{display:none}

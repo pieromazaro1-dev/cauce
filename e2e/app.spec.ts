@@ -1,4 +1,4 @@
-import { abre } from './ayuda';
+import { abre, ajustes } from './ayuda';
 import { expect, test, type Page } from '@playwright/test';
 const errors: string[] = []; test.beforeEach(({ page }) => { errors.length = 0; page.on('pageerror', e => errors.push(e.message)); }); test.afterEach(() => expect(errors).toEqual([]));
 async function aldea(page: Page) {
@@ -7,7 +7,7 @@ async function aldea(page: Page) {
   await page.reload(); await page.locator('[data-e=play]').tap(); await expect(page.locator('.menu.home')).toBeVisible(); for (let k = 0; k < 8 && await page.locator('[data-skip]').count(); k++) { await page.locator('[data-skip]').first().click({ timeout: 800 }).catch(() => {}); await page.waitForTimeout(200); }
 }
 test('la web no descarga nada de la app', async ({ page }) => {
-  const asked: string[] = []; page.on('request', r => asked.push(r.url())); await aldea(page); await page.locator('[data-p=pause]').tap(); await expect(page.locator('a.lic').first()).toHaveAttribute('href', './LICENCIAS-TERCEROS.txt'); expect(asked.filter(u => /native-|\/web-/.test(u))).toEqual([]);
+  const asked: string[] = []; page.on('request', r => asked.push(r.url())); await aldea(page); await page.locator('[data-p=pause]').tap(); await ajustes(page, 'help'); await expect(page.locator('a.lic').first()).toHaveAttribute('href', './LICENCIAS-TERCEROS.txt'); expect(asked.filter(u => /native-|\/web-/.test(u))).toEqual([]);
 });
 test('en la app, Atrás pausa y reanuda, y los documentos se abren fuera', async ({ page }) => {
   // Un Android de mentira: lo justo para que el botón Atrás llegue al juego. El de verdad lo prueba herramientas/probar-apk.mjs.
@@ -20,7 +20,7 @@ test('en la app, Atrás pausa y reanuda, y los documentos se abren fuera', async
   // Un toque que Android tomó por pulsación larga, en los dos órdenes en que llega, pulsa el botón una sola vez.
   const press = (order: string[]) => page.evaluate(order => { const b = document.querySelector('.mute')!; for (const t of order) b.dispatchEvent(new PointerEvent(t, { bubbles: true, cancelable: true })); }, order), mute = () => page.evaluate(() => JSON.parse(localStorage.getItem('valdehondo.ajustes') ?? '{}').mute ?? false);
   await press(['pointerdown', 'pointerup', 'contextmenu']); expect(await mute()).toBe(true); await press(['pointerdown', 'contextmenu', 'pointerup']); expect(await mute()).toBe(false);
-  await back(); await expect(page.locator('#modal [data-e=sound]')).toBeVisible(); await page.click('[data-gfx]'); await back(); await expect(page.locator('[data-lite]')).toHaveCount(0); await expect(page.locator('#modal [data-e=sound]')).toBeVisible(); await expect(page.locator('a.lic').first()).toHaveAttribute('href', /^https:\/\/pieromazaro1-dev/); await back(); await expect(page.locator('#modal [data-e=sound]')).toHaveCount(0);
+  await back(); await expect(page.locator('#modal [data-e=sound]')).toBeVisible(); await page.click('[data-gfx]'); await back(); await expect(page.locator('[data-lite]')).toHaveCount(0); await expect(page.locator('#modal [data-e=sound]')).toBeVisible(); await ajustes(page, 'help'); await expect(page.locator('a.lic').first()).toHaveAttribute('href', /^https:\/\/pieromazaro1-dev/); await back(); await expect(page.locator('#modal .pausa')).toBeVisible(); await back(); await expect(page.locator('#modal [data-e=sound]')).toHaveCount(0);
   await abre(page, 'hero'); await expect(page.locator('#modal > *')).toHaveCount(1); await back(); await expect(page.locator('#modal > *')).toHaveCount(0);
   await page.evaluate(() => void (window as any).__vh.go({ seed: 5, depth: 1, type: 'combat', hp: 100, coins: 0, iron: 0, items: [], boons: [], keys: 0, names: [], secretAt: 9, secretDone: true, spared: false, kills: 0, next: ['elite', 'shrine'], danger: 0, foes: 4, zone: 'crypt' })); await expect.poll(() => page.evaluate(() => (window as any).__vh.room.type === 'combat' && !(window as any).__vh.busy)).toBe(true); await page.evaluate(() => (window as any).estado(false)); await expect(page.locator('#modal [data-e=sound]')).toBeVisible(); await expect.poll(() => page.evaluate(() => (window as any).__vhSound.nowPlaying().state)).toBe('suspended'); await page.evaluate(() => (window as any).estado(true)); await expect.poll(() => page.evaluate(() => (window as any).__vhSound.nowPlaying().state)).toBe('running');
   await page.reload(); await page.waitForSelector('[data-e=play]'); await expect.poll(() => page.evaluate(() => typeof (window as any).atras)).toBe('function'); await back(); await expect.poll(() => page.evaluate(() => (window as any).dejada)).toBe('minimizeApp');

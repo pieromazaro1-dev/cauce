@@ -133,3 +133,5 @@ button{font:inherit;font-weight:700;color:var(--text);background:#3a2f50;border:
 @media(orientation:landscape) and (max-height:520px){#toasts,.big #toasts{bottom:calc(12px + var(--sb));justify-items:start;padding:0 calc(12px + var(--sl))}.lefty #toasts{justify-items:end;padding:0 calc(12px + var(--sr))}#toasts .toast{max-width:min(300px,36vw)}}
 /* Teléfono tumbado con la barra del navegador: no caben cuatro filas de botones. Definitiva y Soltar pasan al lado. */
 @media(orientation:landscape) and (max-height:340px) and (max-width:700px){html:not(.pc) body:not(:has(.home)) .use{left:calc((100vw - 300px)/2)}html:not(.pc) body.lefty:not(:has(.home)) .use{left:calc((100vw + 300px)/2)}}
+/* Un aviso también se lee con una ventana abierta. */
+body:has(#modal.on) #toasts{z-index:5}

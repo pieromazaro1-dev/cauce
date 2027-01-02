@@ -1,3 +1,4 @@
+import { ajustes } from './ayuda';
 import { expect, test, type Page } from '@playwright/test';
 /** Las primeras expediciones enseñan una cosa cada vez, y quien ya sabe no lo sufre. */
 const G = <T,>(p: Page, f: string) => p.evaluate(f => new Function('g', 'return ' + f)((window as any).__vh), f) as Promise<T>;
@@ -23,7 +24,7 @@ test('caer en la sala 2 no repite lo aprendido', async ({ page }) => {
 });
 test('partida vieja: todo a la vista y sin lecciones; en Pausa se repite y se salta', async ({ page }) => {
   await start(page, {}, { runs: 3, level: 6 }); await go(page); expect((await botones(page)).length).toBe(6); await page.evaluate(() => { const r = (window as any).__vh.room; r.run.coins = r.st.carry; }); await expect.poll(async () => (await botones(page)).includes('drop'), { message: 'con carga sale también soltar' }).toBe(true); await page.evaluate(() => { (window as any).__vh.room.run.coins = 0; }); await corro(page); await page.waitForTimeout(500); await expect(page.locator('.goal')).toHaveText('Sala 2 de 6 · Sobrevive');
-  await page.locator('[data-p=pause]').tap(); await page.click('[data-e=again]'); await expect(page.locator('.goal')).toHaveText('Usa Giro'); await page.locator('[data-p=pause]').tap(); await page.click('[data-e=know]'); await expect.poll(async () => (await botones(page)).length).toBe(6); await expect(page.locator('.goal')).toHaveText('Sala 2 de 6 · Sobrevive'); expect(await page.evaluate(() => JSON.parse(localStorage.getItem('valdehondo.partida')!).flags.learn)).toBe(2);
+  await page.locator('[data-p=pause]').tap(); await ajustes(page, 'help'); await page.click('[data-e=again]'); await expect(page.locator('.goal')).toHaveText('Usa Giro'); await page.locator('[data-p=pause]').tap(); await page.click('[data-e=know]'); await expect.poll(async () => (await botones(page)).length).toBe(6); await expect(page.locator('.goal')).toHaveText('Sala 2 de 6 · Sobrevive'); expect(await page.evaluate(() => JSON.parse(localStorage.getItem('valdehondo.partida')!).flags.learn)).toBe(2);
 });
 test('prólogo: «Ya sé jugar» lo enseña todo al momento y deja seguir', async ({ page }) => {
   await page.goto('/'); await page.click('[data-e=play]'); await page.click('.film-in [data-skip]'); await page.click('[data-ok]'); await expect(page.locator('.iknow')).toBeVisible(); expect(await botones(page)).toEqual(['dodge']); await page.locator('.iknow').tap(); await expect(page.locator('.iknow')).toHaveCount(0); await expect(page.locator('.coach')).toHaveCount(0); expect((await botones(page)).length).toBe(6); await expect(page.locator('.goal')).toHaveText('Sal de la Cripta'); expect(await G(page, 'g.room.hold')).toBe(false);

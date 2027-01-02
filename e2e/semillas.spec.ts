@@ -1,4 +1,4 @@
-import { abre } from './ayuda';
+import { abre, ajustes } from './ayuda';
 import { expect, test, type Page } from '@playwright/test';
 const errors: string[] = [];
 test.beforeEach(({ page }) => { errors.length = 0; page.on('pageerror', e => errors.push(e.message)); page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); }); });
@@ -13,10 +13,10 @@ const ir = async (page: Page, type: string, o: object = {}) => { await page.eval
 const CODIGO = /[0-9A-Z]{3}-[0-9A-Z]{3}-[0-9A-Z]{3}/;
 const cara = `JSON.stringify([g.room.hw, g.room.hd, g.room.obstacles, g.room.enemies.map(e => e.kind), g.p.run.next, g.p.run.boss])`;
 
-test('la semilla se ve en la pausa, se copia y otra persona baja a la misma mazmorra', async ({ page, browser }) => {
+test('la semilla se ve en Ajustes, se copia y otra persona baja a la misma mazmorra', async ({ page, browser }) => {
   await partida(page); await page.evaluate(() => { Object.defineProperty(navigator, 'share', { value: undefined }); (window as any).copia = ''; Object.defineProperty(navigator, 'clipboard', { value: { writeText: async (t: string) => { (window as any).copia = t; } } }); });
   await abre(page, 'map'); await page.click('[data-go]'); await expect(page.locator('.card')).toContainText('Bajar'); await page.click('#modal .pick'); await expect.poll(() => val(page, '!g.busy && !!g.room.run')).toBe(true);
-  const suya = await val(page, cara); await page.keyboard.press('Escape'); const boton = page.locator('[data-e=seed]'); await expect(boton).toContainText(CODIGO); const code = (await boton.textContent())!.match(CODIGO)![0]; await boton.click(); await expect(page.locator('#toasts')).toContainText(code); expect(await page.evaluate('copia')).toContain(`?semilla=${code}`);
+  const suya = await val(page, cara); await page.keyboard.press('Escape'); await ajustes(page, 'game'); const boton = page.locator('[data-e=seed]'); await expect(boton).toContainText(CODIGO); const code = (await boton.textContent())!.match(CODIGO)![0]; await boton.click(); await expect(page.locator('#toasts')).toContainText(code); expect(await page.evaluate('copia')).toContain(`?semilla=${code}`);
   const otra = await (await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, locale: 'es-ES' })).newPage(); await partida(otra, { bossKills: 7, news: 4 }, `/?semilla=${code}`); await expect(otra.locator('.card')).toContainText('Semilla compartida', { timeout: 15000 }); expect(otra.url()).not.toContain('semilla'); await otra.click('#modal .pick'); await expect.poll(() => val(otra, '!g.busy && !!g.room.run')).toBe(true); expect(await val(otra, cara)).toBe(suya);
   await otra.reload(); await otra.click('[data-e=play]'); await expect.poll(() => val(otra, '!g.busy && !!g.room.run')).toBe(true); expect(await val(otra, cara)).toBe(suya); await otra.context().close();
 });

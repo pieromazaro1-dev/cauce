@@ -42,7 +42,7 @@ export function roam(box: HTMLElement, keys: boolean) {
     for (const b of all) { if (b === at) continue; const B = b.getBoundingClientRect(), x = B.x + B.width / 2 - A.x - A.width / 2, y = B.y + B.height / 2 - A.y - A.height / 2, along = x * d[0] + y * d[1], gap = d[0] ? Math.max(0, B.top - A.bottom, A.top - B.bottom) : Math.max(0, B.left - A.right, A.left - B.right), off = Math.abs(d[0] ? y : x); if (along < 4 || d[0] && gap > 0) continue; const s = along + gap * 3 + off * 0.1; if (s < low) { low = s; best = b; } }
     go(best);
   };
-  addEventListener('keydown', key, true); if (keys) first(box)?.focus({ preventScroll: true }); else box.focus({ preventScroll: true });
+  addEventListener('keydown', key, true); if (keys || box.querySelector('[data-first]')) first(box)?.focus({ preventScroll: true }); else box.focus({ preventScroll: true });
 }
 const first = (box: HTMLElement) => box.querySelector<HTMLElement>('[data-first]') ?? reach(box).find(e => !e.matches('[data-x]')) ?? reach(box)[0];
 /** Tocar fuera cierra, solo en las ventanas que lo permiten. */

@@ -21,7 +21,7 @@ test('cada zona tiene su música y el peligro sube en combate', async ({ page })
 test('silenciar de un toque, volúmenes por separado y se recuerdan', async ({ page }) => {
   await partida(page); const set = () => page.evaluate(() => JSON.parse(localStorage.getItem('valdehondo.ajustes')!)); const b = page.locator('.mute'); await expect(b).toHaveText('🔊'); const box = (await b.boundingBox())!; expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(48);
   await b.tap(); await expect(b).toHaveText('🔇'); expect((await set()).mute).toBe(true); await b.tap(); expect((await set()).mute).toBe(false);
-  await page.locator('[data-p=pause]').tap(); await page.locator('[data-e=sound]').tap(); await expect(page.locator('[data-vol]')).toHaveCount(3); await page.locator('[data-vol=music]').fill('2'); expect((await set()).vol).toEqual({ music: 2, fx: 8, amb: 7 }); await page.reload(); await page.waitForSelector('[data-e=play]'); expect((await set()).vol.music).toBe(2);
+  await page.locator('[data-p=pause]').tap(); await page.locator('[data-e=sound]').tap(); await expect(page.locator('#modal .two [data-vol]')).toHaveCount(3); await page.locator('#modal .two [data-vol=music]').fill('2'); expect((await set()).vol).toEqual({ music: 2, fx: 8, amb: 7 }); await page.reload(); await page.waitForSelector('[data-e=play]'); expect((await set()).vol.music).toBe(2);
 });
 test('en las salas el equipo está solo en el menú, y los botones de arriba no se tapan', async ({ page }) => {
   await partida(page); await page.evaluate(o => void (window as any).__vh.go(o), { ...sala('crypt'), items: [{ uid: 7, base: 'sword', rarity: 1, plus: 0, affixes: [] }] }); await expect(page.locator('.menu .dot')).toBeVisible(); await expect(page.locator('#hud [data-p=gear]')).toHaveCount(1); // Fuera de la aldea, el sitio de Silencio es del menú: se silencia en Pausa o con la N.
@@ -29,7 +29,7 @@ test('en las salas el equipo está solo en el menú, y los botones de arriba no 
   for (const [width, height] of [[320, 640], [390, 844], [844, 390], [1280, 720]]) { await page.setViewportSize({ width, height }); await page.waitForTimeout(150); const all = (await Promise.all(['.menu', '.goal', '[data-p=pause]', '.who'].map(s => page.locator(s).boundingBox()))).map(b => b!); for (let a = 0; a < all.length; a++) for (let b = a + 1; b < all.length; b++) { const p = all[a], q = all[b]; expect(p.x < q.x + q.width && q.x < p.x + p.width && p.y < q.y + q.height && q.y < p.y + p.height, `${width}x${height} ${a}-${b}`).toBe(false); } }
 });
 test('quien tenía la música apagada la conserva apagada', async ({ page }) => {
-  await partida(page, { lang: 0, sound: true, music: false }); await page.locator('[data-p=pause]').tap(); await page.locator('[data-e=sound]').tap(); await expect(page.locator('[data-vol=music]')).toHaveValue('0'); await expect(page.locator('[data-vol=fx]')).toHaveValue('8');
+  await partida(page, { lang: 0, sound: true, music: false }); await page.locator('[data-p=pause]').tap(); await page.locator('[data-e=sound]').tap(); await expect(page.locator('#modal .two [data-vol=music]')).toHaveValue('0'); await expect(page.locator('#modal .two [data-vol=fx]')).toHaveValue('8');
 });
 test('el sonido sale, no satura y el silencio es silencio', async ({ page }) => {
   await partida(page); const peak = (js: string) => page.evaluate(async js => { const d: Float32Array = await (window as any).__vhSound.record(8, eval(js)); let m = 0; for (const v of d) m = Math.max(m, Math.abs(v)); return m; }, js);

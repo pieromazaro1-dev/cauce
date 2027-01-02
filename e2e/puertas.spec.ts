@@ -1,3 +1,4 @@
+import { ajustes } from './ayuda';
 import { expect, test, type Page } from '@playwright/test';
 /** Fase 1B.1: las puertas se explican con su señal y solo se nombra lo que se tiene delante. */
 const ZONES = ['crypt', 'forest', 'mines', 'ruins', 'palace'] as const, SIZES = [[360, 640, true], [390, 844, true], [844, 390, true], [1280, 720, false]] as const;
@@ -41,7 +42,7 @@ test('la primera vez se enseña qué es la señal, y después no', async ({ page
   await start(page, {}); await go(page, {}); await page.evaluate(() => { const h = (window as any).__vh.room.hero; h.x = 0; h.z = 2.4; }); const tip = page.locator('.signtip p'); await expect(tip).toBeVisible(); await expect(tip).toContainText('Las llamas, cuánto peligro'); await expect.poll(() => page.evaluate(() => (window as any).__vh.p.flags.tipSigns), { timeout: 12000 }).toBe(1); await expect(tip).toHaveCount(0); await go(page, { seed: 6 }); await page.waitForTimeout(500); await expect(tip).toHaveCount(0);
 });
 test('en Ayuda está la lista completa, y Escape la cierra', async ({ page }) => {
-  await start(page); await page.evaluate(() => void (window as any).__vh.press('pause')); await page.click('[data-e=signs]'); await expect(page.locator('.signs li')).toHaveCount(13); await expect(page.locator('.signs li', { hasText: 'Élite dormido' })).toContainText('Peligro medio'); expect(await page.locator('.signs').evaluate(e => e.scrollWidth <= e.clientWidth)).toBe(true); await page.keyboard.press('Escape'); await expect(page.locator('.signs')).toHaveCount(0);
+  await start(page); await page.evaluate(() => void (window as any).__vh.press('pause')); await ajustes(page, 'help'); await page.click('[data-e=signs]'); await expect(page.locator('.signs li')).toHaveCount(13); await expect(page.locator('.signs li', { hasText: 'Élite dormido' })).toContainText('Peligro medio'); expect(await page.locator('.signs').evaluate(e => e.scrollWidth <= e.clientWidth)).toBe(true); await page.keyboard.press('Escape'); await expect(page.locator('.signs')).toHaveCount(0);
 });
 for (const [w, h, touch] of SIZES) test(`ni los avisos ni los títulos tapan al héroe, ${w}×${h}`, async ({ browser, baseURL }) => {
   const c = await browser.newContext({ baseURL, locale: 'es-ES', viewport: { width: w, height: h }, hasTouch: touch, isMobile: touch }), p = await c.newPage(); await start(p); await go(p, { type: 'combat' });

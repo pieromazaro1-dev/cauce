@@ -9,7 +9,9 @@ const read = (k: string) => { try { return localStorage.getItem(k); } catch { re
 const write = (k: string, v: string) => { try { localStorage.setItem(k, v); return true; } catch { return false; /* sin sitio o sin permiso: se juega y se avisa */ } };
 export const settings: { lang: 0 | 1; /** De 0 a 10. */ vol: { music: number; fx: number; amb: number }; mute: boolean; /** Ofrecer anuncios opcionales. */ ads: boolean; shake: boolean; /** Vibración del móvil. */ buzz: boolean; /** Mandos de pelea a media luz. */ soft: boolean; lefty: boolean; big: boolean; /** Letra más grande. */ text: boolean; /** Avisos de ataque con rayas: se distinguen sin depender del color. */ marks: boolean; test: boolean; /** Capas gráficas apagadas o encendidas a mano. */ layers: Partial<Layers>; /** Modo rendimiento. */ lite: boolean } = { lang: navigator.language.startsWith('es') ? 0 : 1, vol: { music: 7, fx: 8, amb: 7 }, mute: false, ads: true, shake: true, buzz: true, soft: false, lefty: false, big: false, text: false, marks: false, test: false, layers: {}, lite: false, ...(() => { try { const s = JSON.parse(read(SET) ?? '{}'); /* Antes solo había sí o no para sonido y música. */ if (!s.vol) s.vol = { music: s.music === false ? 0 : 7, fx: s.sound === false ? 0 : 8, amb: s.sound === false ? 0 : 7 }; delete s.sound; delete s.music; return s; } catch { return {}; } })() };
 /** Abrir el juego con ?prueba activa la encuesta corta de las sesiones de prueba. */
-if (new URLSearchParams(location.search).has('prueba')) settings.test = true;
+/** Abierto ahora mismo con ?prueba: solo entonces se ven las herramientas internas. */
+export const testing = new URLSearchParams(location.search).has('prueba');
+if (testing) settings.test = true;
 /** Botones a la izquierda o más grandes: cada mano es distinta. */
 export const applyControls = () => { setLayers(settings.layers, settings.lite); document.body.classList.toggle('lefty', settings.lefty); document.body.classList.toggle('big', settings.big); document.body.classList.toggle('soft', settings.soft); document.body.classList.toggle('text', settings.text); };
 /** Vibra, si el aparato puede y quien juega quiere. */

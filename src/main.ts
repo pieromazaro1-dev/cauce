@@ -4,6 +4,7 @@ import { cutOpen, OFFER, REGIONS, cacheOf, known, matOf, newTrip, pack, regionRu
 import { TALES, guideTalk } from './core/tales';
 import { backdrop, shoot } from './ui/ventana';
 import { soundPanel } from './ui/sonido';
+import { optionsPanel, pausePanel, sure } from './ui/pausa';
 import { canShare, goBack as backKey, home, isApp, share as shareOut } from './ui/device';
 import { danger, raise, LAST, RULES, WAY, advance, logRun, pages, prologue, startRun, wayOpen, ZONES, newSeed, roomSeed, shareOf, type BossKind, type RoomType, type ZoneId, type RunState } from './core/run';
 import { ATTRS, BOONS, ENEMIES, LOST, NAMES, TIPS, baseOf, isBoss, type EnemyKind, type Tx } from './core/data';
@@ -35,8 +36,8 @@ import { askClash } from './ui/account';
 import { resume } from './cloud/account';
 import { frameTime, note, saveFlow, summary, wipeDiary } from './ui/diary';
 import { bindInput, byKeys, readInput } from './ui/input';
-import { KEYS } from './ui/teclas'; import { applyControls, buzz, keepSafe, loadProfile, lost, reopen, saveFlags, saveProfile, saveSettings, settings, state, tx, voice, wipe } from './ui/store';
-import { telling, carePanel, cost, shopPanel, $, Hud, menu, menuOpen, L, banner, choose, converse, createPanel, diary, faces, gearPanel, heroPanel, itemIcon, number, paused, pickBoon, questPanel, outcome, report, setFaces, setIcons, setPortrait, settingsPanel, signsPanel, survey, title, toast, coach, film, leaf, shout, type Body, type Press } from './ui/ui';
+import { KEYS } from './ui/teclas'; import { applyControls, buzz, keepSafe, loadProfile, lost, reopen, saveFlags, saveProfile, saveSettings, settings, state, testing, tx, voice, wipe } from './ui/store';
+import { telling, carePanel, cost, shopPanel, $, Hud, menu, menuOpen, L, banner, choose, converse, createPanel, diary, faces, gearPanel, heroPanel, itemIcon, number, paused, pickBoon, questPanel, outcome, report, setFaces, setIcons, setPortrait, graphicsPanel, signsPanel, survey, title, toast, coach, film, leaf, shout, type Body, type Press } from './ui/ui';
 import { mapPanel } from './ui/map';
 import { adPanel, offered, reviveOffer, simulated } from './ui/ads';
 import { showAd, useProvider } from './ads/provider';
@@ -343,16 +344,40 @@ class Game {
   /** Si cambió alguna capa gráfica, se vuelve a montar lo que se ve. La sala y la partida siguen igual. */
   private layered() { const now = JSON.stringify([settings.layers, settings.lite]); if (now === (this.layersOn ||= JSON.stringify([{}, false]))) return; this.layersOn = now; Room.physics = layer('physics'); this.stage.relayer(this.p); }
   /** Vuelve a la pantalla principal desde cualquier sitio. Antes dice qué se pierde, y nunca da por guardado lo que no lo está. */
-  private async leave() {
-    const run = this.room.run, intro = run?.prologue, road = this.room.region, sure = async (head: string, text: string) => await choose(head, text, [{ icon: '🚪', title: L('Salir', 'Quit'), text: '' }], L('Volver', 'Back')) === 0;
-    const loses = intro ? L('El prólogo se empieza de nuevo.', 'The prologue starts over.') : run ? L('Al continuar, repites esta sala desde el principio.', 'When you continue, you replay this room from the start.') : road ? L('Al continuar, apareces en la aldea. Lo recogido en este camino puede perderse.', 'When you continue, you start in the village. What you picked up on this road may be lost.') : '';
-    if (loses && !await sure(L('¿Salir a la pantalla principal?', 'Quit to the main screen?'), loses)) return this.press('pause');
+  private async leave(): Promise<boolean> {
+    const run = this.room.run, intro = run?.prologue, road = this.room.region; if (!await sure(L('¿Salir al título?', 'Quit to title?'), this.fate()[0], L('Salir', 'Quit'), L('Quedarme', 'Stay'))) return true;
     // La sala ya se guardó al entrar: guardarla a medias dejaría repetirla con lo ganado. Con otra pestaña por delante avisa `trouble`.
-    if (!run) saveProfile(this.p); const how = state(); if (how === 'other') return;
-    if (how === 'full' && !await sure(L('No se ha podido guardar', 'Could not save'), L('Este navegador no deja guardar. Puedes salir y continuar después, pero si cierras el juego se pierde lo último.', 'This browser is not letting the game save. You can quit and continue later, but closing the game loses your latest progress.'))) return this.press('pause');
+    if (!run) saveProfile(this.p); const how = state(); if (how === 'other') return false;
+    if (how === 'full' && !await sure(L('No se ha podido guardar', 'Could not save'), L('Este navegador no deja guardar. Puedes salir y continuar después, pero si cierras el juego se pierde lo último.', 'This browser is not letting the game save. You can quit and continue later, but closing the game loses your latest progress.'), L('Salir igual', 'Quit anyway'), L('Quedarme', 'Stay'))) return true;
     note('salir', { sala: run ? this.room.type : road ? 'camino' : 'aldea' }); this.hud.hide(); setMood('none');
     await this.veil(() => { this.lesson = undefined; coach(); this.fresh.clear(); this.trip = undefined; if (run) this.p = reopen(); if (run || road) this.draw(); if (intro) this.showPrologue(); else if (run || road) this.showVillage(); else this.relabel(); });
-    await this.menu();
+    await this.menu(); return false;
+  }
+  /** Qué pasa de verdad si se sale desde aquí: entero, para la pregunta, y en corto, para la Pausa. */
+  private fate(): [string, string] {
+    const run = this.room.run; if (run?.prologue) return [L('El prólogo se empieza de nuevo.', 'The prologue starts over.'), L('El prólogo empezará de nuevo', 'The prologue will start over')];
+    if (run) return [L('Al continuar, repites esta sala desde el principio.', 'When you continue, you replay this room from the start.'), L('Repetirás esta sala', 'You will replay this room')];
+    return this.room.region ? [L('Al continuar, apareces en la aldea. Lo recogido en este camino puede perderse.', 'When you continue, you start in the village. What you picked up on this road may be lost.'), L('Volverás a la aldea', 'You will return to the village')] : [L('Tu partida se guarda antes de salir. No pierdes nada.', 'Your game is saved before you quit. You lose nothing.'), L('Se guarda antes de salir', 'Saves before quitting')];
+  }
+  /** Cambió un ajuste: se vuelve a montar lo que se ve. */
+  private retune = () => { mix(); this.stage.shaking = settings.shake; stripes(settings.marks); this.layered(); this.hud.build(!this.room.run, this.p); this.aimAt = 0; this.target(this.room); this.hud.update(this.p, this.room, this.useText(this.room), this.aim); this.relabel(); };
+  /** Pausa. De cada ventana que abre se vuelve a ella, con el foco donde estaba; solo «Seguir jugando» devuelve al juego. */
+  private async pause(from = ''): Promise<void> {
+    for (;;) {
+      const run = this.room.run, r = from = await pausePanel(this.p, { learning: learning(this.p), quit: this.fate()[1] }, () => { this.changed(); this.retune(); }, from);
+      if (r === 'gfx') await graphicsPanel(this.retune); else if (r === 'sound') await soundPanel(this.retune); else if (r === 'options') { if (!await this.options()) return; }
+      else if (r === 'diary') { await this.press('quests'); if (this.busy || this.stage.inFilm || this.room.run !== run) return; /* Desde el diario se puede volver a ver la historia. */ }
+      else if (r === 'quit') { if (!await this.leave()) return; } else return r === 'know' ? this.know() : undefined;
+    }
+  }
+  /** Ajustes. Falso si lo elegido devuelve al juego. */
+  private async options(): Promise<boolean> {
+    const at: Parameters<typeof optionsPanel>[2] = { tab: 'hands' };
+    for (;;) {
+      const run = this.room.run, seed = run && shareOf(run), r = at.from = await optionsPanel({ seed: seed ? encode(seed) : undefined, inRun: !!run, learning: learning(this.p), prologue: !!run?.prologue, ad: () => offered() && !!this.p.runs && !run?.prologue, testing: testing || !!import.meta.env?.DEV }, this.retune, at);
+      if (!r) return true; if (r === 'seed') await this.share(run!); if (r === 'signs') await signsPanel(); if (r === 'rate') await this.ask(); if (r === 'saves') { saveProfile(this.p); await savesPanel(); } if (r === 'data') { saveFlow(); await diary(summary(), wipeDiary); }
+      if (r === 'ads') { await this.support(); return false; } if (r === 'again') { again(this.p); this.keep(); this.hud.build(!this.room.run, this.p); toast(L('Las ayudas han vuelto', 'Tips are back')); return false; }
+    }
   }
   async press(k: Press, from = ''): Promise<void> {
     if (k === 'mute') { settings.mute = !settings.mute; saveSettings(); mix(); return; }
@@ -360,7 +385,7 @@ class Game {
     if (k === 'ads') { if (offered()) await this.support(); return; }
     if (k === 'dodge' || k === 'skill' || k === 'skill2' || k === 'skill3' || k === 'ult' || k === 'drop' || k === 'use' || k === 'potion') { if (k === 'drop' && this.room.canDrop && !this.p.flags.ya_soltar) { this.p.flags.ya_soltar = 1; this.keep(); } this.hud.tap(k); this.want[k] = true; return; }
     if (k === 'gear') { this.wore = Object.values(this.p.gear).map(i => i?.uid).join(); await gearPanel(this.p, false, () => this.changed(), this.room.run?.items, this.room.run?.boons); return; } if (k === 'hero') { if (await heroPanel(this.p, () => { this.changed(); this.hud.build(!this.room.run, this.p); }, !this.room.run, t => note('talento', { id: t }), this.room.run?.boons) === 'edit') { await this.create(); this.showVillage(); this.hud.build(true, this.p); this.busy = false; } return; } if (k === 'quests') return questPanel(this.p, k => this.stage.mug(k), () => this.retrack(), 'd', () => void this.replay(), { icon: b => this.stage.icon(b, this.p, true), wear: k => { this.p.hero!.cloth = k; this.stage.dress(this.p.hero!); this.changed(); }, card: () => void cardPanel(this.p, this.stage.shot(this.p).body) }); if (k === 'map') { const z = await mapPanel(this.p); if (z.startsWith('👝')) await this.rescue(+z.slice(2)); else if (z.startsWith('👣')) await this.walk(z.slice(2) as ZoneId); else if (z === '🌙') await this.dream(); else if (z === '📅') await this.week(); else if (z.startsWith('🌱')) await this.sow(z.slice(2)); else if (z) await (known(this.p, z as ZoneId) ? this.descend(z as ZoneId) : this.walk(z as ZoneId)); return; }
-    const share = this.room.run && shareOf(this.room.run), r = await settingsPanel(() => [...(share ? [{ id: 'seed', label: `🌱 ${L('Compartir semilla', 'Share seed')} · ${encode(share)}` }] : []), { id: 'quit', label: L('Salir a la pantalla principal', 'Quit to main screen') }, ...(offered() && this.p.runs && !this.room.run?.prologue ? [{ id: 'ads', label: L('🎬 Anuncio opcional', '🎬 Optional ad') }] : []), ...(this.room.run ? [] : [{ id: 'saves', label: L('💾 Mis partidas', '💾 My saves') }]), ...(learning(this.p) ? [{ id: 'know', label: L('Ya sé jugar', 'Skip tutorial') }] : this.room.run?.prologue ? [] : [{ id: 'again', label: L('Repetir el tutorial', 'Repeat the tutorial') }]), { id: 'diary', label: L('Diario', 'Journal') }, { id: 'signs', label: L('Ayuda: señales de las puertas', 'Help: door signs') }, { id: 'rate', label: L('Dar mi opinión', 'Give my opinion'), quiet: true }, ...(settings.test || import.meta.env?.DEV ? [{ id: 'data', label: L('Datos de prueba', 'Test data'), quiet: true }] : [])], () => { mix(); this.stage.shaking = settings.shake; stripes(settings.marks); this.layered(); this.hud.build(!this.room.run, this.p); this.aimAt = 0; this.target(this.room); this.hud.update(this.p, this.room, this.useText(this.room), this.aim); this.relabel(); }, from); if (r === 'sound') { await soundPanel(() => { mix(); this.hud.build(!this.room.run, this.p); }); return this.press('pause', 'sound'); } if (r === 'know') return this.know(); if (r === 'again') { again(this.p); this.keep(); this.hud.build(!this.room.run, this.p); return toast(L('Las ayudas han vuelto', 'Tips are back')); } if (r === 'seed') return this.share(this.room.run!); if (r === 'ads') return this.support(); if (r === 'saves') { saveProfile(this.p); return savesPanel(); } if (r === 'diary') return this.press('quests'); if (r === 'signs') return signsPanel(); if (r === 'rate') return this.ask(); if (r === 'data') { saveFlow(); return diary(summary(), wipeDiary); } if (r === 'quit') await this.leave();
+    await this.pause(from);
   }
 
   // ---------- Anuncios opcionales ----------
