@@ -617,3 +617,14 @@ La primera cifra de Quiebratierra incluye la carga de la primera sala. Las otras
 - El Códice está en el menú solo cuando hay algo que recordar.
 
 **Evidencias:** `evidencias/v6-fase-6/`.
+
+## Fase 7
+Tutorial con pausa activa. Fuera: la historia del prólogo, la cinemática y las lecciones de la primera expedición, salvo que choquen.
+
+| Punto | Archivos | Prueba | Estado |
+|---|---|---|---|
+| 7.1 Pausa activa, cinco pasos | `src/core/lesson.ts`, `room.ts` | `tests/tutorial.test.ts` (nuevo): cada paso se supera haciéndolo; el círculo de práctica no quita vida; a los 20 s, «Seguir»; el muñeco no da nada | Pendiente |
+| 7.2 Según dónde se juega | `src/ui/tutorial.ts` (nuevo), `src/main.ts` | `e2e/tutorial.spec.ts` (nuevo): PC, móvil, tableta y zurdo; cambiar de teclado a dedo no pierde el paso | Pendiente |
+| 7.2b El tablero completo | `src/ui/tutorial.ts`, `src/ui/teclas.ts` | Sale de `KEYS`: cada tecla que funciona está, y ninguna de más | Pendiente |
+| 7.3 Ver controles, en Ayuda | `src/ui/pausa.ts` | La misma ficha, con lo descubierto | Pendiente |
+| 7.4 Recargar, lector de pantalla, movimiento reducido | `src/main.ts`, `src/ui/tutorial.ts` | Recargar a mitad no encierra; partida vieja no lo ve | Pendiente |
