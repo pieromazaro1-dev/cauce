@@ -51,3 +51,9 @@ test('con cinco recursos, el objetivo no los tapa en la aldea ni en el camino (E
   test.setTimeout(60000); await start(page); await page.evaluate(() => { Object.assign((window as any).__vh.p, { bank: 12656, iron: 1189, cloth: 1138, essence: 219, silver: 117 }); const r = (window as any).__vh.room; r.hero.x = 0; r.hero.z = 0; });
   for (const place of ['aldea', 'camino']) { if (place === 'camino') { await page.evaluate(() => void (window as any).__vh.walk('forest')); await expect.poll(() => page.evaluate(() => { const g = (window as any).__vh; return !g.busy && g.room.region; }), { timeout: 15000 }).toBe('forest'); } for (const [width, height] of [...sizes, [667, 375]] as const) { await page.setViewportSize({ width, height }); await page.waitForTimeout(650); expect((await look(page)).filter(o => o.startsWith('pastilla')), `${place} ${width}x${height}`).toEqual([]); } }
 });
+/** E13: la altura de la pastilla se recordaba medio segundo, y al girar el teléfono la flecha la pisaba. */
+test('al girar la pantalla la flecha se aparta enseguida de la pastilla', async ({ page }) => {
+  await start(page); await stand(page, 8, 8); const bad: string[] = [];
+  for (let k = 0; k < 4; k++) for (const [width, height] of [[844, 390], [360, 640], [1280, 720], [360, 640]]) { await page.setViewportSize({ width, height }); await page.evaluate(() => new Promise<void>(ok => { let n = 0; const f = () => ++n < 4 ? requestAnimationFrame(f) : ok(); requestAnimationFrame(f); })); bad.push(...(await look(page)).filter(t => t === 'flecha sobre pastilla').map(t => `${width}x${height} ${t}`)); await page.waitForTimeout(600); }
+  expect(bad).toEqual([]);
+});
